@@ -67,7 +67,7 @@ Phase 0 is done when `atlas smoke` prints:
 PHASE 0 PASS: order placed, fill read back, zero drift
 ```
 
-Then, **the next session or later** (the PDT guard refuses a same-day exit):
+Then, any time the market is open:
 
 ```bash
 atlas close SPY                  # exit → fill → reconcile; front page then shows 1 completed trade
@@ -81,7 +81,7 @@ Wipe test, any time: `rm ~/.atlas/atlas.sqlite && atlas resync` must end in `dri
 ```
 atlas/config.py          paths, credentials, the paper URL (the only URL), rule-4 guard
 atlas/fees.py            dated fee schedule; used on every fill
-atlas/execute/           types · broker (AlpacaPaper + FakeBroker) · guard (PDT) · stocks (enter/exit)
+atlas/execute/           types · broker (AlpacaPaper + FakeBroker) · guard (spendable) · stocks (enter/exit)
 atlas/record/            store (SQLite, facts only) · reconcile (pull_facts / snapshot / reconcile / resync)
 atlas/measure/           pnl — trades and summary computed from fills, never stored
 atlas/cli.py             status · sync · reconcile · resync · smoke · close · front
@@ -95,6 +95,6 @@ tests/                   fake broker only; a test that reaches ~/.atlas fails on
 2. Store facts, compute metrics — `tests/test_phase0_roundtrip.py::test_store_has_no_metric_columns`.
 3. Glossary before schema — `docs/GLOSSARY.md`; banned words are a test.
 4. No test touches a production path — `atlas/config.py::atlas_home`, `tests/conftest.py`.
-5. Every threshold carries its reasoning — see `guard.MAX_DAYTRADES`, `reconcile.QTY_TOL/CASH_TOL`.
+5. Every threshold carries its reasoning — see `guard.check_entry`, `reconcile.QTY_TOL/CASH_TOL`.
 6. Zeros have denominators — every run records attempted / succeeded / skipped with reasons.
 7. Failure domains isolated — (Phase 2).

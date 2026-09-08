@@ -12,7 +12,7 @@ every table, column, log field and CLI flag must use these names exactly.
 | **test** | Code under `tests/`. Runs against the **fake broker** and a database under a temporary directory. Can never reach paper (rule 4). |
 | **atlas home** | `ATLAS_HOME` — the directory holding the derived database and logs. Default `~/.atlas`. Tests override it to a temp dir; the store refuses to open a non-temp path while under pytest. |
 
-There is no "live". The word does not appear in code, config, records or logs.
+There is no "live". The word does not appear in code, config, records or logs; the concept is **funded**, above.
 
 ## Account
 
@@ -22,8 +22,8 @@ There is no "live". The word does not appear in code, config, records or logs.
 | **equity** | Alpaca `account.equity`: cash + market value of positions. |
 | **cash** | Alpaca `account.cash`: cash balance, settled or not. |
 | **spendable** | Alpaca `account.non_marginable_buying_power`. The dollars Atlas may commit to new entries. At 1× limited margin this is the honest "how much can I buy" number. |
-| **day trade** | Opening and closing the same symbol within one session. Counted by Alpaca as `account.daytrade_count` (rolling 5 business days). |
-| **PDT guard** | Atlas's refusal to submit any exit that would close a position opened in the current session, and to submit any order when `daytrade_count >= 3`. Replaces the v2 brief's "settlement ledger" — see `docs/alpaca-facts.md` for why. |
+| **daytrade_count** | Alpaca's `account.daytrade_count`. Recorded in snapshots as a fact. Atlas enforces no rule on it (operator decision, `docs/alpaca-facts.md`). |
+| **funded** | A real-money broker account. Atlas has none; the intended funded broker is Robinhood via its MCP, not Alpaca. Broker-specific trading rules (settlement or PDT) belong to that broker's adapter when it exists. |
 
 ## Instruments and time
 

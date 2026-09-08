@@ -24,7 +24,7 @@ at a time, report with numbers you read this run, commit at the end of every ite
 - When you find a defect, grep for its shape before fixing the instance; report the count of sites.
 - Never run two test runners concurrently. `make test` only.
 - Credentials: `~/atlas-keys/alpaca-paper.env`, mode 600, read by `atlas/config.py`. Never print, echo, log or paste a key. The live Alpaca URL appears nowhere in this repo — a test checks.
-- Paper only. Nothing here talks to a live account.
+- Paper only. Nothing here talks to a funded account. Alpaca is the paper broker; the funded broker will be Robinhood via MCP, behind the same `Broker` protocol. No PDT or settlement rules in Atlas (operator decision, `docs/alpaca-facts.md`).
 - Commit at the end of every queue item with a message that states what changed and what evidence you saw.
 
 ## Grade your own report against the v1 defect classes before sending it
@@ -38,7 +38,7 @@ at a time, report with numbers you read this run, commit at the end of every ite
 ```
 atlas/config.py       paths, credentials, paper URL, rule-4 guard
 atlas/fees.py         dated fee schedule, applied to every fill
-atlas/execute/        types · broker (AlpacaPaper, FakeBroker) · guard (PDT) · stocks (enter / exit)
+atlas/execute/        types · broker (AlpacaPaper, FakeBroker) · guard (spendable) · stocks (enter / exit)
 atlas/record/         store (facts only) · reconcile (pull_facts / snapshot / reconcile / resync)
 atlas/measure/        pnl — computed from fills
 atlas/cli.py          status · sync · reconcile · resync · smoke · close · front

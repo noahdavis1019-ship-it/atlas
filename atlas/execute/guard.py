@@ -1,25 +1,24 @@
-"""PDT guard. Every Alpaca account is a margin account (docs/alpaca-facts.md), so
-the pattern-day-trader rule applies at $2,000 equity: 4 day trades in 5 business
-days flags the account. Atlas never gets near it.
+"""Entry guard: refuse what the account cannot pay for.
 
-    MAX_DAYTRADES = 2   Alpaca reports daytrade_count over the rolling window.
-                        3 is the last legal count; we refuse at 2 so that a
-                        partial fill followed by a same-day exit — the only way
-                        Atlas can day-trade by accident — still leaves a margin.
+There is deliberately no day-trade rule here. Operator decision 2026-09-08: the
+paper broker is Alpaca, the eventual funded broker will be Robinhood via its
+MCP, and the trading-rule regime (cash-account settlement vs. margin PDT)
+depends on which Robinhood account type is chosen. Whichever it is, it will be
+a broker-specific guard added in the broker layer when that broker exists —
+not a rule baked into Atlas now for an account it will never trade.
 
-    Same-session exits are refused outright: a swing system has no business
-    closing what it opened today, and that is the only way to create a day trade.
+    cost > spendable  Alpaca's non_marginable_buying_power. Admits any entry the
+                      account can pay for in full at 1×; rejects anything that
+                      would rely on margin. Paper Alpaca would accept the order
+                      anyway (multiplier 2 at $2k); we refuse it because a
+                      $2,000 system that borrows is not the system being tested.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
 from typing import Optional
 
 from atlas.execute.types import Account
-from atlas.record.store import Store
-
-MAX_DAYTRADES = 2
 
 
 @dataclass(frozen=True)
@@ -31,30 +30,7 @@ class Refusal:
         return f"refused: {self.reason} ({self.detail})"
 
 
-def _session_date(iso: str) -> str:
-    """Calendar date in New York of an ISO timestamp. Sessions are NY days."""
-    ts = datetime.fromisoformat(iso.replace("Z", "+00:00"))
-    try:
-        from zoneinfo import ZoneInfo
-        return ts.astimezone(ZoneInfo("America/New_York")).date().isoformat()
-    except Exception:  # noqa: BLE001 — zoneinfo missing on a minimal system; UTC date is conservative enough
-        return ts.astimezone(timezone.utc).date().isoformat()
-
-
 def check_entry(acct: Account, cost: float) -> Optional[Refusal]:
-    if acct.daytrade_count >= MAX_DAYTRADES:
-        return Refusal("daytrade_count", f"daytrade_count={acct.daytrade_count} >= {MAX_DAYTRADES}")
     if cost > acct.spendable + 1e-9:
         return Refusal("spendable", f"spendable={acct.spendable:.2f} < cost={cost:.2f}")
-    return None
-
-
-def check_exit(store: Store, acct: Account, symbol: str, now_iso: str) -> Optional[Refusal]:
-    if acct.daytrade_count >= MAX_DAYTRADES:
-        return Refusal("daytrade_count", f"daytrade_count={acct.daytrade_count} >= {MAX_DAYTRADES}")
-    today = _session_date(now_iso)
-    buys_today = [f for f in store.fills(symbol) if f["side"] == "buy" and _session_date(f["filled_at"]) == today]
-    if buys_today:
-        return Refusal("same_session_exit",
-                       f"{symbol} has {len(buys_today)} buy fill(s) in session {today}; exit would be a day trade")
     return None

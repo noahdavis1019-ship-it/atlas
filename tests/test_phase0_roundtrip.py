@@ -2,7 +2,7 @@
 wipe → resync rebuilds; drift is detected, not smoothed over."""
 import pytest
 
-from atlas.execute import guard, stocks
+from atlas.execute import stocks
 from atlas.measure import pnl
 from atlas.record import reconcile
 from atlas.record.store import Store
@@ -64,15 +64,6 @@ def test_wipe_then_resync_rebuilds(store, broker, tmp_path):
     fresh.close()
 
 
-def test_same_session_exit_refused(store, broker):
-    reconcile.sync(store, broker)
-    stocks.enter(store, broker, "SPY", notional=10.0)
-    out = stocks.exit_position(store, broker, "SPY")
-    assert out.refusal is not None and out.refusal.reason == "same_session_exit"
-    assert broker.daytrade_count == 0
-    assert store.derived_positions() == {"SPY": pytest.approx(0.02)}
-
-
 def test_entry_refused_when_spendable_short(store, broker):
     broker.cash = 5.0
     out = stocks.enter(store, broker, "SPY", notional=10.0)
@@ -81,10 +72,22 @@ def test_entry_refused_when_spendable_short(store, broker):
     assert store.counts()["orders"] == 0
 
 
-def test_entry_refused_at_daytrade_limit(store, broker):
-    broker.daytrade_count = guard.MAX_DAYTRADES
-    out = stocks.enter(store, broker, "SPY", notional=10.0)
-    assert out.refusal.reason == "daytrade_count"
+def test_enter_then_exit_is_one_completed_trade(store, broker):
+    reconcile.sync(store, broker)
+    stocks.enter(store, broker, "SPY", notional=10.0)
+    broker.prices["SPY"] = 510.0
+    out = stocks.exit_position(store, broker, "SPY")
+    assert out.filled, out.text()
+    assert store.derived_positions() == {}
+    r = reconcile.reconcile(store, broker)
+    assert r.ok, r.text()
+    s = pnl.summary(store)
+    assert s.completed_trades == 1 and s.total_pnl == pytest.approx(0.2 - pnl.completed_trades(store)[0].fees)
+
+
+def test_exit_without_position_refused(store, broker):
+    out = stocks.exit_position(store, broker, "SPY")
+    assert out.refusal.reason == "no_position"
 
 
 def test_pnl_is_computed_from_fills_and_includes_fees(store, broker):

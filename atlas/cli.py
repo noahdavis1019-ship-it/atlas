@@ -5,7 +5,7 @@
   atlas reconcile           sync, then compare derived state to Alpaca; exit 1 on drift
   atlas resync              rebuild the store from Alpaca (wipe recovery)
   atlas smoke [SYM] [USD]   Phase 0 proof: snapshot → buy $USD of SYM → fill → reconcile → snapshot
-  atlas close SYM           exit a position (PDT guard applies)
+  atlas close SYM           exit a position
   atlas front               the front page: completed forward trades, and the rest
 
 Every number printed here was read from Alpaca or the store during this run.

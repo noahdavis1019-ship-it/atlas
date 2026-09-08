@@ -55,11 +55,6 @@ def enter(store: Store, broker: Broker, symbol: str, notional: float,
 
 def exit_position(store: Store, broker: Broker, symbol: str, wait_s: float = 60) -> Outcome:
     out = Outcome("exit", symbol)
-    acct = broker.account()
-    ref = guard.check_exit(store, acct, symbol, broker.clock().timestamp)
-    if ref:
-        out.refusal = ref
-        return out
     held = store.derived_positions().get(symbol)
     if not held:
         out.refusal = guard.Refusal("no_position", f"derived qty for {symbol} is 0")

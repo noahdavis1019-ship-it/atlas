@@ -13,7 +13,7 @@ def fake_cli(monkeypatch):
     return fb
 
 
-def test_smoke_then_front_then_close_refused(fake_cli, capsys):
+def test_smoke_then_front_then_close(fake_cli, capsys):
     assert cli.main(["smoke", "SPY", "10"]) == 0
     out = capsys.readouterr().out
     assert "PHASE 0 PASS" in out and "drift: 0" in out
@@ -23,9 +23,11 @@ def test_smoke_then_front_then_close_refused(fake_cli, capsys):
     out = capsys.readouterr().out
     assert "Completed forward trades: 0" in out and "open positions: 1  SPY(0.02)" in out
 
-    assert cli.main(["close", "SPY"]) == 1
+    assert cli.main(["close", "SPY"]) == 0
     out = capsys.readouterr().out
-    assert "same_session_exit" in out
+    assert "exit SPY: order" in out and "drift: 0" in out
+    assert cli.main(["front"]) == 0
+    assert "Completed forward trades: 1" in capsys.readouterr().out
 
 
 def test_smoke_refuses_when_market_closed(fake_cli, capsys):

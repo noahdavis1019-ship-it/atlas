@@ -17,12 +17,16 @@ its docs or when a behaviour in paper contradicts an item here.
   `account.non_marginable_buying_power` = "current available non-margin dollar
   buying power". — https://docs.alpaca.markets/reference/getaccount-1
 
-**Consequence for Atlas.** The v2 brief's cash-account / settlement-ledger
-design cannot be implemented at Alpaca. Replaced by the **PDT guard** (see
-GLOSSARY): never close a position in the session it was opened; never submit
-when `daytrade_count >= 3`; size against `non_marginable_buying_power`. A
-$2,000 paper account will show `multiplier=2`; Atlas ignores margin and treats
-`non_marginable_buying_power` as spendable regardless.
+**Consequence for Atlas — operator decision 2026-09-08.** The v2 brief's
+cash-account / settlement-ledger design cannot be implemented at Alpaca, and
+Alpaca is the *paper* broker only: the intended funded broker is Robinhood via
+its MCP. Noah's decision: **no PDT guard and no settlement ledger in Atlas.**
+The only entry rule is `cost <= non_marginable_buying_power` (1×). Which regime
+applies for real money — Robinhood cash account (settled funds, good-faith
+violations) or Robinhood Instant/margin (PDT under $25k) — is decided when that
+adapter is built, and lives in it. `daytrade_count` is still recorded in every
+snapshot as a fact. A $2,000 paper account will show `multiplier=2`; Atlas
+ignores margin and treats `non_marginable_buying_power` as spendable.
 
 ## Paper trading — read 2026-09-08
 
