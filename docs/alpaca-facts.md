@@ -1,0 +1,65 @@
+# Alpaca facts Atlas relies on
+
+Each item: what we read, where, and on what date. Re-read when Alpaca changes
+its docs or when a behaviour in paper contradicts an item here.
+
+## Account structure — read 2026-09-08
+
+- **Alpaca does not offer cash accounts.** "No, we do not offer cash accounts.
+  All accounts are set up as margin accounts." Accounts under $2,000 equity are
+  *limited margin*: "you can trade on unsettled funds and are not limited to
+  waiting for trades to settle". — https://alpaca.markets/support/alpaca-cash-accounts
+- **PDT applies to every Alpaca account**, including limited margin / 1×. Alpaca
+  staff (Dan Whitnable): "All Alpaca accounts are currently margin accounts so
+  all accounts are subject to the pattern day trading rules." —
+  https://forum.alpaca.markets/t/pdt-with-limited-margin-account/14752
+- `account.multiplier` is 1 (limited margin), 2 (Reg T, ≥ $2,000 equity) or 4.
+  `account.non_marginable_buying_power` = "current available non-margin dollar
+  buying power". — https://docs.alpaca.markets/reference/getaccount-1
+
+**Consequence for Atlas.** The v2 brief's cash-account / settlement-ledger
+design cannot be implemented at Alpaca. Replaced by the **PDT guard** (see
+GLOSSARY): never close a position in the session it was opened; never submit
+when `daytrade_count >= 3`; size against `non_marginable_buying_power`. A
+$2,000 paper account will show `multiplier=2`; Atlas ignores margin and treats
+`non_marginable_buying_power` as spendable regardless.
+
+## Paper trading — read 2026-09-08
+
+- Base URL `https://paper-api.alpaca.markets`. Options trading is enabled by
+  default in paper. — https://docs.alpaca.markets/docs/paper-trading ,
+  https://docs.alpaca.markets/docs/options-trading
+- Paper balance: default $100k; "You can reset the paper trading account at any
+  time later with arbitrary amount as you configure." Current UI flow: open a
+  **new** paper account with the chosen amount and generate new API keys for it.
+- Paper fills: only when marketable against NBBO; ~10% of orders are randomly
+  partially filled; size is not checked against real liquidity.
+- Options levels: 0 disabled · 1 covered calls / CSPs · 2 adds long calls and
+  puts · 3 adds spreads. Atlas needs **level 2**. Fields:
+  `options_approved_level`, `options_trading_level`, `options_buying_power`.
+
+## Fees — schedule effective 2026-09-01, read 2026-09-08
+
+Source: https://files.alpaca.markets/disclosures/BrokFeeSched.pdf and
+https://alpaca.markets/support/what-are-the-commission-fees-per-option-contract
+
+| fee | rate | applies to |
+|---|---|---|
+| stock commission | $0 | — |
+| options commission | $0 ("Alpaca Trading API users will not encounter any commissions for options trading") | — |
+| SEC fee | $0.0000206 × trade value | stock **sells** |
+| FINRA TAF (stocks) | $0.000195 / share, max $9.79 / trade | stock **sells** |
+| FINRA TAF (options) | $0.00329 / contract | option **sells** |
+| OCC clearing | $0.025 / contract | option buys and sells |
+| ORF | $0.015 / contract | option buys and sells |
+| CAT | $0.000003 / executed equivalent share | buys and sells, stocks and options |
+
+Paper accounts are not charged these. Atlas computes them on every fill anyway
+(`atlas/fees.py`) so paper P&L is not flattered by a zero-cost assumption.
+
+## Still to verify before Phase 3 (options)
+
+- Whether a $2,000 paper account is created at options level 2 or needs the
+  level raised in the dashboard.
+- Contract multiplier field on `/v2/options/contracts` (expected 100).
+- How the CAT "equivalent share" count is applied to options (expected ×100).

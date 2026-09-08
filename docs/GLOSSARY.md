@@ -1,0 +1,90 @@
+# Atlas v2 — Glossary
+
+One name per concept. One concept per name. A name that means two things is a
+defect, not a style issue. This file was written before the schema (rule 3) and
+every table, column, log field and CLI flag must use these names exactly.
+
+## Environment
+
+| term | meaning |
+|---|---|
+| **paper** | The Alpaca paper endpoint `https://paper-api.alpaca.markets`. The only endpoint Atlas knows. |
+| **test** | Code under `tests/`. Runs against the **fake broker** and a database under a temporary directory. Can never reach paper (rule 4). |
+| **atlas home** | `ATLAS_HOME` — the directory holding the derived database and logs. Default `~/.atlas`. Tests override it to a temp dir; the store refuses to open a non-temp path while under pytest. |
+
+There is no "live". The word does not appear in code, config, records or logs.
+
+## Account
+
+| term | meaning |
+|---|---|
+| **account** | The single Alpaca paper account Atlas trades. Alpaca's `/v2/account`. |
+| **equity** | Alpaca `account.equity`: cash + market value of positions. |
+| **cash** | Alpaca `account.cash`: cash balance, settled or not. |
+| **spendable** | Alpaca `account.non_marginable_buying_power`. The dollars Atlas may commit to new entries. At 1× limited margin this is the honest "how much can I buy" number. |
+| **day trade** | Opening and closing the same symbol within one session. Counted by Alpaca as `account.daytrade_count` (rolling 5 business days). |
+| **PDT guard** | Atlas's refusal to submit any exit that would close a position opened in the current session, and to submit any order when `daytrade_count >= 3`. Replaces the v2 brief's "settlement ledger" — see `docs/alpaca-facts.md` for why. |
+
+## Instruments and time
+
+| term | meaning |
+|---|---|
+| **symbol** | An Alpaca-tradable ticker (`AAPL`) or option contract symbol (`AAPL260117C00150000`). |
+| **bar** | One daily OHLCV row. Atlas has only daily bars. Weekly bars are **resampled** from daily bars, never fetched. |
+| **session** | One US equity trading day. Holding periods are counted in sessions. |
+| **horizon** | Which entry rules a signal came from: `daily` (hold ~3–10 sessions) or `weekly` (hold ~2–6 weeks). Not a bar spacing. Not a holding period. |
+| **hold** | How many sessions a position has been open. |
+
+`interval` is banned (v1 used it for both bar spacing and holding period).
+
+## Deciding
+
+| term | meaning |
+|---|---|
+| **strategy** | A fixed, named entry rule with stated thresholds: `willr_oversold`, `rsi2_deep_consec`, `rsi14_oversold`. |
+| **signal** | A (strategy, symbol, session) triple where the rule fired. Nothing has been sized or submitted. |
+| **candidate** | A signal the **picker** ranked and kept, with a stated `reason`. |
+| **picker** | The nightly ranker over the universe. Emits candidates. Does not submit orders. |
+| **universe** | The list of symbols the picker scores each night. |
+| **refusal** | A candidate the executor declined, with `reason` and the number that caused it (e.g. `spendable=41.20 < cost=55.00`). |
+
+## Acting
+
+| term | meaning |
+|---|---|
+| **order** | An Alpaca order. Identified by Alpaca's `order_id`. Atlas stores `client_order_id` too, prefixed `atlas-`. |
+| **fill** | One execution of an order: `price`, `qty`, `filled_at`, `order_id`, `activity_id`. From Alpaca's `/v2/account/activities/FILL`. **The atomic fact.** |
+| **position** | Alpaca's current holding in a symbol. Atlas's *derived position* is Σ signed fill qty per symbol and must equal Alpaca's. |
+| **trade** | A completed round trip in one symbol: entry fills followed by exit fills that bring derived qty to zero. **The front-page number counts trades.** |
+| **entry / exit** | The buy that opens / the sell that closes (long-only, so never ambiguous). |
+
+## Recording
+
+| term | meaning |
+|---|---|
+| **store** | The SQLite database at `$ATLAS_HOME/atlas.sqlite`. Holds facts only. |
+| **fact** | Something Alpaca said: an order, a fill, an account snapshot, a position snapshot. Persisted verbatim with its raw JSON. |
+| **metric** | Anything computed from facts: P&L, return, win rate, hold. **Never persisted** (rule 2). |
+| **snapshot** | The account and positions as Alpaca reported them at one instant. |
+| **run** | One invocation of a loop (`smoke`, `reconcile`, `resync`, later `nightly`). Every run records `attempted / succeeded / skipped` with reasons (rule 6). |
+| **reconcile** | Compare derived state to Alpaca and report **drift**. |
+| **drift** | Any difference between derived state and Alpaca: a symbol whose qty differs, an order Alpaca has that the store lacks, a cash difference beyond one cent. Zero drift is the only passing result. |
+| **resync** | Rebuild the store from Alpaca's orders and fill activities. The store is derived; resync is how a wipe becomes a non-event (rule 1). |
+
+## Money
+
+| term | meaning |
+|---|---|
+| **fee** | Regulatory cost of a fill, computed from `atlas/fees.py` using the dated schedule there. Paper Alpaca charges nothing; Atlas charges itself anyway. |
+| **realized P&L** | Σ(exit proceeds) − Σ(entry cost) − Σ(fees) over a trade's fills. Computed on read. |
+| **unrealized P&L** | Alpaca's `position.unrealized_pl`. Read from Alpaca, never stored as ours. |
+
+## Missing values
+
+A missing value is `NULL` in the store and `None` in Python. The strings
+`"unknown"`, `"n/a"`, `"none"` and `""` are never written to a field that has a
+meaning. If a value can't be known, the row records *why* in a `reason` column.
+
+## Banned words
+
+`book` · `interval` · `mode` · `live` · `unknown` · `ledger` · `journal` · `attestation` · `quarantine` · `reconstruct`

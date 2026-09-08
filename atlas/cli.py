@@ -1,0 +1,157 @@
+"""atlas — command line.
+
+  atlas status              account, positions, daytrade_count, store counts (read from Alpaca now)
+  atlas sync                pull orders + fills, snapshot
+  atlas reconcile           sync, then compare derived state to Alpaca; exit 1 on drift
+  atlas resync              rebuild the store from Alpaca (wipe recovery)
+  atlas smoke [SYM] [USD]   Phase 0 proof: snapshot → buy $USD of SYM → fill → reconcile → snapshot
+  atlas close SYM           exit a position (PDT guard applies)
+  atlas front               the front page: completed forward trades, and the rest
+
+Every number printed here was read from Alpaca or the store during this run.
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from typing import List, Optional
+
+from atlas import config
+from atlas.execute.broker import AlpacaPaper, Broker
+from atlas.execute import stocks
+from atlas.measure import pnl
+from atlas.record import reconcile
+from atlas.record.store import Store
+
+
+def _broker() -> Broker:
+    return AlpacaPaper()
+
+
+def cmd_status(store: Store, broker: Broker) -> int:
+    a = broker.account()
+    pos = broker.positions()
+    print(f"paper account   equity={a.equity:.2f} cash={a.cash:.2f} spendable={a.spendable:.2f} "
+          f"multiplier={a.multiplier} daytrade_count={a.daytrade_count} options_level={a.options_trading_level}")
+    print(f"positions ({len(pos)}):")
+    for p in pos:
+        print(f"  {p.symbol:8} qty={p.qty} avg={p.avg_entry_price} mv={p.market_value} upl={p.unrealized_pl}")
+    print(f"store           {store.path}  {store.counts()}")
+    return 0
+
+
+def cmd_sync(store: Store, broker: Broker) -> int:
+    rep = reconcile.sync(store, broker)
+    print(rep.text())
+    return 0 if rep.ok else 1
+
+
+def cmd_reconcile(store: Store, broker: Broker) -> int:
+    s = reconcile.pull_facts(store, broker)
+    print(s.text())
+    r = reconcile.reconcile(store, broker)
+    print(r.text())
+    reconcile.snapshot(store, broker)
+    return 0 if r.ok else 1
+
+
+def cmd_resync(store: Store, broker: Broker) -> int:
+    rep = reconcile.resync(store, broker)
+    print(rep.text())
+    r = reconcile.reconcile(store, broker)
+    print(r.text())
+    return 0 if (rep.ok and r.ok) else 1
+
+
+def cmd_smoke(store: Store, broker: Broker, symbol: str, notional: float) -> int:
+    """Phase 0 done-criterion, as one command."""
+    print(f"smoke: {symbol} ${notional:.2f} on {broker!r}")
+    clk = broker.clock()
+    if not clk.is_open:
+        print(f"market closed (next open {clk.next_open}); a market order would sit unfilled. Run during the session.")
+        return 2
+    run_id = store.start_run("smoke")
+    before = reconcile.sync(store, broker)
+    print(before.text())
+    out = stocks.enter(store, broker, symbol, notional)
+    print(out.text())
+    if not out.filled:
+        store.finish_run(run_id, 1, 0, 1, {"outcome": out.text()})
+        return 1
+    r = reconcile.reconcile(store, broker)
+    print(r.text())
+    after = reconcile.snapshot(store, broker)
+    print(after.text())
+    store.finish_run(run_id, 1, 1 if r.ok else 0, 0, {"outcome": out.text(), "reconcile": r.as_dict()})
+    print("PHASE 0 " + ("PASS: order placed, fill read back, zero drift" if r.ok else "FAIL: drift after fill"))
+    return 0 if r.ok else 1
+
+
+def cmd_close(store: Store, broker: Broker, symbol: str) -> int:
+    reconcile.pull_facts(store, broker)
+    out = stocks.exit_position(store, broker, symbol)
+    print(out.text())
+    r = reconcile.reconcile(store, broker)
+    print(r.text())
+    reconcile.snapshot(store, broker)
+    return 0 if (out.filled and r.ok) else 1
+
+
+def cmd_front(store: Store, broker: Optional[Broker]) -> int:
+    s = pnl.summary(store)
+    print("=" * 60)
+    print(f"  Completed forward trades: {s.completed_trades}")
+    print("=" * 60)
+    wr = "—" if s.win_rate is None else f"{100 * s.win_rate:.0f}%"
+    ar = "—" if s.avg_return_pct is None else f"{s.avg_return_pct:+.2f}%"
+    print(f"  win rate {wr}   avg return {ar}   total P&L {s.total_pnl:+.2f}   fees {s.total_fees:.4f}")
+    if broker is not None:
+        pos = broker.positions()
+        print(f"  open positions: {len(pos)}" + "".join(f"  {p.symbol}({p.qty})" for p in pos))
+    last = store.runs("reconcile", 1)
+    if last:
+        r = last[0]
+        import json
+        d = json.loads(r["detail"])
+        print(f"  last reconcile: {r['started_at']}  drift={len(d.get('drift', []))}")
+    else:
+        print("  last reconcile: never")
+    return 0
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    ap = argparse.ArgumentParser(prog="atlas", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    for name in ("status", "sync", "reconcile", "resync", "front"):
+        sub.add_parser(name)
+    sm = sub.add_parser("smoke")
+    sm.add_argument("symbol", nargs="?", default="SPY")
+    sm.add_argument("notional", nargs="?", type=float, default=10.0)
+    cl = sub.add_parser("close")
+    cl.add_argument("symbol")
+    args = ap.parse_args(argv)
+
+    try:
+        store = Store()
+        if args.cmd == "front":
+            try:
+                broker: Optional[Broker] = _broker()
+            except config.ConfigError:
+                broker = None
+            return cmd_front(store, broker)
+        broker = _broker()
+        return {
+            "status": lambda: cmd_status(store, broker),
+            "sync": lambda: cmd_sync(store, broker),
+            "reconcile": lambda: cmd_reconcile(store, broker),
+            "resync": lambda: cmd_resync(store, broker),
+            "smoke": lambda: cmd_smoke(store, broker, args.symbol, args.notional),
+            "close": lambda: cmd_close(store, broker, args.symbol),
+        }[args.cmd]()
+    except config.ConfigError as e:
+        print(f"config error: {e}", file=sys.stderr)
+        return 3
+
+
+if __name__ == "__main__":
+    sys.exit(main())

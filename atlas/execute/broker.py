@@ -1,0 +1,250 @@
+"""Broker interface, the Alpaca paper implementation, and a fake for tests.
+
+Only the paper endpoint exists here (see config.PAPER_BASE_URL). There is no
+base-URL override.
+"""
+from __future__ import annotations
+
+import json
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional, Protocol
+
+from atlas import config
+from atlas.execute.types import (
+    Account, BrokerError, Clock, Fill, Order, Position,
+    account_from_json, fill_from_json, order_from_json, position_from_json,
+)
+
+
+class Broker(Protocol):
+    def account(self) -> Account: ...
+    def positions(self) -> List[Position]: ...
+    def orders(self, status: str = "all", after: Optional[str] = None, limit: int = 500) -> List[Order]: ...
+    def order(self, order_id: str) -> Order: ...
+    def fills(self, after: Optional[str] = None) -> List[Fill]: ...
+    def clock(self) -> Clock: ...
+    def submit_market(self, symbol: str, side: str, *, qty: Optional[float] = None,
+                      notional: Optional[float] = None, client_order_id: Optional[str] = None) -> Order: ...
+
+
+def new_client_order_id() -> str:
+    return "atlas-" + uuid.uuid4().hex[:20]
+
+
+# --------------------------------------------------------------------------- #
+# Alpaca paper
+# --------------------------------------------------------------------------- #
+
+class AlpacaPaper:
+    def __init__(self, creds: Optional[config.Credentials] = None, timeout: float = 20.0):
+        self._creds = creds or config.load_credentials()
+        self._timeout = timeout
+        self.base = config.PAPER_BASE_URL
+
+    def __repr__(self) -> str:
+        return f"AlpacaPaper({self.base})"
+
+    def _request(self, method: str, path: str, params: Optional[dict] = None,
+                 body: Optional[dict] = None) -> Any:
+        url = self.base + path
+        if params:
+            url += "?" + urllib.parse.urlencode({k: v for k, v in params.items() if v is not None})
+        data = json.dumps(body).encode() if body is not None else None
+        req = urllib.request.Request(url, data=data, method=method)
+        req.add_header("APCA-API-KEY-ID", self._creds.key_id)
+        req.add_header("APCA-API-SECRET-KEY", self._creds.secret)
+        req.add_header("Accept", "application/json")
+        if data is not None:
+            req.add_header("Content-Type", "application/json")
+        try:
+            with urllib.request.urlopen(req, timeout=self._timeout) as resp:
+                raw = resp.read().decode()
+                return json.loads(raw) if raw else None
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode(errors="replace")
+            raise BrokerError(config.redact(f"{method} {path} -> HTTP {e.code}: {detail}", self._creds)) from None
+        except urllib.error.URLError as e:
+            raise BrokerError(config.redact(f"{method} {path} -> {e.reason}", self._creds)) from None
+
+    def account(self) -> Account:
+        return account_from_json(self._request("GET", "/v2/account"))
+
+    def positions(self) -> List[Position]:
+        return [position_from_json(p) for p in self._request("GET", "/v2/positions")]
+
+    def orders(self, status: str = "all", after: Optional[str] = None, limit: int = 500) -> List[Order]:
+        out: List[Order] = []
+        params = {"status": status, "limit": min(limit, 500), "direction": "asc", "after": after}
+        while True:
+            page = self._request("GET", "/v2/orders", params=params)
+            out.extend(order_from_json(o) for o in page)
+            if len(page) < params["limit"]:
+                return out
+            params["after"] = page[-1]["submitted_at"]
+
+    def order(self, order_id: str) -> Order:
+        return order_from_json(self._request("GET", f"/v2/orders/{order_id}"))
+
+    def fills(self, after: Optional[str] = None) -> List[Fill]:
+        out: List[Fill] = []
+        params: Dict[str, Any] = {"direction": "asc", "page_size": 100, "after": after}
+        while True:
+            page = self._request("GET", "/v2/account/activities/FILL", params=params)
+            out.extend(fill_from_json(f) for f in page)
+            if len(page) < 100:
+                return out
+            params["page_token"] = page[-1]["id"]
+
+    def clock(self) -> Clock:
+        j = self._request("GET", "/v2/clock")
+        return Clock(j["timestamp"], bool(j["is_open"]), j["next_open"], j["next_close"])
+
+    def submit_market(self, symbol: str, side: str, *, qty: Optional[float] = None,
+                      notional: Optional[float] = None, client_order_id: Optional[str] = None) -> Order:
+        if (qty is None) == (notional is None):
+            raise BrokerError("exactly one of qty or notional is required")
+        body: Dict[str, Any] = {
+            "symbol": symbol, "side": side, "type": "market", "time_in_force": "day",
+            "client_order_id": client_order_id or new_client_order_id(),
+        }
+        if qty is not None:
+            body["qty"] = str(qty)
+        else:
+            body["notional"] = str(round(notional, 2))
+        return order_from_json(self._request("POST", "/v2/orders", body=body))
+
+    def wait_for_terminal(self, order_id: str, timeout_s: float = 60, poll_s: float = 2) -> Order:
+        deadline = time.time() + timeout_s
+        while True:
+            o = self.order(order_id)
+            if o.status in ("filled", "canceled", "expired", "rejected", "done_for_day"):
+                return o
+            if time.time() > deadline:
+                return o
+            time.sleep(poll_s)
+
+
+# --------------------------------------------------------------------------- #
+# Fake broker for tests
+# --------------------------------------------------------------------------- #
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+class FakeBroker:
+    """Deterministic in-memory broker. Fills market orders at self.prices[symbol].
+
+    Behaves like Alpaca in the ways Phase 0 depends on: fills appear as FILL
+    activities, positions are Σ fills, cash moves by fill value, and
+    daytrade_count increments when a symbol is opened and closed the same day.
+    """
+
+    def __init__(self, cash: float = 2000.0, prices: Optional[Dict[str, float]] = None):
+        self.cash = cash
+        self.prices = prices or {}
+        self._orders: Dict[str, Order] = {}
+        self._fills: List[Fill] = []
+        self.daytrade_count = 0
+        self.is_open = True
+        self._opened_today: Dict[str, str] = {}   # symbol -> date opened
+        self._today = datetime.now(timezone.utc).date().isoformat()
+        self.calls: List[str] = []
+
+    # --- reads
+    def account(self) -> Account:
+        self.calls.append("account")
+        equity = self.cash + sum(p.market_value or 0 for p in self.positions())
+        return Account(equity=equity, cash=self.cash, spendable=self.cash,
+                       daytrade_count=self.daytrade_count, multiplier=1,
+                       options_trading_level=2,
+                       raw={"cash": self.cash, "equity": equity})
+
+    def positions(self) -> List[Position]:
+        qty: Dict[str, float] = {}
+        cost: Dict[str, float] = {}
+        for f in self._fills:
+            qty[f.symbol] = qty.get(f.symbol, 0.0) + f.signed_qty
+            if f.side == "buy":
+                cost[f.symbol] = cost.get(f.symbol, 0.0) + f.value
+        out = []
+        for s, q in qty.items():
+            if abs(q) > 1e-9:
+                px = self.prices.get(s, 0.0)
+                avg = cost.get(s, 0.0) / max(sum(f.qty for f in self._fills if f.symbol == s and f.side == "buy"), 1e-9)
+                out.append(Position(s, q, avg, q * px, q * (px - avg), raw={}))
+        return out
+
+    def orders(self, status: str = "all", after: Optional[str] = None, limit: int = 500) -> List[Order]:
+        return list(self._orders.values())
+
+    def order(self, order_id: str) -> Order:
+        return self._orders[order_id]
+
+    def fills(self, after: Optional[str] = None) -> List[Fill]:
+        return list(self._fills)
+
+    def clock(self) -> Clock:
+        return Clock(_now_iso(), self.is_open, _now_iso(), _now_iso())
+
+    # --- writes
+    def submit_market(self, symbol: str, side: str, *, qty: Optional[float] = None,
+                      notional: Optional[float] = None, client_order_id: Optional[str] = None) -> Order:
+        if (qty is None) == (notional is None):
+            raise BrokerError("exactly one of qty or notional is required")
+        if symbol not in self.prices:
+            raise BrokerError(f"no price configured for {symbol}")
+        px = self.prices[symbol]
+        if qty is None:
+            qty = round(notional / px, 9)
+        oid = uuid.uuid4().hex
+        coid = client_order_id or new_client_order_id()
+        if side == "buy" and qty * px > self.cash + 1e-9:
+            o = Order(oid, coid, symbol, side, qty, notional, "market", "day", "rejected",
+                      _now_iso(), 0.0, None, raw={"reject_reason": "insufficient buying power"})
+            self._orders[oid] = o
+            return o
+        held = sum(f.signed_qty for f in self._fills if f.symbol == symbol)
+        if side == "sell" and qty > held + 1e-9:
+            o = Order(oid, coid, symbol, side, qty, notional, "market", "day", "rejected",
+                      _now_iso(), 0.0, None, raw={"reject_reason": "insufficient qty"})
+            self._orders[oid] = o
+            return o
+        if not self.is_open:
+            o = Order(oid, coid, symbol, side, qty, notional, "market", "day", "accepted",
+                      _now_iso(), 0.0, None, raw={})
+            self._orders[oid] = o
+            return o
+        fill = Fill(uuid.uuid4().hex, oid, symbol, side, qty, px, _now_iso(), raw={})
+        self._fills.append(fill)
+        self.cash += -fill.value if side == "buy" else fill.value
+        if side == "buy":
+            self._opened_today.setdefault(symbol, self._today)
+        elif self._opened_today.get(symbol) == self._today:
+            self.daytrade_count += 1
+        o = Order(oid, coid, symbol, side, qty, notional, "market", "day", "filled",
+                  _now_iso(), qty, px, raw={})
+        self._orders[oid] = o
+        return o
+
+    def wait_for_terminal(self, order_id: str, timeout_s: float = 0, poll_s: float = 0) -> Order:
+        return self._orders[order_id]
+
+    # --- test helpers
+    def wipe_local_only(self) -> None:
+        """No-op: the broker is the source of truth; nothing to wipe here."""
+
+    def inject_external_fill(self, symbol: str, side: str, qty: float, price: float) -> Fill:
+        """Simulate a fill Atlas did not submit (e.g. made in the dashboard)."""
+        oid = uuid.uuid4().hex
+        f = Fill(uuid.uuid4().hex, oid, symbol, side, qty, price, _now_iso(), raw={})
+        self._fills.append(f)
+        self._orders[oid] = Order(oid, "manual", symbol, side, qty, None, "market", "day",
+                                  "filled", _now_iso(), qty, price, raw={})
+        self.cash += -f.value if side == "buy" else f.value
+        return f
