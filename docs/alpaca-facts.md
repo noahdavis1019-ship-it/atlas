@@ -25,8 +25,8 @@ The only entry rule is `cost <= non_marginable_buying_power` (1×). Which regime
 applies for real money — Robinhood cash account (settled funds, good-faith
 violations) or Robinhood Instant/margin (PDT under $25k) — is decided when that
 adapter is built, and lives in it. `daytrade_count` is still recorded in every
-snapshot as a fact. A $2,000 paper account will show `multiplier=2`; Atlas
-ignores margin and treats `non_marginable_buying_power` as spendable.
+snapshot as a fact. Atlas ignores margin and treats `non_marginable_buying_power`
+as spendable regardless of the account's multiplier.
 
 ## Paper trading — read 2026-09-08
 
@@ -61,9 +61,16 @@ https://alpaca.markets/support/what-are-the-commission-fees-per-option-contract
 Paper accounts are not charged these. Atlas computes them on every fill anyway
 (`atlas/fees.py`) so paper P&L is not flattered by a zero-cost assumption.
 
+## Observed account properties — 2026-09-08
+
+$2,000 paper account ("atlas" account created via Alpaca dashboard):
+- `multiplier=4` (not 2 as expected for $2k equity; may be default paper setting)
+- `options_trading_level=3` (spreads enabled; higher than the level 2 Atlas needs)
+
+These values were read via `atlas status` on the fresh account with $2,000 starting
+balance and zero positions.
+
 ## Still to verify before Phase 3 (options)
 
-- Whether a $2,000 paper account is created at options level 2 or needs the
-  level raised in the dashboard.
 - Contract multiplier field on `/v2/options/contracts` (expected 100).
 - How the CAT "equivalent share" count is applied to options (expected ×100).
