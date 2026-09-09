@@ -45,8 +45,14 @@ There is no "live". The word does not appear in code, config, records or logs; t
 | **signal** | A (strategy, symbol, session) triple where the rule fired. Nothing has been sized or submitted. |
 | **candidate** | A signal the **picker** ranked and kept, with a stated `reason`. |
 | **picker** | The nightly ranker over the universe. Emits candidates. Does not submit orders. |
-| **universe** | The list of symbols the picker scores each night. |
+| **universe** | The list of symbols the nightly scanner evaluates. Phase 1: a small fixed list; later phases: SP500 or broader. |
 | **refusal** | A candidate the executor declined, with `reason` and the number that caused it (e.g. `spendable=41.20 < cost=55.00`). |
+
+## Data
+
+| term | meaning |
+|---|---|
+| **bar cache** | Daily OHLCV data cached at `$ATLAS_HOME/bars/`, fetched from Alpaca data API (`data.alpaca.markets`, IEX feed). The cache is derived; bars are facts; `atlas.data.bars.clear_cache()` rebuilds from Alpaca on demand. Cache freshness: if latest bar is from today or yesterday, use cache; else refetch. |
 
 ## Acting
 
