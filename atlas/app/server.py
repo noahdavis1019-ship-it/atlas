@@ -12,6 +12,9 @@ import signal
 import sqlite3
 import subprocess
 import sys
+import threading
+import time
+import webbrowser
 from datetime import date, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -443,6 +446,13 @@ def serve(host: str = "127.0.0.1", port: int = 8000) -> None:
 
     signal.signal(signal.SIGINT, cleanup)
     signal.signal(signal.SIGTERM, cleanup)
+
+    # Open browser after server is ready
+    def open_browser():
+        time.sleep(0.5)  # Wait for server to be ready
+        webbrowser.open(f"http://{host}:{port}")
+
+    threading.Thread(target=open_browser, daemon=True).start()
 
     try:
         server.serve_forever()
