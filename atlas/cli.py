@@ -8,6 +8,7 @@
   atlas close SYM           exit a position
   atlas front               the front page: completed forward trades, and the rest
   atlas ui                  start the read-only web UI on 127.0.0.1:8000
+  atlas nightly             run the nightly scanner (Phase 1: willr_oversold, one position max)
 
 Every number printed here was read from Alpaca or the store during this run.
 """
@@ -127,10 +128,44 @@ def cmd_ui() -> int:
     return 0
 
 
+def cmd_nightly(store: Store, broker: Broker) -> int:
+    """Run the nightly scanner: load universe → scan → pick → size → submit."""
+    from atlas.picker import nightly
+
+    run_id = store.start_run("nightly")
+    report = nightly.nightly_scan(store, broker)
+
+    # Print report
+    print(f"[nightly] evaluated={report['evaluated']} crossed={report['crossed']} "
+          f"passed_filters={report['passed_filters']} sized={report['sized']} "
+          f"submitted={report['submitted']} filled={report['filled']} refused={report['refused']}")
+
+    if report["reasons"]:
+        for r in report["reasons"]:
+            print(f"  reason: {r}")
+
+    # Finish run
+    store.finish_run(
+        run_id,
+        attempted=report["evaluated"],
+        succeeded=report["filled"],
+        skipped=report["evaluated"] - report["crossed"],
+        detail=report
+    )
+
+    # Reconcile after submission
+    if report["submitted"] > 0:
+        r = reconcile.reconcile(store, broker)
+        print(r.text())
+        return 0 if r.ok else 1
+
+    return 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="atlas", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("status", "sync", "reconcile", "resync", "front", "ui"):
+    for name in ("status", "sync", "reconcile", "resync", "front", "ui", "nightly"):
         sub.add_parser(name)
     sm = sub.add_parser("smoke")
     sm.add_argument("symbol", nargs="?", default="SPY")
@@ -158,6 +193,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             "resync": lambda: cmd_resync(store, broker),
             "smoke": lambda: cmd_smoke(store, broker, args.symbol, args.notional),
             "close": lambda: cmd_close(store, broker, args.symbol),
+            "nightly": lambda: cmd_nightly(store, broker),
         }[args.cmd]()
     except config.ConfigError as e:
         print(f"config error: {e}", file=sys.stderr)

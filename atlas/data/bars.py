@@ -24,23 +24,10 @@ def _data_api_url() -> str:
 
 def _data_api_headers() -> Dict[str, str]:
     """Headers for Alpaca data API (same keys as trading API)."""
-    key_id = os.getenv("ALPACA_API_KEY_ID")
-    secret = os.getenv("ALPACA_API_SECRET_KEY")
-    if not key_id or not secret:
-        # Try loading from config
-        try:
-            config._load_alpaca_keys()
-            key_id = os.getenv("ALPACA_API_KEY_ID")
-            secret = os.getenv("ALPACA_API_SECRET_KEY")
-        except config.ConfigError:
-            pass
-
-    if not key_id or not secret:
-        raise config.ConfigError("Alpaca API keys not found")
-
+    creds = config.load_credentials()
     return {
-        "APCA-API-KEY-ID": key_id,
-        "APCA-API-SECRET-KEY": secret,
+        "APCA-API-KEY-ID": creds.key_id,
+        "APCA-API-SECRET-KEY": creds.secret,
     }
 
 
