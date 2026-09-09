@@ -71,6 +71,14 @@ There is no "live". The word does not appear in code, config, records or logs; t
 | **drift** | Any difference between derived state and Alpaca: a symbol whose qty differs, an order Alpaca has that the store lacks, a cash difference beyond one cent. Zero drift is the only passing result. |
 | **resync** | Rebuild the store from Alpaca's orders and fill activities. The store is derived; resync is how a wipe becomes a non-event (rule 1). |
 
+## UI
+
+| term | meaning |
+|---|---|
+| **funnel** | The UI visualization of a nightly run's progression through stages: evaluated → crossed → passed_filters → sized → submitted → filled, with refused shown as a red bar and refusal reasons listed beneath. |
+| **stage** | One step in the nightly funnel: `evaluated` (all symbols scored), `crossed` (triggered the entry rule), `passed_filters` (ranked and kept by the picker), `sized` (affordable), `submitted` (order sent), `filled` (execution confirmed). Stage counts are read from `runs.detail` JSON. |
+| **dot** | One day's indicator in the 30-day calendar strip on the funnel tab. Green: nightly ran and filled > 0. Grey: ran with 0 filled. Red: `error:` string in `detail.reasons`. Empty: no nightly run that day. Clicking a dot loads that day's funnel. |
+
 ## Money
 
 | term | meaning |

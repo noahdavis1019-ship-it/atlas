@@ -7,6 +7,7 @@
   atlas smoke [SYM] [USD]   Phase 0 proof: snapshot → buy $USD of SYM → fill → reconcile → snapshot
   atlas close SYM           exit a position
   atlas front               the front page: completed forward trades, and the rest
+  atlas ui                  start the read-only web UI on 127.0.0.1:8000
 
 Every number printed here was read from Alpaca or the store during this run.
 """
@@ -119,10 +120,17 @@ def cmd_front(store: Store, broker: Optional[Broker]) -> int:
     return 0
 
 
+def cmd_ui() -> int:
+    """Start the read-only web UI."""
+    from atlas.app import server
+    server.serve()
+    return 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="atlas", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("status", "sync", "reconcile", "resync", "front"):
+    for name in ("status", "sync", "reconcile", "resync", "front", "ui"):
         sub.add_parser(name)
     sm = sub.add_parser("smoke")
     sm.add_argument("symbol", nargs="?", default="SPY")
@@ -132,6 +140,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = ap.parse_args(argv)
 
     try:
+        if args.cmd == "ui":
+            return cmd_ui()
+
         store = Store()
         if args.cmd == "front":
             try:
