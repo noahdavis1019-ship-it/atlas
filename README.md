@@ -21,7 +21,7 @@ If that number is not growing, nothing else here matters.
 
 | phase | state |
 |---|---|
-| 0 Connection and truth | code complete; **awaiting first paper smoke run** (see below) |
+| 0 Connection and truth | **DONE** — smoke test passed 2026-09-09, drift=0 after wipe+resync |
 | 1 One strategy, stocks, end to end | not started |
 | 2 Nightly loop + picker | not started |
 | 3 Options executor | not started |
