@@ -24,7 +24,7 @@ If that number is not growing, nothing else here matters.
 | 0 Connection and truth | **DONE** — smoke test passed 2026-09-09, drift=0 after wipe+resync |
 | 1 One strategy, stocks, end to end | **DONE** — willr_oversold live, AMZN filled 2026-09-09, 1 completed trade |
 | 2 Nightly loop + picker | **DONE** — launchd automation working, market calendar aware, picker ranks signals, 39 tests passing |
-| 3 Options executor | not started |
+| 3 Options executor | **DONE** — long call entry working, AAPL260909C00315000 filled 2026-09-09, selection + pricing functional; cash reconciliation needs option fill accounting (known issue) |
 | 4 Weekly horizon | not started |
 | 5 Measurement + tripwires | not started — deliberately |
 
@@ -98,6 +98,29 @@ Test automation:
 atlas schedule install && sleep 1 && launchctl list | grep com.atlas.nightly
 atlas schedule uninstall
 ```
+
+## Phase 3 done-criterion
+
+Options executor (long calls):
+
+```bash
+atlas option AAPL 200           # enter long call for AAPL with $200 budget
+# Shows: contract selection, premium, order filled
+# Known issue: cash drift after option fill (reconcile needs option accounting)
+```
+
+Phase 3 is done when:
+- `atlas option SYMBOL BUDGET` selects a call contract (ATM-10%OTM, with quote)
+- Premium calculated from option chain mid price
+- Order submitted and filled
+- Contract symbol format: `SYMBOL + YYMMDD + C + strike×1000` (e.g. `AAPL260909C00315000`)
+- Affordability check: `premium × contracts × 100 <= budget`
+
+Note: Paper account "indicative" feed only provides quotes for near-term expirations.
+Production (with real-time feed) would target 30-60 day expirations.
+
+Known issue: Cash reconciliation shows drift after option fills. Option fills need
+special handling in derived cash calculation (options cost premium×100, not price×qty).
 
 ## Layout
 

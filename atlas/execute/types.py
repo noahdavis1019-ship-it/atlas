@@ -72,6 +72,31 @@ class Clock:
     next_close: str
 
 
+@dataclass(frozen=True)
+class OptionContract:
+    """One tradable option contract from /v2/options/contracts."""
+    symbol: str               # e.g. "AAPL260117C00150000"
+    underlying_symbol: str    # e.g. "AAPL"
+    expiration_date: str      # YYYY-MM-DD
+    strike_price: float
+    type: str                 # "call" | "put"
+    style: str                # "american" | "european"
+    size: int                 # contract multiplier, typically 100
+    status: str               # "active" | "inactive"
+    raw: Dict[str, Any] = field(default_factory=dict, repr=False)
+
+
+@dataclass(frozen=True)
+class OptionQuote:
+    """Latest quote for an option contract from option chain snapshot."""
+    symbol: str
+    bid: Optional[float]
+    ask: Optional[float]
+    mid: Optional[float]     # (bid + ask) / 2 if both present
+    last_trade: Optional[float]
+    raw: Dict[str, Any] = field(default_factory=dict, repr=False)
+
+
 class BrokerError(RuntimeError):
     pass
 
@@ -134,5 +159,55 @@ def fill_from_json(j: Dict[str, Any]) -> Fill:
         qty=float(j["qty"]),
         price=float(j["price"]),
         filled_at=j["transaction_time"],
+        raw=j,
+    )
+
+
+def option_contract_from_json(j: Dict[str, Any]) -> OptionContract:
+    return OptionContract(
+        symbol=j["symbol"],
+        underlying_symbol=j["underlying_symbol"],
+        expiration_date=j["expiration_date"],
+        strike_price=float(j["strike_price"]),
+        type=j["type"],
+        style=j.get("style", "american"),
+        size=int(j.get("size", 100)),
+        status=j.get("status", "active"),
+        raw=j,
+    )
+
+
+def option_quote_from_json(symbol: str, j: Dict[str, Any]) -> OptionQuote:
+    """Parse option quote from snapshot response.
+
+    Snapshot structure (from docs):
+    {
+        "latestTrade": {"p": price, ...},
+        "latestQuote": {"bp": bid, "ap": ask, ...},
+        ...
+    }
+    """
+    bid = None
+    ask = None
+    mid = None
+    last_trade = None
+
+    if "latestQuote" in j:
+        q = j["latestQuote"]
+        bid = _f(q.get("bp"))
+        ask = _f(q.get("ap"))
+        if bid is not None and ask is not None:
+            mid = (bid + ask) / 2
+
+    if "latestTrade" in j:
+        t = j["latestTrade"]
+        last_trade = _f(t.get("p"))
+
+    return OptionQuote(
+        symbol=symbol,
+        bid=bid,
+        ask=ask,
+        mid=mid,
+        last_trade=last_trade,
         raw=j,
     )

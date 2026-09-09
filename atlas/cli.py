@@ -5,7 +5,8 @@
   atlas reconcile           sync, then compare derived state to Alpaca; exit 1 on drift
   atlas resync              rebuild the store from Alpaca (wipe recovery)
   atlas smoke [SYM] [USD]   Phase 0 proof: snapshot → buy $USD of SYM → fill → reconcile → snapshot
-  atlas close SYM           exit a position
+  atlas close SYM           exit a position (stock or option)
+  atlas option SYM [USD]    enter a long call option for SYM (Phase 3)
   atlas front               the front page: completed forward trades, and the rest
   atlas ui                  start the read-only web UI on 127.0.0.1:8000
   atlas nightly             run the nightly scanner (Phase 1: willr_oversold, one position max)
@@ -22,8 +23,9 @@ import sys
 from typing import List, Optional
 
 from atlas import config
+from atlas.data import bars
 from atlas.execute.broker import AlpacaPaper, Broker
-from atlas.execute import stocks
+from atlas.execute import options, stocks
 from atlas.measure import pnl
 from atlas.record import reconcile
 from atlas.record.store import Store
@@ -93,13 +95,54 @@ def cmd_smoke(store: Store, broker: Broker, symbol: str, notional: float) -> int
 
 
 def cmd_close(store: Store, broker: Broker, symbol: str) -> int:
+    """Close a position - auto-detects stock vs option by symbol format."""
     reconcile.pull_facts(store, broker)
-    out = stocks.exit_position(store, broker, symbol)
+
+    # Check if symbol is an option contract (contains digits after letters)
+    # e.g. "AAPL260117C00150000" vs "AAPL"
+    is_option = any(c.isdigit() for c in symbol)
+
+    if is_option:
+        out = options.exit_position(store, broker, symbol)
+    else:
+        out = stocks.exit_position(store, broker, symbol)
+
     print(out.text())
     r = reconcile.reconcile(store, broker)
     print(r.text())
     reconcile.snapshot(store, broker)
     return 0 if (out.filled and r.ok) else 1
+
+
+def cmd_option(store: Store, broker: Broker, symbol: str, budget: float) -> int:
+    """Enter a long call option position (Phase 3).
+
+    Args:
+        symbol: Underlying stock ticker
+        budget: Max dollars to spend on premium
+    """
+    print(f"option: {symbol} budget=${budget:.2f}")
+
+    # Get current stock price from latest bar
+    df = bars.get_daily_bars(symbol, lookback_days=5)
+    if df.empty:
+        print(f"error: no price data for {symbol}")
+        return 1
+
+    stock_price = float(df['Close'].iloc[-1])
+    print(f"  stock_price={stock_price:.2f} (latest close)")
+
+    reconcile.pull_facts(store, broker)
+    out = options.enter(store, broker, symbol, stock_price, budget)
+    print(out.text())
+
+    if not out.filled:
+        return 1
+
+    r = reconcile.reconcile(store, broker)
+    print(r.text())
+    reconcile.snapshot(store, broker)
+    return 0 if r.ok else 1
 
 
 def cmd_front(store: Store, broker: Optional[Broker]) -> int:
@@ -206,6 +249,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     sm.add_argument("notional", nargs="?", type=float, default=10.0)
     cl = sub.add_parser("close")
     cl.add_argument("symbol")
+    opt = sub.add_parser("option")
+    opt.add_argument("symbol")
+    opt.add_argument("budget", nargs="?", type=float, default=500.0)
 
     # Schedule subcommand
     sched = sub.add_parser("schedule")
@@ -241,6 +287,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             "resync": lambda: cmd_resync(store, broker),
             "smoke": lambda: cmd_smoke(store, broker, args.symbol, args.notional),
             "close": lambda: cmd_close(store, broker, args.symbol),
+            "option": lambda: cmd_option(store, broker, args.symbol, args.budget),
             "nightly": lambda: cmd_nightly(store, broker),
         }[args.cmd]()
     except config.ConfigError as e:

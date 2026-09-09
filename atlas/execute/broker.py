@@ -16,8 +16,9 @@ from typing import Any, Dict, List, Optional, Protocol
 
 from atlas import config
 from atlas.execute.types import (
-    Account, BrokerError, Clock, Fill, Order, Position,
-    account_from_json, fill_from_json, order_from_json, position_from_json,
+    Account, BrokerError, Clock, Fill, Order, OptionContract, OptionQuote, Position,
+    account_from_json, fill_from_json, option_contract_from_json, option_quote_from_json,
+    order_from_json, position_from_json,
 )
 
 
@@ -30,6 +31,9 @@ class Broker(Protocol):
     def clock(self) -> Clock: ...
     def submit_market(self, symbol: str, side: str, *, qty: Optional[float] = None,
                       notional: Optional[float] = None, client_order_id: Optional[str] = None) -> Order: ...
+    def option_contracts(self, underlying_symbol: str, expiration_date_gte: Optional[str] = None,
+                        expiration_date_lte: Optional[str] = None, type: Optional[str] = None) -> List[OptionContract]: ...
+    def option_quotes(self, underlying_symbol: str) -> Dict[str, OptionQuote]: ...
 
 
 def new_client_order_id() -> str:
@@ -127,6 +131,80 @@ class AlpacaPaper:
             if time.time() > deadline:
                 return o
             time.sleep(poll_s)
+
+    def option_contracts(self, underlying_symbol: str, expiration_date_gte: Optional[str] = None,
+                        expiration_date_lte: Optional[str] = None, type: Optional[str] = None) -> List[OptionContract]:
+        """Find option contracts for an underlying symbol.
+
+        Args:
+            underlying_symbol: Stock ticker (e.g. "AAPL")
+            expiration_date_gte: Filter expiration >= this date (YYYY-MM-DD)
+            expiration_date_lte: Filter expiration <= this date (YYYY-MM-DD)
+            type: Filter by "call" or "put"
+
+        Returns:
+            List of OptionContract objects matching filters
+        """
+        params = {
+            "underlying_symbols": underlying_symbol,
+            "status": "active",
+            "limit": 500,
+        }
+        if expiration_date_gte:
+            params["expiration_date_gte"] = expiration_date_gte
+        if expiration_date_lte:
+            params["expiration_date_lte"] = expiration_date_lte
+        if type:
+            params["type"] = type
+
+        out: List[OptionContract] = []
+        while True:
+            page = self._request("GET", "/v2/options/contracts", params=params)
+            if not page:
+                return out
+            contracts = page if isinstance(page, list) else page.get("option_contracts", [])
+            out.extend(option_contract_from_json(c) for c in contracts)
+            # Pagination: if we got a full page, there might be more
+            if len(contracts) < 500:
+                return out
+            # Use page_token if provided
+            if isinstance(page, dict) and "next_page_token" in page:
+                params["page_token"] = page["next_page_token"]
+            else:
+                return out
+
+    def option_quotes(self, underlying_symbol: str) -> Dict[str, OptionQuote]:
+        """Get latest quotes for all option contracts of an underlying.
+
+        Uses the option chain snapshot endpoint from the data API.
+
+        Args:
+            underlying_symbol: Stock ticker (e.g. "AAPL")
+
+        Returns:
+            Dict mapping contract symbol -> OptionQuote
+        """
+        # Option chain snapshots are on the data API, not trading API
+        url = f"https://data.alpaca.markets/v1beta1/options/snapshots/{underlying_symbol}"
+        params = {"feed": "indicative"}  # Free delayed feed for paper
+        req = urllib.request.Request(url + "?" + urllib.parse.urlencode(params))
+        req.add_header("APCA-API-KEY-ID", self._creds.key_id)
+        req.add_header("APCA-API-SECRET-KEY", self._creds.secret)
+        req.add_header("Accept", "application/json")
+
+        try:
+            with urllib.request.urlopen(req, timeout=self._timeout) as resp:
+                raw = resp.read().decode()
+                data = json.loads(raw) if raw else {}
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode(errors="replace")
+            raise BrokerError(config.redact(f"GET option snapshots -> HTTP {e.code}: {detail}", self._creds)) from None
+        except urllib.error.URLError as e:
+            raise BrokerError(config.redact(f"GET option snapshots -> {e.reason}", self._creds)) from None
+
+        # Response format: {"snapshots": {"SYMBOL": {snapshot}, ...}}
+        snapshots = data.get("snapshots", {})
+        return {symbol: option_quote_from_json(symbol, snap) for symbol, snap in snapshots.items()}
 
 
 # --------------------------------------------------------------------------- #
@@ -234,6 +312,15 @@ class FakeBroker:
 
     def wait_for_terminal(self, order_id: str, timeout_s: float = 0, poll_s: float = 0) -> Order:
         return self._orders[order_id]
+
+    def option_contracts(self, underlying_symbol: str, expiration_date_gte: Optional[str] = None,
+                        expiration_date_lte: Optional[str] = None, type: Optional[str] = None) -> List[OptionContract]:
+        """Stub for tests - returns empty list."""
+        return []
+
+    def option_quotes(self, underlying_symbol: str) -> Dict[str, OptionQuote]:
+        """Stub for tests - returns empty dict."""
+        return {}
 
     # --- test helpers
     def wipe_local_only(self) -> None:

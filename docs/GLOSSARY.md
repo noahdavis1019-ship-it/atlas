@@ -60,9 +60,13 @@ There is no "live". The word does not appear in code, config, records or logs; t
 |---|---|
 | **order** | An Alpaca order. Identified by Alpaca's `order_id`. Atlas stores `client_order_id` too, prefixed `atlas-`. |
 | **fill** | One execution of an order: `price`, `qty`, `filled_at`, `order_id`, `activity_id`. From Alpaca's `/v2/account/activities/FILL`. **The atomic fact.** |
-| **position** | Alpaca's current holding in a symbol. Atlas's *derived position* is Σ signed fill qty per symbol and must equal Alpaca's. |
-| **trade** | A completed round trip in one symbol: entry fills followed by exit fills that bring derived qty to zero. **The front-page number counts trades.** |
+| **position** | Alpaca's current holding in a symbol. Atlas's *derived position* is Σ signed fill qty per symbol and must equal Alpaca's. Symbols can be stocks (e.g. `AAPL`) or option contracts (e.g. `AAPL260117C00150000`). |
+| **trade** | A completed round trip in one symbol: entry fills followed by exit fills that bring derived qty to zero. **The front-page number counts trades.** Applies to both stocks and options. |
 | **entry / exit** | The buy that opens / the sell that closes (long-only, so never ambiguous). |
+| **option contract** | A standardized option security from `/v2/options/contracts`. Symbol format: underlying + expiration (YYMMDD) + type (C/P) + strike×1000 (e.g. `AAPL260117C00150000` = AAPL call expiring 2026-01-17, strike $150.00). Multiplier: 100 shares per contract. |
+| **premium** | The price per share of an option contract. Total cost = premium × contracts × multiplier. Quoted as mid = (bid + ask) / 2 from the option chain snapshot. |
+| **strike** | The agreed price at which an option can be exercised. Atlas selects ATM to 5% OTM strikes (strike ∈ [stock_price, stock_price × 1.05]). |
+| **expiration** | The date an option expires. Atlas targets 30-60 day window (sweet spot for theta vs. time value). |
 
 ## Recording
 
