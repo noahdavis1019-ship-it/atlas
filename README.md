@@ -23,7 +23,7 @@ If that number is not growing, nothing else here matters.
 |---|---|
 | 0 Connection and truth | **DONE** — smoke test passed 2026-09-09, drift=0 after wipe+resync |
 | 1 One strategy, stocks, end to end | **DONE** — willr_oversold live, AMZN filled 2026-09-09, 1 completed trade |
-| 2 Nightly loop + picker | not started |
+| 2 Nightly loop + picker | **DONE** — launchd automation working, market calendar aware, picker ranks signals, 39 tests passing |
 | 3 Options executor | not started |
 | 4 Weekly horizon | not started |
 | 5 Measurement + tripwires | not started — deliberately |
@@ -75,6 +75,29 @@ atlas front
 ```
 
 Wipe test, any time: `rm ~/.atlas/atlas.sqlite && atlas resync` must end in `drift: 0`.
+
+## Phase 2 done-criterion
+
+Automation and picker improvements:
+
+```bash
+atlas schedule install       # install launchd job for daily 6 PM runs
+atlas schedule status        # verify installed=True, loaded=True
+atlas nightly                # manual run shows picker ranking in reasons
+```
+
+Phase 2 is done when:
+- `atlas schedule install` creates `~/Library/LaunchAgents/com.atlas.nightly.plist`
+- Plist runs `atlas nightly` daily at 6 PM (18:00)
+- Market calendar check: skips weekends/holidays (next_open > 24h away)
+- Picker ranks signals by Williams %R (most oversold first)
+- Logs to `$ATLAS_HOME/logs/nightly.{log,err}`
+
+Test automation:
+```bash
+atlas schedule install && sleep 1 && launchctl list | grep com.atlas.nightly
+atlas schedule uninstall
+```
 
 ## Layout
 

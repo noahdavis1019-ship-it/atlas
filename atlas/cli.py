@@ -9,6 +9,9 @@
   atlas front               the front page: completed forward trades, and the rest
   atlas ui                  start the read-only web UI on 127.0.0.1:8000
   atlas nightly             run the nightly scanner (Phase 1: willr_oversold, one position max)
+  atlas schedule install    install launchd job for daily automated runs (6 PM)
+  atlas schedule uninstall  uninstall launchd job
+  atlas schedule status     check if launchd job is installed and loaded
 
 Every number printed here was read from Alpaca or the store during this run.
 """
@@ -162,6 +165,37 @@ def cmd_nightly(store: Store, broker: Broker) -> int:
     return 0
 
 
+def cmd_schedule_install() -> int:
+    """Install launchd job for daily nightly runs."""
+    from atlas import scheduler
+    result = scheduler.install()
+    print(result["message"])
+    if "plist" in result:
+        print(f"  plist: {result['plist']}")
+    return 0 if result["ok"] else 1
+
+
+def cmd_schedule_uninstall() -> int:
+    """Uninstall launchd job."""
+    from atlas import scheduler
+    result = scheduler.uninstall()
+    print(result["message"])
+    return 0 if result["ok"] else 1
+
+
+def cmd_schedule_status() -> int:
+    """Check launchd job status."""
+    from atlas import scheduler
+    result = scheduler.status()
+    print(f"Installed: {result['installed']}")
+    if result["installed"]:
+        print(f"Loaded: {result['loaded']}")
+        if "schedule" in result:
+            print(f"Schedule: {result['schedule']}")
+    print(f"Message: {result['message']}")
+    return 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="atlas", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -172,11 +206,25 @@ def main(argv: Optional[List[str]] = None) -> int:
     sm.add_argument("notional", nargs="?", type=float, default=10.0)
     cl = sub.add_parser("close")
     cl.add_argument("symbol")
+
+    # Schedule subcommand
+    sched = sub.add_parser("schedule")
+    sched_sub = sched.add_subparsers(dest="schedule_cmd", required=True)
+    for sched_name in ("install", "uninstall", "status"):
+        sched_sub.add_parser(sched_name)
+
     args = ap.parse_args(argv)
 
     try:
         if args.cmd == "ui":
             return cmd_ui()
+
+        if args.cmd == "schedule":
+            return {
+                "install": lambda: cmd_schedule_install(),
+                "uninstall": lambda: cmd_schedule_uninstall(),
+                "status": lambda: cmd_schedule_status(),
+            }[args.schedule_cmd]()
 
         store = Store()
         if args.cmd == "front":

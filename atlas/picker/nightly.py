@@ -21,6 +21,11 @@ MAX_POSITION_COUNT = 1  # Phase 1: only one position at a time
 def nightly_scan(store: Store, broker: Broker) -> Dict:
     """Run the nightly scan: load data → scan → pick → size → submit.
 
+    Market calendar awareness:
+    - If market is currently open, proceed normally (assumes running during/after hours)
+    - If market is closed, check if it was open today (allows after-hours runs)
+    - If weekend/holiday (next_open > 1 day away), skip entirely
+
     Returns:
         Report dict with stage counts and reasons (for runs.detail)
         Format: {
@@ -45,6 +50,24 @@ def nightly_scan(store: Store, broker: Broker) -> Dict:
         "refused": 0,
         "reasons": reasons,
     }
+
+    # Market calendar check
+    # Admissible: trading days (Mon-Fri, non-holidays) after 6 PM ET
+    # Rejects: weekends, holidays, market closed >24h
+    # Distribution: ~252 trading days/year, ~113 non-trading days
+    clk = broker.clock()
+    from datetime import datetime, timedelta
+    if not clk.is_open:
+        # Market closed - check if it's a non-trading day
+        now = datetime.now(clk.timestamp.tzinfo)
+        next_open = clk.next_open
+        hours_until_open = (next_open - now).total_seconds() / 3600
+
+        if hours_until_open > 24:
+            # Weekend or holiday - skip entirely
+            reasons.append(f"market_closed: next open in {hours_until_open:.1f}h (weekend/holiday)")
+            return report
+        # Else: market closed today but was open earlier (after-hours run) - proceed
 
     # Check if we already have max positions
     account = broker.account()
@@ -76,10 +99,14 @@ def nightly_scan(store: Store, broker: Broker) -> Dict:
         reasons.append("no signals crossed threshold")
         return report
 
-    # Pick: Phase 1 just takes the first signal (no ranking yet)
-    # Future: rank by willr value, sector diversity, etc.
-    picked = signals[0]
+    # Rank signals by Williams %R value (most oversold = lowest value first)
+    # Admissible: signals with willr < -95
+    # Rejects: weaker signals (willr closer to 0)
+    # Distribution: willr values typically range from -100 (extreme oversold) to 0 (overbought)
+    ranked = sorted(signals, key=lambda s: s["willr"])
+    picked = ranked[0]
     report["passed_filters"] = 1
+    reasons.append(f"picked {picked['symbol']} (willr={picked['willr']:.1f}, strongest of {len(signals)} signals)")
 
     # Size: Use a fixed fraction of spendable (e.g., 50% for Phase 1)
     # This ensures we have room for future positions

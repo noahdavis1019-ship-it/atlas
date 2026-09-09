@@ -44,7 +44,7 @@ There is no "live". The word does not appear in code, config, records or logs; t
 | **strategy** | A fixed, named entry rule with stated thresholds: `willr_oversold`, `rsi2_deep_consec`, `rsi14_oversold`. |
 | **signal** | A (strategy, symbol, session) triple where the rule fired. Nothing has been sized or submitted. |
 | **candidate** | A signal the **picker** ranked and kept, with a stated `reason`. |
-| **picker** | The nightly ranker over the universe. Emits candidates. Does not submit orders. |
+| **picker** | The nightly ranker over signals. Ranks by Williams %R value (most oversold = lowest value first). Emits candidates. Does not submit orders. Phase 1: takes first signal; Phase 2: ranks all signals before picking. |
 | **universe** | The list of symbols the nightly scanner evaluates. Phase 1: a small fixed list; later phases: SP500 or broader. |
 | **refusal** | A candidate the executor declined, with `reason` and the number that caused it (e.g. `spendable=41.20 < cost=55.00`). |
 
@@ -72,7 +72,10 @@ There is no "live". The word does not appear in code, config, records or logs; t
 | **fact** | Something Alpaca said: an order, a fill, an account snapshot, a position snapshot. Persisted verbatim with its raw JSON. |
 | **metric** | Anything computed from facts: P&L, return, win rate, hold. **Never persisted** (rule 2). |
 | **snapshot** | The account and positions as Alpaca reported them at one instant. |
-| **run** | One invocation of a loop (`smoke`, `reconcile`, `resync`, later `nightly`). Every run records `attempted / succeeded / skipped` with reasons (rule 6). |
+| **run** | One invocation of a loop (`smoke`, `reconcile`, `resync`, `nightly`). Every run records `attempted / succeeded / skipped` with reasons (rule 6). |
+| **nightly** | The automated scanner that runs daily after market close: universe → bars → willr scan → picker (ranks signals) → sizer → enter → reconcile. Phase 1: manual (`atlas nightly`); Phase 2: launchd automation (`atlas schedule install`). Market calendar aware: skips weekends/holidays. |
+| **schedule** | launchd automation for nightly runs. `atlas schedule install` writes `~/Library/LaunchAgents/com.atlas.nightly.plist` to run `atlas nightly` daily at 6 PM. Checks market calendar: skips if next_open > 24h away (weekend/holiday). Logs to `$ATLAS_HOME/logs/nightly.{log,err}`. `atlas schedule uninstall` removes it. |
+| **market calendar** | Trading day awareness via `broker.clock()`. Nightly proceeds if market is open or was open today (after-hours); skips if next_open > 24h (weekend/holiday). ~252 trading days/year, ~113 non-trading days. |
 | **reconcile** | Compare derived state to Alpaca and report **drift**. |
 | **drift** | Any difference between derived state and Alpaca: a symbol whose qty differs, an order Alpaca has that the store lacks, a cash difference beyond one cent. Zero drift is the only passing result. |
 | **resync** | Rebuild the store from Alpaca's orders and fill activities. The store is derived; resync is how a wipe becomes a non-event (rule 1). |
