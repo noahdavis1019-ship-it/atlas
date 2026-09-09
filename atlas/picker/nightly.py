@@ -11,11 +11,11 @@ from atlas.data import bars
 from atlas.execute import stocks
 from atlas.execute.broker import Broker
 from atlas.execute.types import Account
-from atlas.picker import universe, willr
+from atlas.picker import rsi2_weekly, universe, willr
 from atlas.record.store import Store
 
 
-MAX_POSITION_COUNT = 1  # Phase 1: only one position at a time
+MAX_POSITION_COUNT = 1  # Phase 1-4: only one position at a time
 
 
 def nightly_scan(store: Store, broker: Broker) -> Dict:
@@ -91,22 +91,47 @@ def nightly_scan(store: Store, broker: Broker) -> Dict:
         except Exception as e:
             reasons.append(f"error: bars fetch failed for {sym}: {e}")
 
-    # Scan for signals
-    signals = willr.scan_universe(syms, bars_by_symbol)
-    report["crossed"] = len(signals)
+    # Scan for signals - both horizons (Phase 4)
+    # Daily horizon: willr_oversold
+    daily_signals = willr.scan_universe(syms, bars_by_symbol)
+    # Weekly horizon: rsi2_weekly
+    weekly_signals = rsi2_weekly.scan_universe(syms, bars_by_symbol)
 
-    if not signals:
-        reasons.append("no signals crossed threshold")
+    all_signals = daily_signals + weekly_signals
+    report["crossed"] = len(all_signals)
+
+    if not all_signals:
+        reasons.append("no signals crossed threshold (checked daily + weekly)")
         return report
 
-    # Rank signals by Williams %R value (most oversold = lowest value first)
-    # Admissible: signals with willr < -95
-    # Rejects: weaker signals (willr closer to 0)
-    # Distribution: willr values typically range from -100 (extreme oversold) to 0 (overbought)
-    ranked = sorted(signals, key=lambda s: s["willr"])
+    # Rank signals by strength
+    # For willr: lower is stronger (more oversold)
+    # For rsi: lower is stronger (more oversold)
+    # Normalize: assign strength score where lower = stronger
+    # Admissible: signals that crossed their respective thresholds
+    # Rejects: weaker signals
+    # Distribution: mix of daily and weekly signals
+    def signal_strength(sig: Dict) -> float:
+        """Return strength score (lower = stronger/more oversold)."""
+        if "willr" in sig:
+            return sig["willr"]  # Already negative, lower is stronger
+        elif "rsi" in sig:
+            return sig["rsi"]  # 0-100, lower is stronger
+        return 100  # Fallback for unknown signal types
+
+    ranked = sorted(all_signals, key=signal_strength)
     picked = ranked[0]
     report["passed_filters"] = 1
-    reasons.append(f"picked {picked['symbol']} (willr={picked['willr']:.1f}, strongest of {len(signals)} signals)")
+
+    # Build reason string based on signal type
+    if "willr" in picked:
+        metric_str = f"willr={picked['willr']:.1f}"
+    elif "rsi" in picked:
+        metric_str = f"rsi={picked['rsi']:.1f}"
+    else:
+        metric_str = "no_metric"
+
+    reasons.append(f"picked {picked['symbol']} {picked.get('horizon', 'daily')} ({metric_str}, strongest of {len(all_signals)} signals)")
 
     # Size: Use a fixed fraction of spendable (e.g., 50% for Phase 1)
     # This ensures we have room for future positions

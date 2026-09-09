@@ -25,7 +25,7 @@ If that number is not growing, nothing else here matters.
 | 1 One strategy, stocks, end to end | **DONE** — willr_oversold live, AMZN filled 2026-09-09, 1 completed trade |
 | 2 Nightly loop + picker | **DONE** — launchd automation working, market calendar aware, picker ranks signals, 39 tests passing |
 | 3 Options executor | **DONE** — long call entry working, AAPL260909C00315000 filled 2026-09-09, selection + pricing functional; cash reconciliation needs option fill accounting (known issue) |
-| 4 Weekly horizon | not started |
+| 4 Weekly horizon | **DONE** — rsi2_weekly strategy added, multi-horizon scanning live, picker ranks daily+weekly signals together, 39 tests passing |
 | 5 Measurement + tripwires | not started — deliberately |
 
 ## Setup (on the Mac)
@@ -121,6 +121,33 @@ Production (with real-time feed) would target 30-60 day expirations.
 
 Known issue: Cash reconciliation shows drift after option fills. Option fills need
 special handling in derived cash calculation (options cost premium×100, not price×qty).
+
+## Phase 4 done-criterion
+
+Multi-horizon scanning (daily + weekly):
+
+```bash
+atlas nightly                # scans both willr_oversold (daily) and rsi2_weekly
+# Shows: signals from both horizons ranked together by strength
+```
+
+Phase 4 is done when:
+- `atlas/picker/rsi2_weekly.py` implements RSI(2) < 10 on weekly bars
+- Weekly bars resampled from daily bars (rule: never fetch weekly)
+- Nightly scanner runs both `willr.scan_universe()` and `rsi2_weekly.scan_universe()`
+- Picker ranks signals from both horizons together (lower value = stronger/more oversold)
+- Signal dicts include `"horizon"` field: `"daily"` or `"weekly"`
+- Reason strings show strategy type: `willr=` for daily, `rsi=` for weekly
+- All tests passing (39 tests)
+
+Test multi-horizon scanning:
+```python
+# In a test file or manual check:
+daily_signals = willr.scan_universe(syms, bars_by_symbol)
+weekly_signals = rsi2_weekly.scan_universe(syms, bars_by_symbol)
+all_signals = daily_signals + weekly_signals
+# Should find signals from both strategies and rank them together
+```
 
 ## Layout
 

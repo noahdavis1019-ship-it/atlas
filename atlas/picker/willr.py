@@ -67,6 +67,7 @@ def scan_symbol(symbol: str, daily_bars: pd.DataFrame) -> Optional[Dict]:
             return {
                 "symbol": symbol,
                 "strategy": "willr_oversold",
+                "horizon": "daily",
                 "willr": round(wr_val, 1),
                 "close": round(px, 2),
                 "note": f"Williams %R {wr_val:.1f} < {WILLR_THRESHOLD} (extreme oversold)",
