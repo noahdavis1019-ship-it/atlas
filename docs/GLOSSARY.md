@@ -67,6 +67,8 @@ There is no "live". The word does not appear in code, config, records or logs; t
 | **premium** | The price per share of an option contract. Total cost = premium × contracts × multiplier. Quoted as mid = (bid + ask) / 2 from the option chain snapshot. |
 | **strike** | The agreed price at which an option can be exercised. Atlas selects ATM to 5% OTM strikes (strike ∈ [stock_price, stock_price × 1.05]). |
 | **expiration** | The date an option expires. Atlas targets 30-60 day window (sweet spot for theta vs. time value). |
+| **asset_class** | Derived from symbol format: symbols containing digits are options (e.g. `AAPL260117C00150000`), symbols without digits are stocks (e.g. `AAPL`). Used for P&L calculation and fee selection. |
+| **contract_value** | The dollar value of a fill: for options, `price × qty × 100`; for stocks, `price × qty`. The ×100 multiplier applies to options because each contract represents 100 shares. |
 
 ## Recording
 

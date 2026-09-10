@@ -19,21 +19,34 @@ class Trade:
     exit_fills: List[dict] = field(default_factory=list)
 
     @property
+    def is_option(self) -> bool:
+        """Detect asset class: option symbols contain digits (e.g. AAPL260117C00150000)."""
+        return any(c.isdigit() for c in self.symbol)
+
+    @property
     def qty(self) -> float:
         return sum(f["qty"] for f in self.entry_fills)
 
     @property
     def entry_cost(self) -> float:
-        return sum(f["qty"] * f["price"] for f in self.entry_fills)
+        """Option contract value: price × qty × 100; stock value: price × qty."""
+        multiplier = 100 if self.is_option else 1
+        return sum(f["qty"] * f["price"] * multiplier for f in self.entry_fills)
 
     @property
     def exit_proceeds(self) -> float:
-        return sum(f["qty"] * f["price"] for f in self.exit_fills)
+        """Option contract value: price × qty × 100; stock value: price × qty."""
+        multiplier = 100 if self.is_option else 1
+        return sum(f["qty"] * f["price"] * multiplier for f in self.exit_fills)
 
     @property
     def fees(self) -> float:
-        return sum(fees.stock_fill_fees(f["side"], f["qty"], f["price"]).total
-                   for f in self.entry_fills + self.exit_fills)
+        if self.is_option:
+            return sum(fees.option_fill_fees(f["side"], int(f["qty"])).total
+                       for f in self.entry_fills + self.exit_fills)
+        else:
+            return sum(fees.stock_fill_fees(f["side"], f["qty"], f["price"]).total
+                       for f in self.entry_fills + self.exit_fills)
 
     @property
     def realized_pnl(self) -> float:
