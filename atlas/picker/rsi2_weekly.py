@@ -19,6 +19,7 @@ RSI_PERIOD = 2
 RSI_THRESHOLD = 10
 EXIT_SESSIONS_MIN = 10  # 2 weeks
 EXIT_SESSIONS_MAX = 30  # 6 weeks
+MIN_WEEKLY_HISTORY = 30  # Require 30 completed weeks before evaluating (v1 scar: degenerate RSI on <30 bars)
 
 
 def _resample_to_weekly(daily_bars: pd.DataFrame) -> pd.DataFrame:
@@ -28,7 +29,11 @@ def _resample_to_weekly(daily_bars: pd.DataFrame) -> pd.DataFrame:
         daily_bars: DataFrame with Date index and OHLCV columns
 
     Returns:
-        DataFrame with weekly bars (Friday close or last available day of week)
+        DataFrame with COMPLETED weekly bars only (in-progress week dropped)
+
+    v1 defect: resampling includes the current incomplete week. If today is Thursday,
+    the last bucket holds Mon-Thu and will change at Friday's close.
+    Fix: drop the final bucket (current incomplete week).
     """
     if daily_bars.empty:
         return daily_bars
@@ -43,6 +48,11 @@ def _resample_to_weekly(daily_bars: pd.DataFrame) -> pd.DataFrame:
         'Volume': 'sum'
     }).dropna()
 
+    # Drop the last (incomplete) week
+    # The final bucket is the current week in progress; it will change as new days arrive
+    if len(weekly) > 0:
+        weekly = weekly.iloc[:-1]
+
     return weekly
 
 
@@ -53,6 +63,8 @@ def _rsi(close: pd.Series, period: int = 2) -> pd.Series:
     where RS = average gain / average loss over period
 
     Range: 0 (oversold) to 100 (overbought)
+
+    Note: Returns NaN for positions where RSI cannot be computed. Caller must handle.
     """
     delta = close.diff()
     gain = (delta.where(delta > 0, 0)).rolling(window=period).mean()
@@ -60,7 +72,7 @@ def _rsi(close: pd.Series, period: int = 2) -> pd.Series:
 
     rs = gain / loss.replace(0, 1e-10)  # Avoid division by zero
     rsi = 100 - (100 / (1 + rs))
-    return rsi.fillna(50)  # Neutral default
+    return rsi  # Do NOT fillna - undefined values should remain NaN
 
 
 def scan_symbol(symbol: str, daily_bars: pd.DataFrame) -> Optional[Dict]:
@@ -80,23 +92,35 @@ def scan_symbol(symbol: str, daily_bars: pd.DataFrame) -> Optional[Dict]:
             "close": float,
             "note": str
         }
+
+    Requires MIN_WEEKLY_HISTORY (30) completed weekly bars. With RSI(2), if there are
+    only 2-3 weeks, RSI is computable but meaningless. If both deltas are negative,
+    gain=0 exactly, so rsi=0.0 exactly - NOT "extreme oversold", just degenerate math.
     """
     if daily_bars.empty or len(daily_bars) < 14:  # Need at least 2 weeks of daily data
         return None
 
     try:
-        # Resample to weekly
+        # Resample to weekly (drops incomplete current week)
         weekly = _resample_to_weekly(daily_bars)
-        if weekly.empty or len(weekly) < RSI_PERIOD + 2:
+
+        # Require minimum history for valid RSI
+        if weekly.empty or len(weekly) < MIN_WEEKLY_HISTORY:
             return None
 
         # Calculate RSI(2) on weekly bars
         rsi = _rsi(weekly['Close'], RSI_PERIOD)
 
-        # Use last completed weekly bar
+        # Use last completed weekly bar (after dropping incomplete week, -1 is safe)
         i = -1
         px = float(weekly['Close'].iloc[i])
-        rsi_val = float(rsi.iloc[i])
+        rsi_val = rsi.iloc[i]
+
+        # Check if RSI is valid (not NaN)
+        if pd.isna(rsi_val):
+            return None
+
+        rsi_val = float(rsi_val)
 
         if rsi_val < RSI_THRESHOLD:
             return {

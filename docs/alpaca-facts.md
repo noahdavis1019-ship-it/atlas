@@ -70,6 +70,20 @@ $2,000 paper account ("atlas" account created via Alpaca dashboard):
 These values were read via `atlas status` on the fresh account with $2,000 starting
 balance and zero positions.
 
+## Multiplier threshold crossing — observed 2026-09-10
+
+When equity fell from $2,000.00 to $1,974.33 (due to losing trades), the multiplier
+collapsed from 4 to 1. This is a real small-account mechanic: limited margin (1×)
+applies when equity < $2,000. Buying power is now strictly `non_marginable_buying_power`
+with no margin available.
+
+Timeline:
+- 2026-09-08: equity=$2,000.00, multiplier=4
+- 2026-09-10: equity=$1,974.33, multiplier=1
+
+This threshold is relevant for account size management and should be surfaced on
+the front page (not just in `atlas status`).
+
 ## Still to verify before Phase 3 (options)
 
 - Contract multiplier field on `/v2/options/contracts` (expected 100).

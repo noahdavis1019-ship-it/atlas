@@ -159,7 +159,10 @@ def reconcile(store: Store, broker: Broker) -> Report:
             n = 0
             for f in store.fills():
                 if f["filled_at"] > since:
-                    moved += f["qty"] * f["price"] * (1 if f["side"] == "sell" else -1)
+                    # Options cost premium × multiplier (typically 100); stocks cost price × qty
+                    # Option symbols contain digits (e.g. AAPL260909C00315000); stock symbols don't (e.g. AAPL)
+                    multiplier = 100 if any(c.isdigit() for c in f["symbol"]) else 1
+                    moved += f["qty"] * f["price"] * multiplier * (1 if f["side"] == "sell" else -1)
                     n += 1
             derived = snap["cash"] + moved
             rep.facts["cash_derived"] = round(derived, 2)
