@@ -11,20 +11,23 @@ from atlas.data import bars
 from atlas.execute import stocks
 from atlas.execute.broker import Broker
 from atlas.execute.types import Account
-from atlas.picker import rsi2_weekly, universe, willr
+from atlas.picker import universe, willr
 from atlas.record.store import Store
 
 
 MAX_POSITION_COUNT = 1  # Phase 1-4: only one position at a time
 
 
-def nightly_scan(store: Store, broker: Broker) -> Dict:
-    """Run the nightly scan: load data → scan → pick → size → submit.
+def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
+    """Run the nightly scan: load data → scan → pick → size → submit (or dry-run).
 
     Market calendar awareness:
     - If market is currently open, proceed normally (assumes running during/after hours)
     - If market is closed, check if it was open today (allows after-hours runs)
     - If weekend/holiday (next_open > 1 day away), skip entirely
+
+    Args:
+        dry_run: If True, evaluate and rank but do not submit orders
 
     Returns:
         Report dict with stage counts and reasons (for runs.detail)
@@ -33,6 +36,7 @@ def nightly_scan(store: Store, broker: Broker) -> Dict:
             "crossed": int,
             "passed_filters": int,
             "sized": int,
+            "would_submit": int (dry_run only),
             "submitted": int,
             "filled": int,
             "refused": int,
@@ -45,6 +49,7 @@ def nightly_scan(store: Store, broker: Broker) -> Dict:
         "crossed": 0,
         "passed_filters": 0,
         "sized": 0,
+        "would_submit": 0,
         "submitted": 0,
         "filled": 0,
         "refused": 0,
@@ -91,47 +96,30 @@ def nightly_scan(store: Store, broker: Broker) -> Dict:
         except Exception as e:
             reasons.append(f"error: bars fetch failed for {sym}: {e}")
 
-    # Scan for signals - both horizons (Phase 4)
-    # Daily horizon: willr_oversold
-    daily_signals = willr.scan_universe(syms, bars_by_symbol)
-    # Weekly horizon: rsi2_weekly
-    weekly_signals = rsi2_weekly.scan_universe(syms, bars_by_symbol)
+    # Scan for signals - single strategy: willr_oversold
+    signals = willr.scan_universe(syms, bars_by_symbol)
+    report["crossed"] = len(signals)
 
-    all_signals = daily_signals + weekly_signals
-    report["crossed"] = len(all_signals)
-
-    if not all_signals:
-        reasons.append("no signals crossed threshold (checked daily + weekly)")
+    if not signals:
+        reasons.append("no signals crossed threshold (willr < -95)")
         return report
 
-    # Rank signals by strength
-    # For willr: lower is stronger (more oversold)
-    # For rsi: lower is stronger (more oversold)
-    # Normalize: assign strength score where lower = stronger
-    # Admissible: signals that crossed their respective thresholds
-    # Rejects: weaker signals
-    # Distribution: mix of daily and weekly signals
-    def signal_strength(sig: Dict) -> float:
-        """Return strength score (lower = stronger/more oversold)."""
-        if "willr" in sig:
-            return sig["willr"]  # Already negative, lower is stronger
-        elif "rsi" in sig:
-            return sig["rsi"]  # 0-100, lower is stronger
-        return 100  # Fallback for unknown signal types
+    # Rank signals by Williams %R depth (most oversold = lowest value first)
+    # Single strategy only: cross-strategy ranking belongs in V2-011
+    # Admissible: signals that crossed willr < -95
+    # Rejects: weaker signals (less oversold)
+    # Distribution: willr_oversold signals only
 
-    ranked = sorted(all_signals, key=signal_strength)
+    # Guard: ensure all signals are from the same strategy
+    strategies = {sig.get("strategy", "no_strategy") for sig in signals}
+    if len(strategies) > 1:
+        raise NotImplementedError(f"cross-strategy ranking: see V2-011 (got strategies: {strategies})")
+
+    ranked = sorted(signals, key=lambda sig: sig["willr"])
     picked = ranked[0]
     report["passed_filters"] = 1
 
-    # Build reason string based on signal type
-    if "willr" in picked:
-        metric_str = f"willr={picked['willr']:.1f}"
-    elif "rsi" in picked:
-        metric_str = f"rsi={picked['rsi']:.1f}"
-    else:
-        metric_str = "no_metric"
-
-    reasons.append(f"picked {picked['symbol']} {picked.get('horizon', 'daily')} ({metric_str}, strongest of {len(all_signals)} signals)")
+    reasons.append(f"picked {picked['symbol']} (willr={picked['willr']:.1f}, strongest of {len(signals)} signals)")
 
     # Size: Use a fixed fraction of spendable (e.g., 50% for Phase 1)
     # This ensures we have room for future positions
@@ -148,15 +136,22 @@ def nightly_scan(store: Store, broker: Broker) -> Dict:
 
     report["sized"] = 1
 
-    # Submit
+    # Submit (or dry-run)
     symbol = picked["symbol"]
-    result = stocks.enter(store, broker, symbol, notional)
 
-    if result.filled:
-        report["submitted"] = 1
-        report["filled"] = 1
+    if dry_run:
+        # Dry run: count what would be submitted, but don't actually submit
+        report["would_submit"] = 1
+        reasons.append(f"would_submit: {symbol} notional=${notional:.2f} (DRY RUN)")
     else:
-        report["refused"] += 1
-        reasons.append(f"submit_failed: {result.text()}")
+        # Live run: submit the order
+        result = stocks.enter(store, broker, symbol, notional)
+
+        if result.filled:
+            report["submitted"] = 1
+            report["filled"] = 1
+        else:
+            report["refused"] += 1
+            reasons.append(f"submit_failed: {result.text()}")
 
     return report

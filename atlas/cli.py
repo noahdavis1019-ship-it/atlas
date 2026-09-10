@@ -174,17 +174,19 @@ def cmd_ui() -> int:
     return 0
 
 
-def cmd_nightly(store: Store, broker: Broker) -> int:
-    """Run the nightly scanner: load universe → scan → pick → size → submit."""
+def cmd_nightly(store: Store, broker: Broker, dry_run: bool = False) -> int:
+    """Run the nightly scanner: load universe → scan → pick → size → submit (or dry-run)."""
     from atlas.picker import nightly
 
     run_id = store.start_run("nightly")
-    report = nightly.nightly_scan(store, broker)
+    report = nightly.nightly_scan(store, broker, dry_run=dry_run)
 
     # Print report
-    print(f"[nightly] evaluated={report['evaluated']} crossed={report['crossed']} "
+    mode_str = " [DRY RUN]" if dry_run else ""
+    print(f"[nightly{mode_str}] evaluated={report['evaluated']} crossed={report['crossed']} "
           f"passed_filters={report['passed_filters']} sized={report['sized']} "
-          f"submitted={report['submitted']} filled={report['filled']} refused={report['refused']}")
+          f"would_submit={report.get('would_submit', 0)} submitted={report['submitted']} "
+          f"filled={report['filled']} refused={report['refused']}")
 
     if report["reasons"]:
         for r in report["reasons"]:
@@ -199,8 +201,8 @@ def cmd_nightly(store: Store, broker: Broker) -> int:
         detail=report
     )
 
-    # Reconcile after submission
-    if report["submitted"] > 0:
+    # Reconcile after submission (skip in dry-run)
+    if not dry_run and report["submitted"] > 0:
         r = reconcile.reconcile(store, broker)
         print(r.text())
         return 0 if r.ok else 1
@@ -242,7 +244,7 @@ def cmd_schedule_status() -> int:
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="atlas", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("status", "sync", "reconcile", "resync", "front", "ui", "nightly"):
+    for name in ("status", "sync", "reconcile", "resync", "front", "ui"):
         sub.add_parser(name)
     sm = sub.add_parser("smoke")
     sm.add_argument("symbol", nargs="?", default="SPY")
@@ -252,6 +254,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     opt = sub.add_parser("option")
     opt.add_argument("symbol")
     opt.add_argument("budget", nargs="?", type=float, default=500.0)
+    nightly_parser = sub.add_parser("nightly")
+    nightly_parser.add_argument("--dry-run", action="store_true", help="Evaluate and rank, submit nothing")
 
     # Schedule subcommand
     sched = sub.add_parser("schedule")
@@ -288,7 +292,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             "smoke": lambda: cmd_smoke(store, broker, args.symbol, args.notional),
             "close": lambda: cmd_close(store, broker, args.symbol),
             "option": lambda: cmd_option(store, broker, args.symbol, args.budget),
-            "nightly": lambda: cmd_nightly(store, broker),
+            "nightly": lambda: cmd_nightly(store, broker, dry_run=getattr(args, 'dry_run', False)),
         }[args.cmd]()
     except config.ConfigError as e:
         print(f"config error: {e}", file=sys.stderr)

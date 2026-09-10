@@ -41,10 +41,10 @@ There is no "live". The word does not appear in code, config, records or logs; t
 
 | term | meaning |
 |---|---|
-| **strategy** | A fixed, named entry rule with stated thresholds: `willr_oversold` (daily), `rsi2_weekly` (weekly). Phase 4: both horizons scanned nightly. |
+| **strategy** | A fixed, named entry rule with stated thresholds: `willr_oversold` (Williams %R < -95, hold 5 sessions). |
 | **signal** | A (strategy, symbol, session) triple where the rule fired. Nothing has been sized or submitted. |
 | **candidate** | A signal the **picker** ranked and kept, with a stated `reason`. |
-| **picker** | The nightly ranker over signals from all horizons. Ranks by strength (most oversold = lowest value first). Daily signals (willr) and weekly signals (rsi) ranked together. Emits one candidate per run. Phase 4: multi-horizon ranking. |
+| **picker** | The nightly ranker over signals. Ranks by strength (most oversold = lowest value first). Emits one candidate per run. |
 | **universe** | The list of symbols the nightly scanner evaluates. Phase 1: a small fixed list; later phases: SP500 or broader. |
 | **refusal** | A candidate the executor declined, with `reason` and the number that caused it (e.g. `spendable=41.20 < cost=55.00`). |
 
