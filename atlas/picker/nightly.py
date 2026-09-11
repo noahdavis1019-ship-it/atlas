@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Dict, List, Optional
 
-from atlas.data import bars
+from atlas.data import bars, sessions
 from atlas.execute import stocks
 from atlas.execute.broker import Broker
 from atlas.execute.types import Account
@@ -16,6 +16,12 @@ from atlas.record.store import Store
 
 
 MAX_POSITION_COUNT = 1  # Phase 1-4: only one position at a time
+
+# V2-013: Exit positions after holding for max sessions (trading days, not calendar days)
+# Provenance: v1 STRATEGY_MAX_HOLD_DAYS["willr_oversold"] = 5 (~/stock_screener/backend/pipeline.py)
+EXIT_SESSIONS = {
+    "willr_oversold": 5,  # Exit after 5 trading sessions (Mon entry → Fri is session 4, next Mon is session 5)
+}
 
 
 def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
@@ -53,6 +59,10 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
         "submitted": 0,
         "filled": 0,
         "refused": 0,
+        "held": 0,              # V2-013: open positions checked for exit
+        "due_for_exit": 0,      # V2-013: positions where hold >= EXIT_SESSIONS
+        "exited": 0,            # V2-013: successful exits
+        "exit_refused": 0,      # V2-013: exit attempts that failed
         "reasons": reasons,
     }
 
@@ -74,10 +84,69 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
             return report
         # Else: market closed today but was open earlier (after-hours run) - proceed
 
-    # Check if we already have max positions
+    # V2-013: Exit logic — BEFORE entry logic
+    # For each open position: compute hold in trading sessions since entry fill,
+    # exit any where hold >= EXIT_SESSIONS for the strategy that opened it.
     account = broker.account()
     current_positions = broker.positions()
+    report["held"] = len(current_positions)
 
+    for pos in current_positions:
+        # Find entry fill to get timestamp and strategy
+        fills = store.fills(pos.symbol)
+        if not fills:
+            reasons.append(f"exit_check: {pos.symbol} has position but no fills in store (drift)")
+            continue
+
+        # First buy fill is the entry
+        entry_fill = next((f for f in fills if f["side"] == "buy"), None)
+        if not entry_fill:
+            reasons.append(f"exit_check: {pos.symbol} has no buy fill (options or drift)")
+            continue
+
+        # Recover opening strategy from client_order_id via order join
+        order_id = entry_fill["order_id"]
+        order_rows = [o for o in store.orders() if o["order_id"] == order_id]
+        if not order_rows:
+            reasons.append(f"exit_check: {pos.symbol} entry fill has no order record (drift)")
+            continue
+
+        client_order_id = order_rows[0]["client_order_id"]
+        strategy = sessions.strategy_from_client_order_id(client_order_id)
+
+        if not strategy:
+            # Legacy order without strategy prefix - skip exit logic
+            reasons.append(f"exit_check: {pos.symbol} has legacy client_order_id (no strategy prefix)")
+            continue
+
+        # Compute hold in trading sessions (bars since entry, not calendar days)
+        hold = sessions.count_sessions_since(pos.symbol, entry_fill["filled_at"])
+        max_hold = EXIT_SESSIONS.get(strategy)
+
+        if max_hold is None:
+            reasons.append(f"exit_check: {pos.symbol} strategy {strategy} not in EXIT_SESSIONS")
+            continue
+
+        if hold >= max_hold:
+            report["due_for_exit"] += 1
+            reasons.append(f"exit: {pos.symbol} hold={hold} >= {max_hold} (strategy={strategy})")
+
+            # Exit the position (unless dry_run)
+            if not dry_run:
+                exit_result = stocks.exit_position(store, broker, pos.symbol)
+                if exit_result.filled:
+                    report["exited"] += 1
+                else:
+                    report["exit_refused"] += 1
+                    reasons.append(f"exit_refused: {pos.symbol} {exit_result.text()}")
+            else:
+                # Dry run: count as would-exit but don't actually exit
+                reasons.append(f"would_exit: {pos.symbol} (DRY RUN)")
+
+    # Refresh positions after exits
+    current_positions = broker.positions()
+
+    # Check if we already have max positions
     if len(current_positions) >= MAX_POSITION_COUNT:
         reasons.append(f"max_positions={MAX_POSITION_COUNT} already held")
         return report
@@ -145,7 +214,9 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
         reasons.append(f"would_submit: {symbol} notional=${notional:.2f} (DRY RUN)")
     else:
         # Live run: submit the order
-        result = stocks.enter(store, broker, symbol, notional)
+        # V2-013: Pass strategy to encode in client_order_id for exit logic
+        strategy_name = picked.get("strategy", "willr_oversold")  # Phase 1: only one strategy
+        result = stocks.enter(store, broker, symbol, notional, strategy=strategy_name)
 
         if result.filled:
             report["submitted"] = 1

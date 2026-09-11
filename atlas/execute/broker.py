@@ -36,8 +36,23 @@ class Broker(Protocol):
     def option_quotes(self, underlying_symbol: str) -> Dict[str, OptionQuote]: ...
 
 
-def new_client_order_id() -> str:
-    return "atlas-" + uuid.uuid4().hex[:20]
+def new_client_order_id(strategy: Optional[str] = None) -> str:
+    """Generate a client order ID, optionally encoding the opening strategy.
+
+    Format: "atlas-{strategy}-{uuid}" or "atlas-{uuid}" if no strategy.
+
+    The strategy prefix allows recovering which rule opened a position when
+    computing hold time for exits. Without this, we would need a separate
+    strategy column (not yet added to schema).
+
+    Args:
+        strategy: Optional strategy name (e.g., "willr_oversold"). Phase 1 has only one,
+                  but the prefix future-proofs for V2-011a (multi-strategy scanner).
+    """
+    suffix = uuid.uuid4().hex[:16]
+    if strategy:
+        return f"atlas-{strategy}-{suffix}"
+    return f"atlas-{suffix}"
 
 
 # --------------------------------------------------------------------------- #

@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from typing import List, Optional, Union
 
 from atlas.execute import guard
-from atlas.execute.broker import Broker
+from atlas.execute.broker import Broker, new_client_order_id
 from atlas.execute.types import Order
 from atlas.record import reconcile
 from atlas.record.store import Store
@@ -37,14 +37,21 @@ class Outcome:
 
 
 def enter(store: Store, broker: Broker, symbol: str, notional: float,
-          wait_s: float = 60) -> Outcome:
+          wait_s: float = 60, strategy: Optional[str] = None) -> Outcome:
+    """Enter a stock position.
+
+    Args:
+        strategy: Optional strategy name to encode in client_order_id. Used by V2-013 to
+                  recover which rule opened the position when computing hold time for exits.
+    """
     out = Outcome("enter", symbol)
     acct = broker.account()
     ref = guard.check_entry(acct, notional)
     if ref:
         out.refusal = ref
         return out
-    o = broker.submit_market(symbol, "buy", notional=notional)
+    coid = new_client_order_id(strategy=strategy)
+    o = broker.submit_market(symbol, "buy", notional=notional, client_order_id=coid)
     store.upsert_order(o)
     o = broker.wait_for_terminal(o.order_id, timeout_s=wait_s)
     store.upsert_order(o)

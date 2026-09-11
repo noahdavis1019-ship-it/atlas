@@ -219,7 +219,10 @@ def cmd_nightly(store: Store, broker: Broker, dry_run: bool = False) -> int:
 
     # Print report
     mode_str = " [DRY RUN]" if dry_run else ""
-    print(f"[nightly{mode_str}] evaluated={report['evaluated']} crossed={report['crossed']} "
+    # V2-013: Added exit funnel metrics
+    print(f"[nightly{mode_str}] held={report['held']} due_for_exit={report['due_for_exit']} "
+          f"exited={report['exited']} exit_refused={report['exit_refused']} | "
+          f"evaluated={report['evaluated']} crossed={report['crossed']} "
           f"passed_filters={report['passed_filters']} sized={report['sized']} "
           f"would_submit={report.get('would_submit', 0)} submitted={report['submitted']} "
           f"filled={report['filled']} refused={report['refused']}")
