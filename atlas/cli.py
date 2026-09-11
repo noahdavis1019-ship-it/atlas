@@ -20,7 +20,9 @@ from __future__ import annotations
 
 import argparse
 import sys
+from datetime import datetime
 from typing import List, Optional
+from zoneinfo import ZoneInfo
 
 from atlas import config
 from atlas.data import bars
@@ -33,6 +35,20 @@ from atlas.record.store import Store
 
 def _broker() -> Broker:
     return AlpacaPaper()
+
+
+def _format_timestamp_et(iso_str: str) -> str:
+    """Convert UTC ISO timestamp to ET display format.
+
+    Args:
+        iso_str: UTC timestamp like "2026-09-10T18:00:00Z"
+
+    Returns:
+        Formatted string like "2026-09-10 14:00:00 ET"
+    """
+    dt_utc = datetime.fromisoformat(iso_str.replace('Z', '+00:00'))
+    dt_et = dt_utc.astimezone(ZoneInfo("America/New_York"))
+    return dt_et.strftime("%Y-%m-%d %H:%M:%S ET")
 
 
 def cmd_status(store: Store, broker: Broker) -> int:
@@ -75,7 +91,9 @@ def cmd_smoke(store: Store, broker: Broker, symbol: str, notional: float) -> int
     print(f"smoke: {symbol} ${notional:.2f} on {broker!r}")
     clk = broker.clock()
     if not clk.is_open:
-        print(f"market closed (next open {clk.next_open}); a market order would sit unfilled. Run during the session.")
+        # Format next_open as ET
+        next_open_et = clk.next_open.astimezone(ZoneInfo("America/New_York"))
+        print(f"market closed (next open {next_open_et.strftime('%Y-%m-%d %H:%M ET')}); a market order would sit unfilled. Run during the session.")
         return 2
     run_id = store.start_run("smoke")
     before = reconcile.sync(store, broker)
@@ -156,12 +174,30 @@ def cmd_front(store: Store, broker: Optional[Broker]) -> int:
     if broker is not None:
         pos = broker.positions()
         print(f"  open positions: {len(pos)}" + "".join(f"  {p.symbol}({p.qty})" for p in pos))
+
+    # Last nightly run
+    nightly_runs = store.runs("nightly", 1)
+    if nightly_runs:
+        r = nightly_runs[0]
+        import json
+        timestamp_et = _format_timestamp_et(r["started_at"])
+        if r["finished_at"] is None:
+            print(f"  last nightly: CRASHED {timestamp_et}")
+        else:
+            d = json.loads(r["detail"])
+            filled = d.get("filled", 0)
+            print(f"  last nightly: {timestamp_et}  filled={filled}")
+    else:
+        print("  last nightly: never")
+
+    # Last reconcile
     last = store.runs("reconcile", 1)
     if last:
         r = last[0]
         import json
         d = json.loads(r["detail"])
-        print(f"  last reconcile: {r['started_at']}  drift={len(d.get('drift', []))}")
+        timestamp_et = _format_timestamp_et(r["started_at"])
+        print(f"  last reconcile: {timestamp_et}  drift={len(d.get('drift', []))}")
     else:
         print("  last reconcile: never")
     return 0

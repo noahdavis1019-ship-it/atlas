@@ -100,6 +100,15 @@ Source: https://docs.alpaca.markets/us/docs/orders-at-alpaca
 (section "Alpaca protects market and limit order orders...on the primary exchange
 opening print", read 2026-09-11)
 
+## V1 backtest slippage model — for comparison
+
+V1's willr_oversold backtest modeled 0.1% slippage on every entry:
+- Entry price: `entry_open * (1 + 0.01 / 100)` where entry_open is next bar's open
+- Source: ~/stock_screener/backtester.py:64-67 (read 2026-09-11)
+
+Atlas v2 uses market/day orders to the opening auction. Future work: compare actual
+fill prices to opening bar to measure realized slippage vs v1's 0.1% assumption.
+
 ## Still to verify before Phase 3 (options)
 
 - Contract multiplier field on `/v2/options/contracts` (expected 100).
