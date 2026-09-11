@@ -24,8 +24,9 @@ EXIT_SESSIONS = {
 }
 
 # V2-013 Part A: Lateness guard
-# Runs on laptop via launchd - closed lid means job fires late on wake.
-# Refuse entries if run starts >30 min after session open.
+# Schedule target: 09:25 ET (before market open). Runs on laptop via launchd.
+# Closed lid means job fires late on wake.
+# Refuse entries if run starts >30 min after session open (09:30 AM).
 # Reasoning: Opening auction is 9:30 AM, orders before 9:28 AM get auction fill.
 # A run firing at 10:00+ AM misses auction pricing entirely - strategy sees stale prices.
 # Exits may proceed regardless - closing positions uses current market price, not auction.

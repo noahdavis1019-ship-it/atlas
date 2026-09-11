@@ -18,7 +18,7 @@ def count_sessions_since(symbol: str, entry_timestamp: str) -> int:
     EXIT_SESSIONS=5 means "exit when hold >= 5", i.e., after holding through 5 complete
     sessions beyond the entry day.
 
-    Timeline example:
+    Timeline example (September 2026):
         Mon 09-08: Entry fill (hold=0, entry session doesn't count)
         Tue 09-09: hold=1 (first session after entry)
         Wed 09-10: hold=2
