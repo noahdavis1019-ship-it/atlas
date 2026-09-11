@@ -13,7 +13,13 @@ from typing import Dict
 from atlas import config
 
 
-SCHEDULE_HOUR = 18  # 6 PM local time (assumes Mac is in ET or user manages TZ)
+SCHEDULE_HOUR = 9   # 9:25 AM ET - pre-open, fills at opening auction
+SCHEDULE_MINUTE = 25
+
+# Reason: v1's willr_oversold backtest assumes entry at next bar's open + 0.1% slippage
+# (~/stock_screener/backtester.py:64-67). A market/day order submitted before 9:28 AM ET
+# participates in the opening auction and fills at the open (docs/alpaca-facts.md).
+# Nightly runs at 9:25 AM using yesterday's completed bars, submits to opening auction.
 PLIST_NAME = "com.atlas.nightly"
 
 
@@ -35,8 +41,12 @@ def _atlas_bin() -> str:
 def _plist_content() -> str:
     """Generate launchd plist XML for daily nightly runs.
 
-    Runs daily at 6 PM local time.
+    Runs daily at 9:25 AM ET (pre-open, for opening auction fill).
     Logs to $ATLAS_HOME/logs/nightly.log and nightly.err
+
+    Timing rationale: v1 backtest assumes next bar open + 0.1% slippage.
+    Market/day orders submitted before 9:28 AM fill at opening auction.
+    See ~/stock_screener/backtester.py:64-67 and docs/alpaca-facts.md.
     """
     atlas_home = config.atlas_home()
     log_dir = atlas_home / "logs"
@@ -48,6 +58,9 @@ def _plist_content() -> str:
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
+<!-- Atlas nightly scanner: runs at 9:25 AM ET for opening auction fill -->
+<!-- Reason: v1 backtest assumes entry at next bar open + slippage -->
+<!-- (~/stock_screener/backtester.py:64-67, docs/alpaca-facts.md) -->
 <dict>
     <key>Label</key>
     <string>{PLIST_NAME}</string>
@@ -65,7 +78,7 @@ def _plist_content() -> str:
         <key>Hour</key>
         <integer>{SCHEDULE_HOUR}</integer>
         <key>Minute</key>
-        <integer>0</integer>
+        <integer>{SCHEDULE_MINUTE}</integer>
     </dict>
 
     <key>StandardOutPath</key>
@@ -100,7 +113,7 @@ def install() -> Dict:
         subprocess.run(["launchctl", "load", str(plist_path)], check=True, capture_output=True)
         return {
             "ok": True,
-            "message": f"Installed {PLIST_NAME} → runs daily at {SCHEDULE_HOUR}:00",
+            "message": f"Installed {PLIST_NAME} → runs daily at {SCHEDULE_HOUR}:{SCHEDULE_MINUTE:02d} AM ET",
             "plist": str(plist_path),
         }
     except subprocess.CalledProcessError as e:
@@ -169,7 +182,7 @@ def status() -> Dict:
             "installed": True,
             "loaded": loaded,
             "message": f"Installed at {plist_path}, {'loaded' if loaded else 'not loaded'}",
-            "schedule": f"Daily at {SCHEDULE_HOUR}:00",
+            "schedule": f"Daily at {SCHEDULE_HOUR}:{SCHEDULE_MINUTE:02d} AM ET (pre-open)",
         }
     except Exception as e:
         return {

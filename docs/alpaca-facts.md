@@ -84,6 +84,22 @@ Timeline:
 This threshold is relevant for account size management and should be surfaced on
 the front page (not just in `atlas status`).
 
+## Pre-open order handling — verified 2026-09-11
+
+A market order with `time_in_force=day` submitted before market open participates
+in the opening auction:
+
+- Orders submitted before 9:28 AM ET receive opening auction fill (Nasdaq Official
+  Opening Price for Nasdaq securities)
+- Orders submitted between 9:28:01 and 9:29:59 miss NOOP protection and queue to
+  9:30 open
+- For Atlas: a `market/day` order submitted ≈9:25 AM ET fills at the opening
+  auction price, matching v1's backtest assumption (next bar open + slippage)
+
+Source: https://docs.alpaca.markets/us/docs/orders-at-alpaca
+(section "Alpaca protects market and limit order orders...on the primary exchange
+opening print", read 2026-09-11)
+
 ## Still to verify before Phase 3 (options)
 
 - Contract multiplier field on `/v2/options/contracts` (expected 100).
