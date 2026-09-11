@@ -19,12 +19,12 @@ def count_sessions_since(symbol: str, entry_timestamp: str) -> int:
     sessions beyond the entry day.
 
     Timeline example (September 2026):
-        Mon 09-08: Entry fill (hold=0, entry session doesn't count)
-        Tue 09-09: hold=1 (first session after entry)
-        Wed 09-10: hold=2
-        Thu 09-11: hold=3
-        Fri 09-12: hold=4
-        Mon 09-15: hold=5 → EXIT (if EXIT_SESSIONS=5)
+        Mon 09-07: Entry fill (hold=0, entry session doesn't count)
+        Tue 09-08: hold=1 (first session after entry)
+        Wed 09-09: hold=2
+        Thu 09-10: hold=3
+        Fri 09-11: hold=4
+        Mon 09-14: hold=5 → EXIT (if EXIT_SESSIONS=5)
 
     Weekends/holidays do NOT advance the counter (sessions = trading days, not calendar days).
 

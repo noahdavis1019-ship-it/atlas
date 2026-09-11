@@ -76,11 +76,12 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
     }
 
     # Market calendar check
-    # Admissible: trading days (Mon-Fri, non-holidays) after 6 PM ET
-    # Rejects: weekends, holidays, market closed >24h
+    # Admissible: trading days (Mon-Fri, non-holidays) before market open (scheduled 09:25 ET)
+    # Rejects: weekends, holidays, market closed >24h, after-hours runs
     # Distribution: ~252 trading days/year, ~113 non-trading days
     clk = broker.clock()
     from datetime import datetime
+    from zoneinfo import ZoneInfo
     if not clk.is_open:
         # Market closed - check if it's a non-trading day
         # Clock.timestamp and Clock.next_open are already datetime objects (parsed in types.py)
@@ -91,7 +92,22 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
             # Weekend or holiday - skip entirely
             reasons.append(f"market_closed: next open in {hours_until_open:.1f}h (weekend/holiday)")
             return report
-        # Else: market closed today but was open earlier (after-hours run) - proceed
+
+        # V2-013 Part A duplication guard: Refuse after-hours runs
+        # Schedule target: 09:25 ET (before market open).
+        # After-hours runs (market closed, past 09:30 ET) scan stale signals and can duplicate
+        # with next morning's scheduled run. Refuse to prevent double-submission.
+        now_et = now.astimezone(ZoneInfo("America/New_York"))
+        if now_et.hour > 9 or (now_et.hour == 9 and now_et.minute >= 30):
+            # Past 09:30 ET and market is closed → after-hours run
+            # This catches laptop wakes at 16:30, 20:00, etc.
+            # But allows 09:25 (schedule target) and earlier morning runs
+            now_str = now_et.strftime("%Y-%m-%d %H:%M ET")
+            next_open_str = clk.next_open.astimezone(ZoneInfo("America/New_York")).strftime("%Y-%m-%d %H:%M ET")
+            reasons.append(f"wrong_date: after-hours run at {now_str}, next open {next_open_str} "
+                          f"(schedule target 09:25 ET before open)")
+            report["refused"] += 1
+            return report
 
     # V2-013: Exit logic — BEFORE entry logic
     # For each open position: compute hold in trading sessions since entry fill,
@@ -247,9 +263,20 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
 
     report["sized"] = 1
 
-    # Submit (or dry-run)
+    # V2-013 Part A duplication guard: Check for pending orders
+    # Refuse if there's already a non-terminal order for this symbol (prevents duplicate submission)
     symbol = picked["symbol"]
+    pending_orders = [
+        o for o in store.orders()
+        if o["symbol"] == symbol and o["status"] not in ("filled", "canceled", "expired", "rejected")
+    ]
+    if pending_orders:
+        order_ids = [o["order_id"] for o in pending_orders]
+        reasons.append(f"pending_order: {symbol} has {len(pending_orders)} non-terminal order(s): {order_ids[:3]}")
+        report["refused"] += 1
+        return report
 
+    # Submit (or dry-run)
     if dry_run:
         # Dry run: count what would be submitted, but don't actually submit
         report["would_submit"] = 1
