@@ -14,21 +14,26 @@ from atlas.data import bars
 def count_sessions_since(symbol: str, entry_timestamp: str) -> int:
     """Count trading sessions (bars) since entry_timestamp until now.
 
+    CONVENTION (rule 3): Entry day is hold=0. The next trading day is hold=1.
+    EXIT_SESSIONS=5 means "exit when hold >= 5", i.e., after holding through 5 complete
+    sessions beyond the entry day.
+
+    Timeline example:
+        Mon 09-08: Entry fill (hold=0, entry session doesn't count)
+        Tue 09-09: hold=1 (first session after entry)
+        Wed 09-10: hold=2
+        Thu 09-11: hold=3
+        Fri 09-12: hold=4
+        Mon 09-15: hold=5 → EXIT (if EXIT_SESSIONS=5)
+
+    Weekends/holidays do NOT advance the counter (sessions = trading days, not calendar days).
+
     Args:
         symbol: Ticker symbol to fetch bars for
         entry_timestamp: ISO timestamp of entry fill (e.g., "2026-09-08T14:30:00.123Z")
 
     Returns:
-        Number of complete trading sessions (daily bars) since entry.
-        Entry day counts as session 0, next session counts as session 1, etc.
-
-    Implementation: Fetch daily bars from entry date to today, count rows after entry date.
-    Equivalent to v1's hold calculation in trading days, not calendar days.
-
-    Example:
-        Entry: 2026-09-08 Monday (session 0)
-        Exit check: 2026-09-15 Monday (7 calendar days, but Sat/Sun not trading days)
-        Sessions: count bars from 2026-09-09 onwards = 5 sessions (Tue-Mon)
+        Number of complete trading sessions since entry (entry day = 0).
     """
     # Parse entry timestamp to date
     entry_dt = datetime.fromisoformat(entry_timestamp.replace('Z', '+00:00'))
@@ -42,7 +47,8 @@ def count_sessions_since(symbol: str, entry_timestamp: str) -> int:
         # No bars available - position entered today, hold=0
         return 0
 
-    # Filter to bars after entry date (entry date itself is session 0, doesn't count)
+    # Filter to bars STRICTLY AFTER entry date
+    # Entry date itself is hold=0 and does not count toward the hold period
     df.index = df.index.tz_localize(None)  # Strip timezone for comparison
     later_bars = df[df.index.date > entry_date]
 

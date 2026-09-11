@@ -23,6 +23,14 @@ EXIT_SESSIONS = {
     "willr_oversold": 5,  # Exit after 5 trading sessions (Mon entry → Fri is session 4, next Mon is session 5)
 }
 
+# V2-013 Part A: Lateness guard
+# Runs on laptop via launchd - closed lid means job fires late on wake.
+# Refuse entries if run starts >30 min after session open.
+# Reasoning: Opening auction is 9:30 AM, orders before 9:28 AM get auction fill.
+# A run firing at 10:00+ AM misses auction pricing entirely - strategy sees stale prices.
+# Exits may proceed regardless - closing positions uses current market price, not auction.
+LATENESS_THRESHOLD_MINUTES = 30
+
 
 def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
     """Run the nightly scan: load data → scan → pick → size → submit (or dry-run).
@@ -150,6 +158,39 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
     if len(current_positions) >= MAX_POSITION_COUNT:
         reasons.append(f"max_positions={MAX_POSITION_COUNT} already held")
         return report
+
+    # V2-013 Part A: Lateness guard - refuse entries if run starts >30 min after session open
+    # Laptop closed → launchd fires late on wake → entries use stale prices, not opening auction.
+    # Exits proceed regardless (they close positions at current market price).
+    if clk.is_open:
+        # Market is currently open - check if we're too late for entry
+        from zoneinfo import ZoneInfo
+        now_et = datetime.now(ZoneInfo("America/New_York"))
+
+        # session_open is when market opened today (9:30 AM ET typically)
+        # clk.next_open is not the right field here - we need today's open time
+        # But broker.clock() doesn't provide session_open directly.
+        # However, we can infer: if is_open=True and next_open is tomorrow,
+        # then we can compute today's open as next_open - 1 trading day.
+        # Actually, simpler: if market is open now, it opened at 9:30 AM ET today.
+        # Compute today's 9:30 AM ET and compare to now.
+
+        session_open_et = now_et.replace(hour=9, minute=30, second=0, microsecond=0)
+        if now_et < session_open_et:
+            # Before 9:30 AM today - market opened yesterday, impossible since is_open=True
+            # This shouldn't happen, but handle gracefully
+            pass
+        else:
+            minutes_since_open = (now_et - session_open_et).total_seconds() / 60
+
+            if minutes_since_open > LATENESS_THRESHOLD_MINUTES:
+                # Too late - refuse entries
+                now_et_str = now_et.strftime("%H:%M ET")
+                open_et_str = session_open_et.strftime("%H:%M ET")
+                reasons.append(f"stale_open: started {now_et_str}, open was {open_et_str} "
+                              f"({minutes_since_open:.0f} min late, threshold {LATENESS_THRESHOLD_MINUTES} min)")
+                report["refused"] += 1
+                return report
 
     # Load universe
     syms = universe.get_universe()
