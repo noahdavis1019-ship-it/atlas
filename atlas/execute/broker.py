@@ -106,7 +106,9 @@ class AlpacaPaper:
 
     def clock(self) -> Clock:
         j = self._request("GET", "/v2/clock")
-        return Clock(j["timestamp"], bool(j["is_open"]), j["next_open"], j["next_close"])
+        from atlas.execute.types import _parse_iso
+        return Clock(_parse_iso(j["timestamp"]), bool(j["is_open"]),
+                     _parse_iso(j["next_open"]), _parse_iso(j["next_close"]))
 
     def submit_market(self, symbol: str, side: str, *, qty: Optional[float] = None,
                       notional: Optional[float] = None, client_order_id: Optional[str] = None) -> Order:
@@ -268,7 +270,9 @@ class FakeBroker:
         return list(self._fills)
 
     def clock(self) -> Clock:
-        return Clock(_now_iso(), self.is_open, _now_iso(), _now_iso())
+        from atlas.execute.types import _parse_iso
+        now_str = _now_iso()
+        return Clock(_parse_iso(now_str), self.is_open, _parse_iso(now_str), _parse_iso(now_str))
 
     # --- writes
     def submit_market(self, symbol: str, side: str, *, qty: Optional[float] = None,

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any, Dict, List, Optional
 
 
@@ -66,10 +67,10 @@ class Fill:
 
 @dataclass(frozen=True)
 class Clock:
-    timestamp: str
+    timestamp: datetime
     is_open: bool
-    next_open: str
-    next_close: str
+    next_open: datetime
+    next_close: datetime
 
 
 @dataclass(frozen=True)
@@ -103,6 +104,14 @@ class BrokerError(RuntimeError):
 
 def _f(x: Any) -> Optional[float]:
     return None if x is None or x == "" else float(x)
+
+
+def _parse_iso(s: str) -> datetime:
+    """Parse ISO-8601 timestamp string to datetime.
+
+    Alpaca returns timestamps like: "2026-09-10T18:00:00Z" or "2026-09-10T18:00:00-04:00"
+    """
+    return datetime.fromisoformat(s.replace('Z', '+00:00'))
 
 
 def account_from_json(j: Dict[str, Any]) -> Account:

@@ -61,12 +61,12 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
     # Rejects: weekends, holidays, market closed >24h
     # Distribution: ~252 trading days/year, ~113 non-trading days
     clk = broker.clock()
-    from datetime import datetime, timedelta
+    from datetime import datetime
     if not clk.is_open:
         # Market closed - check if it's a non-trading day
+        # Clock.timestamp and Clock.next_open are already datetime objects (parsed in types.py)
         now = datetime.now(clk.timestamp.tzinfo)
-        next_open = clk.next_open
-        hours_until_open = (next_open - now).total_seconds() / 3600
+        hours_until_open = (clk.next_open - now).total_seconds() / 3600
 
         if hours_until_open > 24:
             # Weekend or holiday - skip entirely
