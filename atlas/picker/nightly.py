@@ -12,6 +12,7 @@ from atlas.execute import stocks
 from atlas.execute.broker import Broker
 from atlas.execute.types import Account
 from atlas.picker import universe, willr
+from atlas.record import reconcile
 from atlas.record.store import Store
 
 
@@ -108,6 +109,11 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
                           f"(schedule target 09:25 ET before open)")
             report["refused"] += 1
             return report
+
+    # V2-017: Pull latest orders and fills from broker BEFORE exit logic
+    # Exit decisions read store.fills() and store.orders() to compute hold time.
+    # Without this sync, exits act on stale data and reconcile only reports drift after.
+    reconcile.pull_facts(store, broker)
 
     # V2-013: Exit logic — BEFORE entry logic
     # For each open position: compute hold in trading sessions since entry fill,

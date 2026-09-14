@@ -176,6 +176,7 @@ def cmd_front(store: Store, broker: Optional[Broker]) -> int:
         print(f"  open positions: {len(pos)}" + "".join(f"  {p.symbol}({p.qty})" for p in pos))
 
     # Last nightly run
+    # V2-017: Nightly now reconciles every run, drift surfaces here like CRASHED did
     nightly_runs = store.runs("nightly", 1)
     if nightly_runs:
         r = nightly_runs[0]
@@ -186,7 +187,12 @@ def cmd_front(store: Store, broker: Optional[Broker]) -> int:
         else:
             d = json.loads(r["detail"])
             filled = d.get("filled", 0)
-            print(f"  last nightly: {timestamp_et}  filled={filled}")
+            drift = d.get("drift", 0)
+            if drift > 0:
+                # Drift detected - surface as prominently as CRASHED
+                print(f"  last nightly: DRIFT={drift} {timestamp_et}  filled={filled}")
+            else:
+                print(f"  last nightly: {timestamp_et}  filled={filled}")
     else:
         print("  last nightly: never")
 
@@ -231,7 +237,21 @@ def cmd_nightly(store: Store, broker: Broker, dry_run: bool = False) -> int:
         for r in report["reasons"]:
             print(f"  reason: {r}")
 
-    # Finish run
+    # V2-017: Reconcile EVERY run (including market_closed, dry_run, no submissions)
+    # Rule 1: every run reconciles against Alpaca positions, orders, cash, and reports drift.
+    # A weekend run that reconciles is how you'd learn about a fill you didn't make.
+    # Drift on a scheduled run surfaces on atlas front, not as a silent log line.
+    r = reconcile.reconcile(store, broker)
+    print(r.text())
+
+    # Store drift in run detail
+    if r.drift:
+        report["drift"] = len(r.drift)
+        report["drift_detail"] = [d.as_dict() for d in r.drift]
+    else:
+        report["drift"] = 0
+
+    # Finish run with drift info
     store.finish_run(
         run_id,
         attempted=report["evaluated"],
@@ -240,13 +260,8 @@ def cmd_nightly(store: Store, broker: Broker, dry_run: bool = False) -> int:
         detail=report
     )
 
-    # Reconcile after submission (skip in dry-run)
-    if not dry_run and report["submitted"] > 0:
-        r = reconcile.reconcile(store, broker)
-        print(r.text())
-        return 0 if r.ok else 1
-
-    return 0
+    # Return non-zero if drift detected (drift is a failure condition)
+    return 0 if r.ok else 1
 
 
 def cmd_schedule_install() -> int:

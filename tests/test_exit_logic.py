@@ -86,48 +86,61 @@ def test_hold_5_exits(tmp_path, monkeypatch):
 
     V2-013: exit when hold >= EXIT_SESSIONS. Hold 5 >= 5, so exit.
     """
+    from atlas.execute.types import Fill, Order
+    import uuid
+
     store = Store(tmp_path / "test.sqlite")
     broker = FakeBroker(cash=2000.0, prices={"SPY": 500.0})
 
-    # Create a position with strategy-encoded client_order_id
-    coid = new_client_order_id(strategy="willr_oversold")
-    o = broker.submit_market("SPY", "buy", notional=100.0, client_order_id=coid)
-    store.upsert_order(o)
-
-    # Mock entry fill from 5 sessions ago
-    # Entry: 2026-09-08 (Mon), hold through Tue/Wed/Thu/Fri/Mon = 5 sessions
-    # CONVENTION: Entry day is hold=0. Next Mon (09-15) is hold=5 → EXIT
+    # Entry: 2026-09-08 (Mon), hold through Tue/Wed/Thu/Fri/Mon = 5 sessions → EXIT
     entry_timestamp = "2026-09-08T14:30:00Z"
+    coid = new_client_order_id(strategy="willr_oversold")
+    oid = uuid.uuid4().hex
+    qty = 0.2  # $100 / $500 = 0.2 shares
 
-    fill_row = {
-        "activity_id": "fill1",
-        "order_id": o.order_id,
-        "symbol": "SPY",
-        "side": "buy",
-        "qty": 0.2,
-        "price": 500.0,
-        "filled_at": entry_timestamp,
-        "raw": "{}",
-        "seen_at": now_iso(),
-    }
+    # Create fill with entry timestamp
+    fill = Fill(
+        activity_id="fill1",
+        order_id=oid,
+        symbol="SPY",
+        side="buy",
+        qty=qty,
+        price=500.0,
+        filled_at=entry_timestamp,
+        raw={}
+    )
+
+    # Add to broker's internal list
+    broker._fills.append(fill)
+    broker.cash -= qty * 500.0
+
+    # Create corresponding order
+    order = Order(
+        order_id=oid,
+        client_order_id=coid,
+        symbol="SPY",
+        side="buy",
+        qty=qty,
+        notional=None,
+        order_type="market",
+        time_in_force="day",
+        status="filled",
+        submitted_at=entry_timestamp,
+        filled_qty=qty,
+        filled_avg_price=500.0,
+        raw={}
+    )
+
+    broker._orders[oid] = order
+
+    # Insert into store
+    store.upsert_order(order)
     with store.tx() as c:
         c.execute(
             "INSERT INTO fills VALUES (?,?,?,?,?,?,?,?,?)",
-            (
-                fill_row["activity_id"],
-                fill_row["order_id"],
-                fill_row["symbol"],
-                fill_row["side"],
-                fill_row["qty"],
-                fill_row["price"],
-                fill_row["filled_at"],
-                fill_row["raw"],
-                fill_row["seen_at"],
-            ),
+            (fill.activity_id, fill.order_id, fill.symbol, fill.side,
+             fill.qty, fill.price, fill.filled_at, "{}", now_iso()),
         )
-
-    # Mock broker position
-    broker._positions = {"SPY": 0.2}
 
     # Mock bar data: Entry Mon 09-08, then Tue 09-09, Wed 09-10, Thu 09-11, Fri 09-12, Mon 09-15
     # That's 6 bars total, 5 bars AFTER entry → hold=5 → EXIT
@@ -213,62 +226,87 @@ def test_weekend_does_not_advance_count(tmp_path, monkeypatch):
     assert report["exited"] == 0
 
 
-def test_one_failed_exit_does_not_stop_others_TODO(tmp_path, monkeypatch):
+def test_one_failed_exit_does_not_stop_others(tmp_path, monkeypatch):
     """If one exit fails, subsequent exits should still be attempted.
 
     V2-013: Exit loop should continue even if one position fails to exit.
-
-    TODO: This test is failing due to fill setup issues with FakeBroker.
-    Needs debugging - manual fill insertion conflicts with FakeBroker's fill creation.
-    Core exit logic is validated by other tests. Fix before production use with multiple positions.
     """
+    from atlas.execute.types import Fill, Order
+    import uuid
+
     store = Store(tmp_path / "test.sqlite")
-    # Two positions: SPY (will fail exit) and AAPL (should still exit)
     broker = FakeBroker(cash=2000.0, prices={"SPY": 500.0, "AAPL": 200.0})
 
-    # Position 1: SPY (will have exit failure)
-    coid_spy = new_client_order_id(strategy="willr_oversold")
-    o_spy = broker.submit_market("SPY", "buy", notional=100.0, client_order_id=coid_spy)
-    store.upsert_order(o_spy)
-
-    # Position 2: AAPL (should exit successfully)
-    coid_aapl = new_client_order_id(strategy="willr_oversold")
-    o_aapl = broker.submit_market("AAPL", "buy", notional=100.0, client_order_id=coid_aapl)
-    store.upsert_order(o_aapl)
-
-    # Both held for 5 sessions
     # Entry: 2026-09-08 (Mon), hold through Tue/Wed/Thu/Fri/Mon = 5 sessions → should exit
     entry_timestamp = "2026-09-08T14:30:00Z"
 
-    for order_id, symbol in [(o_spy.order_id, "SPY"), (o_aapl.order_id, "AAPL")]:
-        fill_row = {
-            "activity_id": f"fill_{symbol}",
-            "order_id": order_id,
-            "symbol": symbol,
-            "side": "buy",
-            "qty": 0.5 if symbol == "SPY" else 0.5,
-            "price": 500.0 if symbol == "SPY" else 200.0,
-            "filled_at": entry_timestamp,
-            "raw": "{}",
-            "seen_at": now_iso(),
-        }
+    # Create fills in both broker and store with correct timestamps
+    for symbol, price in [("SPY", 500.0), ("AAPL", 200.0)]:
+        coid = new_client_order_id(strategy="willr_oversold")
+        oid = uuid.uuid4().hex
+        qty = 0.2  # Buy $100 worth at $500 = 0.2 shares SPY, at $200 = 0.5 shares AAPL
+        if symbol == "AAPL":
+            qty = 0.5
+
+        # Create fill object with entry timestamp
+        fill = Fill(
+            activity_id=f"fill_{symbol}",
+            order_id=oid,
+            symbol=symbol,
+            side="buy",
+            qty=qty,
+            price=price,
+            filled_at=entry_timestamp,
+            raw={}
+        )
+
+        # Add fill to broker's internal list
+        broker._fills.append(fill)
+
+        # Deduct cash from broker
+        broker.cash -= qty * price
+
+        # Create corresponding order
+        order = Order(
+            order_id=oid,
+            client_order_id=coid,
+            symbol=symbol,
+            side="buy",
+            qty=qty,
+            notional=None,
+            order_type="market",
+            time_in_force="day",
+            status="filled",
+            submitted_at=entry_timestamp,
+            filled_qty=qty,
+            filled_avg_price=price,
+            raw={}
+        )
+
+        # Add order to broker's internal dict
+        broker._orders[oid] = order
+
+        # Insert into store
+        store.upsert_order(order)
         with store.tx() as c:
             c.execute(
                 "INSERT INTO fills VALUES (?,?,?,?,?,?,?,?,?)",
                 (
-                    fill_row["activity_id"],
-                    fill_row["order_id"],
-                    fill_row["symbol"],
-                    fill_row["side"],
-                    fill_row["qty"],
-                    fill_row["price"],
-                    fill_row["filled_at"],
-                    fill_row["raw"],
-                    fill_row["seen_at"],
+                    fill.activity_id,
+                    fill.order_id,
+                    fill.symbol,
+                    fill.side,
+                    fill.qty,
+                    fill.price,
+                    fill.filled_at,
+                    "{}",  # raw JSON
+                    now_iso(),  # seen_at
                 ),
             )
 
-    broker._positions = {"SPY": 0.5, "AAPL": 0.5}
+    # Verify broker has 2 positions
+    positions = broker.positions()
+    assert len(positions) == 2
 
     # Mock bar data: Entry Mon 09-08, hold 5 sessions
     def mock_get_daily_bars(symbol, lookback_days):
