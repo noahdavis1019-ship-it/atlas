@@ -16,7 +16,18 @@ from atlas.record import reconcile
 from atlas.record.store import Store
 
 
-MAX_POSITION_COUNT = 1  # Phase 1-4: only one position at a time
+# V2-011a: Portfolio throughput calculation
+# Target: 5 concurrent positions with 5-session hold → ~1 entry/night → ~250 trades/year
+# Per-position cap: $2000 equity / 5 = $400 (20% of equity each)
+# Reasoning:
+#   - 5 concurrent allows diversification across 5 independent mean-reversion signals
+#   - At $2k account, $400/position keeps SEC+TAF fees < $0.01 (not the constraint)
+#   - 5-session hold × 5 positions = steady-state 1 entry/night, 1 exit/night
+#   - 250 trading days/year → 250 entries → genuine_exit_n: 20 reachable in ~5 weeks
+#   - Admits: positions $80-$2000 (min trade $10, max 100% equity edge case)
+#   - Rejects: positions >$2000 (over-leveraged) or <$10 (Alpaca min notional)
+MAX_POSITION_COUNT = 5
+POSITION_SIZE_PCT = 0.20  # 20% of equity per position (1 / MAX_POSITION_COUNT)
 
 # V2-013: Exit positions after holding for max sessions (trading days, not calendar days)
 # Provenance: v1 STRATEGY_MAX_HOLD_DAYS["willr_oversold"] = 5 (~/stock_screener/backend/pipeline.py)
@@ -215,8 +226,8 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
                 report["refused"] += 1
                 return report
 
-    # Load universe
-    syms = universe.get_universe()
+    # Load universe (V2-011a: panel_free_v1 with Alpaca filters)
+    syms = universe.get_universe(broker)
     report["evaluated"] = len(syms)
 
     # Fetch bars
@@ -254,13 +265,10 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
 
     reasons.append(f"picked {picked['symbol']} (willr={picked['willr']:.1f}, strongest of {len(signals)} signals)")
 
-    # Size: Use a fixed fraction of spendable (e.g., 50% for Phase 1)
-    # This ensures we have room for future positions
-    POSITION_SIZE_PCT = 0.50  # 50% of spendable per position
-    # Admissible: Phase 1 has 1 position max, so this is conservative
-    # Rejects: positions that would consume >50% of spendable
-    # Distribution: based on $2k account → ~$1k per position
-
+    # V2-011a: Size at 20% of equity per position (5 concurrent positions)
+    # Per-position cap = $2000 / 5 = $400
+    # Admits: positions where spendable × 0.20 >= $10 (Alpaca min notional)
+    # Rejects: positions < $10 (too small) or situations where 5 positions would exceed buying power
     notional = account.spendable * POSITION_SIZE_PCT
     if notional < 10.0:
         reasons.append(f"sized_notional={notional:.2f} < min_trade=10.00")
