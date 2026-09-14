@@ -227,21 +227,33 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
                 return report
 
     # Load universe (V2-011a: panel_free_v1 with Alpaca filters)
-    syms = universe.get_universe(broker)
-    report["evaluated"] = len(syms)
+    syms, filter_counts = universe.get_universe(broker)
 
-    # Fetch bars
-    bars_by_symbol: Dict[str, any] = {}
-    for sym in syms:
-        try:
-            df = bars.get_daily_bars(sym, lookback_days=365)
-            if not df.empty:
-                bars_by_symbol[sym] = df
-        except Exception as e:
-            reasons.append(f"error: bars fetch failed for {sym}: {e}")
+    # V2-011a: Report filter step counts
+    report["universe_panel"] = filter_counts["panel"]
+    report["universe_tradable_fractionable"] = filter_counts["tradable_and_fractionable"]
+    report["universe_above_floors"] = filter_counts["above_floors"]
+
+    # V2-011a: Batch fetch bars (6 requests for 501 symbols vs 501 unbatched)
+    # Symbols that fail to fetch (429, errors) are omitted from bars_by_symbol.
+    # Those missing symbols are fetch failures, not evaluated symbols.
+    bars_by_symbol = bars.get_daily_bars_batch(syms, lookback_days=365)
+
+    # Track fetch failures: symbols in universe but not in bars_by_symbol
+    fetch_failed = set(syms) - set(bars_by_symbol.keys())
+    if fetch_failed:
+        report["fetch_failed"] = len(fetch_failed)
+        reasons.append(f"fetch_failed: {len(fetch_failed)} symbols (429 rate limit or errors)")
+        # Add first few examples to reasons
+        for sym in list(fetch_failed)[:5]:
+            reasons.append(f"  - {sym}")
+
+    # Only evaluate symbols we successfully fetched bars for
+    syms_to_scan = [s for s in syms if s in bars_by_symbol]
+    report["evaluated"] = len(syms_to_scan)
 
     # Scan for signals - single strategy: willr_oversold
-    signals = willr.scan_universe(syms, bars_by_symbol)
+    signals = willr.scan_universe(syms_to_scan, bars_by_symbol)
     report["crossed"] = len(signals)
 
     if not signals:
@@ -259,9 +271,27 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
     if len(strategies) > 1:
         raise NotImplementedError(f"cross-strategy ranking: see V2-011 (got strategies: {strategies})")
 
+    # Sort by willr ascending (most negative first)
+    # Tie-break rule (V2-011a): When willr values are identical (e.g., multiple at -100.0),
+    # Python's sorted() is stable and preserves original scan order, which is universe order
+    # (alphabetical by ticker). Consequence: alphabetically first ticker wins ties.
+    # Example: GNRC vs VTR both at -100.0 → GNRC selected (G < V).
+    # Future: Add secondary sort key (volume, gap from 200-day MA, etc.)
     ranked = sorted(signals, key=lambda sig: sig["willr"])
+    report["ranked"] = len(ranked)
+
+    # Pick the top-ranked signal
     picked = ranked[0]
-    report["passed_filters"] = 1
+    report["taken"] = 1
+    report["passed_filters"] = 1  # Keep for backward compatibility
+
+    # Report signals that lost the slot race (ranked but not taken)
+    # In phase 1, this is just "not the top-ranked signal"
+    # In future phases with MAX_POSITION_COUNT > 1, this will include slot limit
+    not_taken = len(ranked) - 1
+    if not_taken > 0:
+        report["not_taken_rank"] = not_taken
+        reasons.append(f"not_taken_rank: {not_taken} signals ranked lower than top pick")
 
     reasons.append(f"picked {picked['symbol']} (willr={picked['willr']:.1f}, strongest of {len(signals)} signals)")
 

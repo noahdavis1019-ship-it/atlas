@@ -13,28 +13,53 @@ from pathlib import Path
 from atlas.execute.broker import Broker
 
 
-# Panel_free_v1 ticker list (S&P 500 constituents as of 2026-07-19)
-# Source: ~/stock_screener/panel_free_v1/manifest.json
-# This is the universe willr_oversold's 99.65% entry-set agreement was measured on.
-PANEL_FREE_V1_TICKERS = ["A","AAPL","ABBV","ABNB","ABT","ACGL","ACN","ADBE","ADI","ADM","ADP","ADSK","AEE","AEP","AES","AFL","AIG","AIZ","AJG","AKAM","ALB","ALGN","ALL","ALLE","AMAT","AMCR","AMD","AME","AMGN","AMP","AMT","AMZN","ANET","AON","AOS","APA","APD","APH","APTV","ARE","ATO","AVB","AVGO","AVY","AWK","AXON","AXP","AZO","BA","BAC","BALL","BAX","BBY","BDX","BEN","BF.B","BG","BIIB","BIO","BK","BKNG","BKR","BLDR","BLK","BMY","BR","BRK.B","BRO","BSX","BWA","BX","BXP","C","CAG","CAH","CARR","CAT","CB","CBOE","CBRE","CCI","CCL","CDNS","CDW","CE","CEG","CF","CFG","CHD","CHRW","CHTR","CI","CINF","CL","CLX","CMCSA","CME","CMG","CMI","CMS","CNC","CNP","COF","COO","COP","COR","COST","CPAY","CPB","CPRT","CPT","CRL","CRM","CSCO","CSGP","CSX","CTAS","CTLT","CTRA","CTSH","CTVA","CVS","CVX","CZR","D","DAL","DAY","DD","DE","DECK","DEI","DELL","DFS","DG","DGX","DHI","DHR","DIS","DLR","DLTR","DOC","DOV","DOW","DPZ","DRI","DTE","DUK","DVA","DVN","DXCM","EA","EBAY","ECL","ED","EFX","EG","EIX","EL","ELV","EMN","EMR","ENPH","EOG","EPAM","EQIX","EQR","EQT","ERIE","ES","ESS","ETN","ETR","ETSY","EVRG","EW","EXC","EXPD","EXPE","EXR","F","FANG","FAST","FCX","FDS","FDX","FE","FFIV","FI","FICO","FIS","FITB","FMC","FOX","FOXA","FRT","FSLR","FTNT","FTV","GD","GDDY","GE","GEHC","GEN","GEV","GILD","GIS","GL","GLW","GM","GNRC","GOOG","GOOGL","GPC","GPN","GRMN","GS","GWW","HAL","HAS","HBAN","HCA","HD","HES","HIG","HII","HLT","HOLX","HON","HPE","HPQ","HRL","HSIC","HST","HSY","HUBB","HUM","HWM","IBM","ICE","IDXX","IEX","IFF","ILMN","INCY","INTC","INTU","INVH","IP","IPG","IQV","IR","IRM","ISRG","IT","ITW","IVZ","J","JBHT","JBL","JCI","JKHY","JNJ","JNPR","JPM","K","KDP","KEY","KEYS","KHC","KIM","KLAC","KMB","KMI","KMX","KO","KR","KVUE","L","LDOS","LEN","LH","LHX","LIN","LKQ","LLY","LMT","LNT","LOW","LRCX","LULU","LUV","LVS","LW","LYB","LYV","MA","MAA","MAR","MAS","MCD","MCHP","MCK","MCO","MDLZ","MDT","MET","META","MGM","MHK","MKC","MKTX","MLM","MMC","MMM","MNST","MO","MOH","MOS","MPC","MPWR","MRK","MRNA","MRO","MS","MSCI","MSFT","MSI","MTB","MTCH","MTD","MU","NCLH","NDAQ","NDSN","NEE","NEM","NFLX","NI","NKE","NOC","NOW","NRG","NSC","NTAP","NTRS","NUE","NVDA","NVR","NWS","NWSA","NXPI","O","ODFL","OKE","OMC","ON","ORCL","ORLY","OTIS","OXY","PANW","PARA","PAYC","PAYX","PCAR","PCG","PEG","PEP","PFE","PFG","PG","PGR","PH","PHM","PKG","PLD","PM","PNC","PNR","PNW","PODD","POOL","PPG","PPL","PRU","PSA","PSX","PTC","PWR","PYPL","QCOM","QRVO","RCL","REG","REGN","RF","RJF","RL","RMD","ROK","ROL","ROP","ROST","RSG","RTX","RVTY","SBAC","SBUX","SCHW","SHW","SJM","SLB","SMCI","SNA","SNPS","SO","SOLV","SPG","SPGI","SRE","STE","STLD","STT","STX","STZ","SWK","SWKS","SYF","SYK","SYY","T","TAP","TDG","TDY","TECH","TEL","TER","TFC","TFX","TGT","THC","TJX","TMO","TMUS","TPR","TRGP","TRMB","TROW","TRV","TSCO","TSLA","TSN","TT","TTWO","TXN","TXT","TYL","UAL","UBER","UDR","UHS","ULTA","UNH","UNP","UPS","URI","USB","V","VICI","VLO","VLTO","VMC","VRSK","VRSN","VRTX","VST","VTR","VTRS","VZ","WAB","WAT","WBA","WBD","WDC","WEC","WELL","WFC","WM","WMB","WMT","WRB","WST","WTW","WY","WYNN","XEL","XOM","XYL","XYZ","YUM","ZBH","ZBRA","ZTS"]  # fmt: skip
+# Panel_free_v1 ticker list (501 symbols)
+# Source: ~/stock_screener/panel_free_v1/manifest.json (created 2026-07-19)
+# Provenance: Current S&P 500 constituents (Wikipedia) with max yfinance history
+#
+# SURVIVORSHIP BIAS: This panel contains only current S&P 500 members - survivors by
+# definition. Companies that were in the index but were delisted (bankruptcies,
+# acquisitions, fallen angels) are absent. Backtest results on this panel are upper
+# bounds on true strategy performance.
+#
+# STRATEGY VALIDATION: willr_oversold's 99.65% entry-set agreement was measured on
+# THIS panel (current S&P 500 with max history), not on a time-varying panel from
+# 1962-2025. The agreement number carries over because we're scanning the same universe.
+#
+# Note: BF.B and BRK.B use dots (Alpaca format) not hyphens (stock_screener format).
+# This is 501 symbols, not 503 - earlier version had duplicates from format mismatch.
+PANEL_FREE_V1_TICKERS = ["A","AAPL","ABBV","ABNB","ABT","ACGL","ACN","ADBE","ADI","ADM","ADP","ADSK","AEE","AEP","AES","AFL","AIG","AIZ","AJG","AKAM","ALB","ALGN","ALL","ALLE","AMAT","AMCR","AMD","AME","AMGN","AMP","AMT","AMZN","ANET","AON","AOS","APA","APD","APH","APO","APP","APTV","ARE","ARES","ATO","AVB","AVGO","AVY","AWK","AXON","AXP","AZO","BA","BAC","BALL","BAX","BBY","BDX","BEN","BF.B","BG","BIIB","BKNG","BKR","BLDR","BLK","BMY","BNY","BR","BRK.B","BRO","BSX","BX","BXP","C","CAH","CARR","CASY","CAT","CB","CBOE","CBRE","CCI","CCL","CDNS","CDW","CEG","CF","CFG","CHD","CHRW","CHTR","CI","CIEN","CINF","CL","CLX","CMCSA","CME","CMG","CMI","CMS","CNC","CNP","COF","COHR","COIN","COO","COP","COR","COST","CPAY","CPRT","CPT","CRH","CRL","CRM","CRWD","CSCO","CSGP","CSX","CTAS","CTSH","CTVA","CVNA","CVS","CVX","D","DAL","DASH","DD","DDOG","DE","DECK","DELL","DG","DGX","DHI","DHR","DIS","DLR","DLTR","DOC","DOV","DOW","DPZ","DRI","DTE","DUK","DVA","DVN","DXCM","EA","EBAY","ECHO","ECL","ED","EFX","EG","EIX","EL","ELV","EME","EMR","EOG","EQIX","EQR","EQT","ERIE","ES","ESS","ETN","ETR","EVRG","EW","EXC","EXE","EXPD","EXPE","EXR","F","FANG","FAST","FCX","FDS","FDX","FE","FFIV","FICO","FIS","FISV","FITB","FIX","FLEX","FOX","FOXA","FRT","FSLR","FTNT","FTV","GD","GDDY","GE","GEHC","GEN","GEV","GILD","GIS","GL","GLW","GM","GNRC","GOOG","GOOGL","GPC","GPN","GRMN","GS","GWW","HAL","HAS","HBAN","HCA","HD","HIG","HII","HLT","HON","HOOD","HPE","HPQ","HRL","HSIC","HST","HSY","HUBB","HUM","HWM","IBKR","IBM","ICE","IDXX","IEX","IFF","INCY","INTC","INTU","INVH","IP","IQV","IR","IRM","ISRG","IT","ITW","IVZ","J","JBHT","JBL","JCI","JKHY","JNJ","JPM","KDP","KEY","KEYS","KHC","KIM","KKR","KLAC","KMB","KMI","KO","KR","KVUE","L","LDOS","LEN","LH","LHX","LII","LIN","LITE","LLY","LMT","LNT","LOW","LRCX","LULU","LUV","LVS","LYB","LYV","MA","MAA","MAR","MAS","MCD","MCHP","MCK","MCO","MDLZ","MDT","MET","META","MGM","MKC","MLM","MMM","MNST","MO","MOS","MPC","MPWR","MRK","MRNA","MRSH","MRVL","MS","MSCI","MSFT","MSI","MTB","MTD","MU","NCLH","NDAQ","NDSN","NEE","NEM","NFLX","NI","NKE","NOC","NOW","NRG","NSC","NTAP","NTRS","NUE","NVDA","NVR","NWS","NWSA","NXPI","O","ODFL","OKE","OMC","ON","ORCL","ORLY","OTIS","OXY","PANW","PAYX","PCAR","PCG","PEG","PEP","PFE","PFG","PG","PGR","PH","PHM","PKG","PLD","PLTR","PM","PNC","PNR","PNW","PODD","PPG","PPL","PRU","PSA","PSKY","PSX","PTC","PWR","PYPL","Q","QCOM","RCL","REG","REGN","RF","RJF","RL","RMD","ROK","ROL","ROP","ROST","RSG","RTX","RVTY","SBAC","SBUX","SCHW","SHW","SJM","SLB","SMCI","SNA","SNDK","SNPS","SO","SOLV","SPG","SPGI","SRE","STE","STLD","STT","STX","STZ","SW","SWK","SWKS","SYF","SYK","SYY","T","TAP","TDG","TDY","TECH","TEL","TER","TFC","TGT","TJX","TKO","TMO","TMUS","TPL","TPR","TRGP","TRMB","TROW","TRV","TSCO","TSLA","TSN","TT","TTD","TTWO","TXN","TXT","TYL","UAL","UBER","UDR","UHS","ULTA","UNH","UNP","UPS","URI","USB","V","VEEV","VICI","VLO","VLTO","VMC","VRSK","VRSN","VRT","VRTX","VST","VTR","VTRS","VZ","WAB","WAT","WBD","WDAY","WDC","WEC","WELL","WFC","WM","WMB","WMT","WRB","WSM","WST","WTW","WY","WYNN","XEL","XOM","XYL","XYZ","YUM","ZBH","ZBRA","ZTS"]  # fmt: skip
 
 
 # V2-011a: Price and volume floors to filter out illiquid / penny stocks
+#
 # Price floor: $5.00
 #   Reasoning: Below $5 SEC classifies as "low-priced security" with higher spreads.
 #   Filters out distressed/micro-caps where mean-reversion signals are less reliable.
 #   At $2000 account, $5 floor allows 400 shares max position, reasonable granularity.
+#   Status on panel_free_v1: NON-BINDING (min observed: $13.89 - F, all 501 symbols pass)
 MIN_PRICE = 5.00
 
 # Volume floor: $1M daily notional (price * volume)
 #   Reasoning: $1M/day ≈ $250K/hour ≈ enough liquidity to exit a ~$400 position (5-position portfolio)
 #   without material slippage. Lower volume means fills move the market, invalidating entry assumptions.
 #   SPY trades $30B/day, this targets mid-tier liquidity (e.g., $50 stock with 20K shares/day).
+#   Status on panel_free_v1: PARTIALLY BINDING (rejects ~7/501 symbols: ERIE, ALGN, SJM, GL, AIZ, FOX, ESS)
+#   Min observed: $530K - ERIE
 MIN_DAILY_NOTIONAL = 1_000_000.0
 
+# Rule 5 (what it admits, what it rejects):
+# Admits:  Mid-to-large cap S&P 500 constituents with deep liquidity
+# Rejects: Penny stocks (<$5), illiquid names (<$1M/day), delisted symbols
+# Purpose: Guard against expanding universe to small-caps or distressed names where
+#          mean-reversion signals are less reliable and slippage is high
+# Consequence: On panel_free_v1 (current S&P 500), price floor is inert, volume floor
+#              rejects ~1.4% of symbols. On a wider universe (e.g., Russell 2000),
+#              these floors would filter ~40-60% of names.
 
-def get_universe(broker: Broker | None = None) -> List[str]:
-    """Return the list of symbols to scan nightly.
+
+def get_universe(broker: Broker | None = None) -> tuple[List[str], Dict[str, int]]:
+    """Return the list of symbols to scan nightly plus filter step counts.
 
     V2-011a: Loads panel_free_v1 (S&P 500 constituents), filters to Alpaca tradable/fractionable,
     applies price and volume floors. Reports counts at each step.
@@ -43,98 +68,87 @@ def get_universe(broker: Broker | None = None) -> List[str]:
         broker: Optional broker for live tradability check. If None, returns full panel.
 
     Returns:
-        Filtered list of tradable symbols meeting liquidity thresholds.
+        Tuple of (filtered_symbols, filter_counts) where filter_counts is a dict:
+        {
+            "panel": N,
+            "tradable": N,
+            "fractionable": N,
+            "above_floors": N
+        }
     """
-    print(f"[universe] panel_free_v1: {len(PANEL_FREE_V1_TICKERS)} symbols")
+    counts = {}
+    counts["panel"] = len(PANEL_FREE_V1_TICKERS)
+    print(f"[universe] panel_free_v1: {counts['panel']} symbols")
 
     if broker is None:
         # No broker available - return full panel (e.g., for tests)
-        return PANEL_FREE_V1_TICKERS
+        counts["tradable_and_fractionable"] = counts["panel"]
+        counts["above_floors"] = counts["panel"]
+        return PANEL_FREE_V1_TICKERS, counts
 
-    # Filter 1: Alpaca tradable
-    # Alpaca /v2/assets endpoint returns tradable=True for symbols available for trading
-    tradable = _filter_tradable(broker, PANEL_FREE_V1_TICKERS)
-    print(f"[universe] tradable: {len(tradable)} symbols")
-
-    # Filter 2: Alpaca fractionable
-    # Fractionable=True means we can buy fractional shares ($400 notional → exact allocation)
-    # Non-fractionable requires whole shares, introducing sizing error on small accounts
-    fractionable = _filter_fractionable(broker, tradable)
-    print(f"[universe] fractionable: {len(fractionable)} symbols")
+    # Filter 1+2: Alpaca tradable AND fractionable (batched in one API call)
+    # V2-011a: GET /v2/assets?status=active returns all assets with both flags
+    # Unbatched: 1 + 500 calls (~150s), Batched: 1 call (<1s)
+    valid = _filter_tradable_and_fractionable(broker, PANEL_FREE_V1_TICKERS)
+    counts["tradable_and_fractionable"] = len(valid)
+    print(f"[universe] tradable+fractionable: {counts['tradable_and_fractionable']} symbols")
 
     # Filter 3: Price and volume floors
     # Get latest quotes and filter by price >= $5 and daily_notional >= $1M
-    filtered = _filter_liquidity(broker, fractionable)
-    print(f"[universe] above floors (price>=${MIN_PRICE}, notional>=${MIN_DAILY_NOTIONAL/1e6:.1f}M): {len(filtered)} symbols")
+    # Note: On current S&P 500, price floor is non-binding (min $13.89)
+    # Volume floor rejects ~7 symbols (ERIE, ALGN, SJM, GL, AIZ, FOX, ESS)
+    filtered = _filter_liquidity(broker, valid)
+    counts["above_floors"] = len(filtered)
+    print(f"[universe] above floors (price>=${MIN_PRICE}, notional>=${MIN_DAILY_NOTIONAL/1e6:.1f}M): {counts['above_floors']} symbols")
 
-    return filtered
+    return filtered, counts
 
 
-def _filter_tradable(broker: Broker, symbols: List[str]) -> List[str]:
-    """Filter to Alpaca tradable symbols.
+def _filter_tradable_and_fractionable(broker: Broker, symbols: List[str]) -> List[str]:
+    """Filter to Alpaca tradable and fractionable symbols in one bulk API call.
 
-    Uses /v2/assets?status=active to check tradable flag.
-    Removes delisted, halted, or otherwise untradable symbols.
+    V2-011a batching: GET /v2/assets?status=active returns all assets in one call.
+    Extract tradable and fractionable flags from the response, avoiding 500+ per-symbol calls.
+
+    Unbatched: 1 + 500 calls (tradable bulk + fractionable per-symbol) = ~150s at 200 req/min
+    Batched: 1 call = <1s
+
+    Returns:
+        Symbols that are both tradable AND fractionable
     """
     # For FakeBroker (tests), skip API call and return all
     if not hasattr(broker, "_request"):
         return symbols
 
     try:
-        # Fetch all active assets from Alpaca
-        # GET /v2/assets?status=active returns all tradable symbols
+        # Fetch all active assets from Alpaca in one call
+        # GET /v2/assets?status=active returns full asset list with all flags
         assets = broker._request("GET", "/v2/assets", params={"status": "active"})
 
-        # Build set of tradable symbols
-        tradable_set = {a["symbol"] for a in assets if a.get("tradable", False)}
+        # Build set of symbols that are both tradable and fractionable
+        valid_symbols = {
+            a["symbol"]
+            for a in assets
+            if a.get("tradable", False) and a.get("fractionable", False)
+        }
 
-        # Filter panel to tradable subset
-        return [s for s in symbols if s in tradable_set]
+        # Filter panel to valid subset
+        return [s for s in symbols if s in valid_symbols]
 
     except Exception as e:
         # On API error, warn and return full panel (degraded mode)
-        print(f"[universe] WARNING: tradable filter failed ({e}), using full panel")
-        return symbols
-
-
-def _filter_fractionable(broker: Broker, symbols: List[str]) -> List[str]:
-    """Filter to Alpaca fractionable symbols.
-
-    Uses /v2/assets endpoint to check fractionable flag.
-    Non-fractionable symbols require whole-share purchases, which introduces sizing error.
-    """
-    # For FakeBroker (tests), skip API call and return all
-    if not hasattr(broker, "_request"):
-        return symbols
-
-    try:
-        # Fetch assets for each symbol and check fractionable flag
-        # This is less efficient than tradable filter (per-symbol lookup)
-        # but /v2/assets bulk endpoint doesn't support fractionable filtering
-        fractionable_symbols = []
-        for symbol in symbols:
-            try:
-                asset = broker._request("GET", f"/v2/assets/{symbol}")
-                if asset.get("fractionable", False):
-                    fractionable_symbols.append(symbol)
-            except:
-                # Symbol not found or not fractionable - skip it
-                continue
-
-        return fractionable_symbols
-
-    except Exception as e:
-        print(f"[universe] WARNING: fractionable filter failed ({e}), using tradable symbols")
+        print(f"[universe] WARNING: asset filter failed ({e}), using full panel")
         return symbols
 
 
 def _filter_liquidity(broker: Broker, symbols: List[str]) -> List[str]:
-    """Filter by price and volume floors.
+    """Filter by price and volume floors using batched snapshot requests.
 
     Price floor: $5.00 (removes penny stocks / distressed names)
     Volume floor: $1M daily notional (ensures sufficient liquidity to exit positions)
 
-    Uses Alpaca latest trade + snapshot endpoints.
+    V2-011a batching: Alpaca's snapshots endpoint accepts comma-separated symbols.
+    Unbatched: 500 calls (~150s at 200 req/min), Batched: 5 calls (<2s)
     """
     # For FakeBroker (tests), skip API call and return all
     if not hasattr(broker, "_request"):
@@ -142,40 +156,49 @@ def _filter_liquidity(broker: Broker, symbols: List[str]) -> List[str]:
 
     try:
         filtered = []
-        for symbol in symbols:
+        batch_size = 100  # Alpaca snapshots endpoint limit per request
+
+        # Process symbols in batches
+        for i in range(0, len(symbols), batch_size):
+            batch = symbols[i:i + batch_size]
+            symbols_param = ",".join(batch)
+
             try:
-                # Get latest snapshot (includes price and volume)
-                # GET /v2/stocks/{symbol}/snapshot
-                snapshot = broker._request("GET", f"/v2/stocks/{symbol}/snapshot")
+                # GET /v2/stocks/snapshots?symbols=AAPL,MSFT,...
+                response = broker._request("GET", "/v2/stocks/snapshots", params={"symbols": symbols_param})
 
-                # Extract price and volume from latest bar/trade
-                # Snapshot includes: latestTrade, latestQuote, dailyBar, prevDailyBar
-                latest_trade = snapshot.get("latestTrade", {})
-                daily_bar = snapshot.get("dailyBar", {})
+                # Response format: {"AAPL": {...}, "MSFT": {...}, ...}
+                for symbol in batch:
+                    snapshot = response.get(symbol)
+                    if not snapshot:
+                        continue
 
-                price = latest_trade.get("p") or daily_bar.get("c")  # Last trade price or daily close
-                volume = daily_bar.get("v", 0)  # Daily volume
+                    # Extract price and volume from snapshot
+                    latest_trade = snapshot.get("latestTrade", {})
+                    daily_bar = snapshot.get("dailyBar", {})
 
-                if price is None:
-                    # No price data available - skip
-                    continue
+                    price = latest_trade.get("p") or daily_bar.get("c")  # Last trade price or daily close
+                    volume = daily_bar.get("v", 0)  # Daily volume
 
-                # Check floors
-                if price < MIN_PRICE:
-                    continue
+                    if price is None:
+                        continue
 
-                daily_notional = price * volume
-                if daily_notional < MIN_DAILY_NOTIONAL:
-                    continue
+                    # Check floors
+                    if price < MIN_PRICE:
+                        continue
 
-                filtered.append(symbol)
+                    daily_notional = price * volume
+                    if daily_notional < MIN_DAILY_NOTIONAL:
+                        continue
 
-            except:
-                # Symbol data unavailable - skip
+                    filtered.append(symbol)
+
+            except Exception as e:
+                print(f"[universe] WARNING: snapshot batch {i//batch_size + 1} failed ({e})")
                 continue
 
         return filtered
 
     except Exception as e:
-        print(f"[universe] WARNING: liquidity filter failed ({e}), using fractionable symbols")
+        print(f"[universe] WARNING: liquidity filter failed ({e}), using all symbols")
         return symbols

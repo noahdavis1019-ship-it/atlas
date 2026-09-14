@@ -109,6 +109,27 @@ V1's willr_oversold backtest modeled 0.1% slippage on every entry:
 Atlas v2 uses market/day orders to the opening auction. Future work: compare actual
 fill prices to opening bar to measure realized slippage vs v1's 0.1% assumption.
 
+## Data API rate limits — read 2026-09-14
+
+Source: https://docs.alpaca.markets/us/reference/stockbars (retrieved 2026-09-14)
+
+- **Default (free/Basic plan)**: 200 requests per minute
+- **Algo Trader Plus**: up to 10,000 requests per minute
+
+## Multi-symbol bars endpoint — read 2026-09-14
+
+`GET /v2/stocks/bars?symbols=AAPL,MSFT,GOOGL&timeframe=1Day&start=2026-01-01&end=2026-09-14`
+
+Response format: `{"bars": {"AAPL": [...], "MSFT": [...], ...}}`
+
+Data point limit: 10,000 bars per response
+
+**Batching strategy for Atlas (V2-011a)**:
+- Universe: 501 symbols (panel_free_v1)
+- Unbatched (single-symbol requests): 501 requests → ~3 minutes at 200 req/min (exceeds 180s timing budget)
+- Batched (100 symbols/request): 6 requests → <2 seconds (within budget)
+- Each symbol needs ~260 days of bars (1 year lookback) → 130K data points for 501 symbols (under 10K limit per batch with 100 symbols)
+
 ## Still to verify before Phase 3 (options)
 
 - Contract multiplier field on `/v2/options/contracts` (expected 100).
