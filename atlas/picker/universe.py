@@ -64,6 +64,9 @@ def get_universe(broker: Broker | None = None) -> tuple[List[str], Dict[str, int
     V2-011a: Loads panel_free_v1 (S&P 500 constituents), filters to Alpaca tradable/fractionable,
     applies price and volume floors. Reports counts at each step.
 
+    V2-018 Part 2: Separate fetch_failed from below_floor (Rule 6: data outage must never
+    be reportable as filter rejection).
+
     Args:
         broker: Optional broker for live tradability check. If None, returns full panel.
 
@@ -71,9 +74,10 @@ def get_universe(broker: Broker | None = None) -> tuple[List[str], Dict[str, int
         Tuple of (filtered_symbols, filter_counts) where filter_counts is a dict:
         {
             "panel": N,
-            "tradable": N,
-            "fractionable": N,
-            "above_floors": N
+            "tradable_and_fractionable": N,
+            "snapshot_fetch_failed": N,  # Symbols that failed to fetch (HTTP 404, etc.)
+            "below_floors": N,           # Symbols that fetched but failed price/volume floors
+            "above_floors": N            # Symbols that passed all filters
         }
     """
     counts = {}
@@ -83,6 +87,8 @@ def get_universe(broker: Broker | None = None) -> tuple[List[str], Dict[str, int
     if broker is None:
         # No broker available - return full panel (e.g., for tests)
         counts["tradable_and_fractionable"] = counts["panel"]
+        counts["snapshot_fetch_failed"] = 0
+        counts["below_floors"] = 0
         counts["above_floors"] = counts["panel"]
         return PANEL_FREE_V1_TICKERS, counts
 
@@ -97,9 +103,12 @@ def get_universe(broker: Broker | None = None) -> tuple[List[str], Dict[str, int
     # Get latest quotes and filter by price >= $5 and daily_notional >= $1M
     # Note: On current S&P 500, price floor is non-binding (min $13.89)
     # Volume floor rejects ~7 symbols (ERIE, ALGN, SJM, GL, AIZ, FOX, ESS)
-    filtered = _filter_liquidity(broker, valid)
+    # V2-018 Part 2: Track fetch failures separately from floor rejections
+    filtered, fetch_failed_count, below_floor_count = _filter_liquidity(broker, valid)
+    counts["snapshot_fetch_failed"] = fetch_failed_count
+    counts["below_floors"] = below_floor_count
     counts["above_floors"] = len(filtered)
-    print(f"[universe] above floors (price>=${MIN_PRICE}, notional>=${MIN_DAILY_NOTIONAL/1e6:.1f}M): {counts['above_floors']} symbols")
+    print(f"[universe] snapshot_fetch_failed: {fetch_failed_count}, below_floors: {below_floor_count}, above_floors: {counts['above_floors']}")
 
     return filtered, counts
 
@@ -141,7 +150,7 @@ def _filter_tradable_and_fractionable(broker: Broker, symbols: List[str]) -> Lis
         return symbols
 
 
-def _filter_liquidity(broker: Broker, symbols: List[str]) -> List[str]:
+def _filter_liquidity(broker: Broker, symbols: List[str]) -> tuple[List[str], int, int]:
     """Filter by price and volume floors using batched snapshot requests.
 
     Price floor: $5.00 (removes penny stocks / distressed names)
@@ -149,13 +158,24 @@ def _filter_liquidity(broker: Broker, symbols: List[str]) -> List[str]:
 
     V2-011a batching: Alpaca's snapshots endpoint accepts comma-separated symbols.
     Unbatched: 500 calls (~150s at 200 req/min), Batched: 5 calls (<2s)
+
+    V2-018 Part 2 (Rule 6): Separate fetch_failed from below_floor.
+    Data outage must never be reportable as filter rejection.
+
+    Returns:
+        Tuple of (filtered_symbols, fetch_failed_count, below_floor_count)
+        - filtered_symbols: Symbols that passed price and volume floors
+        - fetch_failed_count: Symbols where snapshot API call failed (HTTP 404, etc.)
+        - below_floor_count: Symbols that fetched successfully but failed floors
     """
     # For FakeBroker (tests), skip API call and return all
     if not hasattr(broker, "_request"):
-        return symbols
+        return symbols, 0, 0
 
     try:
         filtered = []
+        fetch_failed_count = 0
+        below_floor_count = 0
         batch_size = 100  # Alpaca snapshots endpoint limit per request
 
         # Process symbols in batches
@@ -168,9 +188,14 @@ def _filter_liquidity(broker: Broker, symbols: List[str]) -> List[str]:
                 response = broker._request("GET", "/v2/stocks/snapshots", params={"symbols": symbols_param})
 
                 # Response format: {"AAPL": {...}, "MSFT": {...}, ...}
+                # Track which symbols got responses
+                fetched_symbols = set(response.keys())
+
                 for symbol in batch:
                     snapshot = response.get(symbol)
                     if not snapshot:
+                        # Symbol in batch but not in response - fetch failed for this specific symbol
+                        fetch_failed_count += 1
                         continue
 
                     # Extract price and volume from snapshot
@@ -181,24 +206,31 @@ def _filter_liquidity(broker: Broker, symbols: List[str]) -> List[str]:
                     volume = daily_bar.get("v", 0)  # Daily volume
 
                     if price is None:
+                        # Fetched but missing price data - count as fetch failure
+                        fetch_failed_count += 1
                         continue
 
                     # Check floors
                     if price < MIN_PRICE:
+                        below_floor_count += 1
                         continue
 
                     daily_notional = price * volume
                     if daily_notional < MIN_DAILY_NOTIONAL:
+                        below_floor_count += 1
                         continue
 
                     filtered.append(symbol)
 
             except Exception as e:
+                # Entire batch failed (HTTP 404, network error, etc.) - count all symbols as fetch_failed
                 print(f"[universe] WARNING: snapshot batch {i//batch_size + 1} failed ({e})")
+                fetch_failed_count += len(batch)
                 continue
 
-        return filtered
+        return filtered, fetch_failed_count, below_floor_count
 
     except Exception as e:
-        print(f"[universe] WARNING: liquidity filter failed ({e}), using all symbols")
-        return symbols
+        # Top-level failure - count all symbols as fetch_failed
+        print(f"[universe] WARNING: liquidity filter failed ({e}), counting all as fetch_failed")
+        return [], len(symbols), 0

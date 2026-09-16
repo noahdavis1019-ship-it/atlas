@@ -37,8 +37,15 @@ def test_empty_universe_hard_failure(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(broker, "clock", lambda: mock_clock)
 
     # Force universe to return 0 symbols (simulates snapshot fetch failure)
+    # V2-018 Part 2: Separate fetch_failed from below_floor (Rule 6)
     def mock_get_universe(broker):
-        return [], {"panel": 501, "tradable_and_fractionable": 498, "above_floors": 0}
+        return [], {
+            "panel": 501,
+            "tradable_and_fractionable": 498,
+            "snapshot_fetch_failed": 498,  # All symbols failed to fetch
+            "below_floors": 0,
+            "above_floors": 0
+        }
 
     monkeypatch.setattr("atlas.picker.universe.get_universe", mock_get_universe)
 
@@ -71,4 +78,4 @@ def test_empty_universe_hard_failure(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
 
     assert "UNIVERSE_EMPTY" in out, "atlas front must show UNIVERSE_EMPTY"
-    assert "all 498 symbols failed price/volume floors" in out, "Front must show root cause"
+    assert "all 498 symbols failed snapshot fetch" in out, "Front must show fetch failure as root cause (Rule 6)"

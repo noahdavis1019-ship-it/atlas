@@ -229,24 +229,41 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
     # Load universe (V2-011a: panel_free_v1 with Alpaca filters)
     syms, filter_counts = universe.get_universe(broker)
 
-    # V2-011a: Report filter step counts
+    # V2-011a + V2-018 Part 2: Report filter step counts with separated fetch_failed and below_floor
     report["universe_panel"] = filter_counts["panel"]
     report["universe_tradable_fractionable"] = filter_counts["tradable_and_fractionable"]
+    report["universe_snapshot_fetch_failed"] = filter_counts["snapshot_fetch_failed"]
+    report["universe_below_floors"] = filter_counts["below_floors"]
     report["universe_above_floors"] = filter_counts["above_floors"]
 
-    # V2-018: Empty universe is a hard failure
+    # V2-018 Part 1+2: Empty universe is a hard failure
+    # Rule 6: Data outage must never be reportable as filter rejection
     # evaluated: 0 with no denominator is indistinguishable from "nothing crossed threshold"
     # Must refuse to proceed and surface the failure visibly (like CRASHED/DRIFT)
     if len(syms) == 0:
         # Determine root cause from filter attrition
+        fetch_failed = filter_counts["snapshot_fetch_failed"]
+        below_floors = filter_counts["below_floors"]
+        tradable = filter_counts["tradable_and_fractionable"]
+
         if filter_counts["panel"] == 0:
             upstream = "panel_free_v1 returned 0 symbols"
-        elif filter_counts["tradable_and_fractionable"] == 0:
+        elif tradable == 0:
             upstream = f"all {filter_counts['panel']} symbols failed tradable+fractionable filter"
-        elif filter_counts["above_floors"] == 0:
-            upstream = f"all {filter_counts['tradable_and_fractionable']} symbols failed price/volume floors (likely snapshot fetch failure)"
+        elif fetch_failed == tradable:
+            # All symbols failed to fetch - data outage
+            upstream = f"all {tradable} symbols failed snapshot fetch (HTTP 404 or network error)"
+        elif fetch_failed > 0 and below_floors == 0:
+            # Mix: some fetch failures, no floor rejections
+            upstream = f"{fetch_failed}/{tradable} symbols failed snapshot fetch, 0 below floors"
+        elif fetch_failed == 0 and below_floors == tradable:
+            # All symbols fetched successfully but all below floors - legitimate filter rejection
+            upstream = f"all {tradable} symbols below price/volume floors (no fetch failures)"
+        elif fetch_failed > 0 and below_floors > 0:
+            # Mix: some fetch failures, some floor rejections
+            upstream = f"{fetch_failed}/{tradable} snapshot fetch failed, {below_floors} below floors"
         else:
-            upstream = "unknown filter failure"
+            upstream = f"unknown: fetch_failed={fetch_failed}, below_floors={below_floors}, tradable={tradable}"
 
         reasons.append(f"universe_empty: {upstream}")
         report["universe_empty"] = 1
