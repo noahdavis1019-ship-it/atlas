@@ -234,6 +234,25 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
     report["universe_tradable_fractionable"] = filter_counts["tradable_and_fractionable"]
     report["universe_above_floors"] = filter_counts["above_floors"]
 
+    # V2-018: Empty universe is a hard failure
+    # evaluated: 0 with no denominator is indistinguishable from "nothing crossed threshold"
+    # Must refuse to proceed and surface the failure visibly (like CRASHED/DRIFT)
+    if len(syms) == 0:
+        # Determine root cause from filter attrition
+        if filter_counts["panel"] == 0:
+            upstream = "panel_free_v1 returned 0 symbols"
+        elif filter_counts["tradable_and_fractionable"] == 0:
+            upstream = f"all {filter_counts['panel']} symbols failed tradable+fractionable filter"
+        elif filter_counts["above_floors"] == 0:
+            upstream = f"all {filter_counts['tradable_and_fractionable']} symbols failed price/volume floors (likely snapshot fetch failure)"
+        else:
+            upstream = "unknown filter failure"
+
+        reasons.append(f"universe_empty: {upstream}")
+        report["universe_empty"] = 1
+        report["evaluated"] = 0
+        return report
+
     # V2-011a: Batch fetch bars (6 requests for 501 symbols vs 501 unbatched)
     # Symbols that fail to fetch (429, errors) are omitted from bars_by_symbol.
     # Those missing symbols are fetch failures, not evaluated symbols.

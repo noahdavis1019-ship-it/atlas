@@ -188,9 +188,15 @@ def cmd_front(store: Store, broker: Optional[Broker]) -> int:
             d = json.loads(r["detail"])
             filled = d.get("filled", 0)
             drift = d.get("drift", 0)
+            universe_empty = d.get("universe_empty", 0)
             if drift > 0:
                 # Drift detected - surface as prominently as CRASHED
                 print(f"  last nightly: DRIFT={drift} {timestamp_et}  filled={filled}")
+            elif universe_empty:
+                # Universe empty - hard failure
+                reasons = d.get("reasons", [])
+                reason_str = reasons[0] if reasons else "no reason"
+                print(f"  last nightly: UNIVERSE_EMPTY {timestamp_et}  ({reason_str})")
             else:
                 print(f"  last nightly: {timestamp_et}  filled={filled}")
     else:
@@ -260,7 +266,9 @@ def cmd_nightly(store: Store, broker: Broker, dry_run: bool = False) -> int:
         detail=report
     )
 
-    # Return non-zero if drift detected (drift is a failure condition)
+    # Return non-zero if universe_empty or drift detected
+    if report.get("universe_empty"):
+        return 1
     return 0 if r.ok else 1
 
 
