@@ -185,7 +185,8 @@ def _filter_liquidity(broker: Broker, symbols: List[str]) -> tuple[List[str], in
 
             try:
                 # GET /v2/stocks/snapshots?symbols=AAPL,MSFT,...
-                response = broker._request("GET", "/v2/stocks/snapshots", params={"symbols": symbols_param})
+                # V2-018 Part 3: Use _data_request() for market data endpoints (data.alpaca.markets)
+                response = broker._data_request("GET", "/v2/stocks/snapshots", params={"symbols": symbols_param})
 
                 # Response format: {"AAPL": {...}, "MSFT": {...}, ...}
                 # Track which symbols got responses

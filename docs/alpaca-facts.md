@@ -130,6 +130,44 @@ Data point limit: 10,000 bars per response
 - Batched (100 symbols/request): 6 requests → <2 seconds (within budget)
 - Each symbol needs ~260 days of bars (1 year lookback) → 130K data points for 501 symbols (under 10K limit per batch with 100 symbols)
 
+## Stock snapshots endpoint — read 2026-09-16 (V2-018 Part 3)
+
+Source: https://docs.alpaca.markets/reference/stocksnapshots-1 (retrieved 2026-09-16)
+
+**Correct endpoint**: `GET https://data.alpaca.markets/v2/stocks/snapshots?symbols=AAPL,MSFT,...`
+
+**Base URL**: `https://data.alpaca.markets` (NOT paper-api.alpaca.markets)
+
+Market data endpoints (bars, quotes, trades, snapshots) use the data API base URL,
+not the trading API base URL. Requests to `https://paper-api.alpaca.markets/v2/stocks/snapshots`
+return HTTP 404.
+
+Parameters:
+- `symbols`: Comma-separated list of ticker symbols (e.g., "AAPL,MSFT,GOOGL")
+- `feed`: Optional data source (sip, iex, delayed_sip, boats, overnight, otc)
+- `currency`: Optional ISO 4217 currency code (defaults to USD)
+
+Response format: `{"AAPL": {...}, "MSFT": {...}, ...}` where each value contains:
+- `latestTrade`: Most recent trade with price (p), size (s), timestamp (t)
+- `latestQuote`: Most recent bid/ask quote
+- `minuteBar`: Most recent 1-minute bar
+- `dailyBar`: Most recent daily bar (high, low, close, volume)
+- `prevDailyBar`: Previous day's daily bar
+
+Authentication: Requires APCA-API-KEY-ID and APCA-API-SECRET-KEY headers (same as trading API).
+
+**Batching strategy for Atlas (V2-011a, V2-018)**:
+- Universe: 501 symbols (panel_free_v1) filtered to ~498 tradable/fractionable
+- Batch size: 100 symbols per request (Alpaca's documented limit)
+- Expected batches: 5 requests (498 / 100 ≈ 5)
+- Rate limit: 200 requests/minute (default plan) - 5 batches <<< 200 req/min
+
+**Observed failure (2026-09-14 to 2026-09-16)**:
+All 5 snapshot batches returned HTTP 404. Cause: universe.py/_filter_liquidity() was
+calling `broker._request("GET", "/v2/stocks/snapshots", ...)` which used the broker's
+`self.base` (`https://paper-api.alpaca.markets`). Fixed in V2-018 Part 3 by adding
+separate `_data_request()` method using `DATA_BASE_URL`.
+
 ## Still to verify before Phase 3 (options)
 
 - Contract multiplier field on `/v2/options/contracts` (expected 100).

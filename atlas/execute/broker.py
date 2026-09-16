@@ -64,12 +64,17 @@ class AlpacaPaper:
         self._creds = creds or config.load_credentials()
         self._timeout = timeout
         self.base = config.PAPER_BASE_URL
+        self.data_base = config.DATA_BASE_URL
 
     def __repr__(self) -> str:
         return f"AlpacaPaper({self.base})"
 
     def _request(self, method: str, path: str, params: Optional[dict] = None,
                  body: Optional[dict] = None) -> Any:
+        """Make a request to the trading API (account, positions, orders, etc.).
+
+        Uses PAPER_BASE_URL (https://paper-api.alpaca.markets).
+        """
         url = self.base + path
         if params:
             url += "?" + urllib.parse.urlencode({k: v for k, v in params.items() if v is not None})
@@ -80,6 +85,30 @@ class AlpacaPaper:
         req.add_header("Accept", "application/json")
         if data is not None:
             req.add_header("Content-Type", "application/json")
+        try:
+            with urllib.request.urlopen(req, timeout=self._timeout) as resp:
+                raw = resp.read().decode()
+                return json.loads(raw) if raw else None
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode(errors="replace")
+            raise BrokerError(config.redact(f"{method} {path} -> HTTP {e.code}: {detail}", self._creds)) from None
+        except urllib.error.URLError as e:
+            raise BrokerError(config.redact(f"{method} {path} -> {e.reason}", self._creds)) from None
+
+    def _data_request(self, method: str, path: str, params: Optional[dict] = None) -> Any:
+        """Make a request to the market data API (bars, quotes, snapshots, etc.).
+
+        Uses DATA_BASE_URL (https://data.alpaca.markets).
+        V2-018 Part 3: Market data endpoints use a different base URL than trading endpoints.
+        Calling /v2/stocks/snapshots on paper-api.alpaca.markets returns HTTP 404.
+        """
+        url = self.data_base + path
+        if params:
+            url += "?" + urllib.parse.urlencode({k: v for k, v in params.items() if v is not None})
+        req = urllib.request.Request(url, method=method)
+        req.add_header("APCA-API-KEY-ID", self._creds.key_id)
+        req.add_header("APCA-API-SECRET-KEY", self._creds.secret)
+        req.add_header("Accept", "application/json")
         try:
             with urllib.request.urlopen(req, timeout=self._timeout) as resp:
                 raw = resp.read().decode()
