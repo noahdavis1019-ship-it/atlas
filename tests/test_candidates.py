@@ -1,0 +1,253 @@
+"""Tests for atlas/picker/candidates.py — candidate recording.
+
+Q-2 requirements:
+- Unit test drives recorder with fixture report and asserts file count = evaluated - entered
+- Test asserts recorder raises on reason_not_taken outside closed set
+- Test exists that fails if recorder writes file for symbol that WAS entered
+"""
+from __future__ import annotations
+
+import pytest
+from pathlib import Path
+
+from atlas.picker.candidates import (
+    write_candidate,
+    record_candidates,
+    Candidate,
+    VALID_REASONS,
+    BANNED_FIELDS
+)
+
+
+def test_write_candidate_basic(tmp_path):
+    """Write a candidate file with valid reason."""
+    candidate: Candidate = {
+        "ticker": "AAPL",
+        "date": "2026-09-20",
+        "strategy": "willr_oversold",
+        "rank": 1,
+        "score": -98.5,
+        "entry_price_ref": 150.25,
+        "sector": "Technology",
+        "reason_not_taken": "ranked_below_cutoff"
+    }
+
+    filepath = write_candidate(candidate, tmp_path)
+
+    # Assert file exists at correct path
+    expected = tmp_path / "2026-09-20" / "AAPL-2026-09-20.md"
+    assert filepath == expected
+    assert filepath.exists()
+
+    # Read content and verify frontmatter
+    content = filepath.read_text()
+    assert "---" in content
+    assert "ticker: AAPL" in content
+    assert "date: 2026-09-20" in content
+    assert "strategy: willr_oversold" in content
+    assert "rank: 1" in content
+    assert "score: -98.5" in content
+    assert "entry_price_ref: 150.25" in content
+    assert "sector: Technology" in content
+    assert "reason_not_taken: ranked_below_cutoff" in content
+
+    # Assert no banned outcome fields
+    for banned in BANNED_FIELDS:
+        assert banned not in content, f"Banned field {banned} found in candidate file"
+
+
+def test_write_candidate_invalid_reason_raises(tmp_path):
+    """Recorder must raise ValueError on reason_not_taken outside closed set."""
+    candidate: Candidate = {
+        "ticker": "AAPL",
+        "date": "2026-09-20",
+        "strategy": "willr_oversold",
+        "rank": 1,
+        "score": -98.5,
+        "entry_price_ref": 150.25,
+        "sector": "Technology",
+        "reason_not_taken": "invalid_reason"  # NOT in closed set
+    }
+
+    with pytest.raises(ValueError, match="Invalid reason_not_taken"):
+        write_candidate(candidate, tmp_path)
+
+
+def test_record_candidates_count_equals_evaluated_minus_entered(tmp_path):
+    """Written file count must equal len(evaluated) - len(entered).
+
+    This test drives the recorder with a fixture report and asserts the written
+    file count equals evaluated - entered.
+    """
+    # Fixture: 5 symbols evaluated, 2 entered
+    evaluated = [
+        {
+            "ticker": "AAPL",
+            "strategy": "willr_oversold",
+            "rank": 1,
+            "score": -98.5,
+            "entry_price_ref": 150.25,
+            "sector": "Technology",
+            "reason_not_taken": "position_limit_reached"  # Was top ranked but limit hit
+        },
+        {
+            "ticker": "MSFT",
+            "strategy": "willr_oversold",
+            "rank": 2,
+            "score": -97.0,
+            "entry_price_ref": 320.50,
+            "sector": "Technology",
+            "reason_not_taken": "already_held"  # Already in portfolio
+        },
+        {
+            "ticker": "GOOGL",
+            "strategy": "willr_oversold",
+            "rank": 3,
+            "score": -96.0,
+            "entry_price_ref": 140.75,
+            "sector": "Technology",
+            "reason_not_taken": "ranked_below_cutoff"
+        },
+        {
+            "ticker": "AMZN",
+            "strategy": "willr_oversold",
+            "rank": 4,
+            "score": -95.5,
+            "entry_price_ref": 180.00,
+            "sector": "Consumer",
+            "reason_not_taken": "order_refused"  # Broker refused
+        },
+        {
+            "ticker": "NVDA",
+            "strategy": "willr_oversold",
+            "rank": 5,
+            "score": -94.0,
+            "entry_price_ref": 450.25,
+            "sector": "Technology",
+            "reason_not_taken": "ranked_below_cutoff"
+        }
+    ]
+
+    # AAPL and MSFT were entered (even though they have reason_not_taken in the
+    # fixture data — this simulates symbols that passed all filters)
+    # Actually wait - if they were entered, they shouldn't have reason_not_taken
+    # Let me fix the fixture to be more realistic:
+    # Symbols 1-2 were entered, symbols 3-5 were not
+
+    # Actually, re-reading the fixture: the evaluated list contains ALL symbols
+    # with their metadata. The entered set tells us which were actually entered.
+    # So let's say only AAPL and MSFT were entered.
+
+    entered = {"AAPL", "MSFT"}
+    session = "2026-09-20"
+
+    count = record_candidates(evaluated, entered, session, tmp_path)
+
+    # Assert count = evaluated - entered = 5 - 2 = 3
+    assert count == 3, f"Expected 3 candidate files, got {count}"
+
+    # Verify files exist for non-entered symbols only
+    assert (tmp_path / "2026-09-20" / "GOOGL-2026-09-20.md").exists()
+    assert (tmp_path / "2026-09-20" / "AMZN-2026-09-20.md").exists()
+    assert (tmp_path / "2026-09-20" / "NVDA-2026-09-20.md").exists()
+
+    # Verify NO files for entered symbols
+    assert not (tmp_path / "2026-09-20" / "AAPL-2026-09-20.md").exists()
+    assert not (tmp_path / "2026-09-20" / "MSFT-2026-09-20.md").exists()
+
+
+def test_no_candidate_file_for_entered_symbol(tmp_path):
+    """Test fails if recorder writes file for symbol that WAS entered.
+
+    Single failure reason: The recorder wrote a file for a symbol in the entered set.
+
+    This test can fail for exactly one reason: if record_candidates() does not
+    properly skip symbols that are in the entered set.
+    """
+    evaluated = [
+        {
+            "ticker": "AAPL",
+            "strategy": "willr_oversold",
+            "rank": 1,
+            "score": -98.5,
+            "entry_price_ref": 150.25,
+            "sector": "Technology",
+            "reason_not_taken": "ranked_below_cutoff"  # Placeholder
+        }
+    ]
+
+    entered = {"AAPL"}  # AAPL was entered
+    session = "2026-09-20"
+
+    count = record_candidates(evaluated, entered, session, tmp_path)
+
+    # Assert no files written
+    assert count == 0, "No files should be written for entered symbols"
+
+    # Assert file does not exist
+    filepath = tmp_path / "2026-09-20" / "AAPL-2026-09-20.md"
+    assert not filepath.exists(), \
+        "Candidate file must not exist for symbol that was entered"
+
+
+def test_all_valid_reasons_accepted(tmp_path):
+    """All reasons in the closed set should be accepted."""
+    for reason in VALID_REASONS:
+        candidate: Candidate = {
+            "ticker": "TEST",
+            "date": "2026-09-20",
+            "strategy": "willr_oversold",
+            "rank": 1,
+            "score": -98.0,
+            "entry_price_ref": 100.00,
+            "sector": "Test",
+            "reason_not_taken": reason
+        }
+
+        # Should not raise
+        filepath = write_candidate(candidate, tmp_path / reason)
+        assert filepath.exists()
+
+
+def test_no_banned_outcome_fields_in_written_files(tmp_path):
+    """Verify no banned outcome fields appear in written files.
+
+    This verifies the equivalent of:
+    grep -rl "pnl_pct\|r_multiple\|outcome:\|win:" candidates/ | wc -l returns 0
+    """
+    candidates = [
+        {
+            "ticker": "AAPL",
+            "strategy": "willr_oversold",
+            "rank": 1,
+            "score": -98.5,
+            "entry_price_ref": 150.25,
+            "sector": "Technology",
+            "reason_not_taken": "ranked_below_cutoff"
+        },
+        {
+            "ticker": "MSFT",
+            "strategy": "willr_oversold",
+            "rank": 2,
+            "score": -97.0,
+            "entry_price_ref": 320.50,
+            "sector": "Technology",
+            "reason_not_taken": "already_held"
+        }
+    ]
+
+    entered = set()
+    session = "2026-09-20"
+
+    record_candidates(candidates, entered, session, tmp_path)
+
+    # Read all written files and check for banned fields
+    day_dir = tmp_path / "2026-09-20"
+
+    for md_file in day_dir.glob("*.md"):
+        content = md_file.read_text()
+
+        for banned in BANNED_FIELDS:
+            # Check for "field:" pattern in frontmatter
+            assert f"{banned}:" not in content, \
+                f"Banned field {banned} found in {md_file.name}"
