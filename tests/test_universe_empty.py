@@ -133,10 +133,8 @@ def test_asset_filter_failed_hard_failure(tmp_path, monkeypatch, capsys):
         "Reasons must contain asset_filter_failed"
 
     # Check atlas front output
+    capsys.readouterr()  # discard the nightly's output
     cli.cmd_front(store, broker=None)
     out = capsys.readouterr().out
 
-    # Front should show ASSET_FILTER_FAILED or similar error state
-    # The exact format depends on cmd_front implementation
-    assert "HTTP 500" in out or "asset_filter" in out.lower(), \
-        "atlas front must show asset filter failure"
+    assert "ASSET_FILTER_FAILED" in out, "atlas front must show ASSET_FILTER_FAILED"

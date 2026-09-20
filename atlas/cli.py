@@ -189,6 +189,7 @@ def cmd_front(store: Store, broker: Optional[Broker]) -> int:
             filled = d.get("filled", 0)
             drift = d.get("drift", 0)
             universe_empty = d.get("universe_empty", 0)
+            asset_filter_failed = d.get("asset_filter_failed")
             if drift > 0:
                 # Drift detected - surface as prominently as CRASHED
                 print(f"  last nightly: DRIFT={drift} {timestamp_et}  filled={filled}")
@@ -197,6 +198,11 @@ def cmd_front(store: Store, broker: Optional[Broker]) -> int:
                 reasons = d.get("reasons", [])
                 reason_str = reasons[0] if reasons else "no reason"
                 print(f"  last nightly: UNIVERSE_EMPTY {timestamp_et}  ({reason_str})")
+            elif asset_filter_failed:
+                # Asset filter failed - hard failure (V2-018 Part 5)
+                reasons = d.get("reasons", [])
+                reason_str = reasons[0] if reasons else "no reason"
+                print(f"  last nightly: ASSET_FILTER_FAILED {timestamp_et}  ({reason_str})")
             else:
                 print(f"  last nightly: {timestamp_et}  filled={filled}")
     else:
