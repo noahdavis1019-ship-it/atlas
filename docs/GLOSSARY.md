@@ -78,17 +78,14 @@ There is no "live". The word does not appear in code, config, records or logs; t
 | **fact** | Something Alpaca said: an order, a fill, an account snapshot, a position snapshot. Persisted verbatim with its raw JSON. |
 | **metric** | Anything computed from facts: P&L, return, win rate, hold. **Never persisted** (rule 2). |
 | **snapshot** | The account and positions as Alpaca reported them at one instant. |
-| **run** | One invocation of a loop (`smoke`, `reconcile`, `resync`, `nightly`). Every run records `attempted / succeeded / skipped` with reasons (rule 6). Timestamps stored UTC, displayed ET. |
+| **run** | One invocation of a loop (`smoke`, `reconcile`, `resync`, `nightly`, `scan`). Every run records `attempted / succeeded / skipped` with reasons (rule 6). Timestamps stored UTC, displayed ET. |
+| **scan** | The scanner-only mode that evaluates universe and records candidates but never submits orders. Seven-day scanning: runs on all days including weekends/holidays. Exit 0 even when market is closed. |
 | **nightly** | The automated scanner that runs daily pre-market: universe → bars → willr scan → picker (ranks signals) → sizer → enter → reconcile. Runs at 9:25 AM ET to fill at opening auction (matches v1 backtest timing: next bar open). Market calendar aware: skips weekends/holidays. |
 | **schedule** | launchd automation for nightly runs. `atlas schedule install` writes `~/Library/LaunchAgents/com.atlas.nightly.plist` to run `atlas nightly` daily at 9:25 AM ET (pre-open). Logs to `$ATLAS_HOME/logs/nightly.{log,err}`. Timing rationale: v1 backtest assumes next bar open entry; market/day orders before 9:28 AM fill at opening auction (docs/alpaca-facts.md). |
 | **market calendar** | Trading day awareness via `broker.clock()`. Nightly proceeds if market is open or was open today (after-hours); skips if next_open > 24h (weekend/holiday). ~252 trading days/year, ~113 non-trading days. |
 | **reconcile** | Compare derived state to Alpaca and report **drift**. |
 | **drift** | Any difference between derived state and Alpaca: a symbol whose qty differs, an order Alpaca has that the store lacks, a cash difference beyond one cent. Zero drift is the only passing result. |
 | **resync** | Rebuild the store from Alpaca's orders and fill activities. The store is derived; resync is how a wipe becomes a non-event (rule 1). |
-| **universe_empty** | Run state when no symbols pass filters (all failed snapshot fetch or all below floors). Records in run.detail, returns nonzero exit code, atlas front displays `UNIVERSE_EMPTY <timestamp> (<reason>)`. A zero with no denominator is indistinguishable from "nothing crossed threshold" (rule 6). |
-| **asset_filter_failed** | Run state when tradable/fractionable filter raises AssetFilterError (HTTP 500, network failure). Records in run.detail, returns nonzero exit code, atlas front displays `ASSET_FILTER_FAILED <timestamp> (<reason>)`. Like universe_empty, prevents silent zero with no denominator. |
-| **broker_unreachable** | Run state when BrokerError raised (network/DNS/connection failure). Recorded in run.detail reasons, distinguished from crashed. The broker infrastructure failed, not Atlas code. |
-| **crashed** | Run state when unexpected exception raised (logic error, bug). Recorded in run.detail reasons. Distinguished from broker_unreachable (infrastructure) and NotImplementedError (cross-strategy guard that re-raises). |
 
 ## universe_empty
 
@@ -137,6 +134,18 @@ There is no "live". The word does not appear in code, config, records or logs; t
 **Counter:** Appends `crashed: <ExceptionType>: <message>` to `reasons` in run.detail.
 
 **Exit code:** 1 (nonzero). Atlas front displays: `CRASHED <timestamp>` (if run did not finish), or normal display with reasons visible in detail.
+
+## market_closed
+
+**What happened:** Seven-day scanning logic ran on a non-trading day (weekend or holiday). Universe was evaluated and candidates recorded, but no orders submitted because the market will not open within 24 hours.
+
+**What did NOT happen:** A trading-day run that refused to submit for other reasons (position limit, spendable < min, etc.). This is specifically the calendar guard that distinguishes trading days from non-trading days.
+
+**Not to be confused with:** `broker_unreachable` (network/infrastructure failure), `universe_empty` (no symbols passed filters), or a refusal on a trading day where the market is open but other conditions block submission.
+
+**Counter:** Sets `submitted: 0` with `reason: market_closed` in run.detail.
+
+**Exit code:** 0 (success). Scanner runs are successful even when they don't execute. The scan happened, candidates were recorded, and execution was correctly skipped.
 
 ## UI
 

@@ -253,6 +253,131 @@ def cmd_universe(broker: Broker) -> int:
     return 0 if counts['above_floors'] > 0 else 1
 
 
+def cmd_opportunity(store: Store, since: str) -> int:
+    """Compute opportunity analytics from candidate files.
+
+    Joins candidate files against filled orders and bar data to measure:
+    - Taken vs not-taken forward return at strategy hold horizon
+    - Spearman rank correlation between rank and forward return
+    - Count of candidates with missing forward bars
+
+    Args:
+        since: Start date (YYYY-MM-DD) for candidate window
+
+    Returns:
+        0 on success
+    """
+    from atlas.picker import opportunity
+
+    result = opportunity.compute_opportunity(store, since)
+    opportunity.print_opportunity_report(result)
+
+    return 0
+
+
+def cmd_scan(store: Store, broker: Broker) -> int:
+    """Run scanner only: evaluate universe, rank signals, record candidates.
+
+    Seven-day scanning: This runs on all days (including weekends/holidays).
+    It evaluates, ranks, and records candidates, but never submits orders.
+    Market calendar determines whether submissions happen (via cmd_nightly).
+
+    Returns:
+        0 on success (even when market is closed and no orders submitted)
+        1 on failure (asset_filter_failed, universe_empty, broker_unreachable, crashed)
+    """
+    from atlas.picker import scan, candidates
+    from atlas.execute.types import BrokerError
+    from datetime import datetime
+
+    run_id = store.start_run("scan")
+
+    try:
+        # Run scanner (no execution path)
+        scan_report, ranked_signals = scan.scan_and_rank(broker)
+    except BrokerError as e:
+        # Broker unreachable during universe fetch
+        report = {
+            "evaluated": 0, "crossed": 0,
+            "submitted": 0,
+            "reasons": [f"broker_unreachable: {e}"],
+        }
+        print(f"[scan] BROKER_UNREACHABLE: {e}")
+        store.finish_run(run_id, attempted=0, succeeded=0, skipped=0, detail=report)
+        return 1
+    except Exception as e:
+        # Unexpected crash
+        report = {
+            "evaluated": 0, "crossed": 0,
+            "submitted": 0,
+            "reasons": [f"crashed: {type(e).__name__}: {e}"],
+        }
+        print(f"[scan] CRASHED: {type(e).__name__}: {e}")
+        store.finish_run(run_id, attempted=0, succeeded=0, skipped=0, detail=report)
+        return 1
+
+    # Check for hard failures (asset_filter_failed, universe_empty)
+    if "asset_filter_failed" in scan_report or scan_report.get("universe_empty"):
+        # Hard failure - record and exit 1
+        scan_report["submitted"] = 0
+        print(f"[scan] evaluated={scan_report['evaluated']} crossed={scan_report['crossed']}")
+        store.finish_run(run_id, attempted=0, succeeded=0, skipped=0, detail=scan_report)
+        return 1
+
+    # Market calendar check for submission gate
+    # Scanner always runs; submission only happens on trading days
+    clk = broker.clock()
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    market_closed = False
+    if not clk.is_open:
+        now = datetime.now(clk.timestamp.tzinfo)
+        hours_until_open = (clk.next_open - now).total_seconds() / 3600
+        if hours_until_open > 24:
+            # Weekend or holiday - scanner ran, but no execution
+            market_closed = True
+            scan_report["reasons"].append(f"market_closed: next open in {hours_until_open:.1f}h (weekend/holiday)")
+            scan_report["submitted"] = 0
+
+    # Record candidates (evaluated symbols NOT entered)
+    # For scanner, "entered" is always empty set (scanner never executes)
+    session = datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+
+    # Build evaluated list from scan results
+    # S-1: reason_not_taken is written from what happened, not position in list
+    # Scanner on weekend/holiday: market_closed is the reason, write all candidates
+    # Scanner on trading day: atlas nightly owns candidate writing, write NO files
+    if market_closed:
+        evaluated_list = []
+        for idx, sig in enumerate(ranked_signals):
+            evaluated_list.append({
+                "ticker": sig["symbol"],
+                "strategy": sig.get("strategy", "willr_oversold"),
+                "rank": idx + 1,
+                "score": sig["willr"],
+                "entry_price_ref": sig.get("close", 0.0),  # Last close from signal
+                "reason_not_taken": "market_closed"
+            })
+
+        candidates_written = candidates.record_candidates(
+            evaluated_list,
+            entered=set(),  # Scanner never enters
+            session=session
+        )
+        print(f"[scan] Recorded {candidates_written} candidates to candidates/{session}/")
+
+    # Print summary
+    print(f"[scan] evaluated={scan_report['evaluated']} crossed={scan_report['crossed']} submitted=0")
+
+    # Finish run
+    scan_report["submitted"] = 0
+    store.finish_run(run_id, attempted=0, succeeded=0, skipped=0, detail=scan_report)
+
+    # Scanner success is exit 0, even when market is closed
+    return 0
+
+
 def cmd_nightly(store: Store, broker: Broker, dry_run: bool = False) -> int:
     """Run the nightly scanner: load universe → scan → pick → size → submit (or dry-run)."""
     from atlas.picker import nightly
@@ -371,7 +496,7 @@ def cmd_schedule_status() -> int:
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="atlas", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("status", "sync", "reconcile", "resync", "front", "ui", "universe"):
+    for name in ("status", "sync", "reconcile", "resync", "front", "ui", "universe", "scan"):
         sub.add_parser(name)
     sm = sub.add_parser("smoke")
     sm.add_argument("symbol", nargs="?", default="SPY")
@@ -383,6 +508,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     opt.add_argument("budget", nargs="?", type=float, default=500.0)
     nightly_parser = sub.add_parser("nightly")
     nightly_parser.add_argument("--dry-run", action="store_true", help="Evaluate and rank, submit nothing")
+
+    # Opportunity subcommand
+    opp = sub.add_parser("opportunity")
+    opp.add_argument("--since", required=True, help="Start date (YYYY-MM-DD) for candidate window")
 
     # Schedule subcommand
     sched = sub.add_parser("schedule")
@@ -410,6 +539,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             except config.ConfigError:
                 broker = None
             return cmd_front(store, broker)
+        if args.cmd == "opportunity":
+            return cmd_opportunity(store, args.since)
         broker = _broker()
         return {
             "status": lambda: cmd_status(store, broker),
@@ -419,6 +550,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             "smoke": lambda: cmd_smoke(store, broker, args.symbol, args.notional),
             "close": lambda: cmd_close(store, broker, args.symbol),
             "option": lambda: cmd_option(store, broker, args.symbol, args.budget),
+            "scan": lambda: cmd_scan(store, broker),
             "nightly": lambda: cmd_nightly(store, broker, dry_run=getattr(args, 'dry_run', False)),
             "universe": lambda: cmd_universe(broker),
         }[args.cmd]()

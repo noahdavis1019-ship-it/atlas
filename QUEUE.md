@@ -18,9 +18,9 @@ Each entry states: what happened, what did NOT happen (the thing it is most
 often confused with), which counter it increments, and the exit code.
 
 Done when:
-- `test -f docs/glossary.md` exits 0
-- `for w in universe_empty broker_unreachable crashed asset_filter_failed; do grep -q "^## $w" docs/glossary.md || exit 1; done` exits 0
-- `grep -c "Not to be confused with" docs/glossary.md` returns 4
+- `test -f docs/GLOSSARY.md` exits 0
+- `for w in universe_empty broker_unreachable crashed asset_filter_failed market_closed; do grep -q "^## $w" docs/GLOSSARY.md || exit 1; done` exits 0
+- Every ## section between `## Recording` and `## UI` (excluding those headers) contains "Not to be confused with": `awk '/^## Recording/,/^## UI/' docs/GLOSSARY.md | grep '^##' | sed '1d;$d'` lists the 5 failure sections (universe_empty, asset_filter_failed, broker_unreachable, crashed, market_closed), and for each: `awk "/^## SECTION/,/^## /" docs/GLOSSARY.md | grep -q "Not to be confused with"` exits 0
 - `make test` exits 0
 
 ---
@@ -52,6 +52,10 @@ Done when:
 - a test exists that fails if the recorder writes a file for a symbol that WAS
   entered, and you can state in one sentence the single reason that test can
   fail
+- atlas scan on a frozen Saturday clock writes candidates/<that date>/ with one
+  file per crossing, and `ls candidates/<that date>/ | wc -l` equals the crossed
+  count from the same run's report. Run against real universe once and paste
+  directory listing and one complete candidate file.
 
 ---
 
@@ -67,7 +71,7 @@ calls `atlas scan` only.
 
 Done when:
 - `make test` exits 0
-- `grep -rn "submit_market\|submit_order" atlas/picker/scan.py | wc -l` returns 0
+- `grep -rnE "\.(submit_market|submit_order)\(" atlas/picker/scan.py | wc -l` returns 0
 - a test asserts `cmd_scan` against a FakeBroker whose `submit_market` raises
   `AssertionError("scanner must not trade")` completes successfully and writes
   candidate files

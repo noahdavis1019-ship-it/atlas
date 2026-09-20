@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import TypedDict
+from typing import TypedDict, NotRequired
 
 
 class Candidate(TypedDict):
@@ -30,7 +30,7 @@ class Candidate(TypedDict):
     rank: int
     score: float
     entry_price_ref: float
-    sector: str
+    sector: NotRequired[str]  # S-2: Optional field, omit when not known
     reason_not_taken: str
 
 
@@ -39,7 +39,8 @@ VALID_REASONS = frozenset([
     "ranked_below_cutoff",
     "position_limit_reached",
     "already_held",
-    "order_refused"
+    "order_refused",
+    "market_closed"  # Q-3: Seven-day scanning - weekend/holiday runs
 ])
 
 # Banned outcome fields — never write these (rule 2)
@@ -85,6 +86,7 @@ def write_candidate(candidate: Candidate, base_dir: Path | str = "candidates") -
 
     # Write frontmatter (YAML) + empty body
     # Do NOT write any outcome fields — those are computed on read in Q-4
+    # R-6: Omit sector field when not known (don't write placeholders)
     with filepath.open("w") as f:
         f.write("---\n")
         f.write(f"ticker: {candidate['ticker']}\n")
@@ -93,7 +95,8 @@ def write_candidate(candidate: Candidate, base_dir: Path | str = "candidates") -
         f.write(f"rank: {candidate['rank']}\n")
         f.write(f"score: {candidate['score']}\n")
         f.write(f"entry_price_ref: {candidate['entry_price_ref']}\n")
-        f.write(f"sector: {candidate['sector']}\n")
+        if "sector" in candidate and candidate["sector"]:
+            f.write(f"sector: {candidate['sector']}\n")
         f.write(f"reason_not_taken: {candidate['reason_not_taken']}\n")
         f.write("---\n\n")
         f.write(f"# {ticker} — {date}\n\n")
@@ -101,8 +104,9 @@ def write_candidate(candidate: Candidate, base_dir: Path | str = "candidates") -
         f.write(f"Rank: {candidate['rank']}\n")
         f.write(f"Score: {candidate['score']:.4f}\n")
         f.write(f"Entry price reference: ${candidate['entry_price_ref']:.2f}\n")
-        f.write(f"Sector: {candidate['sector']}\n\n")
-        f.write(f"**Not taken:** {reason}\n")
+        if "sector" in candidate and candidate["sector"]:
+            f.write(f"Sector: {candidate['sector']}\n")
+        f.write(f"\n**Not taken:** {reason}\n")
 
     return filepath
 
@@ -140,9 +144,12 @@ def record_candidates(
             "rank": symbol_data["rank"],
             "score": symbol_data["score"],
             "entry_price_ref": symbol_data["entry_price_ref"],
-            "sector": symbol_data.get("sector", "unknown"),
             "reason_not_taken": symbol_data["reason_not_taken"]
         }
+
+        # R-6: Only add sector if it exists and is not empty (don't write placeholders)
+        if "sector" in symbol_data and symbol_data["sector"]:
+            candidate["sector"] = symbol_data["sector"]
 
         write_candidate(candidate, base_dir)
         count += 1
