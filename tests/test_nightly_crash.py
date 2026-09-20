@@ -36,33 +36,19 @@ def test_nightly_when_market_closed_should_not_crash(tmp_path):
     # Key assertion: no AttributeError crash occurred
 
 
-def test_nightly_when_broker_fails_should_not_crash(tmp_path):
-    """cmd_nightly() must not crash when broker.clock() raises BrokerError.
+def test_nightly_when_broker_fails_records_broker_unreachable(tmp_path):
+    """cmd_nightly() must record broker_unreachable when BrokerError raised.
 
-    V2-020 defect: cmd_nightly() has no try/except around nightly_scan().
-    When broker.clock() raises BrokerError (network failure, DNS error),
-    the exception propagates to main(), crashes the CLI, and the run record
-    is never finished.
-
-    Crash pattern (4 sites in nightly.py):
-      - Line 94: broker.clock() — CRASHES HERE on network failure
-      - Line 132: broker.account()
-      - Line 133: broker.positions()
-      - Line 189: broker.positions()
-
-    Full traceback from 2026-09-20 09:35:43 ET:
-      File "/Users/noahdavis/Projects/atlas/atlas/cli.py", line 230, in cmd_nightly
-        report = nightly.nightly_scan(store, broker, dry_run=dry_run)
-      File "/Users/noahdavis/Projects/atlas/atlas/picker/nightly.py", line 94
-        clk = broker.clock()
-      atlas.execute.types.BrokerError: GET /v2/clock -> [Errno 8] nodename nor servname provided, or not known
+    V2-022: Split broker_unreachable (network/DNS/connection failure) from
+    crashed (logic errors, bugs). BrokerError indicates infrastructure failure,
+    not a code defect, so it should be recorded as "BROKER_UNREACHABLE" not "CRASHED".
 
     Expected behavior:
-    - cmd_nightly() catches the error
-    - Records crash in run.detail with error message
-    - Finishes the run record (so store.runs() shows the crash)
+    - cmd_nightly() catches BrokerError
+    - Records reason "broker_unreachable: <message>" in run.detail
+    - Prints "[nightly] BROKER_UNREACHABLE: <message>" not CRASHED
+    - Finishes the run record (so store.runs() shows the failure)
     - Returns nonzero exit code
-    - atlas front displays CRASHED status
     """
     store = Store(tmp_path / "test.sqlite")
 
@@ -77,15 +63,84 @@ def test_nightly_when_broker_fails_should_not_crash(tmp_path):
     exit_code = cli.cmd_nightly(store, broker, dry_run=True)
 
     # Should return nonzero to indicate failure
-    assert exit_code != 0, "cmd_nightly() must return nonzero when broker fails"
+    assert exit_code != 0, "cmd_nightly() must return nonzero when broker unreachable"
 
-    # The run should be recorded with crash details
+    # The run should be recorded with broker_unreachable reason
     runs = store.runs("nightly")
     assert len(runs) == 1, "Run must be recorded even when broker fails"
 
     run = runs[0]
     import json
     detail = json.loads(run["detail"])
-    assert "error" in detail, "Run detail must contain error field"
-    assert "BrokerError" in detail["error"] or "Errno 8" in detail["error"], \
-        f"Run detail must capture the broker error message, got: {detail['error']}"
+    assert "reasons" in detail, "Run detail must contain reasons field"
+    assert any("broker_unreachable" in r for r in detail["reasons"]), \
+        f"Reasons must contain broker_unreachable, got: {detail['reasons']}"
+
+
+def test_nightly_when_logic_error_records_crashed(tmp_path):
+    """cmd_nightly() must record crashed when generic Exception raised.
+
+    V2-022: Generic exceptions (logic errors, bugs, unexpected failures) should
+    be recorded as "crashed" to distinguish from infrastructure failures.
+
+    Expected behavior:
+    - cmd_nightly() catches Exception
+    - Records reason "crashed: <ExceptionType>: <message>" in run.detail
+    - Prints "[nightly] CRASHED: <ExceptionType>: <message>"
+    - Finishes the run record
+    - Returns nonzero exit code
+    """
+    store = Store(tmp_path / "test.sqlite")
+
+    # Create a broker that raises a logic error
+    class CrashingBroker(FakeBroker):
+        def clock(self):
+            raise ValueError("Unexpected value in clock logic")
+
+    broker = CrashingBroker()
+
+    # cmd_nightly() should NOT crash - it should catch the error and record it
+    exit_code = cli.cmd_nightly(store, broker, dry_run=True)
+
+    # Should return nonzero to indicate failure
+    assert exit_code != 0, "cmd_nightly() must return nonzero when crashed"
+
+    # The run should be recorded with crashed reason
+    runs = store.runs("nightly")
+    assert len(runs) == 1, "Run must be recorded even when crashed"
+
+    run = runs[0]
+    import json
+    detail = json.loads(run["detail"])
+    assert "reasons" in detail, "Run detail must contain reasons field"
+    assert any("crashed" in r and "ValueError" in r for r in detail["reasons"]), \
+        f"Reasons must contain crashed with ValueError, got: {detail['reasons']}"
+
+
+def test_nightly_reraises_not_implemented_error(tmp_path):
+    """cmd_nightly() must re-raise NotImplementedError (cross-strategy guard).
+
+    V2-022: NotImplementedError signals a cross-strategy guard that should never
+    be swallowed. It indicates the strategy doesn't support a feature, not a
+    transient failure or bug.
+
+    Expected behavior:
+    - NotImplementedError propagates to the caller
+    - Run is started but never finished (exception escapes before finish_run)
+    """
+    store = Store(tmp_path / "test.sqlite")
+
+    # Create a broker that raises NotImplementedError
+    class GuardedBroker(FakeBroker):
+        def clock(self):
+            raise NotImplementedError("This strategy does not support shorting")
+
+    broker = GuardedBroker()
+
+    # cmd_nightly() should re-raise NotImplementedError
+    import pytest
+    with pytest.raises(NotImplementedError, match="shorting"):
+        cli.cmd_nightly(store, broker, dry_run=True)
+
+    # Run is started but never finished (finish_run() is not called)
+    # This is expected - the exception escapes before the happy path completes

@@ -317,17 +317,27 @@ def test_one_failed_exit_does_not_stop_others(tmp_path, monkeypatch):
 
     monkeypatch.setattr("atlas.data.bars.get_daily_bars", mock_get_daily_bars)
 
+    # Inject failure for SPY exit only - AAPL should still exit
+    from atlas.execute.types import BrokerError
+    original_submit = broker.submit_market
+
+    def failing_submit(symbol, side, qty=None, notional=None, client_order_id=None):
+        if symbol == "SPY" and side == "sell":
+            raise BrokerError("GET /v2/orders -> connection timeout")
+        return original_submit(symbol, side, qty=qty, notional=notional, client_order_id=client_order_id)
+
+    monkeypatch.setattr(broker, "submit_market", failing_submit)
+
     # Run nightly scan - both should be attempted for exit
     report = nightly.nightly_scan(store, broker, dry_run=False)
 
     # Assert: both positions were due for exit
-    # The key test: that we attempted to exit BOTH positions (loop continued)
-    # Both have hold=5, both should be marked due_for_exit
-    # Both should successfully exit (FakeBroker allows exits)
+    # SPY exit should fail, but AAPL exit should still be attempted and succeed
     assert report["held"] == 2
     assert report["due_for_exit"] == 2
-    assert report["exited"] == 2  # Both should exit successfully
-    assert report["exit_refused"] == 0  # No failures expected with FakeBroker
+    assert report["exited"] == 1  # AAPL exits successfully
+    assert report["exit_refused"] == 1  # SPY refused due to BrokerError
+    assert any("SPY" in r and "connection timeout" in r for r in report["reasons"])
 
 
 def test_same_session_entry_never_exits(tmp_path, monkeypatch):

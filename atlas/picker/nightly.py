@@ -10,7 +10,7 @@ from typing import Dict, List, Optional
 from atlas.data import bars, sessions
 from atlas.execute import stocks
 from atlas.execute.broker import Broker
-from atlas.execute.types import Account
+from atlas.execute.types import Account, BrokerError
 from atlas.picker import universe, willr
 from atlas.record import reconcile
 from atlas.record.store import Store
@@ -174,13 +174,19 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
             reasons.append(f"exit: {pos.symbol} hold={hold} >= {max_hold} (strategy={strategy})")
 
             # Exit the position (unless dry_run)
+            # Rule 7: Wrap each position's exit to isolate failures - one failing symbol must not stop others
             if not dry_run:
-                exit_result = stocks.exit_position(store, broker, pos.symbol)
-                if exit_result.filled:
-                    report["exited"] += 1
-                else:
+                try:
+                    exit_result = stocks.exit_position(store, broker, pos.symbol)
+                    if exit_result.filled:
+                        report["exited"] += 1
+                    else:
+                        report["exit_refused"] += 1
+                        reasons.append(f"exit_refused: {pos.symbol} {exit_result.text()}")
+                except BrokerError as e:
+                    # Broker failure for this position - record refusal and continue to next position
                     report["exit_refused"] += 1
-                    reasons.append(f"exit_refused: {pos.symbol} {exit_result.text()}")
+                    reasons.append(f"exit_refused: {pos.symbol} BrokerError: {e}")
             else:
                 # Dry run: count as would-exit but don't actually exit
                 reasons.append(f"would_exit: {pos.symbol} (DRY RUN)")
@@ -229,11 +235,10 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
     # Load universe (V2-011a: panel_free_v1 with Alpaca filters)
     syms, filter_counts = universe.get_universe(broker)
 
-    # V2-020: Check for asset filter failure BEFORE counting symbols
+    # V2-022: Check for asset filter failure BEFORE counting symbols
     # If asset filter failed, the universe is invalid regardless of counts
-    if "asset_filter_failed" in filter_counts:
-        reasons.append(f"asset_filter_failed: {filter_counts['asset_filter_failed']}")
-        report["asset_filter_failed"] = filter_counts["asset_filter_failed"]
+    if "error_reason" in filter_counts:
+        reasons.append(f"asset_filter_failed: {filter_counts['error_reason']}")
         report["evaluated"] = 0
         return report
 

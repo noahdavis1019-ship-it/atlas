@@ -99,6 +99,12 @@ class OptionQuote:
 
 
 class BrokerError(RuntimeError):
+    """Broker API failure: HTTP error, network failure, DNS error, etc."""
+    pass
+
+
+class AssetFilterError(RuntimeError):
+    """Asset filter failure when loading tradable/fractionable symbols."""
     pass
 
 
