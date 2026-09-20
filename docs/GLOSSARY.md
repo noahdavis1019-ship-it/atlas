@@ -85,6 +85,58 @@ There is no "live". The word does not appear in code, config, records or logs; t
 | **reconcile** | Compare derived state to Alpaca and report **drift**. |
 | **drift** | Any difference between derived state and Alpaca: a symbol whose qty differs, an order Alpaca has that the store lacks, a cash difference beyond one cent. Zero drift is the only passing result. |
 | **resync** | Rebuild the store from Alpaca's orders and fill activities. The store is derived; resync is how a wipe becomes a non-event (rule 1). |
+| **universe_empty** | Run state when no symbols pass filters (all failed snapshot fetch or all below floors). Records in run.detail, returns nonzero exit code, atlas front displays `UNIVERSE_EMPTY <timestamp> (<reason>)`. A zero with no denominator is indistinguishable from "nothing crossed threshold" (rule 6). |
+| **asset_filter_failed** | Run state when tradable/fractionable filter raises AssetFilterError (HTTP 500, network failure). Records in run.detail, returns nonzero exit code, atlas front displays `ASSET_FILTER_FAILED <timestamp> (<reason>)`. Like universe_empty, prevents silent zero with no denominator. |
+| **broker_unreachable** | Run state when BrokerError raised (network/DNS/connection failure). Recorded in run.detail reasons, distinguished from crashed. The broker infrastructure failed, not Atlas code. |
+| **crashed** | Run state when unexpected exception raised (logic error, bug). Recorded in run.detail reasons. Distinguished from broker_unreachable (infrastructure) and NotImplementedError (cross-strategy guard that re-raises). |
+
+## universe_empty
+
+**What happened:** No symbols passed filters — all failed snapshot fetch or all fell below price/volume floors.
+
+**What did NOT happen:** Symbols crossed the signal threshold but were refused for capacity or risk reasons. A zero with no denominator is indistinguishable from "nothing crossed threshold" (rule 6).
+
+**Not to be confused with:** `asset_filter_failed` (tradable/fractionable check failed before snapshots), `market_closed` (no symbols evaluated due to calendar), or `evaluated: 0` without a flag (which is the defect this prevents).
+
+**Counter:** Sets `report["universe_empty"] = 1` in run.detail.
+
+**Exit code:** 1 (nonzero). Atlas front displays: `UNIVERSE_EMPTY <timestamp> (<reason>)`.
+
+## asset_filter_failed
+
+**What happened:** Tradable/fractionable filter raised AssetFilterError (HTTP 500, network failure, Alpaca /v2/assets unreachable).
+
+**What did NOT happen:** Snapshots fetched but returned zero passing symbols. This failure occurs before snapshot batches are even attempted.
+
+**Not to be confused with:** `universe_empty` (snapshots succeeded, all symbols rejected by floors), `broker_unreachable` (broker failure during order submission), or a transient HTTP error that should retry.
+
+**Counter:** Sets `report["asset_filter_failed"] = <error message>` in run.detail. Appends to `reasons`.
+
+**Exit code:** 1 (nonzero). Atlas front displays: `ASSET_FILTER_FAILED <timestamp> (<reason>)`.
+
+## broker_unreachable
+
+**What happened:** BrokerError raised during nightly execution (network/DNS/connection failure to paper-api.alpaca.markets). The broker infrastructure failed.
+
+**What did NOT happen:** Atlas code crashed with a logic error. The failure is transient infrastructure, not a code defect.
+
+**Not to be confused with:** `crashed` (unexpected exception, bug in Atlas code), `asset_filter_failed` (data API failure, not broker API), or a refused order (which records `exit_refused` or `refused`).
+
+**Counter:** Appends `broker_unreachable: <exception>` to `reasons` in run.detail.
+
+**Exit code:** 1 (nonzero). Atlas front shows the run with `drift` or normal display, depending on whether reconcile ran.
+
+## crashed
+
+**What happened:** Unexpected exception raised (logic error, bug, unhandled edge case in Atlas code).
+
+**What did NOT happen:** Broker infrastructure failure, or a cross-strategy guard (NotImplementedError, which re-raises).
+
+**Not to be confused with:** `broker_unreachable` (infrastructure failure), `asset_filter_failed` (data API failure), or NotImplementedError (cross-strategy guard that must re-raise, not catch).
+
+**Counter:** Appends `crashed: <ExceptionType>: <message>` to `reasons` in run.detail.
+
+**Exit code:** 1 (nonzero). Atlas front displays: `CRASHED <timestamp>` (if run did not finish), or normal display with reasons visible in detail.
 
 ## UI
 

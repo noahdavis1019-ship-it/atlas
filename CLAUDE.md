@@ -67,6 +67,11 @@ it. Atlas supplies it with forward evidence.
   measured ones.
 - **Ask instead of guessing.** Stopping to ask which repo, or what a phrase means, is
   always cheaper than a confident wrong answer. You have done this well; keep doing it.
+- **A test must be able to fail for exactly one reason, and you should be able to say
+  what that reason is.** When a test reads captured output, clear the buffer immediately
+  before the call under test. Three tests in this program passed while not testing their
+  subject: a failed-exit test with the failure injection deleted, a log line quoted from
+  before the fix, and a front-page assertion satisfied by a different function's stdout.
 
 ## Grade your report against these before sending it
 
@@ -123,3 +128,53 @@ atlas/app/            read-only UI, localhost
 candidates/           one file per candidate per session — the decision record
 tests/                fake broker only; a test reaching ~/.atlas fails on purpose
 ```
+
+## Working the queue unattended
+
+`QUEUE.md` is the work. Top to bottom, one item at a time, one commit per
+item. Do not stop between items to check in. Do not reorder. Report once, at
+the end, or when a stop condition below fires.
+
+**Autonomy for construction. Stop for demolition.**
+
+Go, don't ask: writing code, fixing bugs, adding tests, chasing an import
+error, hunting a wrong path, installing a missing dependency, reading anything
+in this repo or the read-only references.
+
+Stop and ask: deleting a test, weakening an assertion, changing a threshold,
+relaxing a rule in this file, or removing something a previous queue item
+added. All five are visible in `git diff` before you commit — look. If the
+diff removes an assert, a test, or a line another item put there, that is
+demolition even when it looks like cleanup, and especially when it looks like
+cleanup. The single worst failure available to you is deleting a test to make
+the suite green, because it satisfies every check you have.
+
+A green suite is not the exit condition. The **Done when** lines are. Run
+them. Paste their actual output into the commit message. If a Done-when line
+cannot be satisfied because the criterion itself is wrong — it names a command
+that can't exist, or asserts something the code correctly refuses to do — stop
+and say so. Do not substitute an easier criterion.
+
+**Before writing any report, run `atlas-sprint-preflight`.**
+
+**A test must be able to fail for exactly one reason, and you must be able to
+say what that reason is.** If you cannot name it in one sentence, the test is
+decorative. A test that passes before your fix is not evidence of your fix.
+Run every new test against the pre-fix code once and confirm it is red, and
+put that red output in the commit message.
+
+**Clear the capsys buffer immediately before the call under test.** Call
+`capsys.readouterr()` to discard, then the call, then read. A capture that
+spans two calls will pass on the first call's output and tell you nothing
+about the second. This has already happened once here.
+
+**Compaction is a failure vector.** The V2-018 asset-filter branch was
+reverted as tidy-up immediately after a context compaction, because the
+session had lost why the code existed. After any compaction: re-read this file
+and `QUEUE.md` before touching code, and treat every deletion as demolition
+until you can name the item that added the line.
+
+**Evidence, when you finally report:** for each item, the item number, the
+commit SHA, `git show --stat <sha>` output, and the literal output of each
+Done-when command. Not a summary of it. If a command's output disagrees with
+your summary, the output is right.
