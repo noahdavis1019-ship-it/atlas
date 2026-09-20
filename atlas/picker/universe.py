@@ -68,7 +68,7 @@ def get_universe(broker: Broker | None = None) -> tuple[List[str], Dict[str, int
     be reportable as filter rejection).
 
     Args:
-        broker: Optional broker for live tradability check. If None, returns full panel.
+        broker: Optional broker for tradability check. If None, returns full panel.
 
     Returns:
         Tuple of (filtered_symbols, filter_counts) where filter_counts is a dict:
@@ -95,7 +95,19 @@ def get_universe(broker: Broker | None = None) -> tuple[List[str], Dict[str, int
     # Filter 1+2: Alpaca tradable AND fractionable (batched in one API call)
     # V2-011a: GET /v2/assets?status=active returns all assets with both flags
     # Unbatched: 1 + 500 calls (~150s), Batched: 1 call (<1s)
-    valid = _filter_tradable_and_fractionable(broker, PANEL_FREE_V1_TICKERS)
+    # V2-020: Catch asset filter failure and record it
+    try:
+        valid = _filter_tradable_and_fractionable(broker, PANEL_FREE_V1_TICKERS)
+    except Exception as e:
+        # Asset filter failed - record error and return empty universe
+        counts["tradable_and_fractionable"] = 0
+        counts["snapshot_fetch_failed"] = 0
+        counts["below_floors"] = 0
+        counts["above_floors"] = 0
+        counts["asset_filter_failed"] = str(e)
+        print(f"[universe] ERROR: asset filter failed - {e}")
+        return [], counts
+
     counts["tradable_and_fractionable"] = len(valid)
     print(f"[universe] tradable+fractionable: {counts['tradable_and_fractionable']} symbols")
 
@@ -145,9 +157,11 @@ def _filter_tradable_and_fractionable(broker: Broker, symbols: List[str]) -> Lis
         return [s for s in symbols if s in valid_symbols]
 
     except Exception as e:
-        # On API error, warn and return full panel (degraded mode)
-        print(f"[universe] WARNING: asset filter failed ({e}), using full panel")
-        return symbols
+        # V2-020: Asset filter failure is a failed run, not a wider universe.
+        # On API error, raise instead of returning unfiltered panel.
+        # A filter that cannot run is a failed run, not degraded mode.
+        # This will be caught in get_universe() and recorded as asset_filter_failed.
+        raise Exception(f"asset_filter_failed: {e}") from e
 
 
 def _filter_liquidity(broker: Broker, symbols: List[str]) -> tuple[List[str], int, int]:
@@ -189,9 +203,6 @@ def _filter_liquidity(broker: Broker, symbols: List[str]) -> tuple[List[str], in
                 response = broker._data_request("GET", "/v2/stocks/snapshots", params={"symbols": symbols_param})
 
                 # Response format: {"AAPL": {...}, "MSFT": {...}, ...}
-                # Track which symbols got responses
-                fetched_symbols = set(response.keys())
-
                 for symbol in batch:
                     snapshot = response.get(symbol)
                     if not snapshot:

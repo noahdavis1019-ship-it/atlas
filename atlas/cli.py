@@ -222,12 +222,69 @@ def cmd_ui() -> int:
     return 0
 
 
+def cmd_universe(broker: Broker) -> int:
+    """Load universe and print per-stage attrition. Read-only probe, no time guard.
+
+    V2-020: The nightly --dry-run cannot answer the universe question because the
+    after-hours guard returns before the universe loads. This command loads the
+    universe with no time constraints and prints the filter chain attrition.
+
+    Reports:
+      panel → tradable+fractionable → snapshot_fetch_failed / below_floors → above_floors
+
+    No store operations, no submissions, no time guard.
+    """
+    from atlas.picker import universe
+
+    symbols, counts = universe.get_universe(broker)
+
+    print(f"[universe] panel: {counts['panel']} symbols")
+    print(f"[universe] tradable+fractionable: {counts['tradable_and_fractionable']} symbols")
+    print(f"[universe] snapshot_fetch_failed: {counts['snapshot_fetch_failed']}, "
+          f"below_floors: {counts['below_floors']}, above_floors: {counts['above_floors']}")
+
+    # Return nonzero if universe is empty
+    return 0 if counts['above_floors'] > 0 else 1
+
+
 def cmd_nightly(store: Store, broker: Broker, dry_run: bool = False) -> int:
     """Run the nightly scanner: load universe → scan → pick → size → submit (or dry-run)."""
     from atlas.picker import nightly
+    from atlas.execute.types import BrokerError
 
     run_id = store.start_run("nightly")
-    report = nightly.nightly_scan(store, broker, dry_run=dry_run)
+
+    # V2-020: Wrap nightly_scan() in try/except to handle broker failures
+    # When broker.clock()/account()/positions() raise BrokerError (network failure,
+    # DNS error), catch it and record in run.detail instead of crashing.
+    # 4 unguarded broker calls in nightly.py: lines 94, 132, 133, 189
+    try:
+        report = nightly.nightly_scan(store, broker, dry_run=dry_run)
+    except BrokerError as e:
+        # Broker unavailable - create minimal report with error
+        report = {
+            "evaluated": 0, "crossed": 0, "passed_filters": 0, "sized": 0,
+            "would_submit": 0, "submitted": 0, "filled": 0, "refused": 0,
+            "held": 0, "due_for_exit": 0, "exited": 0, "exit_refused": 0,
+            "reasons": [], "drift": 0,
+            "error": f"Broker failure: {e}"
+        }
+        print(f"[nightly] CRASHED: {e}")
+        # Skip reconcile - broker is unavailable
+        store.finish_run(run_id, attempted=0, succeeded=0, skipped=0, detail=report)
+        return 1
+    except Exception as e:
+        # Unexpected error - still record it
+        report = {
+            "evaluated": 0, "crossed": 0, "passed_filters": 0, "sized": 0,
+            "would_submit": 0, "submitted": 0, "filled": 0, "refused": 0,
+            "held": 0, "due_for_exit": 0, "exited": 0, "exit_refused": 0,
+            "reasons": [], "drift": 0,
+            "error": f"Unexpected error: {type(e).__name__}: {e}"
+        }
+        print(f"[nightly] CRASHED: {type(e).__name__}: {e}")
+        store.finish_run(run_id, attempted=0, succeeded=0, skipped=0, detail=report)
+        return 1
 
     # Print report
     mode_str = " [DRY RUN]" if dry_run else ""
@@ -266,8 +323,8 @@ def cmd_nightly(store: Store, broker: Broker, dry_run: bool = False) -> int:
         detail=report
     )
 
-    # Return non-zero if universe_empty or drift detected
-    if report.get("universe_empty"):
+    # Return non-zero if universe_empty, asset_filter_failed, or drift detected
+    if report.get("universe_empty") or report.get("asset_filter_failed"):
         return 1
     return 0 if r.ok else 1
 
@@ -306,7 +363,7 @@ def cmd_schedule_status() -> int:
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="atlas", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("status", "sync", "reconcile", "resync", "front", "ui"):
+    for name in ("status", "sync", "reconcile", "resync", "front", "ui", "universe"):
         sub.add_parser(name)
     sm = sub.add_parser("smoke")
     sm.add_argument("symbol", nargs="?", default="SPY")
@@ -355,6 +412,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             "close": lambda: cmd_close(store, broker, args.symbol),
             "option": lambda: cmd_option(store, broker, args.symbol, args.budget),
             "nightly": lambda: cmd_nightly(store, broker, dry_run=getattr(args, 'dry_run', False)),
+            "universe": lambda: cmd_universe(broker),
         }[args.cmd]()
     except config.ConfigError as e:
         print(f"config error: {e}", file=sys.stderr)

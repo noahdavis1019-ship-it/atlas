@@ -229,6 +229,14 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
     # Load universe (V2-011a: panel_free_v1 with Alpaca filters)
     syms, filter_counts = universe.get_universe(broker)
 
+    # V2-020: Check for asset filter failure BEFORE counting symbols
+    # If asset filter failed, the universe is invalid regardless of counts
+    if "asset_filter_failed" in filter_counts:
+        reasons.append(f"asset_filter_failed: {filter_counts['asset_filter_failed']}")
+        report["asset_filter_failed"] = filter_counts["asset_filter_failed"]
+        report["evaluated"] = 0
+        return report
+
     # V2-011a + V2-018 Part 2: Report filter step counts with separated fetch_failed and below_floor
     report["universe_panel"] = filter_counts["panel"]
     report["universe_tradable_fractionable"] = filter_counts["tradable_and_fractionable"]
@@ -263,7 +271,7 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
             # Mix: some fetch failures, some floor rejections
             upstream = f"{fetch_failed}/{tradable} snapshot fetch failed, {below_floors} below floors"
         else:
-            upstream = f"unknown: fetch_failed={fetch_failed}, below_floors={below_floors}, tradable={tradable}"
+            upstream = f"unexpected_state: fetch_failed={fetch_failed}, below_floors={below_floors}, tradable={tradable}"
 
         reasons.append(f"universe_empty: {upstream}")
         report["universe_empty"] = 1
