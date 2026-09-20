@@ -275,12 +275,20 @@ def cmd_opportunity(store: Store, since: str) -> int:
     return 0
 
 
-def cmd_scan(store: Store, broker: Broker) -> int:
+def cmd_scan(store: Store, broker: Broker, as_of: Optional[str] = None) -> int:
     """Run scanner only: evaluate universe, rank signals, record candidates.
 
     Seven-day scanning: This runs on all days (including weekends/holidays).
     It evaluates, ranks, and records candidates, but never submits orders.
     Market calendar determines whether submissions happen (via cmd_nightly).
+
+    Args:
+        store: Store instance
+        broker: Broker instance
+        as_of: Override session date (YYYY-MM-DD). When given, verifies market is closed
+               on that date and uses it for session naming and market_closed determination.
+               R-4: Allows testing Saturday scanner behavior against real universe without
+               waiting for an actual weekend.
 
     Returns:
         0 on success (even when market is closed and no orders submitted)
@@ -324,25 +332,52 @@ def cmd_scan(store: Store, broker: Broker) -> int:
         store.finish_run(run_id, attempted=0, succeeded=0, skipped=0, detail=scan_report)
         return 1
 
-    # Market calendar check for submission gate
-    # Scanner always runs; submission only happens on trading days
-    clk = broker.clock()
+    # R-4: --as-of override for testing scanner behavior on closed days
+    # Reasoning (rule 5): Allows verifying Saturday scanner behavior against real universe
+    # without waiting for an actual weekend. Refuses if date is not closed (weekend/holiday).
+    # Admits: YYYY-MM-DD dates that fall on Saturday/Sunday. Rejects: weekdays, invalid dates.
     from datetime import datetime
     from zoneinfo import ZoneInfo
 
-    market_closed = False
-    if not clk.is_open:
-        now = datetime.now(clk.timestamp.tzinfo)
-        hours_until_open = (clk.next_open - now).total_seconds() / 3600
-        if hours_until_open > 24:
-            # Weekend or holiday - scanner ran, but no execution
-            market_closed = True
-            scan_report["reasons"].append(f"market_closed: next open in {hours_until_open:.1f}h (weekend/holiday)")
-            scan_report["submitted"] = 0
+    if as_of:
+        # Parse and validate the as-of date
+        try:
+            as_of_date = datetime.strptime(as_of, "%Y-%m-%d").date()
+        except ValueError as e:
+            print(f"[scan] ERROR: --as-of date invalid: {e}")
+            return 1
+
+        # Verify it's a weekend (Saturday=5, Sunday=6)
+        weekday = as_of_date.weekday()
+        if weekday not in (5, 6):
+            print(f"[scan] ERROR: --as-of date {as_of} is a {as_of_date.strftime('%A')}, not a weekend")
+            print(f"[scan] --as-of is only allowed for dates when the market is closed")
+            return 1
+
+        # Override session and market_closed
+        session = as_of
+        market_closed = True
+        scan_report["reasons"].append(f"market_closed: --as-of override for {as_of_date.strftime('%A')}")
+        scan_report["submitted"] = 0
+    else:
+        # Normal market calendar check for submission gate
+        # Scanner always runs; submission only happens on trading days
+        clk = broker.clock()
+
+        market_closed = False
+        session = datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+
+        if not clk.is_open:
+            now = datetime.now(clk.timestamp.tzinfo)
+            hours_until_open = (clk.next_open - now).total_seconds() / 3600
+            if hours_until_open > 24:
+                # Weekend or holiday - scanner ran, but no execution
+                market_closed = True
+                scan_report["reasons"].append(f"market_closed: next open in {hours_until_open:.1f}h (weekend/holiday)")
+                scan_report["submitted"] = 0
 
     # Record candidates (evaluated symbols NOT entered)
     # For scanner, "entered" is always empty set (scanner never executes)
-    session = datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
 
     # Build evaluated list from scan results
     # S-1: reason_not_taken is written from what happened, not position in list
@@ -496,8 +531,10 @@ def cmd_schedule_status() -> int:
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="atlas", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("status", "sync", "reconcile", "resync", "front", "ui", "universe", "scan"):
+    for name in ("status", "sync", "reconcile", "resync", "front", "ui", "universe"):
         sub.add_parser(name)
+    scan_parser = sub.add_parser("scan")
+    scan_parser.add_argument("--as-of", help="Override session date (YYYY-MM-DD), market must be closed")
     sm = sub.add_parser("smoke")
     sm.add_argument("symbol", nargs="?", default="SPY")
     sm.add_argument("notional", nargs="?", type=float, default=10.0)
@@ -550,7 +587,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             "smoke": lambda: cmd_smoke(store, broker, args.symbol, args.notional),
             "close": lambda: cmd_close(store, broker, args.symbol),
             "option": lambda: cmd_option(store, broker, args.symbol, args.budget),
-            "scan": lambda: cmd_scan(store, broker),
+            "scan": lambda: cmd_scan(store, broker, as_of=getattr(args, 'as_of', None)),
             "nightly": lambda: cmd_nightly(store, broker, dry_run=getattr(args, 'dry_run', False)),
             "universe": lambda: cmd_universe(broker),
         }[args.cmd]()

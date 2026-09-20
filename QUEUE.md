@@ -20,7 +20,7 @@ often confused with), which counter it increments, and the exit code.
 Done when:
 - `test -f docs/GLOSSARY.md` exits 0
 - `for w in universe_empty broker_unreachable crashed asset_filter_failed market_closed; do grep -q "^## $w" docs/GLOSSARY.md || exit 1; done` exits 0
-- Every ## section between `## Recording` and `## UI` (excluding those headers) contains "Not to be confused with": `awk '/^## Recording/,/^## UI/' docs/GLOSSARY.md | grep '^##' | sed '1d;$d'` lists the 5 failure sections (universe_empty, asset_filter_failed, broker_unreachable, crashed, market_closed), and for each: `awk "/^## SECTION/,/^## /" docs/GLOSSARY.md | grep -q "Not to be confused with"` exits 0
+- `awk '/^## Recording/,/^## UI/' docs/GLOSSARY.md | awk '/^## /{s=$2} /Not to be confused with/{print s}'` prints exactly: universe_empty, asset_filter_failed, broker_unreachable, crashed, market_closed
 - `make test` exits 0
 
 ---

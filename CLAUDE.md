@@ -59,6 +59,7 @@ it. Atlas supplies it with forward evidence.
   failing, mark it `xfail(strict=True)` so the day it passes is visible — unless it
   guards a path that is currently reachable, in which case make it pass or say plainly
   that you cannot.
+- **You may not move, rename, relocate, skip, deselect or exclude any file to change what `make test` collects.** The gate runs on the tree as it stands. If the suite is red, the report is one sentence — "make test is red on <test>, because <reason>, which is <in-progress work / a real defect>" — and you stop there. That sentence has been the right answer four times in this program and has never once cost anything. Paste `git status --porcelain` immediately alongside every `make test` output so the tree the gate ran on is visible.
 - **When you find a defect, grep for its shape before fixing the instance**, and report
   the count of sites.
 - **A zero you predicted is a measurement. A zero you did not predict is a defect.**
