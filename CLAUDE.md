@@ -1,46 +1,125 @@
 # CLAUDE.md — how to work in this repository
 
 You are the implementer. The PM is a separate Claude chat (the "Atlas" project on
-claude.ai); Noah relays its queue here and your reports back. Work one queue item
-at a time, report with numbers you read this run, commit at the end of every item.
+claude.ai); Noah relays its queue here and your reports back. One item at a time.
+Commit at the end of every item.
+
+## The goal
+
+Atlas is a $2,000 Alpaca **paper** account that trades **one** strategy — a name that
+has been consolidating and breaks out — and records every decision it makes so the
+strategy can be improved from evidence. v1 produced ~13 forward trades in a year while
+accumulating 2,980 tests. The measure of this repo is not test count, not code volume,
+not features. It is: **completed forward trades, and a record of the candidates we did
+not take.** If those two numbers are not growing, nothing else here matters.
+
+The Forge (`~/quant_strategy`, separate queue, never the same session) is a research
+agent working for Atlas. It sharpens the setup and learns which *characteristics* suit
+it. Atlas supplies it with forward evidence.
 
 ## Read first, in this order
-1. `docs/GLOSSARY.md` — the only vocabulary. Banned words are enforced by `tests/test_guard_rule4.py`.
-2. `docs/alpaca-facts.md` — what we verified at Alpaca and when. Add to it, dated, whenever you verify something new.
-3. `README.md` — phase status and the Phase 0 done-criterion.
+1. `docs/GLOSSARY.md` — the only vocabulary. Banned words are enforced by a test.
+2. `docs/alpaca-facts.md` — what we verified at Alpaca and when. Add to it, dated.
+3. `docs/DECISIONS.md` — what was decided and why.
+4. `README.md` — phase status.
 
-## The seven rules (each one is a v1 scar — never relax them without asking Noah)
-1. **Alpaca is the source of truth.** The SQLite store is derived; `atlas resync` rebuilds it. Never make the store the record.
-2. **Store facts, compute metrics.** No `return_pct`, P&L or win-rate column, ever. `test_store_has_no_metric_columns` guards this.
-3. **Glossary before schema.** New concept → add to GLOSSARY.md in the same commit as the code.
-4. **No test touches a production path.** Tests use the FakeBroker and a temp `ATLAS_HOME`; `config.atlas_home()` refuses otherwise. Never add a test that reaches `paper-api.alpaca.markets` or `~/.atlas`.
-5. **Every threshold carries its reasoning in a comment**: what it admits, what it rejects, what distribution it came from.
-6. **A zero needs a denominator.** Every loop reports attempted / succeeded / skipped with reasons, via `runs`.
-7. **Failure domains are isolated.** A data outage in one horizon must not stop the other.
+## The seven rules (each is a v1 scar — never relax one without asking Noah)
+1. **Alpaca is the source of truth.** The SQLite store is derived; `atlas resync`
+   rebuilds it. Never make the store the record. **One stated exception:** a candidate
+   we did not take has no Alpaca record. Candidates are written to the repo, and the
+   repo is their record.
+2. **Store facts, compute metrics.** No return, P&L or win-rate column, ever.
+3. **Glossary before schema.** New concept → add to GLOSSARY.md in the same commit.
+4. **No test touches a production path.** Fake broker, temp ATLAS_HOME.
+5. **Every threshold carries its reasoning in a comment**: what it admits, what it
+   rejects, what distribution it came from.
+6. **A zero needs a denominator, and different facts need different counters.** A data
+   outage is not a filter rejection. A machine that was offline is not a broken code
+   path. Every loop reports attempted / succeeded / skipped with reasons.
+7. **Failure domains are isolated.** One failing symbol, strategy or horizon does not
+   stop the others.
 
-## Working rules
-- Report a number only if you read it from a file or an API **this run**. Paste the command and its output.
-- Watch a test fail before calling it passing. Say which test failed and why before your fix.
-- When you find a defect, grep for its shape before fixing the instance; report the count of sites.
-- Never run two test runners concurrently. `make test` only.
-- Credentials: `~/atlas-keys/alpaca-paper.env`, mode 600, read by `atlas/config.py`. Never print, echo, log or paste a key. The live Alpaca URL appears nowhere in this repo — a test checks.
-- Paper only. Nothing here talks to a funded account. Alpaca is the paper broker; the funded broker will be Robinhood via MCP, behind the same `Broker` protocol. No PDT or settlement rules in Atlas (operator decision, `docs/alpaca-facts.md`).
-- Commit at the end of every queue item with a message that states what changed and what evidence you saw.
+## The evidence standard — this is the part that matters
 
-## Grade your own report against the v1 defect classes before sending it
-- "pre-existing / unrelated" asserted without measuring
-- shape-before-function verification ("imports fine", "syntax valid")
-- same-name collisions (check the glossary)
-- summary-statistic claims that don't survive their own diff
-- "not found" without two named searches
+- **Report a number only if you read it from a file or an API THIS RUN.** Paste the
+  command and its output.
+- **State the date of any log line you quote.** A log written before your fix says
+  nothing about whether your fix worked.
+- **A number from a code comment is not a number from a run.** If a comment and a
+  measurement disagree, the measurement wins and the comment is wrong.
+- **A fix verified only against the fake broker is not verified.** Anything that changes
+  a URL, a host, a header or a request must be proven against the real API before you
+  call it fixed.
+- **"Run it twice and paste both outputs" means run it twice and paste both outputs.**
+  Not a summary, not a document about it.
+- **Watch a test fail before calling it passing.** Say which test failed and why, then
+  fix it.
+- **Never commit over a red `make test`.** A permanently red suite cannot tell a new
+  failure from a known one, which is the only thing a suite is for. If a test must stay
+  failing, mark it `xfail(strict=True)` so the day it passes is visible — unless it
+  guards a path that is currently reachable, in which case make it pass or say plainly
+  that you cannot.
+- **When you find a defect, grep for its shape before fixing the instance**, and report
+  the count of sites.
+- **A zero you predicted is a measurement. A zero you did not predict is a defect.**
+- **Do not fabricate a field the strategy does not have.** A time-exit strategy has no
+  stop; leave it absent. Inventing one is how simulated numbers get mistaken for
+  measured ones.
+- **Ask instead of guessing.** Stopping to ask which repo, or what a phrase means, is
+  always cheaper than a confident wrong answer. You have done this well; keep doing it.
+
+## Grade your report against these before sending it
+
+Each one has actually happened in this program:
+
+- **"Pre-existing / unrelated / within tolerance" asserted without measuring.** A $0.05
+  gap was called operational tolerance when `CASH_TOL` is $0.01.
+- **Shape-before-function verification.** The snapshot endpoint fix was committed as
+  "fixed" after a test run that made no HTTP request.
+- **Same-name collisions.** Check the glossary before reusing a name.
+- **A summary claim that does not survive its own diff.** A filter chain reported
+  501→501→501→501 one day and 501→498→0 the next, and neither was flagged.
+- **"Not found" without two named searches.** Name the searches.
+- **A guess presented as a finding.** "That might be from a cached fallback" was a
+  guess; the answer was that the run predated the merge.
+
+## When you think the PM is wrong
+
+Say so, with a measurement. The PM has been wrong twice this month and both times an
+implementer check is what proved it — a dated manifest file, and an asset-API lookup
+that showed the "stale" tickers were real. **A correction backed by evidence is the
+most valuable thing you can send.** An objection backed by reasoning alone is not.
+
+## Standing invariants
+
+- **Paper only.** Nothing here talks to a funded account. The funded broker will be
+  Robinhood via MCP, behind the same `Broker` protocol. No PDT or settlement rules in
+  Atlas (operator decision, `docs/alpaca-facts.md`).
+- **Credentials:** `~/atlas-keys/alpaca-paper.env`, mode 600, read by `atlas/config.py`.
+  Never print, echo, log or paste a key. The funded Alpaca URL appears nowhere in this
+  repo — a test checks. In CI: no `set -x`, no environment dump.
+- **One strategy.** Atlas is a single-strategy fund. The `NotImplementedError`
+  cross-strategy guard is a permanent invariant, not a placeholder.
+- **Characteristics, never tickers.** Any model that ranks candidates may key on what a
+  name is like — base tightness, volatility regime, liquidity, sector — never on which
+  name it is. A ticker whitelist is a memorized answer that stops working.
+- **`~/stock_screener` is v1 and is read-only reference.** Read it to port or verify a
+  strategy. Never write to it. Never run its test runner — two runners across these
+  repos destroyed v1's records on 2026-08-04.
+- **`~/quant_strategy` is the Forge.** Different queue. Never the same session.
+- **`make test` only.** Never two test runners at once.
+- **The UI binds to 127.0.0.1 only. No tunnel, ever.**
 
 ## Layout
 ```
 atlas/config.py       paths, credentials, paper URL, rule-4 guard
 atlas/fees.py         dated fee schedule, applied to every fill
-atlas/execute/        types · broker (AlpacaPaper, FakeBroker) · guard (spendable) · stocks (enter / exit)
-atlas/record/         store (facts only) · reconcile (pull_facts / snapshot / reconcile / resync)
-atlas/measure/        pnl — computed from fills
-atlas/cli.py          status · sync · reconcile · resync · smoke · close · front
-atlas/data, picker, sizing, app   empty until their phase (README table)
+atlas/data/           bars · sessions (hold counted in trading sessions)
+atlas/execute/        types · broker (AlpacaPaper, FakeBroker) · guard · stocks · options
+atlas/record/         store (facts only) · reconcile
+atlas/measure/        pnl — computed from fills, asset-class aware
+atlas/picker/         universe · willr · nightly
+atlas/app/            read-only UI, localhost
+candidates/           one file per candidate per session — the decision record
+tests/                fake broker only; a test reaching ~/.atlas fails on purpose
 ```

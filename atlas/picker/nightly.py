@@ -10,7 +10,7 @@ from typing import Dict, List, Optional
 from atlas.data import bars, sessions
 from atlas.execute import stocks
 from atlas.execute.broker import Broker
-from atlas.execute.types import Account, BrokerError
+from atlas.execute.types import Account, AssetFilterError, BrokerError
 from atlas.picker import universe, willr
 from atlas.record import reconcile
 from atlas.record.store import Store
@@ -233,12 +233,13 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
                 return report
 
     # Load universe (V2-011a: panel_free_v1 with Alpaca filters)
-    syms, filter_counts = universe.get_universe(broker)
-
-    # V2-022: Check for asset filter failure BEFORE counting symbols
-    # If asset filter failed, the universe is invalid regardless of counts
-    if "error_reason" in filter_counts:
-        reasons.append(f"asset_filter_failed: {filter_counts['error_reason']}")
+    # V2-018 Part 5: Catch AssetFilterError and record in report for nonzero exit code
+    try:
+        syms, filter_counts = universe.get_universe(broker)
+    except AssetFilterError as e:
+        # Asset filter failed - set report flag and return
+        reasons.append(f"asset_filter_failed: {e}")
+        report["asset_filter_failed"] = str(e)
         report["evaluated"] = 0
         return report
 

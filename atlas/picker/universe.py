@@ -95,17 +95,8 @@ def get_universe(broker: Broker | None = None) -> tuple[List[str], Dict[str, int
     # Filter 1+2: Alpaca tradable AND fractionable (batched in one API call)
     # V2-011a: GET /v2/assets?status=active returns all assets with both flags
     # Unbatched: 1 + 500 calls (~150s), Batched: 1 call (<1s)
-    # V2-022: Catch asset filter failure and record it in reasons, not counts
-    try:
-        valid = _filter_tradable_and_fractionable(broker, PANEL_FREE_V1_TICKERS)
-    except AssetFilterError as e:
-        # Asset filter failed - record error reason and return empty universe
-        counts["tradable_and_fractionable"] = 0
-        counts["snapshot_fetch_failed"] = 0
-        counts["below_floors"] = 0
-        counts["above_floors"] = 0
-        counts["error_reason"] = str(e)
-        return [], counts
+    # V2-018 Part 5: AssetFilterError propagates to nightly.py for proper exit code handling
+    valid = _filter_tradable_and_fractionable(broker, PANEL_FREE_V1_TICKERS)
 
     counts["tradable_and_fractionable"] = len(valid)
 

@@ -324,8 +324,9 @@ def cmd_nightly(store: Store, broker: Broker, dry_run: bool = False) -> int:
         detail=report
     )
 
-    # Return non-zero if universe_empty or drift detected
-    if report.get("universe_empty"):
+    # Return non-zero if universe_empty, asset_filter_failed, or drift detected
+    # V2-018 Part 5: asset_filter_failed must surface on atlas front (nonzero exit)
+    if report.get("universe_empty") or report.get("asset_filter_failed"):
         return 1
     return 0 if r.ok else 1
 
