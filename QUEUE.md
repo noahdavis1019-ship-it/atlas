@@ -128,7 +128,8 @@ Only after Q-1 through Q-5 are green. Rule 1 makes the runner disposable:
 Cron `0 11 * * 1-5` for the executing run — 11:00 UTC is 07:00 ET under EDT
 and 06:00 ET under EST, both inside the pre-09:28 window, so one expression is
 correct year-round and no DST branch exists to get wrong.
-Cron `0 2 * * 0,6` for the weekend scan-only runs.
+Cron `0 2 * * 0,1` for the weekend scan-only runs — Sat and Sun 22:00 ET under
+EDT (21:00 under EST). `0,6` is wrong (scans Fri and Sat 22:00 ET, misses Sunday).
 
 Candidate files are committed back by the workflow. That is the record.
 

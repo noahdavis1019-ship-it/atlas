@@ -134,6 +134,13 @@ def test_cmd_scan_on_saturday_exits_0_with_market_closed(tmp_path, monkeypatch):
     broker = FakeBroker(cash=2000.0, prices={"AAPL": 150.0})
     broker._always_trading_day = None  # T-1: Use real weekday logic for this weekend test
 
+    # T-3: Patch record_candidates to write to tmp_path instead of repo's candidates/
+    from atlas.picker import candidates as candidates_module
+    original_record = candidates_module.record_candidates
+    def patched_record(evaluated, entered, session, base_dir="candidates"):
+        return original_record(evaluated, entered, session, base_dir=tmp_path / "candidates")
+    monkeypatch.setattr(candidates_module, "record_candidates", patched_record)
+
     # Mock clock: Saturday 10:00 AM (market closed, > 24h until open)
     mock_time = real_datetime(2026, 9, 20, 10, 0, 0, tzinfo=ZoneInfo("America/New_York"))  # Saturday
     mock_clock = Clock(
@@ -299,6 +306,13 @@ def test_scan_only_run_writes_market_closed_for_rank_1(tmp_path, monkeypatch):
 
     broker = FakeBroker(cash=2000.0, prices={"AAPL": 150.0})
     broker._always_trading_day = None  # T-1: Use real weekday logic for this weekend test
+
+    # T-3: Patch record_candidates to write to tmp_path instead of repo's candidates/
+    from atlas.picker import candidates as candidates_module
+    original_record = candidates_module.record_candidates
+    def patched_record(evaluated, entered, session, base_dir="candidates"):
+        return original_record(evaluated, entered, session, base_dir=tmp_path / "candidates")
+    monkeypatch.setattr(candidates_module, "record_candidates", patched_record)
 
     # Mock clock: Saturday (market closed > 24h)
     mock_time = real_datetime(2026, 9, 20, 10, 0, 0, tzinfo=ZoneInfo("America/New_York"))  # Saturday

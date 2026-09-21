@@ -25,7 +25,8 @@ from typing import TypedDict, NotRequired
 class Candidate(TypedDict):
     """A symbol evaluated but not entered."""
     ticker: str
-    date: str  # YYYY-MM-DD
+    date: str  # YYYY-MM-DD - scan session date
+    signal_bar_date: str  # T-2: YYYY-MM-DD - date of completed bar signal fired on
     strategy: str
     rank: int
     score: float
@@ -87,10 +88,12 @@ def write_candidate(candidate: Candidate, base_dir: Path | str = "candidates") -
     # Write frontmatter (YAML) + empty body
     # Do NOT write any outcome fields — those are computed on read in Q-4
     # R-6: Omit sector field when not known (don't write placeholders)
+    # T-2: signal_bar_date is the date of the completed bar used for scoring
     with filepath.open("w") as f:
         f.write("---\n")
         f.write(f"ticker: {candidate['ticker']}\n")
         f.write(f"date: {candidate['date']}\n")
+        f.write(f"signal_bar_date: {candidate['signal_bar_date']}\n")
         f.write(f"strategy: {candidate['strategy']}\n")
         f.write(f"rank: {candidate['rank']}\n")
         f.write(f"score: {candidate['score']}\n")
@@ -115,7 +118,8 @@ def record_candidates(
     evaluated: list[dict],
     entered: set[str],
     session: str,  # YYYY-MM-DD
-    base_dir: Path | str = "candidates"
+    base_dir: Path | str = "candidates",
+    signal_bar_date: str | None = None  # T-2: Override signal bar date, or compute from session
 ) -> int:
     """Record all evaluated symbols that were not entered.
 
@@ -124,10 +128,38 @@ def record_candidates(
         entered: Set of ticker symbols that were entered
         session: Trading session date (YYYY-MM-DD)
         base_dir: Base directory for candidates
+        signal_bar_date: T-2: Date of completed bar signal fired on. If None, computed
+                        as most recent weekday before or equal to session.
 
     Returns:
         Number of candidate files written (should equal len(evaluated) - len(entered))
+
+    Raises:
+        RuntimeError: T-3 guard - if called from a test with repo's candidates/ directory
     """
+    # T-3: Guard like rule-4 guard - tests must use tmp_path, not repo's candidates/
+    # Prevents tests from writing to the real candidates/ directory
+    if os.getenv("PYTEST_CURRENT_TEST") and str(base_dir) == "candidates":
+        raise RuntimeError(
+            "T-3: Tests must not write to repo's candidates/ directory. "
+            "Use base_dir=tmp_path / 'candidates' or monkeypatch record_candidates."
+        )
+
+    # T-2: Compute signal_bar_date if not provided
+    # signal_bar_date = most recent trading day on or before session
+    # For Sunday scan: Friday. For Monday-Friday scan: same day.
+    if signal_bar_date is None:
+        from datetime import datetime, timedelta
+        session_date = datetime.strptime(session, "%Y-%m-%d").date()
+        # Find most recent weekday (Mon-Fri)
+        # weekday(): Mon=0, Tue=1, ..., Fri=4, Sat=5, Sun=6
+        if session_date.weekday() == 6:  # Sunday
+            signal_bar_date = (session_date - timedelta(days=2)).strftime("%Y-%m-%d")  # Friday
+        elif session_date.weekday() == 5:  # Saturday
+            signal_bar_date = (session_date - timedelta(days=1)).strftime("%Y-%m-%d")  # Friday
+        else:  # Weekday
+            signal_bar_date = session  # Same day
+
     count = 0
 
     for symbol_data in evaluated:
@@ -140,6 +172,7 @@ def record_candidates(
         candidate: Candidate = {
             "ticker": ticker,
             "date": session,
+            "signal_bar_date": signal_bar_date,
             "strategy": symbol_data["strategy"],
             "rank": symbol_data["rank"],
             "score": symbol_data["score"],
