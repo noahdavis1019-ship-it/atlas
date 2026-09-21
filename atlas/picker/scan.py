@@ -16,7 +16,7 @@ from atlas.execute.types import AssetFilterError
 from atlas.picker import universe, willr
 
 
-def scan_and_rank(broker: Broker) -> Tuple[Dict, List[Dict]]:
+def scan_and_rank(broker: Broker, as_of: str | None = None) -> Tuple[Dict, List[Dict]]:
     """Scan universe, evaluate signals, rank, and return report + ranked signals.
 
     This is the scanner half of the nightly pipeline. It does NOT submit orders.
@@ -24,6 +24,9 @@ def scan_and_rank(broker: Broker) -> Tuple[Dict, List[Dict]]:
 
     Args:
         broker: Broker instance for fetching universe and account data
+        as_of: X-1: Optional YYYY-MM-DD date for historical scanning. When given,
+               truncate bars to last trading day on or before this date to prevent
+               future bar leakage.
 
     Returns:
         Tuple of (report dict, ranked signals list)
@@ -96,6 +99,27 @@ def scan_and_rank(broker: Broker) -> Tuple[Dict, List[Dict]]:
 
     # Batch fetch bars
     bars_by_symbol = bars.get_daily_bars_batch(syms, lookback_days=365)
+
+    # X-1: If --as-of is given, truncate bars to prevent future leakage
+    # When running Monday with --as-of Sunday, bars through Monday are fetched.
+    # Truncate to last trading day on or before as_of date so signals use correct bar.
+    if as_of:
+        from datetime import datetime, timedelta
+
+        # Find last trading day on or before as_of
+        as_of_date = datetime.strptime(as_of, "%Y-%m-%d").date()
+
+        # Walk backwards from as_of to find last trading day
+        cutoff_date = as_of_date
+        while not broker.is_trading_day(cutoff_date.isoformat()):
+            cutoff_date -= timedelta(days=1)
+
+        # Truncate each symbol's bars to cutoff_date
+        for symbol in bars_by_symbol:
+            df = bars_by_symbol[symbol]
+            if not df.empty:
+                # Filter to bars on or before cutoff_date
+                bars_by_symbol[symbol] = df[df.index.date <= cutoff_date]
 
     # Track fetch failures: symbols in universe but not in bars_by_symbol
     fetch_failed = set(syms) - set(bars_by_symbol.keys())

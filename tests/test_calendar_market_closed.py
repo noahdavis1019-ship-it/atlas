@@ -35,7 +35,9 @@ def test_sunday_night_writes_candidates(tmp_path, monkeypatch):
     """Sunday 22:00 ET: market closed, not a trading day → writes candidates.
 
     U-4: Set broker._clock instead of mocking datetime.now().
+    X-1: Mock bars to ensure signal_bar_date <= session date.
     """
+    import pandas as pd
     from atlas.cli import cmd_scan
     from atlas.picker import candidates as candidates_module
 
@@ -50,6 +52,31 @@ def test_sunday_night_writes_candidates(tmp_path, monkeypatch):
         next_open=datetime(2026, 9, 22, 9, 30, 0, tzinfo=ZoneInfo("America/New_York")),  # Monday
         next_close=datetime(2026, 9, 22, 16, 0, 0, tzinfo=ZoneInfo("America/New_York"))
     )
+
+    # X-1: Mock bars to return data only through Friday 2026-09-18 (last trading day before Sunday)
+    # This ensures signal_bar_date is valid (<= session date)
+    def mock_get_bars(syms, lookback_days):
+        # Return 25 business days of data ending Friday 2026-09-18
+        dates = pd.date_range(start="2026-08-15", end="2026-09-18", freq="B")
+        # Make last bar oversold to trigger signal
+        highs = [102.0] * len(dates)
+        lows = [99.0] * len(dates)
+        closes = [100.0] * len(dates)
+        lows[-1] = 80.0
+        closes[-1] = 80.5
+
+        bars = {}
+        for sym in syms[:3]:  # Just mock a few symbols to keep test fast
+            df = pd.DataFrame({
+                "Open": [100.0] * len(dates),
+                "High": highs,
+                "Low": lows,
+                "Close": closes,
+                "Volume": [1_000_000] * len(dates)
+            }, index=dates)
+            bars[sym] = df
+        return bars
+    monkeypatch.setattr("atlas.data.bars.get_daily_bars_batch", mock_get_bars)
 
     # Patch record_candidates to write to tmp_path
     original_record = candidates_module.record_candidates

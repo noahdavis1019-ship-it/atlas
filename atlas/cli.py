@@ -302,7 +302,8 @@ def cmd_scan(store: Store, broker: Broker, as_of: Optional[str] = None) -> int:
 
     try:
         # Run scanner (no execution path)
-        scan_report, ranked_signals = scan.scan_and_rank(broker)
+        # X-1: Pass as_of to prevent future bar leakage
+        scan_report, ranked_signals = scan.scan_and_rank(broker, as_of=as_of)
     except BrokerError as e:
         # Broker unreachable during universe fetch
         report = {

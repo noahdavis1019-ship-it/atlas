@@ -158,6 +158,13 @@ def record_candidates(
                 f"Scanner must provide signal_bar_date in symbol_data."
             )
 
+        # X-1: Guard against future bar leakage - signal cannot come from after scan date
+        if sbd > session:
+            raise ValueError(
+                f"signal_bar_date={sbd} > session={session} for {ticker}. "
+                f"Signal cannot come from a bar after the scan date."
+            )
+
         candidate: Candidate = {
             "ticker": ticker,
             "date": session,
