@@ -29,6 +29,7 @@ class Broker(Protocol):
     def order(self, order_id: str) -> Order: ...
     def fills(self, after: Optional[str] = None) -> List[Fill]: ...
     def clock(self) -> Clock: ...
+    def is_trading_day(self, date_str: str) -> bool: ...
     def submit_market(self, symbol: str, side: str, *, qty: Optional[float] = None,
                       notional: Optional[float] = None, client_order_id: Optional[str] = None) -> Order: ...
     def option_contracts(self, underlying_symbol: str, expiration_date_gte: Optional[str] = None,
@@ -153,6 +154,24 @@ class AlpacaPaper:
         from atlas.execute.types import _parse_iso
         return Clock(_parse_iso(j["timestamp"]), bool(j["is_open"]),
                      _parse_iso(j["next_open"]), _parse_iso(j["next_close"]))
+
+    def is_trading_day(self, date_str: str) -> bool:
+        """Check if a date is a trading day using Alpaca's market calendar.
+
+        T-1: Replaces hours_until_open > 24 heuristic which fails on Sunday after
+        09:30 ET (next open is <24h away but market is still closed).
+
+        Args:
+            date_str: Date in YYYY-MM-DD format
+
+        Returns:
+            True if the date is a trading day (market open), False otherwise
+            (weekend or holiday)
+        """
+        # Query a single day by setting start=end
+        calendar = self._request("GET", "/v2/calendar", params={"start": date_str, "end": date_str})
+        # Calendar returns only trading days; empty list means weekend/holiday
+        return len(calendar) > 0
 
     def submit_market(self, symbol: str, side: str, *, qty: Optional[float] = None,
                       notional: Optional[float] = None, client_order_id: Optional[str] = None) -> Order:
@@ -279,6 +298,10 @@ class FakeBroker:
         self._opened_today: Dict[str, str] = {}   # symbol -> date opened
         self._today = datetime.now(timezone.utc).date().isoformat()
         self.calls: List[str] = []
+        # T-1: Override for is_trading_day - if None, use weekday logic; if True/False, always return that
+        # Default True so tests pass regardless of when they run (weekend or weekday)
+        # Tests that specifically test weekend behavior should set this to None or False
+        self._always_trading_day: Optional[bool] = True
 
     # --- reads
     def account(self) -> Account:
@@ -317,6 +340,18 @@ class FakeBroker:
         from atlas.execute.types import _parse_iso
         now_str = _now_iso()
         return Clock(_parse_iso(now_str), self.is_open, _parse_iso(now_str), _parse_iso(now_str))
+
+    def is_trading_day(self, date_str: str) -> bool:
+        """Stub for tests - returns True for weekdays, False for weekends.
+
+        T-1: Supports _always_trading_day override so tests don't fail on weekends.
+        Set _always_trading_day=False to test weekend behavior specifically.
+        """
+        if self._always_trading_day is not None:
+            return self._always_trading_day
+        from datetime import datetime
+        dt = datetime.strptime(date_str, "%Y-%m-%d")
+        return dt.weekday() < 5  # Monday=0, Friday=4
 
     # --- writes
     def submit_market(self, symbol: str, side: str, *, qty: Optional[float] = None,

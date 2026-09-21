@@ -333,9 +333,10 @@ def cmd_scan(store: Store, broker: Broker, as_of: Optional[str] = None) -> int:
         return 1
 
     # R-4: --as-of override for testing scanner behavior on closed days
-    # Reasoning (rule 5): Allows verifying Saturday scanner behavior against real universe
-    # without waiting for an actual weekend. Refuses if date is not closed (weekend/holiday).
-    # Admits: YYYY-MM-DD dates that fall on Saturday/Sunday. Rejects: weekdays, invalid dates.
+    # T-1: Updated to use calendar API instead of weekday check
+    # Reasoning (rule 5): Allows verifying weekend/holiday scanner behavior against real universe
+    # without waiting for an actual non-trading day. Refuses if date is a trading day.
+    # Admits: YYYY-MM-DD dates when market is closed (weekends/holidays). Rejects: trading days, invalid dates.
     from datetime import datetime
     from zoneinfo import ZoneInfo
 
@@ -347,34 +348,33 @@ def cmd_scan(store: Store, broker: Broker, as_of: Optional[str] = None) -> int:
             print(f"[scan] ERROR: --as-of date invalid: {e}")
             return 1
 
-        # Verify it's a weekend (Saturday=5, Sunday=6)
-        weekday = as_of_date.weekday()
-        if weekday not in (5, 6):
-            print(f"[scan] ERROR: --as-of date {as_of} is a {as_of_date.strftime('%A')}, not a weekend")
+        # T-1: Use calendar to verify market is closed, not weekday()
+        # This correctly handles holidays (e.g. July 4th on a weekday)
+        if broker.is_trading_day(as_of):
+            print(f"[scan] ERROR: --as-of date {as_of} is a trading day")
             print(f"[scan] --as-of is only allowed for dates when the market is closed")
             return 1
 
         # Override session and market_closed
         session = as_of
         market_closed = True
-        scan_report["reasons"].append(f"market_closed: --as-of override for {as_of_date.strftime('%A')}")
+        scan_report["reasons"].append(f"market_closed: --as-of override for {as_of}")
         scan_report["submitted"] = 0
     else:
         # Normal market calendar check for submission gate
         # Scanner always runs; submission only happens on trading days
-        clk = broker.clock()
-
-        market_closed = False
         session = datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
 
-        if not clk.is_open:
-            now = datetime.now(clk.timestamp.tzinfo)
-            hours_until_open = (clk.next_open - now).total_seconds() / 3600
-            if hours_until_open > 24:
-                # Weekend or holiday - scanner ran, but no execution
-                market_closed = True
-                scan_report["reasons"].append(f"market_closed: next open in {hours_until_open:.1f}h (weekend/holiday)")
-                scan_report["submitted"] = 0
+        # T-1: Use calendar API instead of hours_until_open > 24 heuristic
+        # Real defect: Sep 20 2026 is Sunday; heuristic fails after 09:30 ET when
+        # next open is <24h away (17.4h Sunday 16:05 ET → Monday 09:30 ET)
+        if not broker.is_trading_day(session):
+            # Weekend or holiday - scanner ran, but no execution
+            market_closed = True
+            scan_report["reasons"].append(f"market_closed: {session} not a trading day per calendar")
+            scan_report["submitted"] = 0
+        else:
+            market_closed = False
 
     # Record candidates (evaluated symbols NOT entered)
     # For scanner, "entered" is always empty set (scanner never executes)

@@ -132,6 +132,7 @@ def test_cmd_scan_on_saturday_exits_0_with_market_closed(tmp_path, monkeypatch):
     Seven-day scanning: weekends still scan and record candidates.
     """
     broker = FakeBroker(cash=2000.0, prices={"AAPL": 150.0})
+    broker._always_trading_day = None  # T-1: Use real weekday logic for this weekend test
 
     # Mock clock: Saturday 10:00 AM (market closed, > 24h until open)
     mock_time = real_datetime(2026, 9, 20, 10, 0, 0, tzinfo=ZoneInfo("America/New_York"))  # Saturday
@@ -297,6 +298,7 @@ def test_scan_only_run_writes_market_closed_for_rank_1(tmp_path, monkeypatch):
     import yaml
 
     broker = FakeBroker(cash=2000.0, prices={"AAPL": 150.0})
+    broker._always_trading_day = None  # T-1: Use real weekday logic for this weekend test
 
     # Mock clock: Saturday (market closed > 24h)
     mock_time = real_datetime(2026, 9, 20, 10, 0, 0, tzinfo=ZoneInfo("America/New_York"))  # Saturday

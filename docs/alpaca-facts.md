@@ -168,6 +168,39 @@ calling `broker._request("GET", "/v2/stocks/snapshots", ...)` which used the bro
 `self.base` (`https://paper-api.alpaca.markets`). Fixed in V2-018 Part 3 by adding
 separate `_data_request()` method using `DATA_BASE_URL`.
 
+## Market calendar API — verified 2026-09-21
+
+Source: https://docs.alpaca.markets/reference/calendar-1 (retrieved 2026-09-21)
+
+**Endpoint**: `GET https://paper-api.alpaca.markets/v2/calendar`
+
+**Parameters**:
+- `start` (optional): First date to retrieve (inclusive, YYYY-MM-DD format)
+- `end` (optional): Last date to retrieve (inclusive, YYYY-MM-DD format)
+
+**Response format**: List of trading days only (weekends and holidays excluded)
+```json
+[
+  {
+    "date": "2024-09-16",
+    "open": "09:30",
+    "close": "16:00",
+    "session_open": "0400",
+    "session_close": "2000",
+    "settlement_date": "2024-09-17"
+  }
+]
+```
+
+**Verified behavior** (2026-09-21):
+- Request for 2024-09-20 to 2024-09-23 returns only: 2024-09-20 (Fri), 2024-09-23 (Mon)
+- Saturday 2024-09-21 and Sunday 2024-09-22 are NOT in the response
+- This is the authoritative source for "is today a trading day"
+
+**T-1 defect found 2026-09-21**: cmd_scan and nightly used hours_until_open > 24
+heuristic to detect weekends/holidays. This fails on Sunday after 09:30 ET when
+next open is <24h away. Replaced with calendar lookup.
+
 ## Still to verify before Phase 3 (options)
 
 - Contract multiplier field on `/v2/options/contracts` (expected 100).

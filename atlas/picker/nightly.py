@@ -89,21 +89,23 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
 
     # Market calendar check
     # Admissible: trading days (Mon-Fri, non-holidays) before market open (scheduled 09:25 ET)
-    # Rejects: weekends, holidays, market closed >24h, after-hours runs
+    # Rejects: weekends, holidays, after-hours runs
     # Distribution: ~252 trading days/year, ~113 non-trading days
     clk = broker.clock()
     from datetime import datetime
     from zoneinfo import ZoneInfo
-    if not clk.is_open:
-        # Market closed - check if it's a non-trading day
-        # Clock.timestamp and Clock.next_open are already datetime objects (parsed in types.py)
-        now = datetime.now(clk.timestamp.tzinfo)
-        hours_until_open = (clk.next_open - now).total_seconds() / 3600
 
-        if hours_until_open > 24:
-            # Weekend or holiday - skip entirely
-            reasons.append(f"market_closed: next open in {hours_until_open:.1f}h (weekend/holiday)")
-            return report
+    # T-1: Use calendar API instead of hours_until_open > 24 heuristic
+    # Real defect: Sunday after 09:30 ET has next_open <24h away (fails heuristic)
+    session_et = datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+    if not broker.is_trading_day(session_et):
+        # Weekend or holiday - skip entirely
+        reasons.append(f"market_closed: {session_et} not a trading day per calendar")
+        return report
+
+    if not clk.is_open:
+        # Market closed but it's a trading day - check if it's an after-hours run
+        now = datetime.now(clk.timestamp.tzinfo)
 
         # V2-013 Part A duplication guard: Refuse after-hours runs
         # Schedule target: 09:25 ET (before market open).
