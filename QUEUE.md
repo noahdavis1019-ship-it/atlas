@@ -8,6 +8,14 @@ Before writing any report, run `atlas-sprint-preflight`.
 
 ---
 
+## Roadmap freeze (operator-ratified 2026-09-21)
+
+Work order: **U → V → B → Q-6 → L**
+
+Nothing else until L is done. Q-5 is folded into V-5; Q-6 stays as written.
+
+---
+
 ## Q-1 — Glossary before schema (rule 3)
 
 Four failure words now exist in code and print on the front page:
