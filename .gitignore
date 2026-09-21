@@ -8,4 +8,3 @@ venv/
 *.sqlite-shm
 .env
 *.env
-candidates/

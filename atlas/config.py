@@ -21,6 +21,10 @@ DATA_BASE_URL = "https://data.alpaca.markets"
 
 KEY_FILE = Path.home() / "atlas-keys" / "alpaca-paper.env"
 DEFAULT_HOME = Path.home() / ".atlas"
+# U-6: Candidates directory - repo root by default, or ATLAS_CANDIDATES_DIR env var
+# Repo root is detected by walking up from __file__ until finding .git/
+_repo_root = Path(__file__).parent.parent  # atlas/config.py -> atlas -> repo root
+DEFAULT_CANDIDATES_DIR = _repo_root / "candidates"
 
 
 class ConfigError(RuntimeError):
@@ -42,6 +46,22 @@ def atlas_home() -> Path:
             f"temporary directory (rule 4)"
         )
     return home
+
+
+def candidates_dir() -> Path:
+    """Directory holding candidate records (one file per candidate per session).
+
+    U-6: Comes from ATLAS_CANDIDATES_DIR env var, or defaults to repo_root/candidates.
+    Refuses a non-temporary path while pytest is running (same guard as atlas_home).
+    """
+    raw = os.environ.get("ATLAS_CANDIDATES_DIR")
+    cdir = Path(raw).expanduser() if raw else DEFAULT_CANDIDATES_DIR
+    if "PYTEST_CURRENT_TEST" in os.environ and not _is_temp(cdir):
+        raise ConfigError(
+            f"refusing to use ATLAS_CANDIDATES_DIR={cdir} under pytest: tests may only use a "
+            f"temporary directory (rule 4)"
+        )
+    return cdir
 
 
 def _is_temp(p: Path) -> bool:

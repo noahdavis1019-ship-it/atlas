@@ -32,6 +32,7 @@ There is no "live". The word does not appear in code, config, records or logs; t
 | **symbol** | An Alpaca-tradable ticker (`AAPL`) or option contract symbol (`AAPL260117C00150000`). |
 | **bar** | One daily OHLCV row. Atlas has only daily bars. Weekly bars are **resampled** from daily bars, never fetched. |
 | **session** | One US equity trading day. Holding periods are counted in sessions. |
+| **signal_bar_date** | The date (YYYY-MM-DD) of the completed bar the signal was computed from. For a Sunday scan, this is Friday's bar date. Used for forward return calculation (not the scan session date). |
 | **horizon** | Which entry rules a signal came from: `daily` (hold ~3–10 sessions) or `weekly` (hold ~2–6 weeks). Not a bar spacing. Not a holding period. |
 | **hold** | How many sessions a position has been open. |
 

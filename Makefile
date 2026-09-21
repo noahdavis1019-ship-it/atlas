@@ -1,5 +1,5 @@
 .PHONY: install test smoke status reconcile front
-PY ?= python3
+PY ?= .venv/bin/python
 
 install:
 	$(PY) -m pip install -e ".[dev]"

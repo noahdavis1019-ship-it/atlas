@@ -7,7 +7,7 @@ name = "atlas"
 version = "2.0.0a0"
 description = "Atlas v2 — small-account autonomous swing trading on Alpaca paper"
 requires-python = ">=3.10"
-dependencies = ["requests>=2.31", "pandas>=2.0"]
+dependencies = ["requests>=2.31", "pandas>=2.0", "pyyaml>=6.0", "scipy>=1.10"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]

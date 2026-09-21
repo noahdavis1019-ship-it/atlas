@@ -101,9 +101,10 @@ def test_cmd_scan_completes_with_broker_that_refuses_to_trade(tmp_path, monkeypa
 
     # Mock willr scanner to return signals
     def mock_scan_universe(syms, bars):
+        # U-7: Scanner must return signal_bar_date
         return [
-            {"symbol": "AAPL", "willr": -98.5, "close": 150.0, "strategy": "willr_oversold"},
-            {"symbol": "MSFT", "willr": -97.0, "close": 320.0, "strategy": "willr_oversold"}
+            {"symbol": "AAPL", "willr": -98.5, "close": 150.0, "strategy": "willr_oversold", "signal_bar_date": "2026-09-19"},
+            {"symbol": "MSFT", "willr": -97.0, "close": 320.0, "strategy": "willr_oversold", "signal_bar_date": "2026-09-19"}
         ]
 
     monkeypatch.setattr("atlas.picker.willr.scan_universe", mock_scan_universe)
@@ -130,9 +131,9 @@ def test_cmd_scan_on_saturday_exits_0_with_market_closed(tmp_path, monkeypatch):
     """Scanner on Saturday exits 0 with submitted: 0, reason: market_closed.
 
     Seven-day scanning: weekends still scan and record candidates.
+    U-4: FakeBroker now has honest is_trading_day() by default (no _always_trading_day).
     """
     broker = FakeBroker(cash=2000.0, prices={"AAPL": 150.0})
-    broker._always_trading_day = None  # T-1: Use real weekday logic for this weekend test
 
     # T-3: Patch record_candidates to write to tmp_path instead of repo's candidates/
     from atlas.picker import candidates as candidates_module
@@ -141,15 +142,14 @@ def test_cmd_scan_on_saturday_exits_0_with_market_closed(tmp_path, monkeypatch):
         return original_record(evaluated, entered, session, base_dir=tmp_path / "candidates")
     monkeypatch.setattr(candidates_module, "record_candidates", patched_record)
 
-    # Mock clock: Saturday 10:00 AM (market closed, > 24h until open)
+    # U-4: Set broker clock directly (Saturday 10:00 AM)
     mock_time = real_datetime(2026, 9, 20, 10, 0, 0, tzinfo=ZoneInfo("America/New_York"))  # Saturday
-    mock_clock = Clock(
+    broker._clock = Clock(
         timestamp=mock_time.astimezone(ZoneInfo("UTC")),
         is_open=False,
         next_open=real_datetime(2026, 9, 22, 9, 30, 0, tzinfo=ZoneInfo("America/New_York")),  # Monday
         next_close=real_datetime(2026, 9, 22, 16, 0, 0, tzinfo=ZoneInfo("America/New_York"))
     )
-    monkeypatch.setattr(broker, "clock", lambda: mock_clock)
 
     # Mock universe
     def mock_get_universe(broker):
@@ -173,8 +173,9 @@ def test_cmd_scan_on_saturday_exits_0_with_market_closed(tmp_path, monkeypatch):
 
     # Mock willr scanner
     def mock_scan_universe(syms, bars):
+        # U-7: Scanner must return signal_bar_date
         return [
-            {"symbol": "AAPL", "willr": -98.5, "close": 150.0, "strategy": "willr_oversold"}
+            {"symbol": "AAPL", "willr": -98.5, "close": 150.0, "strategy": "willr_oversold", "signal_bar_date": "2026-09-20"}
         ]
 
     monkeypatch.setattr("atlas.picker.willr.scan_universe", mock_scan_universe)
@@ -240,12 +241,12 @@ def test_scan_on_trading_day_writes_no_candidates(tmp_path, monkeypatch):
     broker = FakeBroker(cash=2000.0, prices={"AAPL": 150.0})
 
     # Mock clock: Friday 9:25 AM (trading day, before open)
-    mock_time = real_datetime(2026, 9, 19, 9, 25, 0, tzinfo=ZoneInfo("America/New_York"))  # Friday
+    mock_time = real_datetime(2026, 9, 18, 9, 25, 0, tzinfo=ZoneInfo("America/New_York"))  # Friday (Sept 18)
     mock_clock = Clock(
         timestamp=mock_time.astimezone(ZoneInfo("UTC")),
         is_open=False,
-        next_open=real_datetime(2026, 9, 19, 9, 30, 0, tzinfo=ZoneInfo("America/New_York")),
-        next_close=real_datetime(2026, 9, 19, 16, 0, 0, tzinfo=ZoneInfo("America/New_York"))
+        next_open=real_datetime(2026, 9, 18, 9, 30, 0, tzinfo=ZoneInfo("America/New_York")),
+        next_close=real_datetime(2026, 9, 18, 16, 0, 0, tzinfo=ZoneInfo("America/New_York"))
     )
     monkeypatch.setattr(broker, "clock", lambda: mock_clock)
 
@@ -269,7 +270,8 @@ def test_scan_on_trading_day_writes_no_candidates(tmp_path, monkeypatch):
 
     # Mock willr scanner
     def mock_scan_universe(syms, bars):
-        return [{"symbol": "AAPL", "willr": -98.5, "close": 150.0, "strategy": "willr_oversold"}]
+        # U-7: Scanner must return signal_bar_date
+        return [{"symbol": "AAPL", "willr": -98.5, "close": 150.0, "strategy": "willr_oversold", "signal_bar_date": "2026-09-18"}]
 
     monkeypatch.setattr("atlas.picker.willr.scan_universe", mock_scan_universe)
 
@@ -286,7 +288,7 @@ def test_scan_on_trading_day_writes_no_candidates(tmp_path, monkeypatch):
     assert exit_code == 0
 
     # Assert NO candidate files written (nightly owns this on trading days)
-    cand_dir = tmp_path / "candidates" / "2026-09-19"
+    cand_dir = tmp_path / "candidates" / "2026-09-18"
     assert not cand_dir.exists() or len(list(cand_dir.glob("*.md"))) == 0, \
         "Scanner on trading day must write NO candidate files (nightly owns candidate writing)"
 
@@ -305,7 +307,7 @@ def test_scan_only_run_writes_market_closed_for_rank_1(tmp_path, monkeypatch):
     import yaml
 
     broker = FakeBroker(cash=2000.0, prices={"AAPL": 150.0})
-    broker._always_trading_day = None  # T-1: Use real weekday logic for this weekend test
+    # U-4: FakeBroker now has honest is_trading_day() by default
 
     # T-3: Patch record_candidates to write to tmp_path instead of repo's candidates/
     from atlas.picker import candidates as candidates_module
@@ -314,15 +316,14 @@ def test_scan_only_run_writes_market_closed_for_rank_1(tmp_path, monkeypatch):
         return original_record(evaluated, entered, session, base_dir=tmp_path / "candidates")
     monkeypatch.setattr(candidates_module, "record_candidates", patched_record)
 
-    # Mock clock: Saturday (market closed > 24h)
+    # U-4: Set broker clock directly (Saturday 10:00 AM)
     mock_time = real_datetime(2026, 9, 20, 10, 0, 0, tzinfo=ZoneInfo("America/New_York"))  # Saturday
-    mock_clock = Clock(
+    broker._clock = Clock(
         timestamp=mock_time.astimezone(ZoneInfo("UTC")),
         is_open=False,
         next_open=real_datetime(2026, 9, 22, 9, 30, 0, tzinfo=ZoneInfo("America/New_York")),  # Monday
         next_close=real_datetime(2026, 9, 22, 16, 0, 0, tzinfo=ZoneInfo("America/New_York"))
     )
-    monkeypatch.setattr(broker, "clock", lambda: mock_clock)
 
     # Mock universe
     def mock_get_universe(broker):
@@ -344,7 +345,8 @@ def test_scan_only_run_writes_market_closed_for_rank_1(tmp_path, monkeypatch):
 
     # Mock willr scanner
     def mock_scan_universe(syms, bars):
-        return [{"symbol": "AAPL", "willr": -98.5, "close": 150.0, "strategy": "willr_oversold"}]
+        # U-7: Scanner must return signal_bar_date
+        return [{"symbol": "AAPL", "willr": -98.5, "close": 150.0, "strategy": "willr_oversold", "signal_bar_date": "2026-09-19"}]
 
     monkeypatch.setattr("atlas.picker.willr.scan_universe", mock_scan_universe)
 

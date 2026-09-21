@@ -294,14 +294,94 @@ class FakeBroker:
         self._orders: Dict[str, Order] = {}
         self._fills: List[Fill] = []
         self.daytrade_count = 0
-        self.is_open = True
+        # Z-3: is_open removed - now a property reading from self._clock
         self._opened_today: Dict[str, str] = {}   # symbol -> date opened
-        self._today = datetime.now(timezone.utc).date().isoformat()
+        # Z-3: _today derived from clock, not datetime.now()
         self.calls: List[str] = []
-        # T-1: Override for is_trading_day - if None, use weekday logic; if True/False, always return that
-        # Default True so tests pass regardless of when they run (weekend or weekday)
-        # Tests that specifically test weekend behavior should set this to None or False
-        self._always_trading_day: Optional[bool] = True
+        # Z-3/U-4: Fixed default clock for deterministic tests (2026-09-21 09:25 ET, Monday before market open)
+        # Tests use set_clock() to change time
+        from zoneinfo import ZoneInfo
+        default_time = datetime(2026, 9, 21, 9, 25, 0, tzinfo=ZoneInfo("America/New_York"))
+        self._clock = Clock(
+            timestamp=default_time.astimezone(ZoneInfo("UTC")),
+            is_open=False,  # Before 9:30 AM market open
+            next_open=datetime(2026, 9, 21, 9, 30, 0, tzinfo=ZoneInfo("America/New_York")),
+            next_close=datetime(2026, 9, 21, 16, 0, 0, tzinfo=ZoneInfo("America/New_York"))
+        )
+        # Z-3/U-4: Holidays set for honest is_trading_day() logic
+        self.holidays = {
+            "2026-01-01",  # New Year's Day
+            "2026-01-19",  # Martin Luther King Jr. Day
+            "2026-02-16",  # Presidents' Day
+            "2026-04-03",  # Good Friday
+            "2026-05-25",  # Memorial Day
+            "2026-06-19",  # Juneteenth
+            "2026-07-03",  # Independence Day (observed)
+            "2026-09-07",  # Labor Day
+            "2026-11-26",  # Thanksgiving
+            "2026-12-25",  # Christmas
+        }
+
+    # Z-3: ONE CLOCK - is_open and _today are properties derived from self._clock
+    @property
+    def is_open(self) -> bool:
+        """Market open status from the clock."""
+        return self._clock.is_open
+
+    @is_open.setter
+    def is_open(self, value: bool):
+        """Update clock's is_open status."""
+        from zoneinfo import ZoneInfo
+        self._clock = Clock(
+            timestamp=self._clock.timestamp,
+            is_open=value,
+            next_open=self._clock.next_open,
+            next_close=self._clock.next_close
+        )
+
+    @property
+    def _today(self) -> str:
+        """Today's date derived from clock timestamp."""
+        from zoneinfo import ZoneInfo
+        return self._clock.timestamp.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+
+    def set_clock(self, et_datetime, is_open: bool):
+        """Set the broker's clock to a specific ET datetime and market status.
+
+        Z-3: Tests use this instead of setting broker.is_open or broker._clock directly.
+
+        Args:
+            et_datetime: datetime in America/New_York timezone
+            is_open: Whether market is open at this time
+        """
+        from zoneinfo import ZoneInfo
+        # Compute reasonable next_open and next_close based on the datetime and is_open
+        # If market is closed before 9:30 AM, next open is today at 9:30 AM
+        # If market is open, next close is today at 4:00 PM
+        # This is a simplified heuristic for tests
+        et_time = et_datetime.astimezone(ZoneInfo("America/New_York"))
+        if is_open:
+            next_open = et_time  # Already open
+            next_close = et_time.replace(hour=16, minute=0, second=0, microsecond=0)
+        else:
+            if et_time.hour < 9 or (et_time.hour == 9 and et_time.minute < 30):
+                # Before market open today
+                next_open = et_time.replace(hour=9, minute=30, second=0, microsecond=0)
+            else:
+                # After market close - next open is next trading day at 9:30
+                from datetime import timedelta
+                next_day = et_time + timedelta(days=1)
+                while next_day.weekday() >= 5:  # Skip weekends
+                    next_day += timedelta(days=1)
+                next_open = next_day.replace(hour=9, minute=30, second=0, microsecond=0)
+            next_close = et_time.replace(hour=16, minute=0, second=0, microsecond=0)
+
+        self._clock = Clock(
+            timestamp=et_datetime.astimezone(ZoneInfo("UTC")),
+            is_open=is_open,
+            next_open=next_open,
+            next_close=next_close
+        )
 
     # --- reads
     def account(self) -> Account:
@@ -337,20 +417,35 @@ class FakeBroker:
         return list(self._fills)
 
     def clock(self) -> Clock:
-        from atlas.execute.types import _parse_iso
-        now_str = _now_iso()
-        return Clock(_parse_iso(now_str), self.is_open, _parse_iso(now_str), _parse_iso(now_str))
+        """Return the fixed clock (or test-overridden clock).
+
+        U-4: Returns self._clock (fixed at 2026-09-21 09:25 ET Monday by default).
+        Tests can override self._clock to simulate different dates/times.
+        """
+        return self._clock
 
     def is_trading_day(self, date_str: str) -> bool:
-        """Stub for tests - returns True for weekdays, False for weekends.
+        """Honest market calendar check: weekday logic + holidays set.
 
-        T-1: Supports _always_trading_day override so tests don't fail on weekends.
-        Set _always_trading_day=False to test weekend behavior specifically.
+        U-4: Returns True for weekdays (Mon-Fri) that are not in self.holidays.
+        Z-3: Avoids datetime.strptime() to prevent issues with mocked datetime in tests.
+
+        Args:
+            date_str: Date in YYYY-MM-DD format
+
+        Returns:
+            True if date is a weekday and not a holiday, False otherwise
         """
-        if self._always_trading_day is not None:
-            return self._always_trading_day
-        from datetime import datetime
-        dt = datetime.strptime(date_str, "%Y-%m-%d")
+        # Check if date is a holiday
+        if date_str in self.holidays:
+            return False
+        # Parse date manually to avoid datetime.strptime() which breaks when datetime is mocked
+        # date_str format: YYYY-MM-DD
+        parts = date_str.split("-")
+        year, month, day = int(parts[0]), int(parts[1]), int(parts[2])
+        # Use date() constructor directly (not affected by datetime mocking)
+        from datetime import date
+        dt = date(year, month, day)
         return dt.weekday() < 5  # Monday=0, Friday=4
 
     # --- writes

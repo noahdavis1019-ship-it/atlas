@@ -9,6 +9,9 @@ from atlas.record.store import Store
 
 
 def test_enter_then_reconcile_zero_drift(store, broker):
+    # H-5: Market must be open for orders to fill
+    broker.is_open = True
+
     before = reconcile.sync(store, broker)
     assert before.ok and before.facts["cash"] == 2000.0
 
@@ -44,6 +47,9 @@ def test_external_fill_is_drift_until_synced(store, broker):
 
 
 def test_wipe_then_resync_rebuilds(store, broker, tmp_path):
+    # H-5: Market must be open for orders to fill
+    broker.is_open = True
+
     reconcile.sync(store, broker)
     stocks.enter(store, broker, "SPY", notional=100.0)
     stocks.enter(store, broker, "AAPL", notional=200.0)
@@ -73,6 +79,9 @@ def test_entry_refused_when_spendable_short(store, broker):
 
 
 def test_enter_then_exit_is_one_completed_trade(store, broker):
+    # H-5: Market must be open for orders to fill
+    broker.is_open = True
+
     reconcile.sync(store, broker)
     stocks.enter(store, broker, "SPY", notional=10.0)
     broker.prices["SPY"] = 510.0

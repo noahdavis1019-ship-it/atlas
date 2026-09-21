@@ -18,6 +18,8 @@ def test_hold_4_does_not_exit(tmp_path, monkeypatch):
 
     V2-013: exit when hold >= EXIT_SESSIONS. Hold 4 < 5, so no exit.
     """
+    from atlas.execute.types import Fill
+
     store = Store(tmp_path / "test.sqlite")
     broker = FakeBroker(cash=2000.0, prices={"SPY": 500.0})
 
@@ -31,36 +33,35 @@ def test_hold_4_does_not_exit(tmp_path, monkeypatch):
     # CONVENTION: Entry day is hold=0. Next day is hold=1. So Fri is hold=4.
     entry_timestamp = "2026-09-08T14:30:00Z"
 
-    # Mock fills table
-    fill_row = {
-        "activity_id": "fill1",
-        "order_id": o.order_id,
-        "symbol": "SPY",
-        "side": "buy",
-        "qty": 0.2,
-        "price": 500.0,
-        "filled_at": entry_timestamp,
-        "raw": "{}",
-        "seen_at": now_iso(),
-    }
+    # Create fill object and add to broker
+    fill = Fill(
+        activity_id="fill1",
+        order_id=o.order_id,
+        symbol="SPY",
+        side="buy",
+        qty=0.2,
+        price=500.0,
+        filled_at=entry_timestamp,
+        raw={}
+    )
+    broker._fills.append(fill)
+
+    # Also insert into store for consistency
     with store.tx() as c:
         c.execute(
             "INSERT INTO fills VALUES (?,?,?,?,?,?,?,?,?)",
             (
-                fill_row["activity_id"],
-                fill_row["order_id"],
-                fill_row["symbol"],
-                fill_row["side"],
-                fill_row["qty"],
-                fill_row["price"],
-                fill_row["filled_at"],
-                fill_row["raw"],
-                fill_row["seen_at"],
+                fill.activity_id,
+                fill.order_id,
+                fill.symbol,
+                fill.side,
+                fill.qty,
+                fill.price,
+                fill.filled_at,
+                "{}",
+                now_iso(),
             ),
         )
-
-    # Mock broker position
-    broker._positions = {"SPY": 0.2}
 
     # Mock bar data: Entry Mon 09-08, then Tue 09-09, Wed 09-10, Thu 09-11, Fri 09-12
     # That's 5 bars total, 4 bars AFTER entry → hold=4
@@ -71,6 +72,17 @@ def test_hold_4_does_not_exit(tmp_path, monkeypatch):
         )
 
     monkeypatch.setattr("atlas.data.bars.get_daily_bars", mock_get_daily_bars)
+
+    # Mock universe to return empty (no entry signals) - we're only testing exit logic
+    def mock_get_universe(broker):
+        return [], {
+            "panel": 501,
+            "tradable_and_fractionable": 0,
+            "snapshot_fetch_failed": 0,
+            "below_floors": 0,
+            "above_floors": 0
+        }
+    monkeypatch.setattr("atlas.picker.universe.get_universe", mock_get_universe)
 
     # Run nightly scan
     report = nightly.nightly_scan(store, broker, dry_run=False)
@@ -91,6 +103,7 @@ def test_hold_5_exits(tmp_path, monkeypatch):
 
     store = Store(tmp_path / "test.sqlite")
     broker = FakeBroker(cash=2000.0, prices={"SPY": 500.0})
+    broker.is_open = True  # Enable order filling
 
     # Entry: 2026-09-08 (Mon), hold through Tue/Wed/Thu/Fri/Mon = 5 sessions → EXIT
     entry_timestamp = "2026-09-08T14:30:00Z"
@@ -152,6 +165,17 @@ def test_hold_5_exits(tmp_path, monkeypatch):
 
     monkeypatch.setattr("atlas.data.bars.get_daily_bars", mock_get_daily_bars)
 
+    # Mock universe to return empty (no entry signals) - we're only testing exit logic
+    def mock_get_universe(broker):
+        return [], {
+            "panel": 501,
+            "tradable_and_fractionable": 0,
+            "snapshot_fetch_failed": 0,
+            "below_floors": 0,
+            "above_floors": 0
+        }
+    monkeypatch.setattr("atlas.picker.universe.get_universe", mock_get_universe)
+
     # Run nightly scan
     report = nightly.nightly_scan(store, broker, dry_run=False)
 
@@ -167,6 +191,8 @@ def test_weekend_does_not_advance_count(tmp_path, monkeypatch):
     V2-013: Sessions = trading days, not calendar days. Friday entry + weekend +
     Monday = only 1 session elapsed (Monday), not 3 calendar days.
     """
+    from atlas.execute.types import Fill
+
     store = Store(tmp_path / "test.sqlite")
     broker = FakeBroker(cash=2000.0, prices={"SPY": 500.0})
 
@@ -178,34 +204,35 @@ def test_weekend_does_not_advance_count(tmp_path, monkeypatch):
     # CONVENTION: Entry Fri is hold=0. Next trading day (Mon) is hold=1.
     entry_timestamp = "2026-09-12T14:30:00Z"
 
-    fill_row = {
-        "activity_id": "fill1",
-        "order_id": o.order_id,
-        "symbol": "SPY",
-        "side": "buy",
-        "qty": 0.2,
-        "price": 500.0,
-        "filled_at": entry_timestamp,
-        "raw": "{}",
-        "seen_at": now_iso(),
-    }
+    # Create fill object and add to broker
+    fill = Fill(
+        activity_id="fill1",
+        order_id=o.order_id,
+        symbol="SPY",
+        side="buy",
+        qty=0.2,
+        price=500.0,
+        filled_at=entry_timestamp,
+        raw={}
+    )
+    broker._fills.append(fill)
+
+    # Also insert into store for consistency
     with store.tx() as c:
         c.execute(
             "INSERT INTO fills VALUES (?,?,?,?,?,?,?,?,?)",
             (
-                fill_row["activity_id"],
-                fill_row["order_id"],
-                fill_row["symbol"],
-                fill_row["side"],
-                fill_row["qty"],
-                fill_row["price"],
-                fill_row["filled_at"],
-                fill_row["raw"],
-                fill_row["seen_at"],
+                fill.activity_id,
+                fill.order_id,
+                fill.symbol,
+                fill.side,
+                fill.qty,
+                fill.price,
+                fill.filled_at,
+                "{}",
+                now_iso(),
             ),
         )
-
-    broker._positions = {"SPY": 0.2}
 
     # Mock bar data: Entry Fri 09-12, next Mon 09-15 (weekend doesn't create bars)
     # Only 2 bars, 1 bar AFTER entry → hold=1
@@ -216,6 +243,17 @@ def test_weekend_does_not_advance_count(tmp_path, monkeypatch):
         )
 
     monkeypatch.setattr("atlas.data.bars.get_daily_bars", mock_get_daily_bars)
+
+    # Mock universe to return empty (no entry signals) - we're only testing exit logic
+    def mock_get_universe(broker):
+        return [], {
+            "panel": 501,
+            "tradable_and_fractionable": 0,
+            "snapshot_fetch_failed": 0,
+            "below_floors": 0,
+            "above_floors": 0
+        }
+    monkeypatch.setattr("atlas.picker.universe.get_universe", mock_get_universe)
 
     # Run nightly scan
     report = nightly.nightly_scan(store, broker, dry_run=False)
@@ -236,6 +274,7 @@ def test_one_failed_exit_does_not_stop_others(tmp_path, monkeypatch):
 
     store = Store(tmp_path / "test.sqlite")
     broker = FakeBroker(cash=2000.0, prices={"SPY": 500.0, "AAPL": 200.0})
+    broker.is_open = True  # Enable order filling
 
     # Entry: 2026-09-08 (Mon), hold through Tue/Wed/Thu/Fri/Mon = 5 sessions → should exit
     entry_timestamp = "2026-09-08T14:30:00Z"
@@ -317,6 +356,17 @@ def test_one_failed_exit_does_not_stop_others(tmp_path, monkeypatch):
 
     monkeypatch.setattr("atlas.data.bars.get_daily_bars", mock_get_daily_bars)
 
+    # Mock universe to return empty (no entry signals) - we're only testing exit logic
+    def mock_get_universe(broker):
+        return [], {
+            "panel": 501,
+            "tradable_and_fractionable": 0,
+            "snapshot_fetch_failed": 0,
+            "below_floors": 0,
+            "above_floors": 0
+        }
+    monkeypatch.setattr("atlas.picker.universe.get_universe", mock_get_universe)
+
     # Inject failure for SPY exit only - AAPL should still exit
     from atlas.execute.types import BrokerError
     original_submit = broker.submit_market
@@ -346,6 +396,8 @@ def test_same_session_entry_never_exits(tmp_path, monkeypatch):
     V2-013 boundary: If nightly runs and enters a position, that position has hold=0 and
     EXIT_SESSIONS=5, so 0 < 5 → should not exit. Protects against same-session round-trips.
     """
+    from atlas.execute.types import Fill
+
     store = Store(tmp_path / "test.sqlite")
     broker = FakeBroker(cash=2000.0, prices={"SPY": 500.0})
 
@@ -356,34 +408,35 @@ def test_same_session_entry_never_exits(tmp_path, monkeypatch):
     # Entry TODAY - same session as the exit check
     entry_timestamp = "2026-09-15T09:30:00Z"  # Monday 09-15, market open
 
-    fill_row = {
-        "activity_id": "fill_today",
-        "order_id": o.order_id,
-        "symbol": "SPY",
-        "side": "buy",
-        "qty": 0.2,
-        "price": 500.0,
-        "filled_at": entry_timestamp,
-        "raw": "{}",
-        "seen_at": now_iso(),
-    }
+    # Create fill object and add to broker
+    fill = Fill(
+        activity_id="fill_today",
+        order_id=o.order_id,
+        symbol="SPY",
+        side="buy",
+        qty=0.2,
+        price=500.0,
+        filled_at=entry_timestamp,
+        raw={}
+    )
+    broker._fills.append(fill)
+
+    # Also insert into store for consistency
     with store.tx() as c:
         c.execute(
             "INSERT INTO fills VALUES (?,?,?,?,?,?,?,?,?)",
             (
-                fill_row["activity_id"],
-                fill_row["order_id"],
-                fill_row["symbol"],
-                fill_row["side"],
-                fill_row["qty"],
-                fill_row["price"],
-                fill_row["filled_at"],
-                fill_row["raw"],
-                fill_row["seen_at"],
+                fill.activity_id,
+                fill.order_id,
+                fill.symbol,
+                fill.side,
+                fill.qty,
+                fill.price,
+                fill.filled_at,
+                "{}",
+                now_iso(),
             ),
         )
-
-    broker._positions = {"SPY": 0.2}
 
     # Mock bar data: Only today's bar exists (entry session)
     # 0 bars AFTER entry → hold=0
@@ -394,6 +447,17 @@ def test_same_session_entry_never_exits(tmp_path, monkeypatch):
         )
 
     monkeypatch.setattr("atlas.data.bars.get_daily_bars", mock_get_daily_bars)
+
+    # Mock universe to return empty (no entry signals) - we're only testing exit logic
+    def mock_get_universe(broker):
+        return [], {
+            "panel": 501,
+            "tradable_and_fractionable": 0,
+            "snapshot_fetch_failed": 0,
+            "below_floors": 0,
+            "above_floors": 0
+        }
+    monkeypatch.setattr("atlas.picker.universe.get_universe", mock_get_universe)
 
     # Run nightly scan
     report = nightly.nightly_scan(store, broker, dry_run=False)

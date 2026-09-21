@@ -1,0 +1,4 @@
+#!/bin/sh
+out=$(make test 2>&1); rc=$?
+echo "$out" | tail -3; git status --porcelain
+[ $rc -eq 0 ] || { echo "pre-commit: make test red — refused"; exit 1; }

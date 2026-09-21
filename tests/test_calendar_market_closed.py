@@ -32,7 +32,10 @@ def _make_clock(is_open: bool, timestamp_str: str, next_open_str: str, next_clos
 
 
 def test_sunday_night_writes_candidates(tmp_path, monkeypatch):
-    """Sunday 22:00 ET: market closed, not a trading day → writes candidates."""
+    """Sunday 22:00 ET: market closed, not a trading day → writes candidates.
+
+    U-4: Set broker._clock instead of mocking datetime.now().
+    """
     from atlas.cli import cmd_scan
     from atlas.picker import candidates as candidates_module
 
@@ -40,19 +43,13 @@ def test_sunday_night_writes_candidates(tmp_path, monkeypatch):
     sunday_et = datetime(2026, 9, 20, 22, 0, 0, tzinfo=ZoneInfo("America/New_York"))
 
     broker = FakeBroker()
-    broker.is_open = False
-    broker._always_trading_day = None  # Use real weekday logic
-    # Sunday is not a trading day in FakeBroker.is_trading_day()
-
-    # Mock datetime.now to return Sunday 22:00 ET
-    import atlas.cli
-    def mock_now(tz=None):
-        return sunday_et if tz else datetime.now()
-
-    monkeypatch.setattr(atlas.cli, "datetime", type("datetime", (), {
-        "now": staticmethod(mock_now),
-        "strptime": staticmethod(datetime.strptime),
-    }))
+    # U-4: Set broker clock instead of mocking datetime.now()
+    broker._clock = Clock(
+        timestamp=sunday_et.astimezone(ZoneInfo("UTC")),
+        is_open=False,
+        next_open=datetime(2026, 9, 22, 9, 30, 0, tzinfo=ZoneInfo("America/New_York")),  # Monday
+        next_close=datetime(2026, 9, 22, 16, 0, 0, tzinfo=ZoneInfo("America/New_York"))
+    )
 
     # Patch record_candidates to write to tmp_path
     original_record = candidates_module.record_candidates
@@ -73,25 +70,23 @@ def test_sunday_night_writes_candidates(tmp_path, monkeypatch):
 
 
 def test_weekday_evening_writes_nothing(tmp_path, monkeypatch):
-    """Weekday 20:00 ET: market closed but IS a trading day → writes nothing."""
+    """Weekday 20:00 ET: market closed but IS a trading day → writes nothing.
+
+    U-4: Set broker._clock instead of mocking datetime.now().
+    """
     from atlas.cli import cmd_scan
 
     # Monday 2026-09-21 20:00 ET (after market close)
     monday_et = datetime(2026, 9, 21, 20, 0, 0, tzinfo=ZoneInfo("America/New_York"))
 
     broker = FakeBroker()
-    broker.is_open = False
-    # Monday is a trading day in FakeBroker.is_trading_day()
-
-    # Mock datetime.now to return Monday 20:00 ET
-    import atlas.cli
-    def mock_now(tz=None):
-        return monday_et if tz else datetime.now()
-
-    monkeypatch.setattr(atlas.cli, "datetime", type("datetime", (), {
-        "now": staticmethod(mock_now),
-        "strptime": staticmethod(datetime.strptime),
-    }))
+    # U-4: Set broker clock instead of mocking datetime.now()
+    broker._clock = Clock(
+        timestamp=monday_et.astimezone(ZoneInfo("UTC")),
+        is_open=False,
+        next_open=datetime(2026, 9, 22, 9, 30, 0, tzinfo=ZoneInfo("America/New_York")),  # Tuesday
+        next_close=datetime(2026, 9, 22, 16, 0, 0, tzinfo=ZoneInfo("America/New_York"))
+    )
 
     store = Store(tmp_path / "atlas.db")
     result = cmd_scan(store, broker)
@@ -152,38 +147,63 @@ def test_as_of_rejects_weekday(tmp_path):
     # Error message printed to stdout (checked manually)
 
 
-@pytest.mark.skipif(not HAS_FREEZEGUN, reason="freezegun not installed")
 def test_nightly_skips_sunday(tmp_path):
-    """atlas nightly on Sunday → skips entirely with market_closed reason."""
+    """atlas nightly on Sunday → skips entirely with market_closed reason.
+
+    U-4: Set fake's clock to Sunday 22:00 ET, no freezegun.
+    """
     from atlas.picker.nightly import nightly_scan
 
     # Sunday 2026-09-20 22:00 ET
-    with freeze_time("2026-09-20 22:00:00", tz_offset=-4):  # EDT is UTC-4
-        broker = FakeBroker()
-        store = Store(tmp_path / "atlas.db")
-        report = nightly_scan(store, broker)
+    sunday_et = datetime(2026, 9, 20, 22, 0, 0, tzinfo=ZoneInfo("America/New_York"))
 
-        # Should skip with market_closed reason
-        assert len(report["reasons"]) > 0
-        assert "market_closed" in report["reasons"][0]
-        assert report["submitted"] == 0
-        assert report["evaluated"] == 0  # Skipped before evaluation
+    broker = FakeBroker()
+    # U-4: Set broker clock instead of using freezegun
+    broker._clock = Clock(
+        timestamp=sunday_et.astimezone(ZoneInfo("UTC")),
+        is_open=False,
+        next_open=datetime(2026, 9, 22, 9, 30, 0, tzinfo=ZoneInfo("America/New_York")),  # Monday
+        next_close=datetime(2026, 9, 22, 16, 0, 0, tzinfo=ZoneInfo("America/New_York"))
+    )
+
+    store = Store(tmp_path / "atlas.db")
+    report = nightly_scan(store, broker)
+
+    # Should skip with market_closed reason
+    assert len(report["reasons"]) > 0
+    assert "market_closed" in report["reasons"][0]
+    assert report["submitted"] == 0
+    assert report["evaluated"] == 0  # Skipped before evaluation
 
 
-@pytest.mark.skipif(not HAS_FREEZEGUN, reason="freezegun not installed")
-def test_nightly_runs_monday_morning(tmp_path):
-    """atlas nightly on Monday 09:25 ET → runs normally."""
+def test_nightly_runs_monday_morning(tmp_path, monkeypatch):
+    """atlas nightly on Monday 09:25 ET → runs normally.
+
+    U-4: Set fake's clock to Monday 09:25 ET, no freezegun.
+    """
     from atlas.picker.nightly import nightly_scan
 
     # Monday 2026-09-21 09:25 ET (before open)
-    with freeze_time("2026-09-21 09:25:00", tz_offset=-4):  # EDT is UTC-4
-        broker = FakeBroker()
-        broker.is_open = False  # Market not yet open at 09:25
+    monday_et = datetime(2026, 9, 21, 9, 25, 0, tzinfo=ZoneInfo("America/New_York"))
 
-        store = Store(tmp_path / "atlas.db")
-        report = nightly_scan(store, broker)
+    broker = FakeBroker()
+    # U-4: Set broker clock instead of using freezegun
+    broker._clock = Clock(
+        timestamp=monday_et.astimezone(ZoneInfo("UTC")),
+        is_open=False,  # Market not yet open at 09:25
+        next_open=datetime(2026, 9, 21, 9, 30, 0, tzinfo=ZoneInfo("America/New_York")),
+        next_close=datetime(2026, 9, 21, 16, 0, 0, tzinfo=ZoneInfo("America/New_York"))
+    )
 
-        # Should NOT skip (Monday is a trading day)
-        assert report.get("evaluated", 0) == 0  # Ran but found nothing (no universe loaded)
-        # No market_closed reason
-        assert not any("market_closed" in r for r in report["reasons"])
+    # H-5: Mock empty universe so test expects evaluated=0
+    def mock_get_universe(broker):
+        return [], {"panel": 0, "tradable_and_fractionable": 0, "snapshot_fetch_failed": 0, "below_floors": 0, "above_floors": 0}
+    monkeypatch.setattr("atlas.picker.universe.get_universe", mock_get_universe)
+
+    store = Store(tmp_path / "atlas.db")
+    report = nightly_scan(store, broker)
+
+    # Should NOT skip (Monday is a trading day)
+    assert report.get("evaluated", 0) == 0  # Ran but found nothing (no universe loaded)
+    # No market_closed reason
+    assert not any("market_closed" in r for r in report["reasons"])

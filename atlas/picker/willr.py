@@ -48,6 +48,7 @@ def scan_symbol(symbol: str, daily_bars: pd.DataFrame) -> Optional[Dict]:
             "strategy": "willr_oversold",
             "willr": float,
             "close": float,
+            "signal_bar_date": str (YYYY-MM-DD),
             "note": str
         }
     """
@@ -62,6 +63,8 @@ def scan_symbol(symbol: str, daily_bars: pd.DataFrame) -> Optional[Dict]:
         i = -1
         px = float(c.iloc[i])
         wr_val = float(wr.iloc[i])
+        # U-7: signal_bar_date is the date of the completed bar we scored on
+        signal_bar_date = daily_bars.index[i].date().isoformat()
 
         if wr_val < WILLR_THRESHOLD:
             return {
@@ -70,6 +73,7 @@ def scan_symbol(symbol: str, daily_bars: pd.DataFrame) -> Optional[Dict]:
                 "horizon": "daily",
                 "willr": round(wr_val, 1),
                 "close": round(px, 2),
+                "signal_bar_date": signal_bar_date,  # U-7: Date of completed bar signal fired on
                 "note": f"Williams %R {wr_val:.1f} < {WILLR_THRESHOLD} (extreme oversold)",
             }
 

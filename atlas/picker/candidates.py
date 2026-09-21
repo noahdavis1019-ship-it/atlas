@@ -118,7 +118,7 @@ def record_candidates(
     evaluated: list[dict],
     entered: set[str],
     session: str,  # YYYY-MM-DD
-    base_dir: Path | str = "candidates",
+    base_dir: Path | str | None = None,  # U-6: Now defaults to None, resolved to config.candidates_dir()
     signal_bar_date: str | None = None  # T-2: Override signal bar date, or compute from session
 ) -> int:
     """Record all evaluated symbols that were not entered.
@@ -127,38 +127,18 @@ def record_candidates(
         evaluated: List of all symbols evaluated (with strategy, rank, score, etc.)
         entered: Set of ticker symbols that were entered
         session: Trading session date (YYYY-MM-DD)
-        base_dir: Base directory for candidates
+        base_dir: Base directory for candidates. Defaults to config.candidates_dir()
         signal_bar_date: T-2: Date of completed bar signal fired on. If None, computed
                         as most recent weekday before or equal to session.
 
     Returns:
         Number of candidate files written (should equal len(evaluated) - len(entered))
-
-    Raises:
-        RuntimeError: T-3 guard - if called from a test with repo's candidates/ directory
     """
-    # T-3: Guard like rule-4 guard - tests must use tmp_path, not repo's candidates/
-    # Prevents tests from writing to the real candidates/ directory
-    if os.getenv("PYTEST_CURRENT_TEST") and str(base_dir) == "candidates":
-        raise RuntimeError(
-            "T-3: Tests must not write to repo's candidates/ directory. "
-            "Use base_dir=tmp_path / 'candidates' or monkeypatch record_candidates."
-        )
-
-    # T-2: Compute signal_bar_date if not provided
-    # signal_bar_date = most recent trading day on or before session
-    # For Sunday scan: Friday. For Monday-Friday scan: same day.
-    if signal_bar_date is None:
-        from datetime import datetime, timedelta
-        session_date = datetime.strptime(session, "%Y-%m-%d").date()
-        # Find most recent weekday (Mon-Fri)
-        # weekday(): Mon=0, Tue=1, ..., Fri=4, Sat=5, Sun=6
-        if session_date.weekday() == 6:  # Sunday
-            signal_bar_date = (session_date - timedelta(days=2)).strftime("%Y-%m-%d")  # Friday
-        elif session_date.weekday() == 5:  # Saturday
-            signal_bar_date = (session_date - timedelta(days=1)).strftime("%Y-%m-%d")  # Friday
-        else:  # Weekday
-            signal_bar_date = session  # Same day
+    # U-6: Get candidates dir from config if not specified
+    # Config handles the pytest guard, so no PYTEST_CURRENT_TEST check needed here
+    if base_dir is None:
+        from atlas import config
+        base_dir = config.candidates_dir()
 
     count = 0
 
@@ -169,10 +149,19 @@ def record_candidates(
         if ticker in entered:
             continue
 
+        # U-7: signal_bar_date comes from symbol_data (required) or signal_bar_date param
+        # No fallback - scanner must provide signal_bar_date
+        sbd = symbol_data.get("signal_bar_date", signal_bar_date)
+        if sbd is None:
+            raise ValueError(
+                f"signal_bar_date missing for {symbol_data.get('ticker', 'UNKNOWN')}. "
+                f"Scanner must provide signal_bar_date in symbol_data."
+            )
+
         candidate: Candidate = {
             "ticker": ticker,
             "date": session,
-            "signal_bar_date": signal_bar_date,
+            "signal_bar_date": sbd,
             "strategy": symbol_data["strategy"],
             "rank": symbol_data["rank"],
             "score": symbol_data["score"],

@@ -103,7 +103,9 @@ most valuable thing you can send.** An objection backed by reasoning alone is no
   Atlas (operator decision, `docs/alpaca-facts.md`).
 - **Credentials:** `~/atlas-keys/alpaca-paper.env`, mode 600, read by `atlas/config.py`.
   Never print, echo, log or paste a key. The funded Alpaca URL appears nowhere in this
-  repo — a test checks. In CI: no `set -x`, no environment dump.
+  repo — a test checks. In CI: no `set -x`, no environment dump. **No curl/wget with
+  credential headers. No -v on any authenticated request.** Use the Broker class for all
+  API calls; it redacts credentials in error messages.
 - **One strategy.** Atlas is a single-strategy fund. The `NotImplementedError`
   cross-strategy guard is a permanent invariant, not a placeholder.
 - **Characteristics, never tickers.** Any model that ranks candidates may key on what a
@@ -115,6 +117,10 @@ most valuable thing you can send.** An objection backed by reasoning alone is no
 - **`~/quant_strategy` is the Forge.** Different queue. Never the same session.
 - **`make test` only.** Never two test runners at once.
 - **The UI binds to 127.0.0.1 only. No tunnel, ever.**
+- **`git commit --no-verify` is demolition.** The pre-commit hook runs `make test` and
+  refuses red commits. Bypassing it with `--no-verify` defeats the only automated gate.
+- **Never `git checkout -- <path>` or `git restore` over uncommitted changes.** To run
+  old code, `git stash` first or use `git worktree add /tmp/atlas-old <sha>`.
 
 ## Layout
 ```

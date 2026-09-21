@@ -109,11 +109,17 @@ def compute_opportunity(
 
     for cand in candidates:
         ticker = cand["ticker"]
-        date = cand["date"]
+        date = cand["date"]  # Scan session date (for matching fills)
         # YAML parses dates as datetime.date objects, convert to YYYY-MM-DD string
         from datetime import date as date_type
         if isinstance(date, date_type):
             date = date.strftime("%Y-%m-%d")
+
+        # U-7: signal_bar_date is the date of the completed bar we scored on
+        # Used for finding the entry bar in forward return calculation
+        signal_bar_date = cand.get("signal_bar_date", date)  # Fallback to date for old candidates
+        if isinstance(signal_bar_date, date_type):
+            signal_bar_date = signal_bar_date.strftime("%Y-%m-%d")
         entry_price = cand["entry_price_ref"]
         strategy = cand["strategy"]
         rank = cand["rank"]
@@ -140,10 +146,11 @@ def compute_opportunity(
                     "close": row["Close"]
                 })
 
-            # Find the bar at entry date
+            # U-7: Find the bar at signal_bar_date (not scan date)
+            # signal_bar_date is the completed bar we scored on
             entry_bar_idx = None
             for idx, bar in enumerate(forward_bars):
-                if bar["timestamp"] == date:  # YYYY-MM-DD
+                if bar["timestamp"] == signal_bar_date:  # YYYY-MM-DD
                     entry_bar_idx = idx
                     break
 

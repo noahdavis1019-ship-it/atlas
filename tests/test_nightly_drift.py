@@ -24,28 +24,20 @@ def test_nightly_reconciles_on_market_closed_skip(tmp_path, monkeypatch):
     store = Store(tmp_path / "test.sqlite")
     broker = FakeBroker()
 
-    # Mock clock: market closed, weekend (next open >24h away)
+    # U-4: Set broker clock directly (Saturday 9:00 AM)
     # Time is 9:00 AM ET Saturday (before 9:30 cutoff to avoid after-hours guard)
     saturday_morning = real_datetime(2026, 9, 13, 9, 0, 0, tzinfo=ZoneInfo("America/New_York"))
     monday_open = real_datetime(2026, 9, 15, 9, 30, 0, tzinfo=ZoneInfo("America/New_York"))
 
-    mock_clock = Clock(
+    broker._clock = Clock(
         timestamp=saturday_morning.astimezone(ZoneInfo("UTC")),
         is_open=False,
         next_open=monday_open,
         next_close=real_datetime(2026, 9, 12, 16, 0, 0, tzinfo=ZoneInfo("America/New_York"))
     )
 
-    monkeypatch.setattr(broker, "clock", lambda: mock_clock)
-
-    # Mock datetime.now to return Saturday morning
-    with patch('datetime.datetime') as mock_dt:
-        mock_dt.now.return_value = saturday_morning
-        mock_dt.fromisoformat = real_datetime.fromisoformat
-        mock_dt.side_effect = lambda *args, **kwargs: real_datetime(*args, **kwargs)
-
-        # Run nightly - should skip but still reconcile
-        exit_code = cmd_nightly(store, broker, dry_run=False)
+    # Run nightly - should skip but still reconcile
+    exit_code = cmd_nightly(store, broker, dry_run=False)
 
     # Should succeed (no drift)
     assert exit_code == 0

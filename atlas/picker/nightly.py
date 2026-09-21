@@ -95,9 +95,10 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
     from datetime import datetime
     from zoneinfo import ZoneInfo
 
+    # U-4: Derive session date from broker clock, not datetime.now()
     # T-1: Use calendar API instead of hours_until_open > 24 heuristic
     # Real defect: Sunday after 09:30 ET has next_open <24h away (fails heuristic)
-    session_et = datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+    session_et = clk.timestamp.astimezone(ZoneInfo("America/New_York")).date().isoformat()
     if not broker.is_trading_day(session_et):
         # Weekend or holiday - skip entirely
         reasons.append(f"market_closed: {session_et} not a trading day per calendar")
@@ -105,7 +106,8 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
 
     if not clk.is_open:
         # Market closed but it's a trading day - check if it's an after-hours run
-        now = datetime.now(clk.timestamp.tzinfo)
+        # U-4: Use broker clock timestamp, not datetime.now()
+        now = clk.timestamp
 
         # V2-013 Part A duplication guard: Refuse after-hours runs
         # Schedule target: 09:25 ET (before market open).
@@ -206,8 +208,9 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
     # Exits proceed regardless (they close positions at current market price).
     if clk.is_open:
         # Market is currently open - check if we're too late for entry
+        # U-4: Use broker clock timestamp, not datetime.now()
         from zoneinfo import ZoneInfo
-        now_et = datetime.now(ZoneInfo("America/New_York"))
+        now_et = clk.timestamp.astimezone(ZoneInfo("America/New_York"))
 
         # session_open is when market opened today (9:30 AM ET typically)
         # clk.next_open is not the right field here - we need today's open time

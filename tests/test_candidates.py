@@ -24,6 +24,7 @@ def test_write_candidate_basic(tmp_path):
     candidate: Candidate = {
         "ticker": "AAPL",
         "date": "2026-09-20",
+        "signal_bar_date": "2026-09-18",  # T-2: Date of completed bar signal fired on (Friday before Saturday)
         "strategy": "willr_oversold",
         "rank": 1,
         "score": -98.5,
@@ -61,6 +62,7 @@ def test_write_candidate_invalid_reason_raises(tmp_path):
     candidate: Candidate = {
         "ticker": "AAPL",
         "date": "2026-09-20",
+        "signal_bar_date": "2026-09-18",  # T-2: Friday before Saturday
         "strategy": "willr_oversold",
         "rank": 1,
         "score": -98.5,
@@ -88,6 +90,7 @@ def test_record_candidates_count_equals_evaluated_minus_entered(tmp_path):
             "score": -98.5,
             "entry_price_ref": 150.25,
             "sector": "Technology",
+            "signal_bar_date": "2026-09-18",  # U-7: Friday before Saturday scan
             "reason_not_taken": "position_limit_reached"  # Was top ranked but limit hit
         },
         {
@@ -97,6 +100,7 @@ def test_record_candidates_count_equals_evaluated_minus_entered(tmp_path):
             "score": -97.0,
             "entry_price_ref": 320.50,
             "sector": "Technology",
+            "signal_bar_date": "2026-09-18",  # U-7: Friday before Saturday scan
             "reason_not_taken": "already_held"  # Already in portfolio
         },
         {
@@ -106,6 +110,7 @@ def test_record_candidates_count_equals_evaluated_minus_entered(tmp_path):
             "score": -96.0,
             "entry_price_ref": 140.75,
             "sector": "Technology",
+            "signal_bar_date": "2026-09-18",  # U-7: Friday before Saturday scan
             "reason_not_taken": "ranked_below_cutoff"
         },
         {
@@ -115,6 +120,7 @@ def test_record_candidates_count_equals_evaluated_minus_entered(tmp_path):
             "score": -95.5,
             "entry_price_ref": 180.00,
             "sector": "Consumer",
+            "signal_bar_date": "2026-09-18",  # U-7: Friday before Saturday scan
             "reason_not_taken": "order_refused"  # Broker refused
         },
         {
@@ -124,6 +130,7 @@ def test_record_candidates_count_equals_evaluated_minus_entered(tmp_path):
             "score": -94.0,
             "entry_price_ref": 450.25,
             "sector": "Technology",
+            "signal_bar_date": "2026-09-18",  # U-7: Friday before Saturday scan
             "reason_not_taken": "ranked_below_cutoff"
         }
     ]
@@ -196,6 +203,7 @@ def test_all_valid_reasons_accepted(tmp_path):
         candidate: Candidate = {
             "ticker": "TEST",
             "date": "2026-09-20",
+            "signal_bar_date": "2026-09-18",  # T-2: Friday before Saturday
             "strategy": "willr_oversold",
             "rank": 1,
             "score": -98.0,
@@ -215,6 +223,7 @@ def test_no_banned_outcome_fields_in_written_files(tmp_path):
     This verifies the equivalent of:
     grep -rl "pnl_pct\|r_multiple\|outcome:\|win:" candidates/ | wc -l returns 0
     """
+    # U-7: All scanner output includes signal_bar_date
     candidates = [
         {
             "ticker": "AAPL",
@@ -223,6 +232,7 @@ def test_no_banned_outcome_fields_in_written_files(tmp_path):
             "score": -98.5,
             "entry_price_ref": 150.25,
             "sector": "Technology",
+            "signal_bar_date": "2026-09-18",  # U-7: Friday before Saturday scan
             "reason_not_taken": "ranked_below_cutoff"
         },
         {
@@ -232,6 +242,7 @@ def test_no_banned_outcome_fields_in_written_files(tmp_path):
             "score": -97.0,
             "entry_price_ref": 320.50,
             "sector": "Technology",
+            "signal_bar_date": "2026-09-18",  # U-7: Friday before Saturday scan
             "reason_not_taken": "already_held"
         }
     ]

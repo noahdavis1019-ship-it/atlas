@@ -361,9 +361,10 @@ def cmd_scan(store: Store, broker: Broker, as_of: Optional[str] = None) -> int:
         scan_report["reasons"].append(f"market_closed: --as-of override for {as_of}")
         scan_report["submitted"] = 0
     else:
-        # Normal market calendar check for submission gate
-        # Scanner always runs; submission only happens on trading days
-        session = datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+        # U-4: Derive session date from broker clock, not datetime.now()
+        # Reasoning: Tests set broker clock to control time; datetime.now() bypasses that control
+        clk = broker.clock()
+        session = clk.timestamp.astimezone(ZoneInfo("America/New_York")).date().isoformat()
 
         # T-1: Use calendar API instead of hours_until_open > 24 heuristic
         # Real defect: Sep 20 2026 is Sunday; heuristic fails after 09:30 ET when
@@ -392,6 +393,7 @@ def cmd_scan(store: Store, broker: Broker, as_of: Optional[str] = None) -> int:
                 "rank": idx + 1,
                 "score": sig["willr"],
                 "entry_price_ref": sig.get("close", 0.0),  # Last close from signal
+                "signal_bar_date": sig["signal_bar_date"],  # U-7: Date of completed bar signal fired on
                 "reason_not_taken": "market_closed"
             })
 

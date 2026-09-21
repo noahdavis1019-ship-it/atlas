@@ -14,6 +14,7 @@ def fake_cli(monkeypatch):
 
 
 def test_smoke_then_front_then_close(fake_cli, capsys):
+    fake_cli.is_open = True
     assert cli.main(["smoke", "SPY", "10"]) == 0
     out = capsys.readouterr().out
     assert "PHASE 0 PASS" in out and "drift: 0" in out

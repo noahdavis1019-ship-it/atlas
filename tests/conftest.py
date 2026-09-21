@@ -18,6 +18,8 @@ from atlas.record.store import Store
 @pytest.fixture(autouse=True)
 def _isolated_home(tmp_path, monkeypatch):
     monkeypatch.setenv("ATLAS_HOME", str(tmp_path / "home"))
+    # U-6: Set ATLAS_CANDIDATES_DIR to tmp_path for all tests (autouse)
+    monkeypatch.setenv("ATLAS_CANDIDATES_DIR", str(tmp_path / "candidates"))
     monkeypatch.delenv("ALPACA_API_KEY_ID", raising=False)
     monkeypatch.delenv("ALPACA_API_SECRET_KEY", raising=False)
     yield
