@@ -70,9 +70,9 @@ jobs:
               echo "mode=nightly" >> $GITHUB_OUTPUT
             fi
           else
-            # Map dry-run to smoke (nightly with dry_run=True)
+            # Map dry-run to nightly --dry-run (evaluates universe, submits nothing)
             if [ "${{ github.event.inputs.mode }}" = "dry-run" ]; then
-              echo "mode=smoke" >> $GITHUB_OUTPUT
+              echo "mode=nightly --dry-run" >> $GITHUB_OUTPUT
             else
               echo "mode=${{ github.event.inputs.mode }}" >> $GITHUB_OUTPUT
             fi
