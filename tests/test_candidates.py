@@ -335,3 +335,32 @@ def test_features_mapping_roundtrips_through_yaml(tmp_path):
     assert isinstance(features_out["atr20_pct"], float), "atr20_pct should be float"
     assert isinstance(features_out["bars_since_52w_high"], int), "bars_since_52w_high should be int"
     assert isinstance(features_out["above_ema200"], bool), "above_ema200 should be bool"
+
+
+def test_candidate_with_banned_key_in_features_is_rejected(tmp_path):
+    """CC-4: Candidate with banned key in features mapping is rejected.
+
+    Single failure reason: write_candidate does not validate features keys,
+    allowing metric/outcome fields to leak into candidate records.
+    """
+    # Candidate with pnl_pct (a banned metric field) in features
+    candidate: Candidate = {
+        "ticker": "TEST",
+        "date": "2026-09-20",
+        "signal_bar_date": "2026-09-18",
+        "strategy": "willr_oversold",
+        "strategy_version": "willr_oversold@1",
+        "rank": 1,
+        "score": -98.5,
+        "entry_price_ref": 150.25,
+        "sector": "Technology",
+        "features": {
+            "atr20_pct": 0.0267,
+            "pnl_pct": 12.5,  # BANNED: outcome metric, not a characteristic
+        },
+        "reason_not_taken": "ranked_below_cutoff"
+    }
+
+    # Should raise ValueError on banned key in features
+    with pytest.raises(ValueError, match="Banned field.*pnl_pct.*features"):
+        write_candidate(candidate, tmp_path)

@@ -77,6 +77,17 @@ def write_candidate(candidate: Candidate, base_dir: Path | str = "candidates") -
             f"Must be one of: {', '.join(sorted(VALID_REASONS))}"
         )
 
+    # CC-4: Validate features mapping does not contain banned outcome fields
+    # Features describe characteristics (what a setup looks like), never outcomes (what happened)
+    if "features" in candidate and candidate["features"]:
+        features = candidate["features"]
+        banned_in_features = BANNED_FIELDS & features.keys()
+        if banned_in_features:
+            raise ValueError(
+                f"Banned field(s) {sorted(banned_in_features)} found in features mapping. "
+                f"Features must describe characteristics, not outcomes."
+            )
+
     # Build path: candidates/YYYY-MM-DD/TICKER-YYYY-MM-DD.md
     date = candidate["date"]
     ticker = candidate["ticker"]
