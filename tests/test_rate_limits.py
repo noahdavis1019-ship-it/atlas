@@ -11,13 +11,16 @@ from unittest.mock import Mock, patch
 import pytest
 
 
-def test_429_then_200_succeeds_after_retry():
+def test_429_then_200_succeeds_after_retry(monkeypatch):
     """A 429 followed by 200 succeeds after backoff retry.
 
     Single failure reason: Retry logic does not handle 429, or does not retry after backoff.
     """
     from atlas.data.bars import fetch_daily_bars
     from datetime import date
+
+    monkeypatch.setenv("ALPACA_API_KEY_ID", "PKTEST")
+    monkeypatch.setenv("ALPACA_API_SECRET_KEY", "SECRET")
 
     # Mock sequence: first request 429, second request 200
     mock_responses = [
@@ -37,7 +40,7 @@ def test_429_then_200_succeeds_after_retry():
     assert len(df) > 0, "Should have bars data"
 
 
-def test_persistent_429_raises_rate_limited():
+def test_persistent_429_raises_rate_limited(monkeypatch):
     """Persistent 429 errors exhaust retries and raise rate_limited error.
 
     Single failure reason: Retry logic does not limit attempts, or does not raise
@@ -45,6 +48,9 @@ def test_persistent_429_raises_rate_limited():
     """
     from atlas.data.bars import fetch_daily_bars
     from datetime import date
+
+    monkeypatch.setenv("ALPACA_API_KEY_ID", "PKTEST")
+    monkeypatch.setenv("ALPACA_API_SECRET_KEY", "SECRET")
 
     # Mock: all requests return 429
     mock_429 = Mock(status_code=429, headers={'X-RateLimit-Reset': str(int(__import__('time').time()) + 100)})

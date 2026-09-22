@@ -8,11 +8,13 @@ from atlas.data import bars
 
 def test_paginated_response_yields_all_symbols(tmp_path, monkeypatch):
     """Batch fetch with paginated response returns all symbols' bars.
-    
+
     Single failure reason: Code does not follow next_page_token, losing symbols
     in pages 2+.
     """
     monkeypatch.setenv("ATLAS_HOME", str(tmp_path))
+    monkeypatch.setenv("ALPACA_API_KEY_ID", "PKTEST")
+    monkeypatch.setenv("ALPACA_API_SECRET_KEY", "SECRET")
     
     # Mock response with 2 pages
     page1_data = {
@@ -63,11 +65,13 @@ def test_paginated_response_yields_all_symbols(tmp_path, monkeypatch):
 
 def test_empty_frame_counted_as_fetch_failed(tmp_path, monkeypatch):
     """Empty frame is counted as fetch_failed, not evaluated-and-not-crossed.
-    
+
     Single failure reason: Empty frames are included in results dict, causing
     scan to evaluate them as "no signal" instead of data outage (rule 6).
     """
     monkeypatch.setenv("ATLAS_HOME", str(tmp_path))
+    monkeypatch.setenv("ALPACA_API_KEY_ID", "PKTEST")
+    monkeypatch.setenv("ALPACA_API_SECRET_KEY", "SECRET")
     
     # Create cache with valid data for AAPL
     today = date.today()
@@ -103,11 +107,13 @@ def test_empty_frame_counted_as_fetch_failed(tmp_path, monkeypatch):
 
 def test_stale_last_date_rejected_and_retried(tmp_path, monkeypatch):
     """Symbol whose last bar is 2+ days old is rejected and retried.
-    
+
     Single failure reason: Validation does not check last bar date, accepting
     stale data that makes signals use outdated prices.
     """
     monkeypatch.setenv("ATLAS_HOME", str(tmp_path))
+    monkeypatch.setenv("ALPACA_API_KEY_ID", "PKTEST")
+    monkeypatch.setenv("ALPACA_API_SECRET_KEY", "SECRET")
     
     today = date.today()
     stale_date = today - timedelta(days=3)  # 3 days old
