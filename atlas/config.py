@@ -93,6 +93,10 @@ def load_credentials(key_file: Path = KEY_FILE) -> Credentials:
     secret = os.environ.get("ALPACA_API_SECRET_KEY")
     if key_id and secret:
         return Credentials(key_id, secret)
+    if key_id and not secret:
+        raise ConfigError("ALPACA_API_KEY_ID is set but ALPACA_API_SECRET_KEY is missing")
+    if secret and not key_id:
+        raise ConfigError("ALPACA_API_SECRET_KEY is set but ALPACA_API_KEY_ID is missing")
 
     if not key_file.exists():
         raise ConfigError(
