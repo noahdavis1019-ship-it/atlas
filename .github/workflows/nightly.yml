@@ -1,0 +1,97 @@
+name: Atlas Nightly
+
+on:
+  schedule:
+    # 11:00 UTC = 07:00 ET under EDT, 06:00 ET under EST (pre-09:28 window)
+    - cron: '0 11 * * 1-5'
+    # Sat/Sun 02:00 UTC = 22:00 ET prev day under EDT, 21:00 under EST (scan-only)
+    - cron: '0 2 * * 0,1'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Run mode'
+        required: true
+        default: 'dry-run'
+        type: choice
+        options:
+          - dry-run
+          - scan
+          - nightly
+      force_fail:
+        description: 'Force failure for notification testing'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: atlas-nightly
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+
+    env:
+      ATLAS_HOME: ${{ runner.temp }}/atlas-home
+      ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
+      ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Create venv and install
+        run: |
+          python3 -m venv venv
+          source venv/bin/activate
+          pip install -e .
+
+      - name: Resync store from Alpaca
+        run: |
+          source venv/bin/activate
+          atlas resync
+
+      - name: Determine mode
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ "${{ github.event.schedule }}" = "0 2 * * 0,1" ]; then
+              echo "mode=scan" >> $GITHUB_OUTPUT
+            else
+              echo "mode=nightly" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "mode=${{ github.event.inputs.mode }}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Run Atlas
+        run: |
+          source venv/bin/activate
+          atlas ${{ steps.mode.outputs.mode }}
+
+      - name: Force failure if requested
+        if: github.event.inputs.force_fail == 'true'
+        run: exit 1
+
+      - name: Commit candidates if changed
+        run: |
+          git config user.name "Atlas Bot"
+          git config user.email "noreply@atlas.local"
+          if [ -n "$(git status --porcelain candidates/)" ]; then
+            git add candidates/
+            git commit -m "candidates: $(date -u +%Y-%m-%d) ${{ steps.mode.outputs.mode }}"
+            git push
+          fi
+
+      - name: Display front page
+        run: |
+          source venv/bin/activate
+          atlas front

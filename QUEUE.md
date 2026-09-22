@@ -177,6 +177,33 @@ EDT (21:00 under EST). `0,6` is wrong (scans Fri and Sat 22:00 ET, misses Sunday
 
 Candidate files are committed back by the workflow. That is the record.
 
+**G-5 workflow specification:**
+
+`.github/workflows/nightly.yml` with:
+- **schedule:**
+  - cron `0 11 * * 1-5` — 11:00 UTC = 07:00 ET under EDT, 06:00 ET under EST
+  - cron `0 2 * * 0,1` — Sat/Sun 22:00 ET under EDT, 21:00 under EST (scan-only)
+- **workflow_dispatch** inputs:
+  - `mode`: choice of nightly|scan|dry-run (default: dry-run)
+  - `force_fail`: boolean (default: false)
+- **concurrency:** group `atlas-nightly`, cancel-in-progress: false
+- **permissions:** contents: write (only)
+- **env:**
+  - `ATLAS_HOME`: `${{ runner.temp }}/atlas-home`
+  - `ALPACA_API_KEY_ID`: `${{ secrets.ALPACA_API_KEY_ID }}`
+  - `ALPACA_API_SECRET_KEY`: `${{ secrets.ALPACA_API_SECRET_KEY }}`
+  - No other ALPACA or APCA variables
+- **steps:**
+  1. actions/checkout@v4
+  2. actions/setup-python@v5 (version: '3.13')
+  3. Create venv and `pip install -e .`
+  4. `atlas resync` (rebuilds store from Alpaca)
+  5. Run `atlas nightly` (or scan/dry-run per mode input)
+  6. Exit 1 if force_fail is true (for testing failure notifications)
+  7. Commit `candidates/` back if changed (git config, add, commit, push)
+  8. `atlas front` (displays summary)
+- **Security:** NO actions/cache, NO `set -x`, NO env dumps, NO credential echoes
+
 Done when:
 - `python -c "import yaml; yaml.safe_load(open('.github/workflows/nightly.yml'))"` exits 0
 - `grep -c "set -x" .github/workflows/*.yml` returns 0
