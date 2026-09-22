@@ -12,16 +12,16 @@ Engineering decisions made during development, with dates and reasoning.
 - With DD-1 tie-break by range20_atr, AEE ranks first (tightest base: range20_atr=4.63).
 - Both rules pick the same symbol (AEE) for this date.
 
-**Forward trades in affected window (2026-09-14 through 2026-09-21):** None. Query from Alpaca fills via Store:
+**Forward trades in affected window (2026-09-14 through 2026-09-21):** One entry (MKC), two fills. Query from Alpaca via Broker class:
 
-```sql
-SELECT filled_at, symbol, side, qty, price FROM fills
-WHERE filled_at >= '2026-09-14' AND filled_at < '2026-09-22'
+```
+2026-09-21T13:31:49.407129Z MKC   buy  qty=7 @ $49.12
+2026-09-21T13:31:49.408688Z MKC   buy  qty=1.038680781 @ $49.12
 ```
 
-Result: 0 rows. No positions were opened or closed during the pagination incident window.
+The earlier SQLite store query returned 0 rows while Alpaca showed 2 fills; this is drift. Running `atlas reconcile` synced the fills (fills_new: 2, drift: 0 after sync).
 
-**Positions not changed:** The partial-universe scans during this window did not result in any executions. Paper account positions remain consistent with pre-incident state.
+**Position entered during incident:** MKC, 8.038680781 shares @ $49.12, 2026-09-21 09:31:49 ET (13:31:49 UTC). This entry occurred after the BB-1 fix was deployed (2026-09-21 21:52 ET commit timestamp, but nightly ran at 09:25 ET using post-fix code).
 
 **Resolution:** BB-1 commit (5ee8711) added pagination loop following `next_page_token` to exhaustion. Verified with three determinism runs on 2026-09-21: all evaluated 498 symbols and produced identical 88-candidate lists.
 
