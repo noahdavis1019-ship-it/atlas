@@ -388,7 +388,7 @@ def cmd_scan(store: Store, broker: Broker, as_of: Optional[str] = None) -> int:
     if market_closed:
         evaluated_list = []
         for idx, sig in enumerate(ranked_signals):
-            evaluated_list.append({
+            eval_dict = {
                 "ticker": sig["symbol"],
                 "strategy": sig.get("strategy", "willr_oversold"),
                 "strategy_version": sig.get("strategy_version", "willr_oversold@1"),  # V-2: Version tracking
@@ -397,7 +397,11 @@ def cmd_scan(store: Store, broker: Broker, as_of: Optional[str] = None) -> int:
                 "entry_price_ref": sig.get("close", 0.0),  # Last close from signal
                 "signal_bar_date": sig["signal_bar_date"],  # U-7: Date of completed bar signal fired on
                 "reason_not_taken": "market_closed"
-            })
+            }
+            # V-3: Add features if present in signal
+            if "features" in sig and sig["features"]:
+                eval_dict["features"] = sig["features"]
+            evaluated_list.append(eval_dict)
 
         candidates_written = candidates.record_candidates(
             evaluated_list,

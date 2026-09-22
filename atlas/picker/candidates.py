@@ -33,6 +33,7 @@ class Candidate(TypedDict):
     score: float
     entry_price_ref: float
     sector: NotRequired[str]  # S-2: Optional field, omit when not known
+    features: NotRequired[dict[str, any]]  # V-3: Characteristics from atlas.picker.features, omit if not computed
     reason_not_taken: str
 
 
@@ -102,6 +103,11 @@ def write_candidate(candidate: Candidate, base_dir: Path | str = "candidates") -
         f.write(f"entry_price_ref: {candidate['entry_price_ref']}\n")
         if "sector" in candidate and candidate["sector"]:
             f.write(f"sector: {candidate['sector']}\n")
+        # V-3: Write features mapping if present
+        if "features" in candidate and candidate["features"]:
+            f.write("features:\n")
+            for key, value in sorted(candidate["features"].items()):
+                f.write(f"  {key}: {value}\n")
         f.write(f"reason_not_taken: {candidate['reason_not_taken']}\n")
         f.write("---\n\n")
         f.write(f"# {ticker} — {date}\n\n")
@@ -182,6 +188,10 @@ def record_candidates(
         # R-6: Only add sector if it exists and is not empty (don't write placeholders)
         if "sector" in symbol_data and symbol_data["sector"]:
             candidate["sector"] = symbol_data["sector"]
+
+        # V-3: Only add features if present and not empty
+        if "features" in symbol_data and symbol_data["features"]:
+            candidate["features"] = symbol_data["features"]
 
         write_candidate(candidate, base_dir)
         count += 1
