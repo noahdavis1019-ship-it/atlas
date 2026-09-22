@@ -91,7 +91,11 @@ def snapshot(store: Store, broker: Broker, rep: Optional[Report] = None) -> Repo
     rep.attempted += 1
     acct = broker.account()
     positions = broker.positions()
-    sid = store.add_snapshot(acct, positions)
+    # H-1: Use broker clock for snapshot timestamp (same lesson as U-4).
+    # The "fills since snapshot" window compares fill.filled_at (Alpaca timestamp)
+    # against snapshot.taken_at, so both must come from the broker's clock.
+    taken_at = broker.clock().timestamp.isoformat().replace("+00:00", "Z")
+    sid = store.add_snapshot(acct, positions, taken_at=taken_at)
     rep.succeeded += 1
     rep.facts.update(snapshot_id=sid, cash=acct.cash, equity=acct.equity, spendable=acct.spendable,
                      daytrade_count=acct.daytrade_count, positions=len(positions))

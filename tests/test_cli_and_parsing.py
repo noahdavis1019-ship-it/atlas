@@ -14,7 +14,10 @@ def fake_cli(monkeypatch):
 
 
 def test_smoke_then_front_then_close(fake_cli, capsys):
-    fake_cli.is_open = True
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    monday_1000 = datetime(2026, 9, 21, 10, 0, 0, tzinfo=ZoneInfo("America/New_York"))
+    fake_cli.set_clock(monday_1000, is_open=True)
     assert cli.main(["smoke", "SPY", "10"]) == 0
     out = capsys.readouterr().out
     assert "PHASE 0 PASS" in out and "drift: 0" in out

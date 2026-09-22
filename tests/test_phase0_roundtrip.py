@@ -10,10 +10,16 @@ from atlas.record.store import Store
 
 def test_enter_then_reconcile_zero_drift(store, broker):
     # H-5: Market must be open for orders to fill
-    broker.is_open = True
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    monday_1000 = datetime(2026, 9, 21, 10, 0, 0, tzinfo=ZoneInfo("America/New_York"))
+    broker.set_clock(monday_1000, is_open=True)
 
     before = reconcile.sync(store, broker)
     assert before.ok and before.facts["cash"] == 2000.0
+
+    # Advance clock 1 second so fill timestamp > snapshot timestamp
+    broker.set_clock(monday_1000 + timedelta(seconds=1), is_open=True)
 
     out = stocks.enter(store, broker, "SPY", notional=10.0)
     assert out.filled, out.text()
@@ -36,7 +42,16 @@ def test_first_reconcile_reports_cash_as_skipped_not_passed(store, broker):
 
 
 def test_external_fill_is_drift_until_synced(store, broker):
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    monday_1000 = datetime(2026, 9, 21, 10, 0, 0, tzinfo=ZoneInfo("America/New_York"))
+    broker.set_clock(monday_1000, is_open=True)
+
     reconcile.sync(store, broker)
+
+    # Advance clock 1 second so external fill timestamp > snapshot timestamp
+    broker.set_clock(monday_1000 + timedelta(seconds=1), is_open=True)
+
     broker.inject_external_fill("AAPL", "buy", 1, 200.0)   # done in the dashboard, not by Atlas
     r = reconcile.reconcile(store, broker)
     kinds = sorted(d.kind for d in r.drift)
@@ -48,9 +63,16 @@ def test_external_fill_is_drift_until_synced(store, broker):
 
 def test_wipe_then_resync_rebuilds(store, broker, tmp_path):
     # H-5: Market must be open for orders to fill
-    broker.is_open = True
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    monday_1000 = datetime(2026, 9, 21, 10, 0, 0, tzinfo=ZoneInfo("America/New_York"))
+    broker.set_clock(monday_1000, is_open=True)
 
     reconcile.sync(store, broker)
+
+    # Advance clock 1 second so fill timestamps > snapshot timestamp
+    broker.set_clock(monday_1000 + timedelta(seconds=1), is_open=True)
+
     stocks.enter(store, broker, "SPY", notional=100.0)
     stocks.enter(store, broker, "AAPL", notional=200.0)
     counts_before = store.counts()
@@ -80,9 +102,16 @@ def test_entry_refused_when_spendable_short(store, broker):
 
 def test_enter_then_exit_is_one_completed_trade(store, broker):
     # H-5: Market must be open for orders to fill
-    broker.is_open = True
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    monday_1000 = datetime(2026, 9, 21, 10, 0, 0, tzinfo=ZoneInfo("America/New_York"))
+    broker.set_clock(monday_1000, is_open=True)
 
     reconcile.sync(store, broker)
+
+    # Advance clock 1 second so fill timestamps > snapshot timestamp
+    broker.set_clock(monday_1000 + timedelta(seconds=1), is_open=True)
+
     stocks.enter(store, broker, "SPY", notional=10.0)
     broker.prices["SPY"] = 510.0
     out = stocks.exit_position(store, broker, "SPY")

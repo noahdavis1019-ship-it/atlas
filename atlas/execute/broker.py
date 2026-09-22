@@ -277,6 +277,7 @@ class AlpacaPaper:
 # --------------------------------------------------------------------------- #
 
 def _now_iso() -> str:
+    """Global fallback for when broker instance is not available."""
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
@@ -462,23 +463,29 @@ class FakeBroker:
         coid = client_order_id or new_client_order_id()
         if side == "buy" and qty * px > self.cash + 1e-9:
             o = Order(oid, coid, symbol, side, qty, notional, "market", "day", "rejected",
-                      _now_iso(), 0.0, None, raw={"reject_reason": "insufficient buying power"})
+                      self._timestamp_iso(), 0.0, None, raw={"reject_reason": "insufficient buying power"})
             self._orders[oid] = o
             return o
         held = sum(f.signed_qty for f in self._fills if f.symbol == symbol)
         if side == "sell" and qty > held + 1e-9:
             o = Order(oid, coid, symbol, side, qty, notional, "market", "day", "rejected",
-                      _now_iso(), 0.0, None, raw={"reject_reason": "insufficient qty"})
+                      self._timestamp_iso(), 0.0, None, raw={"reject_reason": "insufficient qty"})
             self._orders[oid] = o
             return o
         # W-1: Market closed - order accepted but pending the next session
         # Status="new" matches Alpaca's real behavior for pre-open submissions
         if not self.is_open:
             o = Order(oid, coid, symbol, side, qty, notional, "market", "day", "new",
-                      _now_iso(), 0.0, None, raw={})
+                      self._timestamp_iso(), 0.0, None, raw={})
             self._orders[oid] = o
             return o
-        fill = Fill(uuid.uuid4().hex, oid, symbol, side, qty, px, _now_iso(), raw={})
+        # H-1: Advance clock by 1 second before creating fill to ensure fill.filled_at > snapshot.taken_at
+        # Mirrors real-world latency and prevents false drift in reconcile when operations happen in quick succession
+        if self._clock is not None:
+            from datetime import timedelta
+            from dataclasses import replace
+            self._clock = replace(self._clock, timestamp=self._clock.timestamp + timedelta(seconds=1))
+        fill = Fill(uuid.uuid4().hex, oid, symbol, side, qty, px, self._timestamp_iso(), raw={})
         self._fills.append(fill)
         self.cash += -fill.value if side == "buy" else fill.value
         if side == "buy":
@@ -486,7 +493,7 @@ class FakeBroker:
         elif self._opened_today.get(symbol) == self._today:
             self.daytrade_count += 1
         o = Order(oid, coid, symbol, side, qty, notional, "market", "day", "filled",
-                  _now_iso(), qty, px, raw={})
+                  self._timestamp_iso(), qty, px, raw={})
         self._orders[oid] = o
         return o
 
@@ -503,15 +510,26 @@ class FakeBroker:
         return {}
 
     # --- test helpers
+    def _timestamp_iso(self) -> str:
+        """Return ISO timestamp - uses mocked clock if set, otherwise real time."""
+        if self._clock is not None:
+            return self._clock.timestamp.isoformat().replace("+00:00", "Z")
+        return _now_iso()
+
     def wipe_local_only(self) -> None:
         """No-op: the broker is the source of truth; nothing to wipe here."""
 
     def inject_external_fill(self, symbol: str, side: str, qty: float, price: float) -> Fill:
         """Simulate a fill Atlas did not submit (e.g. made in the dashboard)."""
+        # H-1: Advance clock by 1 second before creating fill (consistent with submit_market)
+        if self._clock is not None:
+            from datetime import timedelta
+            from dataclasses import replace
+            self._clock = replace(self._clock, timestamp=self._clock.timestamp + timedelta(seconds=1))
         oid = uuid.uuid4().hex
-        f = Fill(uuid.uuid4().hex, oid, symbol, side, qty, price, _now_iso(), raw={})
+        f = Fill(uuid.uuid4().hex, oid, symbol, side, qty, price, self._timestamp_iso(), raw={})
         self._fills.append(f)
         self._orders[oid] = Order(oid, "manual", symbol, side, qty, None, "market", "day",
-                                  "filled", _now_iso(), qty, price, raw={})
+                                  "filled", self._timestamp_iso(), qty, price, raw={})
         self.cash += -f.value if side == "buy" else f.value
         return f

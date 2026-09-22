@@ -404,20 +404,126 @@ def test_filled_entry_blocks_different_symbol_same_session(broker, store, tmp_pa
 
     report2 = nightly_scan(store, broker, dry_run=False)
 
-    # Expected (G-2c missed case): refuse with already_entered_this_session
-    # MAX_POSITION_COUNT=1, already have 1 Atlas order this session (SPY)
-    # Rule: ANY Atlas entry order (not just same symbol) blocks further entries
+    # H-1: Session-based entry guard
+    # Rule: ANY Atlas entry order this session blocks further entries (regardless of symbol)
+    # This is not a position limit check - it's a session-based idempotency guard
 
     orders2 = broker.orders()
 
-    # Expected behavior after fix: Still only 1 order (SPY), AAPL refused
+    # Expected: Still only 1 order (SPY), AAPL refused due to session guard
     assert len(orders2) == 1, \
         f"Expected 1 order (SPY only), got {len(orders2)}. " \
-        f"Position limit violated: second symbol allowed when slot full. " \
+        f"Session guard violated: second entry allowed in same session. " \
         f"Report: {report2}"
 
     # Verify refusal reason
     assert report2["refused"] >= 1, \
         f"Second run should refuse AAPL, got report: {report2}"
     assert any("already_entered_this_session" in r for r in report2.get("reasons", [])), \
-        f"Should refuse with already_entered_this_session (position limit), got reasons: {report2.get('reasons')}"
+        f"Should refuse with already_entered_this_session (session guard), got reasons: {report2.get('reasons')}"
+
+
+def test_different_session_allows_entry_up_to_position_limit(broker, store, tmp_path, monkeypatch):
+    """H-1: Different session with same holdings → entry allowed (up to position limit).
+
+    Session guard only blocks entries WITHIN a session, not across sessions.
+    With MAX_POSITION_COUNT=5, we can have up to 5 concurrent positions.
+
+    Scenario: Monday session entered SPY. Tuesday session (after Monday close) crosses AAPL.
+    Entry should be allowed - session guard does not apply across sessions, and position
+    limit is 5 (we only have 1 position).
+    """
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from atlas.picker.nightly import nightly_scan
+    import pandas as pd
+
+    # Monday 09:25 ET - first session
+    monday_0925 = datetime(2026, 9, 21, 9, 25, 0, tzinfo=ZoneInfo("America/New_York"))
+    broker.set_clock(monday_0925, is_open=False)
+    broker.cash = 2000.0
+    broker.prices = {"SPY": 500.0, "AAPL": 200.0}
+
+    # First run: SPY crosses on Monday
+    def mock_universe_spy(broker):
+        return ["SPY"], {"panel": 1, "tradable_and_fractionable": 1, "snapshot_fetch_failed": 0, "below_floors": 0, "above_floors": 1}
+
+    monkeypatch.setattr("atlas.picker.universe.get_universe", mock_universe_spy)
+
+    def mock_get_daily_bars_batch_spy(symbols, lookback_days):
+        dates = pd.to_datetime([f"2026-09-{d:02d}" for d in range(1, 21)])
+        bars = {}
+        for sym in symbols:
+            # Williams %R = ((HH - Close) / (HH - LL)) * -100
+            # For < -95: HH=510, LL=490, Close=490.5 → -97.5
+            highs = [510.0] * 20
+            lows = [490.0] * 20
+            closes = [500.0] * 19 + [490.5]  # Oversold
+            bars[sym] = pd.DataFrame({
+                "Open": [500.0] * 20,
+                "High": highs,
+                "Low": lows,
+                "Close": closes,
+                "Volume": [1_000_000] * 20,
+            }, index=pd.DatetimeIndex(dates, name="timestamp"))
+        return bars
+
+    monkeypatch.setattr("atlas.data.bars.get_daily_bars_batch", mock_get_daily_bars_batch_spy)
+
+    # Monday run: SPY submitted
+    report1 = nightly_scan(store, broker, dry_run=False)
+    assert report1["submitted"] == 1, f"Monday should submit SPY, got {report1}"
+
+    # Verify Monday order
+    orders_monday = broker.orders()
+    assert len(orders_monday) == 1
+    assert orders_monday[0].symbol == "SPY"
+
+    # ADVANCE CLOCK TO TUESDAY 09:25 (after Monday's 16:00 close)
+    # This is a DIFFERENT SESSION - session guard should not apply
+    tuesday_0925 = datetime(2026, 9, 22, 9, 25, 0, tzinfo=ZoneInfo("America/New_York"))
+    broker.set_clock(tuesday_0925, is_open=False)
+
+    # Tuesday run: AAPL crosses (different symbol)
+    def mock_universe_aapl(broker):
+        return ["AAPL"], {"panel": 1, "tradable_and_fractionable": 1, "snapshot_fetch_failed": 0, "below_floors": 0, "above_floors": 1}
+
+    monkeypatch.setattr("atlas.picker.universe.get_universe", mock_universe_aapl)
+
+    def mock_get_daily_bars_batch_aapl(symbols, lookback_days):
+        # Tuesday's bars include Monday's completed bar
+        dates = pd.to_datetime([f"2026-09-{d:02d}" for d in range(2, 22)])
+        bars = {}
+        for sym in symbols:
+            # AAPL oversold on Tuesday signal bar (2026-09-21)
+            highs = [510.0] * 20
+            lows = [490.0] * 20
+            closes = [500.0] * 19 + [490.8]  # Oversold willr=-96.0
+            bars[sym] = pd.DataFrame({
+                "Open": [500.0] * 20,
+                "High": highs,
+                "Low": lows,
+                "Close": closes,
+                "Volume": [1_000_000] * 20,
+            }, index=pd.DatetimeIndex(dates, name="timestamp"))
+        return bars
+
+    monkeypatch.setattr("atlas.data.bars.get_daily_bars_batch", mock_get_daily_bars_batch_aapl)
+
+    # Tuesday run: AAPL should be ALLOWED (different session, position limit not reached)
+    report2 = nightly_scan(store, broker, dry_run=False)
+
+    # Expected: submitted=1 (AAPL entry allowed - different session)
+    # Position limit is 5, we only have 1 position (SPY), so AAPL should be allowed
+    orders_tuesday = broker.orders()
+    assert len(orders_tuesday) == 2, \
+        f"Expected 2 orders (SPY from Monday, AAPL from Tuesday), got {len(orders_tuesday)}. " \
+        f"Different session should allow entry up to position limit (5). Report: {report2}"
+
+    # Verify both orders exist
+    symbols = {o.symbol for o in orders_tuesday}
+    assert symbols == {"SPY", "AAPL"}, f"Expected SPY and AAPL orders, got {symbols}"
+
+    # Verify Tuesday AAPL was submitted
+    assert report2["submitted"] == 1, \
+        f"Tuesday should submit AAPL (different session), got report: {report2}"

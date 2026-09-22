@@ -117,14 +117,23 @@ class Store:
             )
             return cur.rowcount == 1
 
-    def add_snapshot(self, a: Account, positions: Iterable[Position]) -> int:
+    def add_snapshot(self, a: Account, positions: Iterable[Position], taken_at: Optional[str] = None) -> int:
+        # H-1: Snapshot timestamp must come from the broker's clock (same lesson as U-4).
+        # Rule 5: Admits broker-provided timestamp (ISO8601 UTC from broker.clock().timestamp);
+        # rejects wall-clock (datetime.now()) which breaks "fills since snapshot" window when
+        # fill timestamps (Alpaca) are compared against snapshot.taken_at (local machine).
+        # On GitHub Actions runner (Q-6) this is a live risk: reconcile counts fills AFTER the
+        # snapshot, so mismatched clocks cause false drift (fills stamped before snapshot but
+        # actually after, or vice versa). Local-only bookkeeping (seen_at, started_at) stays
+        # wall-clock; facts compared against Alpaca data use broker clock.
         pos = [{"symbol": p.symbol, "qty": p.qty, "avg_entry_price": p.avg_entry_price}
                for p in positions]
+        timestamp = taken_at if taken_at is not None else now_iso()
         with self.tx() as c:
             cur = c.execute(
                 "INSERT INTO snapshots (taken_at, equity, cash, spendable, daytrade_count, positions, raw) "
                 "VALUES (?,?,?,?,?,?,?)",
-                (now_iso(), a.equity, a.cash, a.spendable, a.daytrade_count,
+                (timestamp, a.equity, a.cash, a.spendable, a.daytrade_count,
                  json.dumps(pos), json.dumps(a.raw, default=str)),
             )
             return int(cur.lastrowid)
