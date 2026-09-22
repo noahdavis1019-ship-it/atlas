@@ -21,7 +21,7 @@ Engineering decisions made during development, with dates and reasoning.
 
 The earlier SQLite store query returned 0 rows while Alpaca showed 2 fills; this is drift. Running `atlas reconcile` synced the fills (fills_new: 2, drift: 0 after sync).
 
-**Position entered during incident:** MKC, 8.038680781 shares @ $49.12, 2026-09-21 09:31:49 ET (13:31:49 UTC). This entry occurred after the BB-1 fix was deployed (2026-09-21 21:52 ET commit timestamp, but nightly ran at 09:25 ET using post-fix code).
+**Position entered during incident:** MKC, 8.038680781 shares @ $49.12, 2026-09-21 09:31:49 ET (13:31:49 UTC). This entry was made by **PRE-fix code** (partial universe scan, ~21 symbols evaluated). The nightly ran at 09:25 ET on 2026-09-21, 12.5 hours **before** BB-1 fix was committed at 21:52 ET. On the full universe for signal bar 2026-09-18, **AEE would have been the pick** (rank 1, range20_atr=4.63), not MKC.
 
 **Resolution:** BB-1 commit (5ee8711) added pagination loop following `next_page_token` to exhaustion. Verified with three determinism runs on 2026-09-21: all evaluated 498 symbols and produced identical 88-candidate lists.
 
