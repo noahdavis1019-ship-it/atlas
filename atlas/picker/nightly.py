@@ -11,9 +11,10 @@ from atlas.data import bars, sessions
 from atlas.execute import stocks
 from atlas.execute.broker import Broker
 from atlas.execute.types import Account, AssetFilterError, BrokerError
-from atlas.picker import universe, willr
+from atlas.picker import candidates, universe, willr
 from atlas.record import reconcile
 from atlas.record.store import Store
+from atlas import config
 
 
 # V2-011a: Portfolio throughput calculation
@@ -415,5 +416,68 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
             # Refusal: broker rejected the order
             report["refused"] += 1
             reasons.append(f"refused: {result.text()}")
+
+    # V-4b: Record candidate files for all crossings
+    # Dry-run: writes NOTHING (no files)
+    # Live run: write files with taken/reason_not_taken fields
+    # Rule 7: Recorder failure must not stop the run - catch and record error
+    if not dry_run:
+        # Build evaluated list with all ranked signals and their outcomes
+        evaluated = []
+        entered_symbols = set()
+
+        for rank_idx, sig in enumerate(ranked, start=1):
+            ticker = sig["symbol"]
+
+            # Determine outcome for this crossing
+            if ticker == picked["symbol"]:
+                # This was the top-ranked signal - check if actually entered
+                if report["filled"] > 0 or report["submitted_pending"] > 0:
+                    # Successfully submitted (filled or pending)
+                    was_entered = True
+                    reason_not_taken = None
+                    entered_symbols.add(ticker)
+                else:
+                    # Broker refused
+                    was_entered = False
+                    reason_not_taken = "order_refused"
+            else:
+                # Ranked lower than top pick
+                was_entered = False
+                reason_not_taken = "ranked_below_cutoff"
+
+            # Build candidate dict
+            candidate_data = {
+                "ticker": ticker,
+                "strategy": sig["strategy"],
+                "strategy_version": sig.get("strategy_version", "willr_oversold@2"),
+                "rank": rank_idx,
+                "score": sig["willr"],
+                "entry_price_ref": sig["close"],
+                "signal_bar_date": sig["signal_bar_date"],
+            }
+
+            if not was_entered:
+                candidate_data["reason_not_taken"] = reason_not_taken
+
+            evaluated.append(candidate_data)
+
+        # Get session date from broker clock (same logic as session_et derivation at top)
+        from zoneinfo import ZoneInfo
+        session_date = clk.timestamp.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+
+        # Call record_candidates - catch exceptions per rule 7
+        try:
+            candidates.record_candidates(
+                evaluated=evaluated,
+                entered=entered_symbols,
+                session=session_date,
+                base_dir=None,  # Uses config.candidates_dir()
+            )
+        except Exception as e:
+            # Rule 7: Recorder failure must not stop the run
+            # Record failure in report and continue
+            report["candidates_write_failed"] = f"{type(e).__name__}: {e}"
+            reasons.append(f"candidates_write_failed: {type(e).__name__}: {e}")
 
     return report
