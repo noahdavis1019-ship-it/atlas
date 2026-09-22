@@ -88,6 +88,12 @@ def cmd_resync(store: Store, broker: Broker) -> int:
 
 def cmd_smoke(store: Store, broker: Broker, symbol: str, notional: float) -> int:
     """Phase 0 done-criterion, as one command."""
+    # J-1: CI must not place manual orders (workflow run 35771034014 placed real SPY order under mode=dry-run)
+    import os
+    if os.getenv("ATLAS_CI") == "1":
+        print("atlas smoke refused: ATLAS_CI=1 (CI must not place manual orders)")
+        return 3
+
     print(f"smoke: {symbol} ${notional:.2f} on {broker!r}")
     clk = broker.clock()
     if not clk.is_open:

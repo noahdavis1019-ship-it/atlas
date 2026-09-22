@@ -2,6 +2,30 @@
 
 Engineering decisions made during development, with dates and reasoning.
 
+## 2026-09-22 — G-5 workflow incident: dry-run mode executed smoke and placed real order
+
+**What:** GitHub Actions workflow run 35771034014 (workflow_dispatch with mode=dry-run) executed `atlas smoke` instead of `atlas nightly --dry-run` and placed a real SPY order on the paper account at 2026-09-22T19:01:41Z (15:01:41 ET).
+
+**Root cause:** Workflow file commit 097aaf8 mapped the dry-run input to the `smoke` command (line 74: `echo "mode=smoke" >> $GITHUB_OUTPUT`). The comment on line 73 incorrectly claimed smoke was "nightly with dry_run=True", but smoke is a manual Phase 0 test command that places real orders.
+
+**Order details (from store):**
+- Order ID: b29fcfff-6b67-4b81-b72f-6d275a9f2337
+- Client Order ID: atlas-105cb9c8b3604d3a
+- Symbol: SPY
+- Side: buy
+- Status: filled
+- Submitted at: 2026-09-22T19:01:41.924142298Z (15:01:41 ET)
+- Filled qty: 0.012910546 shares
+- Filled avg price: $773.786
+- Notional: $10.00
+
+**Fixes applied:**
+1. Commit b431c58 (2026-09-22 15:06:48 ET): Changed workflow to map dry-run to `nightly --dry-run` (cli.py:564 - evaluates universe, submits nothing)
+2. This commit (J-1): Added `ATLAS_CI=1` environment variable to workflow and guard in `cmd_smoke` (cli.py:93) refusing execution when `ATLAS_CI=1` set
+3. Test added: `test_smoke_refuses_when_atlas_ci_set` (test_cli_and_parsing.py:43) asserts exit code 3 and refusal message
+
+**Position closed:** SPY position (0.012910546 shares) closed on 2026-09-22 after incident documentation.
+
 ## 2026-09-21 — BB-1 pagination incident: partial universe evaluated (2026-09-14 to 2026-09-21)
 
 **What:** From universe widening (V2-011a, 2026-09-14 10:24 ET) until BB-1 pagination fix (2026-09-21 21:52 ET), batch bar fetches read only the first page of paginated responses. Scans evaluated approximately 21 of 501 symbols while `evaluated` field reported 498.

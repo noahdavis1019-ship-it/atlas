@@ -40,6 +40,20 @@ def test_smoke_refuses_when_market_closed(fake_cli, capsys):
     assert "market closed" in capsys.readouterr().out
 
 
+def test_smoke_refuses_when_atlas_ci_set(fake_cli, capsys, monkeypatch):
+    """J-1: atlas smoke must refuse when ATLAS_CI=1 (CI must not place manual orders)."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    monday_1000 = datetime(2026, 9, 21, 10, 0, 0, tzinfo=ZoneInfo("America/New_York"))
+    fake_cli.set_clock(monday_1000, is_open=True)
+
+    monkeypatch.setenv("ATLAS_CI", "1")
+    assert cli.main(["smoke", "SPY", "10"]) == 3
+    out = capsys.readouterr().out
+    assert "ATLAS_CI=1" in out or "CI" in out
+    assert "refused" in out.lower() or "not allowed" in out.lower()
+
+
 def test_status_and_reconcile(fake_cli, capsys):
     assert cli.main(["status"]) == 0
     assert "daytrade_count=0" in capsys.readouterr().out

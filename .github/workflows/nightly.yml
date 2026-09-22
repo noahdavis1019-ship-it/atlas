@@ -35,6 +35,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
+      ATLAS_CI: 1
       ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
       ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
 
