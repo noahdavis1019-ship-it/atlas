@@ -15,68 +15,24 @@ from atlas.picker import nightly
 from atlas.record.store import Store
 
 
-@pytest.mark.xfail(reason="TODO: Needs proper clock mocking for after-hours scenario. "
-                          "After-hours guard currently prevents the Monday 20:00 run, "
-                          "so pending order check is defense-in-depth that needs isolated testing.",
-                   strict=True)
-def test_pending_order_prevents_duplicate_entry_TODO(tmp_path, monkeypatch):
-    """Pending order must prevent duplicate entry on next run.
+@pytest.mark.skip(reason="G-2: Superseded by test_idempotency.py. "
+                         "Original scenario (Monday 20:00 run) blocked by after-hours guard. "
+                         "Idempotency now via broker.orders() check (rule 1), tested in test_idempotency.py.")
+def test_pending_order_prevents_duplicate_entry_SUPERSEDED(tmp_path, monkeypatch):
+    """SUPERSEDED: Original pending order test scenario.
 
-    Scenario: Monday 20:00 run submits order, queues for Tuesday open.
-    Tuesday 09:25 run scans same signal (bars only through Monday).
-    Without pending order check → two orders fill at Tuesday open.
+    G-2 Implementation: Idempotency achieved via broker.orders() check (reading Alpaca's
+    orders API, not local store). This satisfies rule 1: Alpaca is source of truth.
 
-    TODO: This test needs proper clock mocking. After-hours check already prevents
-    the Monday 20:00 scenario (wrong_date refusal), so pending order check is
-    defense-in-depth. Test the pending order path directly in isolation.
+    Original scenario: Monday 20:00 run → Tuesday 09:25 run.
+    Already blocked by after-hours guard (line 115-129 of nightly.py).
+
+    Proper idempotency test coverage in tests/test_idempotency.py:
+    - test_nightly_twice_same_session_refuses_duplicate_entry (fresh runner scenario)
+    - test_exit_twice_same_session_refuses_duplicate_exit (exit idempotency)
     """
-    store = Store(tmp_path / "test.sqlite")
-    broker = FakeBroker(cash=2000.0, prices={"SPY": 500.0})
-
-    # Mock bars: only Monday's bar exists (market hasn't opened Tuesday yet)
-    def mock_get_daily_bars(symbol, lookback_days):
-        dates = pd.to_datetime(["2026-09-08"])  # Monday only
-        return pd.DataFrame(
-            {"High": [510.0], "Low": [490.0], "Close": [492.0]},
-            index=pd.DatetimeIndex(dates, name="timestamp")
-        )
-
-    monkeypatch.setattr("atlas.data.bars.get_daily_bars", mock_get_daily_bars)
-
-    # Mock universe with one symbol
-    def mock_get_universe():
-        return ["SPY"]
-
-    monkeypatch.setattr("atlas.picker.universe.get_universe", mock_get_universe)
-
-    # First run (Monday 20:00): should submit order
-    report1 = nightly.nightly_scan(store, broker, dry_run=False)
-    assert report1["submitted"] == 1 or report1["filled"] == 1
-
-    # Verify order exists in store
-    orders = store.orders()
-    assert len(orders) == 1
-    first_order_id = orders[0]["order_id"]
-
-    # Refresh broker to clear FakeBroker's fill (simulate queued order)
-    # In reality, the order would be pending. FakeBroker fills immediately,
-    # so we can't test true pending state without mocking broker.orders()
-
-    # Second run (Tuesday 09:25): same bars, same signal
-    # Should refuse due to pending order (once implemented)
-    report2 = nightly.nightly_scan(store, broker, dry_run=False)
-
-    # After fix: should refuse (refused=1, submitted=0)
-    # Before fix: submits duplicate (submitted=1)
-    orders_after = store.orders()
-
-    # Current behavior (will fail when fix is added):
-    # Two orders exist (duplicate submission)
-    # Expected behavior after fix:
-    # One order exists (duplicate refused)
-    assert len(orders_after) == 1, f"Expected 1 order, got {len(orders_after)} (duplicate submitted)"
-    assert report2["submitted"] == 0, "Second run should refuse duplicate"
-    assert report2["refused"] == 1, "Should refuse due to pending order"
+    # Test body removed - functionality tested in test_idempotency.py
+    pass
 
 
 def test_late_run_refuses_via_date_check(tmp_path, monkeypatch):

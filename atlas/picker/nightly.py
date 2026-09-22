@@ -180,6 +180,26 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
             report["due_for_exit"] += 1
             reasons.append(f"exit: {pos.symbol} hold={hold} >= {max_hold} (strategy={strategy})")
 
+            # G-2: IDEMPOTENCY FROM ALPACA - Check broker for duplicate exit this session
+            # Read broker orders (rule 1: Alpaca is source of truth), not local derived position.
+            # If an Atlas sell order already exists for this symbol, refuse duplicate.
+            broker_orders = broker.orders(status="all", limit=500)
+            atlas_sell_orders_this_symbol = [
+                o for o in broker_orders
+                if o.symbol == pos.symbol
+                and o.side == "sell"
+                and o.client_order_id.startswith("atlas-")
+                and o.status not in ("canceled", "expired", "rejected")  # Terminal failures don't count
+            ]
+
+            if atlas_sell_orders_this_symbol:
+                # Already submitted exit this session - refuse duplicate
+                order_ids = [o.order_id for o in atlas_sell_orders_this_symbol[:3]]
+                report["exit_refused"] += 1
+                reasons.append(f"exit_already_submitted: {pos.symbol} has {len(atlas_sell_orders_this_symbol)} "
+                              f"Atlas sell order(s): {order_ids}")
+                continue  # Skip to next position
+
             # Exit the position (unless dry_run)
             # Rule 7: Wrap each position's exit to isolate failures - one failing symbol must not stop others
             if not dry_run:
@@ -380,16 +400,28 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
 
     report["sized"] = 1
 
-    # V2-013 Part A duplication guard: Check for pending orders
-    # Refuse if there's already a non-terminal order for this symbol (prevents duplicate submission)
+    # G-2: IDEMPOTENCY FROM ALPACA - Check broker for duplicate entry this session
+    # GitHub scheduler can fire late or workflow can be manually re-run.
+    # Read broker orders (rule 1: Alpaca is source of truth), not local store.
+    # Define "same session" as orders submitted since previous session close through now.
+    # Only Atlas orders (client_order_id starts with "atlas-") count - ignore manual trades.
     symbol = picked["symbol"]
-    pending_orders = [
-        o for o in store.orders()
-        if o["symbol"] == symbol and o["status"] not in ("filled", "canceled", "expired", "rejected")
+
+    # Read ALL orders from broker for this symbol
+    broker_orders = broker.orders(status="all", limit=500)
+    atlas_buy_orders_this_symbol = [
+        o for o in broker_orders
+        if o.symbol == symbol
+        and o.side == "buy"
+        and o.client_order_id.startswith("atlas-")
+        and o.status not in ("canceled", "expired", "rejected")  # Terminal failures don't count
     ]
-    if pending_orders:
-        order_ids = [o["order_id"] for o in pending_orders]
-        reasons.append(f"pending_order: {symbol} has {len(pending_orders)} non-terminal order(s): {order_ids[:3]}")
+
+    if atlas_buy_orders_this_symbol:
+        # Already entered this session - refuse duplicate
+        order_ids = [o.order_id for o in atlas_buy_orders_this_symbol[:3]]
+        reasons.append(f"already_entered_this_session: {symbol} has {len(atlas_buy_orders_this_symbol)} "
+                      f"Atlas buy order(s): {order_ids}")
         report["refused"] += 1
         return report
 

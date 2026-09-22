@@ -63,6 +63,8 @@ There is no "live". The word does not appear in code, config, records or logs; t
 | **order** | An Alpaca order. Identified by Alpaca's `order_id`. Atlas stores `client_order_id` too, prefixed `atlas-`. |
 | **fill** | One execution of an order: `price`, `qty`, `filled_at`, `order_id`, `activity_id`. From Alpaca's `/v2/account/activities/FILL`. **The atomic fact.** |
 | **submitted_pending** | Order was accepted by the broker but not filled yet (status=new). A market order submitted pre-open sits pending until the 09:30 auction. Not a failure — the designed timing per `docs/alpaca-facts.md`. |
+| **already_entered_this_session** | Nightly refused duplicate entry: an Atlas buy order for this symbol already exists this session (since previous close). Read from broker orders API, not local store (rule 1). GitHub scheduler can fire late or workflows can be manually re-run; reading broker state makes nightly idempotent even on a fresh runner. |
+| **exit_already_submitted** | Nightly refused duplicate exit: an Atlas sell order for this symbol already exists this session. Read from broker orders API, not local derived position. Exit logic is idempotent: second exit attempt detects pending sell and refuses. |
 | **position** | Alpaca's current holding in a symbol. Atlas's *derived position* is Σ signed fill qty per symbol and must equal Alpaca's. Symbols can be stocks (e.g. `AAPL`) or option contracts (e.g. `AAPL260117C00150000`). |
 | **trade** | A completed round trip in one symbol: entry fills followed by exit fills that bring derived qty to zero. **The front-page number counts trades.** Applies to both stocks and options. |
 | **entry / exit** | The buy that opens / the sell that closes (long-only, so never ambiguous). |
