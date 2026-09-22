@@ -8,11 +8,13 @@ Before writing any report, run `atlas-sprint-preflight`.
 
 ---
 
-## Roadmap freeze (operator-ratified 2026-09-21)
+## Roadmap freeze (operator-ratified 2026-09-22)
 
-Work order: **U → V → B → Q-6 → L**
+Work order: **U → V → Q-6 → B → L**
 
-Nothing else until L is done. Q-5 is folded into V-5; Q-6 stays as written.
+Q-6 moved ahead of B because the laptop scheduler cost trading days; Q-6 is
+strategy-agnostic. Nothing else until L is done. Q-5 is folded into V-5;
+Q-6 stays as written.
 
 ---
 
