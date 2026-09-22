@@ -306,6 +306,20 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
         for sym in list(fetch_failed)[:5]:
             reasons.append(f"  - {sym}")
 
+    # DD-2: Universe incomplete guard
+    # Rule 5: With ~88 crossings/day on 497 symbols, a 1% gap (5 symbols) removes ~1 expected crossing.
+    # More than that can change which symbol ranks first - partial universe invalidates ranking.
+    # Admits: <= 5 fetch_failed (about 1% of 497, acceptable noise)
+    # Rejects: > 5 fetch_failed (exits still run per rule 7, but entries refused)
+    # Consequence: Universe incomplete → refuse entries, exit code 1, front page UNIVERSE_INCOMPLETE
+    if len(fetch_failed) > 5:
+        report["universe_incomplete"] = len(fetch_failed)
+        reasons.append(f"universe_incomplete: {len(fetch_failed)} fetch_failed > 5 (entries refused, exits ran)")
+        # Note: evaluated count still set below for record-keeping
+        syms_to_scan = [s for s in syms if s in bars_by_symbol]
+        report["evaluated"] = len(syms_to_scan)
+        return report
+
     # Only evaluate symbols we successfully fetched bars for
     syms_to_scan = [s for s in syms if s in bars_by_symbol]
     report["evaluated"] = len(syms_to_scan)

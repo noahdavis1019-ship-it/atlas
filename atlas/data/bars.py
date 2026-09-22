@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -31,6 +32,55 @@ def _data_api_headers() -> Dict[str, str]:
     }
 
 
+def _handle_rate_limit(resp: requests.Response, retry_count: int) -> Optional[float]:
+    """Handle HTTP 429 rate limit response.
+
+    DD-2: Rate limit handling with X-RateLimit-Reset or exponential backoff.
+
+    Rule 5:
+    - Admits: X-RateLimit-Reset header present → wait until that timestamp
+    - Admits: No header → exponential backoff (2^retry_count seconds)
+    - Rejects: Waits exceeding 60s (cap per request)
+    - Rejects: More than 5 retry attempts (exhausted retries → mark rate_limited)
+
+    Args:
+        resp: HTTP response object (status 429)
+        retry_count: Current retry attempt (0-indexed)
+
+    Returns:
+        Wait time in seconds if should retry, None if retries exhausted
+    """
+    if retry_count >= 5:
+        # Max retries exhausted
+        return None
+
+    # Check for X-RateLimit-Reset header (UNIX timestamp)
+    reset_header = resp.headers.get("X-RateLimit-Reset")
+    if reset_header:
+        try:
+            reset_time = int(reset_header)
+            now = int(time.time())
+            wait_seconds = max(0, reset_time - now)
+
+            # Cap at 60s per request
+            if wait_seconds > 60:
+                return None
+
+            return wait_seconds
+        except (ValueError, TypeError):
+            # Header present but invalid - fall back to exponential backoff
+            pass
+
+    # Exponential backoff: 2^retry_count seconds (1, 2, 4, 8, 16)
+    wait_seconds = 2 ** retry_count
+
+    # Cap at 60s
+    if wait_seconds > 60:
+        return None
+
+    return wait_seconds
+
+
 def _cache_dir() -> Path:
     """Bar cache directory: $ATLAS_HOME/bars/"""
     d = config.atlas_home() / "bars"
@@ -46,6 +96,8 @@ def _cache_path(symbol: str) -> Path:
 def fetch_daily_bars(symbol: str, start: date, end: date) -> pd.DataFrame:
     """Fetch daily bars from Alpaca data API.
 
+    DD-2: Handles HTTP 429 rate limits with exponential backoff and retry.
+
     Args:
         symbol: Ticker symbol
         start: Start date (inclusive)
@@ -55,7 +107,7 @@ def fetch_daily_bars(symbol: str, start: date, end: date) -> pd.DataFrame:
         DataFrame with columns: Date (index), Open, High, Low, Close, Volume
 
     Raises:
-        RuntimeError: If API request fails
+        RuntimeError: If API request fails with non-429 error, or if rate limit retries exhausted
     """
     url = f"{_data_api_url()}/v2/stocks/{symbol}/bars"
     params = {
@@ -66,10 +118,27 @@ def fetch_daily_bars(symbol: str, start: date, end: date) -> pd.DataFrame:
         "adjustment": "split",  # Split-adjusted only (no dividends)
     }
 
-    resp = requests.get(url, headers=_data_api_headers(), params=params, timeout=10)
+    retry_count = 0
+    while retry_count <= 5:
+        resp = requests.get(url, headers=_data_api_headers(), params=params, timeout=10)
 
-    if resp.status_code != 200:
-        raise RuntimeError(f"Alpaca data API error {resp.status_code}: {resp.text}")
+        if resp.status_code == 429:
+            # Rate limit - check if we should retry
+            wait_time = _handle_rate_limit(resp, retry_count)
+            if wait_time is None:
+                # Retries exhausted or wait too long
+                raise RuntimeError(f"rate_limited:{symbol}:exhausted_retries_after_{retry_count}")
+
+            print(f"[bars] {symbol}: 429 rate limit, waiting {wait_time:.1f}s (retry {retry_count + 1}/5)")
+            time.sleep(wait_time)
+            retry_count += 1
+            continue
+
+        if resp.status_code != 200:
+            raise RuntimeError(f"Alpaca data API error {resp.status_code}: {resp.text}")
+
+        # Success
+        break
 
     data = resp.json()
     bars = data.get("bars", [])
@@ -138,9 +207,12 @@ def fetch_daily_bars_batch(symbols: List[str], start: date, end: date, batch_siz
         }
 
         # BB-1: Follow pagination to exhaustion
+        # DD-2: Retry on 429 rate limits
         bars_by_symbol: Dict[str, List] = {}
         page_token = None
         pages_fetched = 0
+        batch_retry_count = 0
+        batch_failed_429 = False
 
         try:
             while True:
@@ -151,13 +223,26 @@ def fetch_daily_bars_batch(symbols: List[str], start: date, end: date, batch_siz
                 resp = requests.get(url, headers=_data_api_headers(), params=params, timeout=30)
 
                 if resp.status_code == 429:
-                    # Rate limit - track which symbols failed
-                    failed_symbols.extend(batch)
-                    print(f"[bars] 429 rate limit on batch {i//batch_size + 1} ({len(batch)} symbols)")
-                    break
+                    # DD-2: Rate limit - check if we should retry
+                    wait_time = _handle_rate_limit(resp, batch_retry_count)
+                    if wait_time is None:
+                        # Retries exhausted - mark all symbols in batch as failed
+                        failed_symbols.extend(batch)
+                        batch_failed_429 = True
+                        print(f"[bars] Batch {i//batch_size + 1}: 429 rate limit exhausted after {batch_retry_count} retries")
+                        break
+
+                    print(f"[bars] Batch {i//batch_size + 1}: 429 rate limit, waiting {wait_time:.1f}s (retry {batch_retry_count + 1}/5)")
+                    time.sleep(wait_time)
+                    batch_retry_count += 1
+                    # Don't advance page_token - retry the same page
+                    continue
 
                 if resp.status_code != 200:
                     raise RuntimeError(f"Alpaca data API error {resp.status_code}: {resp.text}")
+
+                # Success - reset retry counter for next page
+                batch_retry_count = 0
 
                 data = resp.json()
                 pages_fetched += 1
@@ -173,6 +258,10 @@ def fetch_daily_bars_batch(symbols: List[str], start: date, end: date, batch_siz
                 page_token = data.get("next_page_token")
                 if not page_token:
                     break
+
+            if batch_failed_429:
+                # Skip processing for this batch - all symbols failed
+                continue
 
             # BB-1: Log per chunk
             symbols_with_bars = len([s for s, bars in bars_by_symbol.items() if bars])
@@ -380,10 +469,11 @@ def get_daily_bars_batch(symbols: List[str], lookback_days: int = 365) -> Dict[s
             save_bars_to_cache(symbol, df)
             results[symbol] = df
 
-        # BB-1/CC-2: Retry fetch_failed symbols individually; skip insufficient_history
+        # BB-1/CC-2/DD-2: Retry fetch_failed symbols individually; track rate_limited separately
         # insufficient_history symbols have complete data, no need to retry
         fetch_failed_symbols = [sym for sym, reason in failed_validation if reason.startswith("fetch_failed:")]
         insufficient_history = [sym for sym, reason in failed_validation if reason.startswith("insufficient_history:")]
+        rate_limited_symbols: List[str] = []
 
         if fetch_failed_symbols:
             print(f"[bars] Retrying {len(fetch_failed_symbols)} fetch_failed symbols individually")
@@ -406,15 +496,29 @@ def get_daily_bars_batch(symbols: List[str], lookback_days: int = 365) -> Dict[s
                     save_bars_to_cache(symbol, df)
                     results[symbol] = df
                     print(f"[bars]   {symbol}: retry succeeded")
+                except RuntimeError as e:
+                    error_msg = str(e)
+                    # DD-2: Distinguish rate_limited from other fetch failures
+                    if error_msg.startswith("rate_limited:"):
+                        rate_limited_symbols.append(symbol)
+                        print(f"[bars]   {symbol}: rate_limited (exhausted retries)")
+                    else:
+                        print(f"[bars]   {symbol}: retry failed ({e})")
+                    continue
                 except Exception as e:
                     print(f"[bars]   {symbol}: retry failed ({e})")
                     continue
 
-        # CC-2: Report failures by category (rule 6: different facts, different counters)
-        still_failed = set(fetch_failed_symbols) - set(results.keys())
+        # CC-2/DD-2: Report failures by category (rule 6: different facts, different counters)
+        still_failed = set(fetch_failed_symbols) - set(results.keys()) - set(rate_limited_symbols)
         if still_failed:
             print(f"[bars] {len(still_failed)} symbols fetch_failed: {', '.join(sorted(still_failed)[:10])}" +
                   (f" ... and {len(still_failed) - 10} more" if len(still_failed) > 10 else ""))
+
+        if rate_limited_symbols:
+            print(f"[bars] {len(rate_limited_symbols)} symbols rate_limited (exhausted HTTP 429 retries): " +
+                  f"{', '.join(sorted(rate_limited_symbols)[:10])}" +
+                  (f" ... and {len(rate_limited_symbols) - 10} more" if len(rate_limited_symbols) > 10 else ""))
 
         if insufficient_history:
             print(f"[bars] {len(insufficient_history)} symbols insufficient_history (< {MIN_BARS_FOR_STRATEGY} bars): " +

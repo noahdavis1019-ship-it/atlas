@@ -189,6 +189,7 @@ def cmd_front(store: Store, broker: Optional[Broker]) -> int:
             filled = d.get("filled", 0)
             drift = d.get("drift", 0)
             universe_empty = d.get("universe_empty", 0)
+            universe_incomplete = d.get("universe_incomplete", 0)
             asset_filter_failed = d.get("asset_filter_failed")
             if drift > 0:
                 # Drift detected - surface as prominently as CRASHED
@@ -198,6 +199,9 @@ def cmd_front(store: Store, broker: Optional[Broker]) -> int:
                 reasons = d.get("reasons", [])
                 reason_str = reasons[0] if reasons else "no reason"
                 print(f"  last nightly: UNIVERSE_EMPTY {timestamp_et}  ({reason_str})")
+            elif universe_incomplete:
+                # DD-2: Universe incomplete - partial failure (exits ran, entries refused)
+                print(f"  last nightly: UNIVERSE_INCOMPLETE {timestamp_et}  ({universe_incomplete} fetch_failed)")
             elif asset_filter_failed:
                 # Asset filter failed - hard failure (V2-018 Part 5)
                 reasons = d.get("reasons", [])
@@ -502,9 +506,10 @@ def cmd_nightly(store: Store, broker: Broker, dry_run: bool = False) -> int:
         detail=report
     )
 
-    # Return non-zero if universe_empty, asset_filter_failed, or drift detected
+    # Return non-zero if universe_empty, universe_incomplete, asset_filter_failed, or drift detected
     # V2-018 Part 5: asset_filter_failed must surface on atlas front (nonzero exit)
-    if report.get("universe_empty") or report.get("asset_filter_failed"):
+    # DD-2: universe_incomplete must also surface (nonzero exit, entries refused)
+    if report.get("universe_empty") or report.get("universe_incomplete") or report.get("asset_filter_failed"):
         return 1
     return 0 if r.ok else 1
 

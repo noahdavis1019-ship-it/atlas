@@ -150,6 +150,18 @@ There is no "live". The word does not appear in code, config, records or logs; t
 
 **Exit code:** 0 (success). Scanner runs are successful even when they don't execute. The scan happened, candidates were recorded, and execution was correctly skipped.
 
+## universe_incomplete
+
+**What happened:** Too many symbols (> 5, about 1% of 497) failed bar fetch due to rate limits or errors. With ~88 crossings/day on average, a 1% gap removes ~1 expected crossing. More than that can change which symbol ranks first, invalidating the ranking. Exits still ran (rule 7: one failing symbol does not stop others), but entries were refused.
+
+**What did NOT happen:** Complete universe failure (universe_empty), or acceptable noise (≤ 5 fetch_failed). This is the partial-data guard: enough data is missing that ranking is unreliable.
+
+**Not to be confused with:** `universe_empty` (0 symbols passed filters), `rate_limited` (individual symbol exhausted HTTP 429 retries), or normal fetch_failed count ≤ 5 (acceptable noise).
+
+**Counter:** Sets `report["universe_incomplete"] = <count>` in run.detail when fetch_failed > 5.
+
+**Exit code:** 1 (nonzero). Atlas front displays: `UNIVERSE_INCOMPLETE <timestamp> (<n> fetch_failed)`.
+
 ## insufficient_history
 
 **What happened:** Symbol has complete, up-to-date bar data but fewer bars than the strategy requires. The data returned is correct; the symbol's listing history is simply too short to compute the signal.
@@ -163,6 +175,18 @@ There is no "live". The word does not appear in code, config, records or logs; t
 **Example:** Symbol Q (Qnity Electronics) listed 2025-11-03, returned 221 complete bars. This is insufficient_history (< 19 bars needed for willr), not fetch_failed. Q's data is complete; Q's history is short.
 
 **Minimum bars:** willr_oversold requires WILLR_PERIOD(14) + 5 = 19 bars minimum.
+
+## rate_limited
+
+**What happened:** Symbol's bar data fetch exhausted HTTP 429 retry attempts. Alpaca data API returned 429 (rate limit exceeded) repeatedly, and after waiting for X-RateLimit-Reset or exponential backoff, max retries (5) or max wait (60s/request) was reached.
+
+**What did NOT happen:** A successful fetch, or a fetch that failed for other reasons (HTTP 404, empty response, stale data). This is specifically the "we tried but the API kept saying 'slow down' and we ran out of patience" case.
+
+**Not to be confused with:** `fetch_failed` (other data fetch errors), `insufficient_history` (complete data but too few bars), or `universe_incomplete` (aggregate condition when > 5 symbols fail).
+
+**Counter:** Tracked separately from other fetch failures. Symbols marked rate_limited are reported as such in bar fetch logs and count toward fetch_failed totals that trigger universe_incomplete.
+
+**Mechanism:** DD-2 implementation in atlas/data/bars.py: wait for X-RateLimit-Reset header (UNIX timestamp) if present, else exponential backoff 2^retry_count seconds. Cap at 60s/request, max 5 retries. Raise RuntimeError("rate_limited:...") when exhausted.
 
 ## UI
 

@@ -109,12 +109,16 @@ V1's willr_oversold backtest modeled 0.1% slippage on every entry:
 Atlas v2 uses market/day orders to the opening auction. Future work: compare actual
 fill prices to opening bar to measure realized slippage vs v1's 0.1% assumption.
 
-## Data API rate limits — read 2026-09-14
+## Data API rate limits — read 2026-09-14, updated 2026-09-21
 
-Source: https://docs.alpaca.markets/us/reference/stockbars (retrieved 2026-09-14)
+Source: https://docs.alpaca.markets/us/reference/stockbars (retrieved 2026-09-14, 2026-09-21)
 
 - **Default (free/Basic plan)**: 200 requests per minute
 - **Algo Trader Plus**: up to 10,000 requests per minute
+- **HTTP 429 response**: Returned when rate limit exceeded
+- **X-RateLimit-Reset header**: UNIX timestamp (seconds since epoch) when the rate limit window resets
+  - Implementation: Wait until reset time if present, otherwise exponential backoff (2^retry_count seconds)
+  - DD-2: Cap total wait at 60s per request, max 5 retries, then mark symbol as rate_limited
 
 ## Multi-symbol bars endpoint — read 2026-09-14, pagination verified 2026-09-21
 
