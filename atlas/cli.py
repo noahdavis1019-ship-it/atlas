@@ -408,7 +408,9 @@ def cmd_scan(store: Store, broker: Broker, as_of: Optional[str] = None) -> int:
             entered=set(),  # Scanner never enters
             session=session
         )
-        print(f"[scan] Recorded {candidates_written} candidates to candidates/{session}/")
+        # Y-3: Show resolved absolute path, not hardcoded "candidates/"
+        cand_dir = config.candidates_dir() / session
+        print(f"[scan] Recorded {candidates_written} candidates to {cand_dir}/")
 
     # Print summary
     print(f"[scan] evaluated={scan_report['evaluated']} crossed={scan_report['crossed']} submitted=0")
