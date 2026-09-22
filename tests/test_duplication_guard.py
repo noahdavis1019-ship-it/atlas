@@ -15,24 +15,76 @@ from atlas.picker import nightly
 from atlas.record.store import Store
 
 
-@pytest.mark.skip(reason="G-2: Superseded by test_idempotency.py. "
-                         "Original scenario (Monday 20:00 run) blocked by after-hours guard. "
-                         "Idempotency now via broker.orders() check (rule 1), tested in test_idempotency.py.")
-def test_pending_order_prevents_duplicate_entry_SUPERSEDED(tmp_path, monkeypatch):
-    """SUPERSEDED: Original pending order test scenario.
+def test_pending_order_prevents_duplicate_entry(tmp_path, monkeypatch):
+    """Pending order must prevent duplicate entry on next run.
 
-    G-2 Implementation: Idempotency achieved via broker.orders() check (reading Alpaca's
-    orders API, not local store). This satisfies rule 1: Alpaca is source of truth.
+    Scenario: Monday 09:25 run submits order. Second run same session (late trigger
+    or manual re-run) must detect existing order and refuse with already_entered_this_session.
 
-    Original scenario: Monday 20:00 run → Tuesday 09:25 run.
-    Already blocked by after-hours guard (line 115-129 of nightly.py).
-
-    Proper idempotency test coverage in tests/test_idempotency.py:
-    - test_nightly_twice_same_session_refuses_duplicate_entry (fresh runner scenario)
-    - test_exit_twice_same_session_refuses_duplicate_exit (exit idempotency)
+    G-2c: Restored from d52c982^. Original scenario (Monday 20:00 → Tuesday 09:25) was
+    blocked by after-hours guard. Updated to Monday 09:25 → Monday 09:25 (same session).
+    Idempotency via broker.orders() check (rule 1: Alpaca is source of truth).
     """
-    # Test body removed - functionality tested in test_idempotency.py
-    pass
+    store = Store(tmp_path / "test.sqlite")
+    broker = FakeBroker(cash=2000.0, prices={"SPY": 500.0})
+
+    # Set clock to Monday 09:25 ET (before market open)
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    monday_0925 = datetime(2026, 9, 21, 9, 25, 0, tzinfo=ZoneInfo("America/New_York"))
+    broker.set_clock(monday_0925, is_open=False)
+
+    # Mock bars: only Monday's bar exists
+    def mock_get_daily_bars_batch(symbols, lookback_days):
+        dates = pd.to_datetime([f"2026-09-{d:02d}" for d in range(1, 21)])  # 20 days for Williams %R
+        # Create oversold condition: Williams %R < -95
+        # HH=510, LL=490, Close=490.5 → ((510-490.5)/(510-490))*-100 = -97.5
+        return {
+            "SPY": pd.DataFrame({
+                "High": [510.0] * 20,
+                "Low": [490.0] * 20,
+                "Close": [500.0] * 19 + [490.5],  # Last bar oversold
+                "Volume": [1_000_000] * 20,
+            }, index=pd.DatetimeIndex(dates, name="timestamp"))
+        }
+
+    monkeypatch.setattr("atlas.data.bars.get_daily_bars_batch", mock_get_daily_bars_batch)
+
+    # Mock universe with one symbol
+    def mock_get_universe(broker):
+        return ["SPY"], {
+            "panel": 1,
+            "tradable_and_fractionable": 1,
+            "snapshot_fetch_failed": 0,
+            "below_floors": 0,
+            "above_floors": 1,
+        }
+
+    monkeypatch.setattr("atlas.picker.universe.get_universe", mock_get_universe)
+
+    # First run (Monday 09:25): should submit order
+    report1 = nightly.nightly_scan(store, broker, dry_run=False)
+    assert report1["submitted"] == 1 or report1["filled"] == 1, \
+        f"First run should submit, got {report1}"
+
+    # Verify order exists in broker
+    orders = broker.orders()
+    assert len(orders) == 1, f"Should have 1 order, got {len(orders)}"
+    first_order_id = orders[0].order_id
+
+    # Second run (same session): same bars, same signal
+    # Should refuse due to existing order from broker.orders() check
+    report2 = nightly.nightly_scan(store, broker, dry_run=False)
+
+    # After G-2 fix: should refuse (refused=1, submitted=0)
+    orders_after = broker.orders()
+
+    # Expected behavior: One order exists (duplicate refused)
+    assert len(orders_after) == 1, f"Expected 1 order, got {len(orders_after)} (duplicate submitted)"
+    assert report2["submitted"] == 0, f"Second run should refuse duplicate, got {report2}"
+    assert report2["refused"] >= 1, "Should refuse due to existing order"
+    assert any("already_entered_this_session" in r for r in report2.get("reasons", [])), \
+        f"Should refuse with already_entered_this_session, got reasons: {report2.get('reasons')}"
 
 
 def test_late_run_refuses_via_date_check(tmp_path, monkeypatch):

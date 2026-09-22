@@ -314,3 +314,110 @@ def test_client_order_id_identifies_atlas_entries(tmp_path):
 
     manual_orders = [o for o in orders if not o.client_order_id.startswith("atlas-")]
     assert len(manual_orders) == 1, "Should have 1 manual order"
+
+
+def test_filled_entry_blocks_different_symbol_same_session(broker, store, tmp_path, monkeypatch):
+    """G-2b missed case: First run entry FILLED, second run different symbol → refused.
+
+    Position limit guard must count filled Atlas orders from this session, not just pending.
+    Scenario: Workflow fires late or is manually re-run. First run crossed SPY, filled.
+    Second run crosses AAPL. MAX_POSITION_COUNT=1 → refuse with already_entered_this_session.
+    """
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from atlas.picker.nightly import nightly_scan
+    import pandas as pd
+
+    # Setup: Monday 09:25, 1 position slot (hardcoded MAX_POSITION_COUNT=1)
+    monday_0925 = datetime(2026, 9, 21, 9, 25, 0, tzinfo=ZoneInfo("America/New_York"))
+    broker.set_clock(monday_0925, is_open=False)
+    broker.cash = 2000.0
+    broker.prices = {"SPY": 500.0, "AAPL": 200.0}
+
+    # First run: SPY only crosses
+    def mock_universe_spy(broker):
+        return ["SPY"], {"panel": 1, "tradable_and_fractionable": 1, "snapshot_fetch_failed": 0, "below_floors": 0, "above_floors": 0}
+
+    monkeypatch.setattr("atlas.picker.universe.get_universe", mock_universe_spy)
+
+    def mock_get_daily_bars_batch_spy(symbols, lookback_days):
+        # Williams %R needs 20 days to compute HH/LL over period
+        dates = pd.to_datetime([f"2026-09-{d:02d}" for d in range(1, 21)])
+        bars = {}
+        for sym in symbols:
+            # Williams %R = ((HH - Close) / (HH - LL)) * -100
+            # For < -95: Close must be very near LL
+            # HH=510, LL=490, Close=490.5 → ((510-490.5)/(510-490))*-100 = -97.5
+            highs = [510.0] * 20
+            lows = [490.0] * 20
+            closes = [500.0] * 19 + [490.5]  # Last bar oversold
+            bars[sym] = pd.DataFrame({
+                "Open": [500.0] * 20,
+                "High": highs,
+                "Low": lows,
+                "Close": closes,
+                "Volume": [1_000_000] * 20,
+            }, index=pd.DatetimeIndex(dates, name="timestamp"))
+        return bars
+
+    monkeypatch.setattr("atlas.data.bars.get_daily_bars_batch", mock_get_daily_bars_batch_spy)
+
+    # First run: SPY submits
+    report1 = nightly_scan(store, broker, dry_run=False)
+    assert report1["submitted"] == 1, f"First run should submit SPY, got {report1}"
+
+    # Verify SPY order exists
+    orders1 = broker.orders()
+    assert len(orders1) == 1, f"Should have 1 order, got {len(orders1)}"
+    spy_order = orders1[0]
+    assert spy_order.symbol == "SPY", f"First order should be SPY"
+    assert spy_order.client_order_id.startswith("atlas-"), f"Order should be Atlas order"
+
+    # Second run: AAPL now crosses (different symbol, still oversold)
+    # Position limit reached (1 filled Atlas order this session)
+    def mock_universe_aapl(broker):
+        return ["AAPL"], {"panel": 1, "tradable_and_fractionable": 1, "snapshot_fetch_failed": 0, "below_floors": 0, "above_floors": 0}
+
+    monkeypatch.setattr("atlas.picker.universe.get_universe", mock_universe_aapl)
+
+    def mock_get_daily_bars_batch_aapl(symbols, lookback_days):
+        dates = pd.to_datetime([f"2026-09-{d:02d}" for d in range(1, 21)])
+        bars = {}
+        for sym in symbols:
+            # AAPL slightly less oversold than SPY (-96.0 vs -97.5)
+            # Williams %R = ((HH - Close) / (HH - LL)) * -100
+            # For willr < -95: ((510 - Close) / 20) * -100 < -95
+            # 510 - Close > 19 → Close < 491
+            highs = [510.0] * 20
+            lows = [490.0] * 20
+            closes = [500.0] * 19 + [490.8]  # Close=490.8 → willr=-96.0 (crosses threshold)
+            bars[sym] = pd.DataFrame({
+                "Open": [500.0] * 20,
+                "High": highs,
+                "Low": lows,
+                "Close": closes,
+                "Volume": [1_000_000] * 20,
+            }, index=pd.DatetimeIndex(dates, name="timestamp"))
+        return bars
+
+    monkeypatch.setattr("atlas.data.bars.get_daily_bars_batch", mock_get_daily_bars_batch_aapl)
+
+    report2 = nightly_scan(store, broker, dry_run=False)
+
+    # Expected (G-2c missed case): refuse with already_entered_this_session
+    # MAX_POSITION_COUNT=1, already have 1 Atlas order this session (SPY)
+    # Rule: ANY Atlas entry order (not just same symbol) blocks further entries
+
+    orders2 = broker.orders()
+
+    # Expected behavior after fix: Still only 1 order (SPY), AAPL refused
+    assert len(orders2) == 1, \
+        f"Expected 1 order (SPY only), got {len(orders2)}. " \
+        f"Position limit violated: second symbol allowed when slot full. " \
+        f"Report: {report2}"
+
+    # Verify refusal reason
+    assert report2["refused"] >= 1, \
+        f"Second run should refuse AAPL, got report: {report2}"
+    assert any("already_entered_this_session" in r for r in report2.get("reasons", [])), \
+        f"Should refuse with already_entered_this_session (position limit), got reasons: {report2.get('reasons')}"

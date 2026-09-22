@@ -18,17 +18,21 @@ from atlas import config
 
 
 # V2-011a: Portfolio throughput calculation
-# Target: 5 concurrent positions with 5-session hold → ~1 entry/night → ~250 trades/year
-# Per-position cap: $2000 equity / 5 = $400 (20% of equity each)
-# Reasoning:
+# Phase 1: MAX_POSITION_COUNT=1 (single-position fund per line 3 docstring)
+# Future phases: 5 concurrent positions with 5-session hold → ~1 entry/night → ~250 trades/year
+# Per-position cap: $2000 equity / MAX_POSITION_COUNT
+# Reasoning for Phase 1 (1 position):
+#   - Single position simplifies position limit logic (G-2c)
+#   - At $2k account, $2000/position maximum deployment
+#   - Admits: positions $10-$2000 (min trade $10, max 100% equity)
+#   - Rejects: positions >$2000 (over-leveraged) or <$10 (Alpaca min notional)
+# Future Phase reasoning (5 positions):
 #   - 5 concurrent allows diversification across 5 independent mean-reversion signals
 #   - At $2k account, $400/position keeps SEC+TAF fees < $0.01 (not the constraint)
 #   - 5-session hold × 5 positions = steady-state 1 entry/night, 1 exit/night
 #   - 250 trading days/year → 250 entries → genuine_exit_n: 20 reachable in ~5 weeks
-#   - Admits: positions $80-$2000 (min trade $10, max 100% equity edge case)
-#   - Rejects: positions >$2000 (over-leveraged) or <$10 (Alpaca min notional)
-MAX_POSITION_COUNT = 5
-POSITION_SIZE_PCT = 0.20  # 20% of equity per position (1 / MAX_POSITION_COUNT)
+MAX_POSITION_COUNT = 1  # Phase 1: single-position fund
+POSITION_SIZE_PCT = 1.0 / MAX_POSITION_COUNT  # 100% of equity per position in Phase 1
 
 # V2-013: Exit positions after holding for max sessions (trading days, not calendar days)
 # Provenance: v1 STRATEGY_MAX_HOLD_DAYS["willr_oversold"] = 5 (~/stock_screener/backend/pipeline.py)
@@ -408,25 +412,40 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
 
     report["sized"] = 1
 
-    # G-2: IDEMPOTENCY FROM ALPACA - Check broker for duplicate entry this session
-    # GitHub scheduler can fire late or workflow can be manually re-run.
-    # Read broker orders (rule 1: Alpaca is source of truth), not local store.
-    # Define "same session" as orders submitted since previous session close through now.
+    # G-2c: POSITION LIMIT FROM ALPACA - Read broker orders for ALL symbols to enforce MAX_POSITION_COUNT
+    # Rule 5: This check admits: zero Atlas entry orders submitted this session (any status except rejected/canceled).
+    # Rejects: any crossing when ≥ MAX_POSITION_COUNT Atlas entry orders exist this session, regardless of symbol.
+    # Why read from broker: GitHub scheduler can fire late or workflow can be manually re-run on a fresh runner
+    # (no local state). Reading broker.orders() makes nightly idempotent across fresh runners (rule 1: Alpaca is source of truth).
+    # Define "same session": orders submitted since previous session close through now.
     # Only Atlas orders (client_order_id starts with "atlas-") count - ignore manual trades.
-    symbol = picked["symbol"]
 
-    # Read ALL orders from broker for this symbol
     broker_orders = broker.orders(status="all", limit=500)
-    atlas_buy_orders_this_symbol = [
+    atlas_buy_orders_all_symbols = [
         o for o in broker_orders
-        if o.symbol == symbol
-        and o.side == "buy"
+        if o.side == "buy"
         and o.client_order_id.startswith("atlas-")
         and o.status not in ("canceled", "expired", "rejected")  # Terminal failures don't count
     ]
 
+    if len(atlas_buy_orders_all_symbols) >= MAX_POSITION_COUNT:
+        # Position limit reached - refuse any further entry
+        existing_symbols = [o.symbol for o in atlas_buy_orders_all_symbols[:3]]
+        reasons.append(f"already_entered_this_session: {len(atlas_buy_orders_all_symbols)} Atlas entry order(s) "
+                      f"exist (limit={MAX_POSITION_COUNT}), symbols: {existing_symbols}")
+        report["refused"] += 1
+        return report
+
+    # G-2: IDEMPOTENCY FROM ALPACA - Check for duplicate entry of THIS SPECIFIC SYMBOL
+    # Defense-in-depth: even if position limit not reached, refuse duplicate of same symbol
+    symbol = picked["symbol"]
+    atlas_buy_orders_this_symbol = [
+        o for o in atlas_buy_orders_all_symbols
+        if o.symbol == symbol
+    ]
+
     if atlas_buy_orders_this_symbol:
-        # Already entered this session - refuse duplicate
+        # Already entered this symbol this session - refuse duplicate
         order_ids = [o.order_id for o in atlas_buy_orders_this_symbol[:3]]
         reasons.append(f"already_entered_this_session: {symbol} has {len(atlas_buy_orders_this_symbol)} "
                       f"Atlas buy order(s): {order_ids}")
