@@ -98,7 +98,8 @@ def scan_and_rank(broker: Broker, as_of: str | None = None) -> Tuple[Dict, List[
         return report, []
 
     # Batch fetch bars
-    bars_by_symbol = bars.get_daily_bars_batch(syms, lookback_days=365)
+    # V-1: Increased to 400 days to supply >= 260 bars for 252-bar features
+    bars_by_symbol = bars.get_daily_bars_batch(syms, lookback_days=400)
 
     # X-1: If --as-of is given, truncate bars to prevent future leakage
     # When running Monday with --as-of Sunday, bars through Monday are fetched.

@@ -294,7 +294,8 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
     # V2-011a: Batch fetch bars (6 requests for 501 symbols vs 501 unbatched)
     # Symbols that fail to fetch (429, errors) are omitted from bars_by_symbol.
     # Those missing symbols are fetch failures, not evaluated symbols.
-    bars_by_symbol = bars.get_daily_bars_batch(syms, lookback_days=365)
+    # V-1: Increased to 400 days to supply >= 260 bars for 252-bar features (atr20_pctile_252, etc.)
+    bars_by_symbol = bars.get_daily_bars_batch(syms, lookback_days=400)
 
     # Track fetch failures: symbols in universe but not in bars_by_symbol
     fetch_failed = set(syms) - set(bars_by_symbol.keys())

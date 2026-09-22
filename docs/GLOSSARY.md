@@ -165,6 +165,22 @@ There is no "live". The word does not appear in code, config, records or logs; t
 | **realized P&L** | Σ(exit proceeds) − Σ(entry cost) − Σ(fees) over a trade's fills. Computed on read. |
 | **unrealized P&L** | Alpaca's `position.unrealized_pl`. Read from Alpaca, never stored as ours. |
 
+## Characteristics
+
+V-1: Pure functions of bar data describing what a setup looks like (base tightness, volatility regime, volume, distance from highs, trend). Computed as of signal_bar_date. If a feature can't be computed (too few bars), it is omitted from the candidate record.
+
+| term | meaning |
+|---|---|
+| **atr20_pct** | ATR(20) as percentage of close. Measures absolute volatility normalized by price. |
+| **atr20_pctile_252** | ATR(20) percentile within its own trailing 252 bars. Is current volatility high or low relative to the past year? |
+| **bb_width_pctile_126** | Bollinger(20,2) bandwidth percentile over trailing 126 bars. Is the base tight or wide relative to recent history? |
+| **range20_atr** | (max High - min Low over prior 20 bars) / ATR(20). How much price range the base covers, normalized by volatility. |
+| **bars_since_52w_high** | Bars since the last close at a 52-week high. How long since this symbol was at peak strength. |
+| **dist_52w_high_pct** | (close / 52-week high close) - 1, as percentage. How far below the 52-week high. |
+| **above_ema200** | Is close above EMA(200)? Long-term trend direction. |
+| **vol_ratio_20** | volume / mean volume over prior 20 bars. Is today's volume elevated or subdued? |
+| **dollar_vol_20** | Mean(close × volume) over prior 20 bars. Dollar liquidity. |
+
 ## Missing values
 
 A missing value is `NULL` in the store and `None` in Python. The strings

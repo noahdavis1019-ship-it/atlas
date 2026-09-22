@@ -127,6 +127,7 @@ def test_weekday_evening_writes_nothing(tmp_path, monkeypatch):
 
 def test_as_of_accepts_holiday(tmp_path, monkeypatch):
     """--as-of with holiday date (weekday when market closed) → accepted."""
+    import pandas as pd
     from atlas.cli import cmd_scan
     from atlas.picker import candidates as candidates_module
 
@@ -140,6 +141,30 @@ def test_as_of_accepts_holiday(tmp_path, monkeypatch):
 
     broker = HolidayBroker()
     store = Store(tmp_path / "atlas.db")
+
+    # Mock bars to return data through last trading day before holiday (2026-07-02)
+    def mock_get_bars(syms, lookback_days):
+        # Return business days ending 2026-07-02 (Wednesday before July 3rd holiday)
+        dates = pd.date_range(start="2026-06-01", end="2026-07-02", freq="B")
+        # Make last bar oversold to trigger signal
+        highs = [102.0] * len(dates)
+        lows = [99.0] * len(dates)
+        closes = [100.0] * len(dates)
+        lows[-1] = 80.0
+        closes[-1] = 80.5
+
+        bars = {}
+        for sym in syms[:3]:  # Mock a few symbols to keep test fast
+            df = pd.DataFrame({
+                "Open": [100.0] * len(dates),
+                "High": highs,
+                "Low": lows,
+                "Close": closes,
+                "Volume": [1_000_000] * len(dates)
+            }, index=dates)
+            bars[sym] = df
+        return bars
+    monkeypatch.setattr("atlas.data.bars.get_daily_bars_batch", mock_get_bars)
 
     # Patch record_candidates to write to tmp_path
     original_record = candidates_module.record_candidates
