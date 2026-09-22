@@ -98,6 +98,12 @@ def load_credentials(key_file: Path = KEY_FILE) -> Credentials:
     if secret and not key_id:
         raise ConfigError("ALPACA_API_SECRET_KEY is set but ALPACA_API_KEY_ID is missing")
 
+    # G-4b: Rule 4 guard - refuse real key file under pytest (same guard as atlas_home)
+    if "PYTEST_CURRENT_TEST" in os.environ and key_file == KEY_FILE:
+        raise ConfigError(
+            f"refusing to use real key file {KEY_FILE} under pytest (rule 4)"
+        )
+
     if not key_file.exists():
         raise ConfigError(
             f"no ALPACA_API_KEY_ID/ALPACA_API_SECRET_KEY in environment and {key_file} "
