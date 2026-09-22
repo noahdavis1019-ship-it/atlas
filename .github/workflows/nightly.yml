@@ -35,7 +35,6 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      ATLAS_HOME: ${{ runner.temp }}/atlas-home
       ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
       ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
 
@@ -55,6 +54,8 @@ jobs:
           pip install -e .
 
       - name: Resync store from Alpaca
+        env:
+          ATLAS_HOME: ${{ runner.temp }}/atlas-home
         run: |
           source venv/bin/activate
           atlas resync
@@ -73,6 +74,8 @@ jobs:
           fi
 
       - name: Run Atlas
+        env:
+          ATLAS_HOME: ${{ runner.temp }}/atlas-home
         run: |
           source venv/bin/activate
           atlas ${{ steps.mode.outputs.mode }}
@@ -92,6 +95,8 @@ jobs:
           fi
 
       - name: Display front page
+        env:
+          ATLAS_HOME: ${{ runner.temp }}/atlas-home
         run: |
           source venv/bin/activate
           atlas front
