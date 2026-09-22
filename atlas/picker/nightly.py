@@ -37,8 +37,7 @@ EXIT_SESSIONS = {
 }
 
 # V2-013 Part A: Lateness guard
-# Schedule target: 09:25 ET (before market open). Runs on laptop via launchd.
-# Closed lid means job fires late on wake.
+# Cloud run fires at 07:00 ET (06:00 under EST). Laptop launchd can fire late on wake.
 # Refuse entries if run starts >30 min after session open (09:30 AM).
 # Reasoning: Opening auction is 9:30 AM, orders before 9:28 AM get auction fill.
 # A run firing at 10:00+ AM misses auction pricing entirely - strategy sees stale prices.
@@ -50,9 +49,10 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
     """Run the nightly scan: load data → scan → pick → size → submit (or dry-run).
 
     Market calendar awareness:
-    - If market is currently open, proceed normally (assumes running during/after hours)
-    - If market is closed, check if it was open today (allows after-hours runs)
-    - If weekend/holiday (next_open > 1 day away), skip entirely
+    - If market is currently open, proceed normally (unless >30 min late)
+    - If market is closed but it's a trading day: pre-open runs (< 09:28 ET) proceed,
+      after-hours runs (>= 09:30 ET) are refused to prevent duplicate submissions
+    - If weekend/holiday (not a trading day), skip entirely
 
     Args:
         dry_run: If True, evaluate and rank but do not submit orders
@@ -91,9 +91,10 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
     }
 
     # Market calendar check
-    # Admissible: trading days (Mon-Fri, non-holidays) before market open (scheduled 09:25 ET)
-    # Rejects: weekends, holidays, after-hours runs
+    # Admissible: trading days (Mon-Fri, non-holidays) in pre-open window (< 09:28 ET)
+    # Rejects: weekends, holidays, after-hours runs (>= 09:30 ET)
     # Distribution: ~252 trading days/year, ~113 non-trading days
+    # Cloud run fires 07:00 ET (06:00 under EST), well within pre-open window
     clk = broker.clock()
     from datetime import datetime
     from zoneinfo import ZoneInfo
@@ -113,18 +114,25 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
         now = clk.timestamp
 
         # V2-013 Part A duplication guard: Refuse after-hours runs
-        # Schedule target: 09:25 ET (before market open).
-        # After-hours runs (market closed, past 09:30 ET) scan stale signals and can duplicate
-        # with next morning's scheduled run. Refuse to prevent double-submission.
+        # Rule 5: THE PRE-OPEN WINDOW (G-3)
+        # Admits: Runs from previous session close until 09:28 ET (pre-open window)
+        # Rejects: Runs at/after 09:30 ET (after-hours, stale signals)
+        # Reasoning: Signal uses previous session's completed bar (close price, willr).
+        #   Orders submitted before 09:28 ET participate in the opening auction (Alpaca
+        #   NOOP protection, see docs/alpaca-facts.md lines 87-101). Cloud run fires
+        #   at 07:00 ET (06:00 under EST), well within the window.
+        # Distribution: Cloud runs fire ~07:00 ET. Laptop launchd can fire late on wake
+        #   (16:30, 20:00) → those are after-hours and must be refused to prevent
+        #   duplicate submission when the scheduled run fires next morning.
         now_et = now.astimezone(ZoneInfo("America/New_York"))
         if now_et.hour > 9 or (now_et.hour == 9 and now_et.minute >= 30):
             # Past 09:30 ET and market is closed → after-hours run
             # This catches laptop wakes at 16:30, 20:00, etc.
-            # But allows 09:25 (schedule target) and earlier morning runs
+            # But allows cloud run (07:00 ET) and pre-open times (< 09:28 ET)
             now_str = now_et.strftime("%Y-%m-%d %H:%M ET")
             next_open_str = clk.next_open.astimezone(ZoneInfo("America/New_York")).strftime("%Y-%m-%d %H:%M ET")
             reasons.append(f"wrong_date: after-hours run at {now_str}, next open {next_open_str} "
-                          f"(schedule target 09:25 ET before open)")
+                          f"(cloud run fires 07:00 ET, pre-open window closes 09:28 ET)")
             report["refused"] += 1
             return report
 
