@@ -103,8 +103,8 @@ def test_cmd_scan_completes_with_broker_that_refuses_to_trade(tmp_path, monkeypa
     def mock_scan_universe(syms, bars):
         # U-7: Scanner must return signal_bar_date
         return [
-            {"symbol": "AAPL", "willr": -98.5, "close": 150.0, "strategy": "willr_oversold", "signal_bar_date": "2026-09-19"},
-            {"symbol": "MSFT", "willr": -97.0, "close": 320.0, "strategy": "willr_oversold", "signal_bar_date": "2026-09-19"}
+            {"symbol": "AAPL", "willr": -98.5, "close": 150.0, "strategy": "willr_oversold", "strategy_version": "willr_oversold@1", "signal_bar_date": "2026-09-19"},
+            {"symbol": "MSFT", "willr": -97.0, "close": 320.0, "strategy": "willr_oversold", "strategy_version": "willr_oversold@1", "signal_bar_date": "2026-09-19"}
         ]
 
     monkeypatch.setattr("atlas.picker.willr.scan_universe", mock_scan_universe)
@@ -175,7 +175,7 @@ def test_cmd_scan_on_saturday_exits_0_with_market_closed(tmp_path, monkeypatch):
     def mock_scan_universe(syms, bars):
         # U-7: Scanner must return signal_bar_date
         return [
-            {"symbol": "AAPL", "willr": -98.5, "close": 150.0, "strategy": "willr_oversold", "signal_bar_date": "2026-09-20"}
+            {"symbol": "AAPL", "willr": -98.5, "close": 150.0, "strategy": "willr_oversold", "strategy_version": "willr_oversold@1", "signal_bar_date": "2026-09-20"}
         ]
 
     monkeypatch.setattr("atlas.picker.willr.scan_universe", mock_scan_universe)
@@ -271,7 +271,7 @@ def test_scan_on_trading_day_writes_no_candidates(tmp_path, monkeypatch):
     # Mock willr scanner
     def mock_scan_universe(syms, bars):
         # U-7: Scanner must return signal_bar_date
-        return [{"symbol": "AAPL", "willr": -98.5, "close": 150.0, "strategy": "willr_oversold", "signal_bar_date": "2026-09-18"}]
+        return [{"symbol": "AAPL", "willr": -98.5, "close": 150.0, "strategy": "willr_oversold", "strategy_version": "willr_oversold@1", "signal_bar_date": "2026-09-18"}]
 
     monkeypatch.setattr("atlas.picker.willr.scan_universe", mock_scan_universe)
 
@@ -346,7 +346,7 @@ def test_scan_only_run_writes_market_closed_for_rank_1(tmp_path, monkeypatch):
     # Mock willr scanner
     def mock_scan_universe(syms, bars):
         # U-7: Scanner must return signal_bar_date
-        return [{"symbol": "AAPL", "willr": -98.5, "close": 150.0, "strategy": "willr_oversold", "signal_bar_date": "2026-09-19"}]
+        return [{"symbol": "AAPL", "willr": -98.5, "close": 150.0, "strategy": "willr_oversold", "strategy_version": "willr_oversold@1", "signal_bar_date": "2026-09-19"}]
 
     monkeypatch.setattr("atlas.picker.willr.scan_universe", mock_scan_universe)
 

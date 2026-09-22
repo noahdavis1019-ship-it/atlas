@@ -391,6 +391,7 @@ def cmd_scan(store: Store, broker: Broker, as_of: Optional[str] = None) -> int:
             evaluated_list.append({
                 "ticker": sig["symbol"],
                 "strategy": sig.get("strategy", "willr_oversold"),
+                "strategy_version": sig.get("strategy_version", "willr_oversold@1"),  # V-2: Version tracking
                 "rank": idx + 1,
                 "score": sig["willr"],
                 "entry_price_ref": sig.get("close", 0.0),  # Last close from signal

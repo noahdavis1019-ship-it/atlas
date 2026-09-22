@@ -16,7 +16,7 @@ def test_record_candidates_writes_all_or_fails_loudly(tmp_path):
     # Create 4 candidates
     # U-7: All scanner output includes signal_bar_date
     evaluated = [
-        {"ticker": f"SYM{i}", "date": "2026-09-20", "strategy": "willr_oversold",
+        {"ticker": f"SYM{i}", "date": "2026-09-20", "strategy": "willr_oversold", "strategy_version": "willr_oversold@1",
          "rank": i+1, "score": -95.0-i, "entry_price_ref": 100.0+i,
          "signal_bar_date": "2026-09-18",  # U-7: Friday before Saturday scan
          "reason_not_taken": "market_closed"}
@@ -56,15 +56,15 @@ def test_record_candidates_with_invalid_reason_raises_immediately(tmp_path):
     """
     # U-7: All scanner output includes signal_bar_date
     evaluated = [
-        {"ticker": "GOOD", "date": "2026-09-20", "strategy": "willr_oversold",
+        {"ticker": "GOOD", "date": "2026-09-20", "strategy": "willr_oversold", "strategy_version": "willr_oversold@1",
          "rank": 1, "score": -99.0, "entry_price_ref": 100.0,
          "signal_bar_date": "2026-09-18",  # U-7: Friday before Saturday scan
          "reason_not_taken": "market_closed"},
-        {"ticker": "BAD", "date": "2026-09-20", "strategy": "willr_oversold",
+        {"ticker": "BAD", "date": "2026-09-20", "strategy": "willr_oversold", "strategy_version": "willr_oversold@1",
          "rank": 2, "score": -98.0, "entry_price_ref": 101.0,
          "signal_bar_date": "2026-09-18",  # U-7: Friday before Saturday scan
          "reason_not_taken": "invalid_reason"},  # Not in VALID_REASONS
-        {"ticker": "GOOD2", "date": "2026-09-20", "strategy": "willr_oversold",
+        {"ticker": "GOOD2", "date": "2026-09-20", "strategy": "willr_oversold", "strategy_version": "willr_oversold@1",
          "rank": 3, "score": -97.0, "entry_price_ref": 102.0,
          "signal_bar_date": "2026-09-18",  # U-7: Friday before Saturday scan
          "reason_not_taken": "market_closed"},

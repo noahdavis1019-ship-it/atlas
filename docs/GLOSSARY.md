@@ -43,6 +43,7 @@ There is no "live". The word does not appear in code, config, records or logs; t
 | term | meaning |
 |---|---|
 | **strategy** | A fixed, named entry rule with stated thresholds: `willr_oversold` (Williams %R < -95, hold 5 sessions). |
+| **strategy_version** | The versioned strategy identifier (e.g., `willr_oversold@1`). Bumped on ANY change to entry, exit, filter, or ranking logic. Written to every candidate file and run record for forward reproducibility. |
 | **signal** | A (strategy, symbol, session) triple where the rule fired. Nothing has been sized or submitted. |
 | **candidate** | A signal the **picker** ranked and kept, with a stated `reason`. |
 | **picker** | The nightly ranker over signals. Ranks by strength (most oversold = lowest value first). Emits one candidate per run. |

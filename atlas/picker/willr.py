@@ -20,6 +20,9 @@ WILLR_PERIOD = 14
 WILLR_THRESHOLD = -95
 EXIT_SESSIONS = 5  # Close after 5 trading days
 
+# V-2: Strategy version - bump on ANY change to entry, exit, filter, or ranking logic
+STRATEGY_VERSION = "willr_oversold@1"
+
 
 def _willr(high: pd.Series, low: pd.Series, close: pd.Series, period: int = 14) -> pd.Series:
     """Compute Williams %R indicator.
@@ -70,6 +73,7 @@ def scan_symbol(symbol: str, daily_bars: pd.DataFrame) -> Optional[Dict]:
             return {
                 "symbol": symbol,
                 "strategy": "willr_oversold",
+                "strategy_version": STRATEGY_VERSION,  # V-2: Version tracking
                 "horizon": "daily",
                 "willr": round(wr_val, 1),
                 "close": round(px, 2),

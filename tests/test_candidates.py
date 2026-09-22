@@ -26,6 +26,7 @@ def test_write_candidate_basic(tmp_path):
         "date": "2026-09-20",
         "signal_bar_date": "2026-09-18",  # T-2: Date of completed bar signal fired on (Friday before Saturday)
         "strategy": "willr_oversold",
+        "strategy_version": "willr_oversold@1",
         "rank": 1,
         "score": -98.5,
         "entry_price_ref": 150.25,
@@ -64,6 +65,7 @@ def test_write_candidate_invalid_reason_raises(tmp_path):
         "date": "2026-09-20",
         "signal_bar_date": "2026-09-18",  # T-2: Friday before Saturday
         "strategy": "willr_oversold",
+        "strategy_version": "willr_oversold@1",
         "rank": 1,
         "score": -98.5,
         "entry_price_ref": 150.25,
@@ -86,6 +88,7 @@ def test_record_candidates_count_equals_evaluated_minus_entered(tmp_path):
         {
             "ticker": "AAPL",
             "strategy": "willr_oversold",
+        "strategy_version": "willr_oversold@1",
             "rank": 1,
             "score": -98.5,
             "entry_price_ref": 150.25,
@@ -96,6 +99,7 @@ def test_record_candidates_count_equals_evaluated_minus_entered(tmp_path):
         {
             "ticker": "MSFT",
             "strategy": "willr_oversold",
+        "strategy_version": "willr_oversold@1",
             "rank": 2,
             "score": -97.0,
             "entry_price_ref": 320.50,
@@ -106,6 +110,7 @@ def test_record_candidates_count_equals_evaluated_minus_entered(tmp_path):
         {
             "ticker": "GOOGL",
             "strategy": "willr_oversold",
+        "strategy_version": "willr_oversold@1",
             "rank": 3,
             "score": -96.0,
             "entry_price_ref": 140.75,
@@ -116,6 +121,7 @@ def test_record_candidates_count_equals_evaluated_minus_entered(tmp_path):
         {
             "ticker": "AMZN",
             "strategy": "willr_oversold",
+        "strategy_version": "willr_oversold@1",
             "rank": 4,
             "score": -95.5,
             "entry_price_ref": 180.00,
@@ -126,6 +132,7 @@ def test_record_candidates_count_equals_evaluated_minus_entered(tmp_path):
         {
             "ticker": "NVDA",
             "strategy": "willr_oversold",
+        "strategy_version": "willr_oversold@1",
             "rank": 5,
             "score": -94.0,
             "entry_price_ref": 450.25,
@@ -175,6 +182,7 @@ def test_no_candidate_file_for_entered_symbol(tmp_path):
         {
             "ticker": "AAPL",
             "strategy": "willr_oversold",
+        "strategy_version": "willr_oversold@1",
             "rank": 1,
             "score": -98.5,
             "entry_price_ref": 150.25,
@@ -205,6 +213,7 @@ def test_all_valid_reasons_accepted(tmp_path):
             "date": "2026-09-20",
             "signal_bar_date": "2026-09-18",  # T-2: Friday before Saturday
             "strategy": "willr_oversold",
+        "strategy_version": "willr_oversold@1",
             "rank": 1,
             "score": -98.0,
             "entry_price_ref": 100.00,
@@ -228,6 +237,7 @@ def test_no_banned_outcome_fields_in_written_files(tmp_path):
         {
             "ticker": "AAPL",
             "strategy": "willr_oversold",
+        "strategy_version": "willr_oversold@1",
             "rank": 1,
             "score": -98.5,
             "entry_price_ref": 150.25,
@@ -238,6 +248,7 @@ def test_no_banned_outcome_fields_in_written_files(tmp_path):
         {
             "ticker": "MSFT",
             "strategy": "willr_oversold",
+        "strategy_version": "willr_oversold@1",
             "rank": 2,
             "score": -97.0,
             "entry_price_ref": 320.50,

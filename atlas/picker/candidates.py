@@ -28,6 +28,7 @@ class Candidate(TypedDict):
     date: str  # YYYY-MM-DD - scan session date
     signal_bar_date: str  # T-2: YYYY-MM-DD - date of completed bar signal fired on
     strategy: str
+    strategy_version: str  # V-2: e.g., "willr_oversold@1", bumped on any entry/exit/filter/ranking change
     rank: int
     score: float
     entry_price_ref: float
@@ -95,6 +96,7 @@ def write_candidate(candidate: Candidate, base_dir: Path | str = "candidates") -
         f.write(f"date: {candidate['date']}\n")
         f.write(f"signal_bar_date: {candidate['signal_bar_date']}\n")
         f.write(f"strategy: {candidate['strategy']}\n")
+        f.write(f"strategy_version: {candidate['strategy_version']}\n")
         f.write(f"rank: {candidate['rank']}\n")
         f.write(f"score: {candidate['score']}\n")
         f.write(f"entry_price_ref: {candidate['entry_price_ref']}\n")
@@ -170,6 +172,7 @@ def record_candidates(
             "date": session,
             "signal_bar_date": sbd,
             "strategy": symbol_data["strategy"],
+            "strategy_version": symbol_data["strategy_version"],  # V-2: Version tracking
             "rank": symbol_data["rank"],
             "score": symbol_data["score"],
             "entry_price_ref": symbol_data["entry_price_ref"],
