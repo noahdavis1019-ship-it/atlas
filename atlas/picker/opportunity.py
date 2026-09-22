@@ -81,15 +81,31 @@ def compute_opportunity(
             fill_date = fill["filled_at"][:10]  # YYYY-MM-DD
             filled_symbols.add((fill["symbol"], fill_date))
 
-    # Classify candidates as taken vs not-taken
+    # V-4: Read 'taken' field from candidate files and cross-check against Alpaca fills
+    # Any disagreement is its own counted line
     taken_candidates = []
     not_taken_candidates = []
+    disagreement_taken_not_filled = []  # V-4: marked taken but no fill
+    disagreement_filled_not_taken = []  # V-4: filled but marked not taken
 
     for cand in candidates:
         ticker = cand["ticker"]
         date = cand["date"]
 
-        if (ticker, date) in filled_symbols:
+        # V-4: Read taken field from file (defaults to inferring from fills if missing)
+        taken_from_file = cand.get("taken")
+        filled = (ticker, date) in filled_symbols
+
+        # V-4: Cross-check taken field against fills
+        if taken_from_file is not None:
+            # File has taken field - check for disagreement
+            if taken_from_file and not filled:
+                disagreement_taken_not_filled.append(cand)
+            elif not taken_from_file and filled:
+                disagreement_filled_not_taken.append(cand)
+
+        # Classify by actual fill status (for backward compatibility)
+        if filled:
             taken_candidates.append(cand)
         else:
             not_taken_candidates.append(cand)
@@ -201,7 +217,10 @@ def compute_opportunity(
         "correlation_n": correlation_n,
         "correlation_p": p_value,
         "missing_bars_count": missing_bars_count,
-        "total_candidates": len(candidates)
+        "total_candidates": len(candidates),
+        # V-4: Disagreement counts (taken field vs Alpaca fills)
+        "disagreement_taken_not_filled": len(disagreement_taken_not_filled),
+        "disagreement_filled_not_taken": len(disagreement_filled_not_taken),
     }
 
 
@@ -236,15 +255,26 @@ def print_opportunity_report(result: Dict) -> None:
     total = result["total_candidates"]
     print(f"Total candidates: {total}")
 
+    # V-4: Disagreement counts
+    disagreement_tnf = result.get("disagreement_taken_not_filled", 0)
+    disagreement_fnt = result.get("disagreement_filled_not_taken", 0)
+
+    if disagreement_tnf > 0 or disagreement_fnt > 0:
+        print(f"\n** DISAGREEMENTS (taken field vs Alpaca fills) **")
+        if disagreement_tnf > 0:
+            print(f"  - Candidates marked taken but not filled: {disagreement_tnf}")
+        if disagreement_fnt > 0:
+            print(f"  - Candidates filled but not marked taken: {disagreement_fnt}")
+
     # Taken vs not-taken forward returns
     taken = result["taken_returns"]
     not_taken = result["not_taken_returns"]
 
     if taken:
         taken_mean = sum(taken) / len(taken) * 100  # As percentage
-        print(f"Taken: {len(taken)} candidates, mean forward return: {taken_mean:+.2f}%")
+        print(f"\nTaken: {len(taken)} candidates, mean forward return: {taken_mean:+.2f}%")
     else:
-        print(f"Taken: 0 candidates (denominator: 0)")
+        print(f"\nTaken: 0 candidates (denominator: 0)")
 
     if not_taken:
         not_taken_mean = sum(not_taken) / len(not_taken) * 100

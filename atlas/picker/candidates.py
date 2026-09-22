@@ -23,7 +23,12 @@ from typing import TypedDict, NotRequired
 
 
 class Candidate(TypedDict):
-    """A symbol evaluated but not entered."""
+    """A symbol evaluated (entered or not entered).
+
+    V-4: EVERY crossing gets a candidate file.
+    - taken: true → entered (submitted order, filled or pending)
+    - taken: false → not entered (reason_not_taken explains why)
+    """
     ticker: str
     date: str  # YYYY-MM-DD - scan session date
     signal_bar_date: str  # T-2: YYYY-MM-DD - date of completed bar signal fired on
@@ -32,9 +37,10 @@ class Candidate(TypedDict):
     rank: int
     score: float
     entry_price_ref: float
+    taken: bool  # V-4: true = entered (order submitted), false = not entered
     sector: NotRequired[str]  # S-2: Optional field, omit when not known
     features: NotRequired[dict[str, any]]  # V-3: Characteristics from atlas.picker.features, omit if not computed
-    reason_not_taken: str
+    reason_not_taken: NotRequired[str]  # V-4: Only present when taken=false
 
 
 # Closed set of refusal reasons — any other value is a bug
@@ -59,6 +65,10 @@ BANNED_FIELDS = frozenset([
 def write_candidate(candidate: Candidate, base_dir: Path | str = "candidates") -> Path:
     """Write a candidate file to candidates/YYYY-MM-DD/TICKER-YYYY-MM-DD.md.
 
+    V-4: EVERY crossing gets a candidate file.
+    - taken: true → entered (no reason_not_taken field)
+    - taken: false → not entered (reason_not_taken required and validated)
+
     Args:
         candidate: The candidate record to write
         base_dir: Base directory for candidates (default: "candidates")
@@ -67,15 +77,29 @@ def write_candidate(candidate: Candidate, base_dir: Path | str = "candidates") -
         Path to the written file
 
     Raises:
-        ValueError: If reason_not_taken is not in the closed set
+        ValueError: If reason_not_taken is invalid or missing when taken=false
     """
-    # Validate reason_not_taken is in closed set
-    reason = candidate["reason_not_taken"]
-    if reason not in VALID_REASONS:
-        raise ValueError(
-            f"Invalid reason_not_taken: {reason!r}. "
-            f"Must be one of: {', '.join(sorted(VALID_REASONS))}"
-        )
+    # V-4: Validate taken field logic
+    taken = candidate["taken"]
+    reason = candidate.get("reason_not_taken")
+
+    if not taken:
+        # taken: false → reason_not_taken is REQUIRED and must be in closed set
+        if reason is None:
+            raise ValueError(
+                "reason_not_taken is required when taken=false"
+            )
+        if reason not in VALID_REASONS:
+            raise ValueError(
+                f"Invalid reason_not_taken: {reason!r}. "
+                f"Must be one of: {', '.join(sorted(VALID_REASONS))}"
+            )
+    else:
+        # taken: true → reason_not_taken must NOT be present
+        if reason is not None:
+            raise ValueError(
+                f"reason_not_taken must not be present when taken=true (got {reason!r})"
+            )
 
     # CC-4: Validate features mapping does not contain banned outcome fields
     # Features describe characteristics (what a setup looks like), never outcomes (what happened)
@@ -102,6 +126,7 @@ def write_candidate(candidate: Candidate, base_dir: Path | str = "candidates") -
     # Do NOT write any outcome fields — those are computed on read in Q-4
     # R-6: Omit sector field when not known (don't write placeholders)
     # T-2: signal_bar_date is the date of the completed bar used for scoring
+    # V-4: Write taken field; conditionally write reason_not_taken
     with filepath.open("w") as f:
         f.write("---\n")
         f.write(f"ticker: {candidate['ticker']}\n")
@@ -112,6 +137,7 @@ def write_candidate(candidate: Candidate, base_dir: Path | str = "candidates") -
         f.write(f"rank: {candidate['rank']}\n")
         f.write(f"score: {candidate['score']}\n")
         f.write(f"entry_price_ref: {candidate['entry_price_ref']}\n")
+        f.write(f"taken: {str(taken).lower()}\n")  # V-4: Python bool → YAML bool (true/false)
         if "sector" in candidate and candidate["sector"]:
             f.write(f"sector: {candidate['sector']}\n")
         # V-3: Write features mapping if present
@@ -119,7 +145,9 @@ def write_candidate(candidate: Candidate, base_dir: Path | str = "candidates") -
             f.write("features:\n")
             for key, value in sorted(candidate["features"].items()):
                 f.write(f"  {key}: {value}\n")
-        f.write(f"reason_not_taken: {candidate['reason_not_taken']}\n")
+        # V-4: Only write reason_not_taken if taken=false
+        if not taken and reason:
+            f.write(f"reason_not_taken: {reason}\n")
         f.write("---\n\n")
         f.write(f"# {ticker} — {date}\n\n")
         f.write(f"Strategy: {candidate['strategy']}\n")
@@ -128,7 +156,11 @@ def write_candidate(candidate: Candidate, base_dir: Path | str = "candidates") -
         f.write(f"Entry price reference: ${candidate['entry_price_ref']:.2f}\n")
         if "sector" in candidate and candidate["sector"]:
             f.write(f"Sector: {candidate['sector']}\n")
-        f.write(f"\n**Not taken:** {reason}\n")
+        # V-4: Only write "Not taken" body section if taken=false
+        if not taken and reason:
+            f.write(f"\n**Not taken:** {reason}\n")
+        else:
+            f.write(f"\n**Taken:** Order submitted\n")
 
     return filepath
 
@@ -140,7 +172,11 @@ def record_candidates(
     base_dir: Path | str | None = None,  # U-6: Now defaults to None, resolved to config.candidates_dir()
     signal_bar_date: str | None = None  # T-2: Override signal bar date, or compute from session
 ) -> int:
-    """Record all evaluated symbols that were not entered.
+    """V-4: Record ALL evaluated symbols (entered and not entered).
+
+    EVERY crossing gets a candidate file:
+    - entered symbols → taken: true (no reason_not_taken)
+    - not entered symbols → taken: false (reason_not_taken required)
 
     Args:
         evaluated: List of all symbols evaluated (with strategy, rank, score, etc.)
@@ -151,7 +187,7 @@ def record_candidates(
                         as most recent weekday before or equal to session.
 
     Returns:
-        Number of candidate files written (should equal len(evaluated) - len(entered))
+        Number of candidate files written (equals len(evaluated))
     """
     # U-6: Get candidates dir from config if not specified
     # Config handles the pytest guard, so no PYTEST_CURRENT_TEST check needed here
@@ -164,9 +200,8 @@ def record_candidates(
     for symbol_data in evaluated:
         ticker = symbol_data["ticker"]
 
-        # Skip symbols that were entered
-        if ticker in entered:
-            continue
+        # V-4: Determine if this symbol was entered
+        was_entered = ticker in entered
 
         # U-7: signal_bar_date comes from symbol_data (required) or signal_bar_date param
         # No fallback - scanner must provide signal_bar_date
@@ -184,6 +219,7 @@ def record_candidates(
                 f"Signal cannot come from a bar after the scan date."
             )
 
+        # V-4: Build candidate dict with taken field
         candidate: Candidate = {
             "ticker": ticker,
             "date": session,
@@ -193,8 +229,18 @@ def record_candidates(
             "rank": symbol_data["rank"],
             "score": symbol_data["score"],
             "entry_price_ref": symbol_data["entry_price_ref"],
-            "reason_not_taken": symbol_data["reason_not_taken"]
+            "taken": was_entered,  # V-4: true if entered, false otherwise
         }
+
+        # V-4: Only add reason_not_taken if NOT entered
+        if not was_entered:
+            # reason_not_taken must be present in symbol_data for non-entered symbols
+            if "reason_not_taken" not in symbol_data:
+                raise ValueError(
+                    f"reason_not_taken missing for non-entered symbol {ticker}. "
+                    f"Non-entered symbols must have a reason."
+                )
+            candidate["reason_not_taken"] = symbol_data["reason_not_taken"]
 
         # R-6: Only add sector if it exists and is not empty (don't write placeholders)
         if "sector" in symbol_data and symbol_data["sector"]:
