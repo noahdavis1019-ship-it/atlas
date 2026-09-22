@@ -65,6 +65,7 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
             "sized": int,
             "would_submit": int (dry_run only),
             "submitted": int,
+            "submitted_pending": int,  # W-1: accepted but not filled (status=new)
             "filled": int,
             "refused": int,
             "reasons": [str, ...]
@@ -78,6 +79,7 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
         "sized": 0,
         "would_submit": 0,
         "submitted": 0,
+        "submitted_pending": 0,  # W-1: Order accepted but not filled (status=new, awaiting auction)
         "filled": 0,
         "refused": 0,
         "held": 0,              # V2-013: open positions checked for exit
@@ -386,11 +388,17 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
         strategy_name = picked.get("strategy", "willr_oversold")  # Phase 1: only one strategy
         result = stocks.enter(store, broker, symbol, notional, strategy=strategy_name)
 
+        # W-1: Distinguish pending (accepted, awaiting auction) from refused (broker rejected)
         if result.filled:
             report["submitted"] = 1
             report["filled"] = 1
+        elif result.pending:
+            report["submitted"] = 1
+            report["submitted_pending"] = 1
+            reasons.append(f"submitted_pending: {result.text()}")
         else:
+            # Refusal: broker rejected the order
             report["refused"] += 1
-            reasons.append(f"submit_failed: {result.text()}")
+            reasons.append(f"refused: {result.text()}")
 
     return report

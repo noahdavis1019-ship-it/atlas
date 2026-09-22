@@ -433,7 +433,7 @@ def cmd_nightly(store: Store, broker: Broker, dry_run: bool = False) -> int:
         # Broker unreachable - network/DNS/connection failure
         report = {
             "evaluated": 0, "crossed": 0, "passed_filters": 0, "sized": 0,
-            "would_submit": 0, "submitted": 0, "filled": 0, "refused": 0,
+            "would_submit": 0, "submitted": 0, "submitted_pending": 0, "filled": 0, "refused": 0,
             "held": 0, "due_for_exit": 0, "exited": 0, "exit_refused": 0,
             "reasons": [f"broker_unreachable: {e}"], "drift": 0,
         }
@@ -448,7 +448,7 @@ def cmd_nightly(store: Store, broker: Broker, dry_run: bool = False) -> int:
         # Unexpected crash - logic error, bug, etc.
         report = {
             "evaluated": 0, "crossed": 0, "passed_filters": 0, "sized": 0,
-            "would_submit": 0, "submitted": 0, "filled": 0, "refused": 0,
+            "would_submit": 0, "submitted": 0, "submitted_pending": 0, "filled": 0, "refused": 0,
             "held": 0, "due_for_exit": 0, "exited": 0, "exit_refused": 0,
             "reasons": [f"crashed: {type(e).__name__}: {e}"], "drift": 0,
         }
@@ -459,11 +459,13 @@ def cmd_nightly(store: Store, broker: Broker, dry_run: bool = False) -> int:
     # Print report
     mode_str = " [DRY RUN]" if dry_run else ""
     # V2-013: Added exit funnel metrics
+    # W-1: Added submitted_pending (accepted but not filled)
     print(f"[nightly{mode_str}] held={report['held']} due_for_exit={report['due_for_exit']} "
           f"exited={report['exited']} exit_refused={report['exit_refused']} | "
           f"evaluated={report['evaluated']} crossed={report['crossed']} "
           f"passed_filters={report['passed_filters']} sized={report['sized']} "
           f"would_submit={report.get('would_submit', 0)} submitted={report['submitted']} "
+          f"submitted_pending={report['submitted_pending']} "
           f"filled={report['filled']} refused={report['refused']}")
 
     if report["reasons"]:

@@ -471,8 +471,10 @@ class FakeBroker:
                       _now_iso(), 0.0, None, raw={"reject_reason": "insufficient qty"})
             self._orders[oid] = o
             return o
+        # W-1: Market closed - order accepted but pending the next session
+        # Status="new" matches Alpaca's real behavior for pre-open submissions
         if not self.is_open:
-            o = Order(oid, coid, symbol, side, qty, notional, "market", "day", "accepted",
+            o = Order(oid, coid, symbol, side, qty, notional, "market", "day", "new",
                       _now_iso(), 0.0, None, raw={})
             self._orders[oid] = o
             return o

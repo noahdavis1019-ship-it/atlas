@@ -27,6 +27,11 @@ class Outcome:
     def filled(self) -> bool:
         return self.order is not None and self.order.status == "filled"
 
+    @property
+    def pending(self) -> bool:
+        """Order was accepted by broker but not filled yet (status=new, waiting for auction)."""
+        return self.order is not None and self.order.status != "filled"
+
     def text(self) -> str:
         if self.refusal:
             return f"{self.action} {self.symbol}: {self.refusal}"
