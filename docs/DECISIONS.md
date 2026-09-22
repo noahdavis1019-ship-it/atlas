@@ -26,6 +26,23 @@ Engineering decisions made during development, with dates and reasoning.
 
 **Position closed:** SPY position (0.012910546 shares) closed on 2026-09-22 after incident documentation.
 
+## 2026-09-22 — J-2 unreproducible $9.99 drift on fresh store resync
+
+**What:** On 2026-09-22, a fresh-store `atlas resync` in GitHub Actions reported a $9.99 cash drift with 1 fill since snapshot while the stray SPY position from the G-5 incident was open. After closing the SPY position, two fresh-store resyncs (separate temp directories) both reported drift=0.
+
+**Evidence:** Fresh-store test results (J-2b):
+```
+ATLAS_HOME=$(mktemp -d) .venv/bin/atlas resync
+drift: 0
+
+ATLAS_HOME=$(mktemp -d) .venv/bin/atlas resync
+drift: 0
+```
+
+**Mechanism:** Not identified. The snapshot boundary comparison (reconcile.py:161-173) uses strict `>` to filter fills after snapshot timestamp. The SPY position fills were the only fills present when the drift occurred.
+
+**Status:** Not reproducible after SPY position closure. If drift recurs in CI, capture: fills from Alpaca via Broker class, snapshot row from store, comparison code output with fill timestamps before changing anything.
+
 ## 2026-09-21 — BB-1 pagination incident: partial universe evaluated (2026-09-14 to 2026-09-21)
 
 **What:** From universe widening (V2-011a, 2026-09-14 10:24 ET) until BB-1 pagination fix (2026-09-21 21:52 ET), batch bar fetches read only the first page of paginated responses. Scans evaluated approximately 21 of 501 symbols while `evaluated` field reported 498.
