@@ -150,6 +150,20 @@ There is no "live". The word does not appear in code, config, records or logs; t
 
 **Exit code:** 0 (success). Scanner runs are successful even when they don't execute. The scan happened, candidates were recorded, and execution was correctly skipped.
 
+## insufficient_history
+
+**What happened:** Symbol has complete, up-to-date bar data but fewer bars than the strategy requires. The data returned is correct; the symbol's listing history is simply too short to compute the signal.
+
+**What did NOT happen:** A data outage, fetch failure, or missing sessions. The fetch succeeded and returned all available data. This is a characteristic of the symbol (recently listed), not a failure of the data source.
+
+**Not to be confused with:** `fetch_failed` (empty frame, stale last date, or missing sessions in the middle of the range). A symbol with insufficient_history has complete data for its entire lifetime; it just hasn't been trading long enough for the strategy's lookback window.
+
+**Counter:** Counted separately from `fetch_failed` in bar fetching logs. Symbols with insufficient_history are excluded from scan evaluation (cannot compute signal).
+
+**Example:** Symbol Q (Qnity Electronics) listed 2025-11-03, returned 221 complete bars. This is insufficient_history (< 19 bars needed for willr), not fetch_failed. Q's data is complete; Q's history is short.
+
+**Minimum bars:** willr_oversold requires WILLR_PERIOD(14) + 5 = 19 bars minimum.
+
 ## UI
 
 | term | meaning |

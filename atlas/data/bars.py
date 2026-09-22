@@ -344,45 +344,51 @@ def get_daily_bars_batch(symbols: List[str], lookback_days: int = 365) -> Dict[s
         fetched = fetch_daily_bars_batch(symbols_to_fetch, start, today)
 
         # BB-1: Validate every fetched frame, retry failures individually
+        # CC-2: Split fetch_failed (data outage) from insufficient_history (too few bars)
         failed_validation: List[tuple[str, str]] = []  # (symbol, reason)
 
-        # Rule-5: Frame must have approximately the right number of bars
-        # Lookback days ≈ business days × 1.4 (weekends) × 1.02 (holidays)
-        # 365 days → expect ~251 business days (min 219 to allow for gaps)
-        # 400 days → expect ~275 business days (min 240 to allow for gaps)
-        min_bars = int(lookback_days * 0.6)  # ~60% of calendar days = business days with margin
+        # Rule-5: Minimum bars needed for the strategy
+        # willr_oversold requires WILLR_PERIOD(14) + 5 bars for signal computation.
+        # Admits: symbols with 19+ bars of complete data
+        # Rejects as insufficient_history: symbols with <19 bars (can't compute signal)
+        # Distinct from fetch_failed: Q has 221 complete bars, not a data outage
+        MIN_BARS_FOR_STRATEGY = 19
 
         for symbol, df in fetched.items():
-            # Validation: non-empty, last date is recent, sufficient bars
+            # Validation 1: Non-empty frame
             if df.empty:
-                failed_validation.append((symbol, "empty_frame"))
+                failed_validation.append((symbol, "fetch_failed:empty_frame"))
                 continue
 
             last_date = df.index[-1].date()
             days_stale = (today - last_date).days
 
-            # Rule-5: Last bar must be from today or yesterday (same as cache policy)
-            # Admits: bars through yesterday when running pre-market today
+            # Validation 2: Last bar must be from today or yesterday
+            # Rule-5: Admits bars through yesterday when running pre-market today
             # Rejects: bars ending 2+ sessions early (data gap or stale response)
             if days_stale > 1:
-                failed_validation.append((symbol, f"stale_last_date:{last_date}"))
+                failed_validation.append((symbol, f"fetch_failed:stale_last_date:{last_date}"))
                 continue
 
-            # Validate bar count
-            if len(df) < min_bars:
-                failed_validation.append((symbol, f"insufficient_bars:{len(df)}<{min_bars}"))
+            # Validation 3: Sufficient bars for strategy
+            # CC-2: insufficient_history is NOT fetch_failed (rule 6: different facts, different counters)
+            if len(df) < MIN_BARS_FOR_STRATEGY:
+                failed_validation.append((symbol, f"insufficient_history:{len(df)}<{MIN_BARS_FOR_STRATEGY}"))
                 continue
 
             # Validation passed - save to cache and add to results
             save_bars_to_cache(symbol, df)
             results[symbol] = df
 
-        # BB-1: Retry failed symbols individually
-        if failed_validation:
-            retry_symbols = [sym for sym, reason in failed_validation]
-            print(f"[bars] Retrying {len(retry_symbols)} symbols individually (validation failures)")
+        # BB-1/CC-2: Retry fetch_failed symbols individually; skip insufficient_history
+        # insufficient_history symbols have complete data, no need to retry
+        fetch_failed_symbols = [sym for sym, reason in failed_validation if reason.startswith("fetch_failed:")]
+        insufficient_history = [sym for sym, reason in failed_validation if reason.startswith("insufficient_history:")]
 
-            for symbol in retry_symbols:
+        if fetch_failed_symbols:
+            print(f"[bars] Retrying {len(fetch_failed_symbols)} fetch_failed symbols individually")
+
+            for symbol in fetch_failed_symbols:
                 try:
                     df = fetch_daily_bars(symbol, start, today)
 
@@ -391,7 +397,9 @@ def get_daily_bars_batch(symbols: List[str], lookback_days: int = 365) -> Dict[s
                         continue
                     if (today - df.index[-1].date()).days > 1:
                         continue
-                    if len(df) < min_bars:
+                    if len(df) < MIN_BARS_FOR_STRATEGY:
+                        # Still insufficient, but complete data - don't retry again
+                        insufficient_history.append(symbol)
                         continue
 
                     # Retry succeeded
@@ -402,11 +410,16 @@ def get_daily_bars_batch(symbols: List[str], lookback_days: int = 365) -> Dict[s
                     print(f"[bars]   {symbol}: retry failed ({e})")
                     continue
 
-            # Report symbols that failed even after retry
-            still_failed = set(retry_symbols) - set(results.keys())
-            if still_failed:
-                print(f"[bars] {len(still_failed)} symbols failed validation and retry: {', '.join(sorted(still_failed)[:10])}" +
-                      (f" ... and {len(still_failed) - 10} more" if len(still_failed) > 10 else ""))
+        # CC-2: Report failures by category (rule 6: different facts, different counters)
+        still_failed = set(fetch_failed_symbols) - set(results.keys())
+        if still_failed:
+            print(f"[bars] {len(still_failed)} symbols fetch_failed: {', '.join(sorted(still_failed)[:10])}" +
+                  (f" ... and {len(still_failed) - 10} more" if len(still_failed) > 10 else ""))
+
+        if insufficient_history:
+            print(f"[bars] {len(insufficient_history)} symbols insufficient_history (< {MIN_BARS_FOR_STRATEGY} bars): " +
+                  f"{', '.join(sorted(insufficient_history)[:10])}" +
+                  (f" ... and {len(insufficient_history) - 10} more" if len(insufficient_history) > 10 else ""))
 
     return results
 
