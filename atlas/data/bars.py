@@ -102,6 +102,10 @@ def fetch_daily_bars_batch(symbols: List[str], start: date, end: date, batch_siz
     With 501 symbols, unbatched = 501 requests ≈ 3 minutes (exceeds timing budget).
     Batched at 100 symbols/request = 6 requests < 2 seconds.
 
+    BB-1: Added pagination handling. Alpaca's /v2/stocks/bars endpoint paginates
+    at 10,000 bars. Without following next_page_token, symbols appearing in later
+    pages are silently dropped.
+
     Args:
         symbols: List of ticker symbols
         start: Start date (inclusive)
@@ -124,7 +128,7 @@ def fetch_daily_bars_batch(symbols: List[str], start: date, end: date, batch_siz
         symbols_param = ",".join(batch)
 
         url = f"{_data_api_url()}/v2/stocks/bars"
-        params = {
+        base_params = {
             "symbols": symbols_param,
             "start": start.isoformat(),
             "end": (end + timedelta(days=1)).isoformat(),  # Alpaca end is exclusive
@@ -133,22 +137,56 @@ def fetch_daily_bars_batch(symbols: List[str], start: date, end: date, batch_siz
             "adjustment": "split",
         }
 
+        # BB-1: Follow pagination to exhaustion
+        bars_by_symbol: Dict[str, List] = {}
+        page_token = None
+        pages_fetched = 0
+
         try:
-            resp = requests.get(url, headers=_data_api_headers(), params=params, timeout=30)
+            while True:
+                params = base_params.copy()
+                if page_token:
+                    params["page_token"] = page_token
 
-            if resp.status_code == 429:
-                # Rate limit - track which symbols failed
-                failed_symbols.extend(batch)
-                print(f"[bars] 429 rate limit on batch {i//batch_size + 1} ({len(batch)} symbols)")
-                continue
+                resp = requests.get(url, headers=_data_api_headers(), params=params, timeout=30)
 
-            if resp.status_code != 200:
-                raise RuntimeError(f"Alpaca data API error {resp.status_code}: {resp.text}")
+                if resp.status_code == 429:
+                    # Rate limit - track which symbols failed
+                    failed_symbols.extend(batch)
+                    print(f"[bars] 429 rate limit on batch {i//batch_size + 1} ({len(batch)} symbols)")
+                    break
 
-            data = resp.json()
-            bars_by_symbol = data.get("bars", {})
+                if resp.status_code != 200:
+                    raise RuntimeError(f"Alpaca data API error {resp.status_code}: {resp.text}")
 
-            # Parse response - bars are keyed by symbol
+                data = resp.json()
+                pages_fetched += 1
+
+                # Merge bars from this page
+                page_bars = data.get("bars", {})
+                for symbol, bars in page_bars.items():
+                    if symbol not in bars_by_symbol:
+                        bars_by_symbol[symbol] = []
+                    bars_by_symbol[symbol].extend(bars)
+
+                # Check for next page
+                page_token = data.get("next_page_token")
+                if not page_token:
+                    break
+
+            # BB-1: Log per chunk
+            symbols_with_bars = len([s for s, bars in bars_by_symbol.items() if bars])
+            symbols_empty = len(batch) - symbols_with_bars
+            total_bars = sum(len(bars) for bars in bars_by_symbol.values())
+
+            print(f"[bars] Batch {i//batch_size + 1}: {len(batch)} symbols, {pages_fetched} pages, "
+                  f"{total_bars} bars, {symbols_empty} empty")
+            if symbols_empty > 0:
+                empty_symbols = [s for s in batch if s not in bars_by_symbol or not bars_by_symbol.get(s)]
+                print(f"[bars]   Empty: {', '.join(empty_symbols[:10])}" +
+                      (f" ... and {len(empty_symbols) - 10} more" if len(empty_symbols) > 10 else ""))
+
+            # Parse bars into DataFrames
             for symbol in batch:
                 bars = bars_by_symbol.get(symbol, [])
                 if not bars:
@@ -305,11 +343,70 @@ def get_daily_bars_batch(symbols: List[str], lookback_days: int = 365) -> Dict[s
         start = today - timedelta(days=lookback_days)
         fetched = fetch_daily_bars_batch(symbols_to_fetch, start, today)
 
-        # Save fetched bars to cache and add to results
+        # BB-1: Validate every fetched frame, retry failures individually
+        failed_validation: List[tuple[str, str]] = []  # (symbol, reason)
+
+        # Rule-5: Frame must have approximately the right number of bars
+        # Lookback days ≈ business days × 1.4 (weekends) × 1.02 (holidays)
+        # 365 days → expect ~251 business days (min 219 to allow for gaps)
+        # 400 days → expect ~275 business days (min 240 to allow for gaps)
+        min_bars = int(lookback_days * 0.6)  # ~60% of calendar days = business days with margin
+
         for symbol, df in fetched.items():
-            if not df.empty:
-                save_bars_to_cache(symbol, df)
+            # Validation: non-empty, last date is recent, sufficient bars
+            if df.empty:
+                failed_validation.append((symbol, "empty_frame"))
+                continue
+
+            last_date = df.index[-1].date()
+            days_stale = (today - last_date).days
+
+            # Rule-5: Last bar must be from today or yesterday (same as cache policy)
+            # Admits: bars through yesterday when running pre-market today
+            # Rejects: bars ending 2+ sessions early (data gap or stale response)
+            if days_stale > 1:
+                failed_validation.append((symbol, f"stale_last_date:{last_date}"))
+                continue
+
+            # Validate bar count
+            if len(df) < min_bars:
+                failed_validation.append((symbol, f"insufficient_bars:{len(df)}<{min_bars}"))
+                continue
+
+            # Validation passed - save to cache and add to results
+            save_bars_to_cache(symbol, df)
             results[symbol] = df
+
+        # BB-1: Retry failed symbols individually
+        if failed_validation:
+            retry_symbols = [sym for sym, reason in failed_validation]
+            print(f"[bars] Retrying {len(retry_symbols)} symbols individually (validation failures)")
+
+            for symbol in retry_symbols:
+                try:
+                    df = fetch_daily_bars(symbol, start, today)
+
+                    # Same validation
+                    if df.empty:
+                        continue
+                    if (today - df.index[-1].date()).days > 1:
+                        continue
+                    if len(df) < min_bars:
+                        continue
+
+                    # Retry succeeded
+                    save_bars_to_cache(symbol, df)
+                    results[symbol] = df
+                    print(f"[bars]   {symbol}: retry succeeded")
+                except Exception as e:
+                    print(f"[bars]   {symbol}: retry failed ({e})")
+                    continue
+
+            # Report symbols that failed even after retry
+            still_failed = set(retry_symbols) - set(results.keys())
+            if still_failed:
+                print(f"[bars] {len(still_failed)} symbols failed validation and retry: {', '.join(sorted(still_failed)[:10])}" +
+                      (f" ... and {len(still_failed) - 10} more" if len(still_failed) > 10 else ""))
 
     return results
 

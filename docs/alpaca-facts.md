@@ -116,11 +116,11 @@ Source: https://docs.alpaca.markets/us/reference/stockbars (retrieved 2026-09-14
 - **Default (free/Basic plan)**: 200 requests per minute
 - **Algo Trader Plus**: up to 10,000 requests per minute
 
-## Multi-symbol bars endpoint — read 2026-09-14
+## Multi-symbol bars endpoint — read 2026-09-14, pagination verified 2026-09-21
 
 `GET /v2/stocks/bars?symbols=AAPL,MSFT,GOOGL&timeframe=1Day&start=2026-01-01&end=2026-09-14`
 
-Response format: `{"bars": {"AAPL": [...], "MSFT": [...], ...}}`
+Response format: `{"bars": {"AAPL": [...], "MSFT": [...], ...}, "next_page_token": "..."}`
 
 Data point limit: 10,000 bars per response
 
@@ -129,6 +129,16 @@ Data point limit: 10,000 bars per response
 - Unbatched (single-symbol requests): 501 requests → ~3 minutes at 200 req/min (exceeds 180s timing budget)
 - Batched (100 symbols/request): 6 requests → <2 seconds (within budget)
 - Each symbol needs ~260 days of bars (1 year lookback) → 130K data points for 501 symbols (under 10K limit per batch with 100 symbols)
+
+**Pagination behavior — verified 2026-09-21 (BB-1)**:
+- Endpoint paginates at 10,000 bars per response
+- With 100 symbols × 275 bars = 27,500 bars, each batch requires ~28 pages
+- Response includes `next_page_token` when more data exists
+- **Must follow pagination to exhaustion** - omitting `page_token` param on subsequent requests
+  returns the first page again, silently dropping symbols that appear in later pages
+- Observed: Without pagination, a 498-symbol scan returned 4 crossings (88% data loss);
+  with pagination, same scan returned 88 crossings (complete data)
+- Implementation: Loop while `next_page_token` exists, merge bars by symbol across all pages
 
 ## Stock snapshots endpoint — read 2026-09-16 (V2-018 Part 3)
 
