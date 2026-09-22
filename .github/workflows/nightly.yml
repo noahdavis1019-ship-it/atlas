@@ -70,7 +70,12 @@ jobs:
               echo "mode=nightly" >> $GITHUB_OUTPUT
             fi
           else
-            echo "mode=${{ github.event.inputs.mode }}" >> $GITHUB_OUTPUT
+            # Map dry-run to smoke (nightly with dry_run=True)
+            if [ "${{ github.event.inputs.mode }}" = "dry-run" ]; then
+              echo "mode=smoke" >> $GITHUB_OUTPUT
+            else
+              echo "mode=${{ github.event.inputs.mode }}" >> $GITHUB_OUTPUT
+            fi
           fi
 
       - name: Run Atlas
