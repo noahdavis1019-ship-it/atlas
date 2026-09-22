@@ -16,6 +16,40 @@ Nothing else until L is done. Q-5 is folded into V-5; Q-6 stays as written.
 
 ---
 
+## V — remaining
+
+V-4. NIGHTLY WRITES CANDIDATES ON TRADING DAYS. Wire the recorder into
+nightly. Every crossing gets a file with the V-3 schema (features,
+strategy_version):
+  - entered -> taken: true, no reason_not_taken
+  - accepted but pending at the open -> taken: true (submitted_pending is
+    not a refusal)
+  - already in the portfolio -> already_held
+  - all slots full -> position_limit_reached
+  - below the slot cutoff -> ranked_below_cutoff
+  - broker refused the order -> order_refused
+This REVERSES Q-2's "entered symbols get no file", authorized by Noah
+2026-09-21 because the learner needs features of taken trades too. Replace
+that Q-2 test with its opposite and say so in the commit message; that is the
+only test deletion allowed.
+Dry-run writes nothing. A universe_incomplete run writes candidates but marks
+each file incomplete: true.
+Tests, red first: 3 crossings, 1 slot -> 3 files, one taken:true; an
+already-held symbol -> already_held; a broker refusal -> order_refused and
+the loop continues (rule 7); a trading-day run never writes market_closed.
+Update atlas opportunity to read taken from the file and cross-check it
+against Alpaca fills; any disagreement is its own counted line, never
+silently resolved. git push.
+
+V-6. PROVE IT ON A REAL RUN. Paste: ls candidates/<that date>/ | wc -l;
+the nightly report line (crossed count); one taken:true file and one
+not-taken file, in full; grep -rl "pnl_pct\|r_multiple\|outcome:\|win:"
+candidates/ | wc -l. File count must equal crossed. Commit the files as
+"candidates: <date> nightly" and push. If the run didn't fire, say so and
+wait; do not simulate it.
+
+---
+
 ## Q-1 — Glossary before schema (rule 3)
 
 Four failure words now exist in code and print on the front page:
