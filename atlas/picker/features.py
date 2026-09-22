@@ -14,27 +14,30 @@ import numpy as np
 
 
 def atr20_pct(df: pd.DataFrame) -> Optional[float]:
-    """ATR(20) as percentage of close.
-    
+    """ATR(20) as ratio to close.
+
     Measures: Absolute volatility normalized by price. Higher = more volatile.
     Why: Breakout learner needs to know if a base is tight or noisy.
+
+    Y-4: Returns ratio (e.g., 0.0267) not percentage (e.g., 2.67) for consistency with other features.
     """
     if len(df) < 20:
         return None
-    
+
     # ATR = average of true range over 20 bars
     # True range = max(high - low, abs(high - prev_close), abs(low - prev_close))
     high = df['High']
     low = df['Low']
     close = df['Close']
-    
+
     tr1 = high - low
     tr2 = (high - close.shift(1)).abs()
     tr3 = (low - close.shift(1)).abs()
     tr = pd.concat([tr1, tr2, tr3], axis=1).max(axis=1)
     atr = tr.rolling(20).mean().iloc[-1]
-    
-    return round((atr / close.iloc[-1]) * 100, 2) if not np.isnan(atr) else None
+
+    # Y-4: Return ratio (0.0267) not percentage (2.67)
+    return round(atr / close.iloc[-1], 4) if not np.isnan(atr) else None
 
 
 def atr20_pctile_252(df: pd.DataFrame) -> Optional[float]:

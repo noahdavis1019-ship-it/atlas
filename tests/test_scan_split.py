@@ -90,11 +90,15 @@ def test_cmd_scan_completes_with_broker_that_refuses_to_trade(tmp_path, monkeypa
 
     monkeypatch.setattr("atlas.picker.universe.get_universe", mock_get_universe)
 
-    # Mock bars
+    # Mock bars - Y-4: Return DataFrames, not lists
     def mock_get_bars(syms, lookback_days):
+        import pandas as pd
+        from datetime import date, timedelta
+        today = date.today()
+        dates = pd.date_range(end=today, periods=100, freq='B')
         return {
-            "AAPL": [{"close": 150.0, "willr": -98.5}] * 100,
-            "MSFT": [{"close": 320.0, "willr": -97.0}] * 100
+            "AAPL": pd.DataFrame({'Date': dates, 'Open': 150.0, 'High': 151.0, 'Low': 149.0, 'Close': 150.0, 'Volume': 1000}).set_index('Date'),
+            "MSFT": pd.DataFrame({'Date': dates, 'Open': 320.0, 'High': 321.0, 'Low': 319.0, 'Close': 320.0, 'Volume': 1000}).set_index('Date')
         }
 
     monkeypatch.setattr("atlas.data.bars.get_daily_bars_batch", mock_get_bars)
@@ -127,11 +131,12 @@ def test_cmd_scan_completes_with_broker_that_refuses_to_trade(tmp_path, monkeypa
     # For this test, we verify the scanner didn't call submit_market by not raising
 
 
-def test_cmd_scan_on_saturday_exits_0_with_market_closed(tmp_path, monkeypatch):
+def test_cmd_scan_on_saturday_exits_0_with_market_closed(tmp_path, monkeypatch, capsys):
     """Scanner on Saturday exits 0 with submitted: 0, reason: market_closed.
 
     Seven-day scanning: weekends still scan and record candidates.
     U-4: FakeBroker now has honest is_trading_day() by default (no _always_trading_day).
+    Y-3: Print message shows resolved absolute path.
     """
     broker = FakeBroker(cash=2000.0, prices={"AAPL": 150.0})
 
@@ -163,10 +168,14 @@ def test_cmd_scan_on_saturday_exits_0_with_market_closed(tmp_path, monkeypatch):
 
     monkeypatch.setattr("atlas.picker.universe.get_universe", mock_get_universe)
 
-    # Mock bars
+    # Mock bars - Y-4: Return DataFrames, not lists
     def mock_get_bars(syms, lookback_days):
+        import pandas as pd
+        from datetime import date
+        today = date.today()
+        dates = pd.date_range(end=today, periods=100, freq='B')
         return {
-            "AAPL": [{"close": 150.0, "willr": -98.5}] * 100
+            "AAPL": pd.DataFrame({'Date': dates, 'Open': 150.0, 'High': 151.0, 'Low': 149.0, 'Close': 150.0, 'Volume': 1000}).set_index('Date')
         }
 
     monkeypatch.setattr("atlas.data.bars.get_daily_bars_batch", mock_get_bars)
@@ -180,12 +189,26 @@ def test_cmd_scan_on_saturday_exits_0_with_market_closed(tmp_path, monkeypatch):
 
     monkeypatch.setattr("atlas.picker.willr.scan_universe", mock_scan_universe)
 
+    # Y-3: Patch candidates_dir to return tmp_path so print message can be verified
+    from atlas import config as config_module
+    monkeypatch.setattr(config_module, "candidates_dir", lambda: tmp_path / "candidates")
+
     # Mock datetime for session naming
     with patch('atlas.cli.datetime') as mock_dt:
         mock_dt.now.return_value = mock_time
 
         store = Store(tmp_path / "test.sqlite")
+
+        # Y-3: Clear capsys buffer before cmd_scan
+        capsys.readouterr()
+
         exit_code = cli.cmd_scan(store, broker)
+
+    # Y-3: Assert print message shows resolved absolute path (tmp_path/candidates/2026-09-20/)
+    captured = capsys.readouterr()
+    expected_path = tmp_path / "candidates" / "2026-09-20"
+    assert f"Recorded 1 candidates to {expected_path}/" in captured.out, \
+        f"Expected path {expected_path} in output, got:\n{captured.out}"
 
     # Assert exit 0 (scanner success even on weekend)
     assert exit_code == 0, "Scanner on Saturday should exit 0"
@@ -262,9 +285,15 @@ def test_scan_on_trading_day_writes_no_candidates(tmp_path, monkeypatch):
 
     monkeypatch.setattr("atlas.picker.universe.get_universe", mock_get_universe)
 
-    # Mock bars
+    # Mock bars - Y-4: Return DataFrames, not lists
     def mock_get_bars(syms, lookback_days):
-        return {"AAPL": [{"close": 150.0, "willr": -98.5}] * 100}
+        import pandas as pd
+        from datetime import date
+        today = date.today()
+        dates = pd.date_range(end=today, periods=100, freq='B')
+        return {
+            "AAPL": pd.DataFrame({'Date': dates, 'Open': 150.0, 'High': 151.0, 'Low': 149.0, 'Close': 150.0, 'Volume': 1000}).set_index('Date')
+        }
 
     monkeypatch.setattr("atlas.data.bars.get_daily_bars_batch", mock_get_bars)
 
@@ -337,9 +366,15 @@ def test_scan_only_run_writes_market_closed_for_rank_1(tmp_path, monkeypatch):
 
     monkeypatch.setattr("atlas.picker.universe.get_universe", mock_get_universe)
 
-    # Mock bars
+    # Mock bars - Y-4: Return DataFrames, not lists
     def mock_get_bars(syms, lookback_days):
-        return {"AAPL": [{"close": 150.0, "willr": -98.5}] * 100}
+        import pandas as pd
+        from datetime import date
+        today = date.today()
+        dates = pd.date_range(end=today, periods=100, freq='B')
+        return {
+            "AAPL": pd.DataFrame({'Date': dates, 'Open': 150.0, 'High': 151.0, 'Low': 149.0, 'Close': 150.0, 'Volume': 1000}).set_index('Date')
+        }
 
     monkeypatch.setattr("atlas.data.bars.get_daily_bars_batch", mock_get_bars)
 

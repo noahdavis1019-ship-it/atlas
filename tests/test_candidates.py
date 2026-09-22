@@ -273,3 +273,65 @@ def test_no_banned_outcome_fields_in_written_files(tmp_path):
             # Check for "field:" pattern in frontmatter
             assert f"{banned}:" not in content, \
                 f"Banned field {banned} found in {md_file.name}"
+
+
+def test_features_mapping_roundtrips_through_yaml(tmp_path):
+    """Y-4.4: Features mapping must round-trip through yaml.safe_load unchanged.
+
+    Single failure reason: Features mapping does not survive YAML round-trip,
+    causing data type changes (bool→str, float→int, etc.) or key/value loss.
+    """
+    import yaml
+
+    # Create candidate with features containing various data types
+    features_in = {
+        "atr20_pct": 0.0267,  # float
+        "atr20_pctile_252": 45.2,  # float
+        "bb_width_pctile_126": 12.5,  # float
+        "range20_atr": 1.23,  # float
+        "bars_since_52w_high": 15,  # int
+        "dist_52w_high_pct": -5.5,  # float (negative)
+        "above_ema200": True,  # bool
+        "vol_ratio_20": 1.8,  # float
+        "dollar_vol_20": 100000000.0  # float (large)
+    }
+
+    candidate: Candidate = {
+        "ticker": "TEST",
+        "date": "2026-09-20",
+        "signal_bar_date": "2026-09-18",
+        "strategy": "willr_oversold",
+        "strategy_version": "willr_oversold@1",
+        "rank": 1,
+        "score": -98.5,
+        "entry_price_ref": 150.25,
+        "sector": "Technology",
+        "features": features_in,
+        "reason_not_taken": "ranked_below_cutoff"
+    }
+
+    filepath = write_candidate(candidate, tmp_path)
+
+    # Read back and parse YAML frontmatter
+    content = filepath.read_text()
+
+    # Extract frontmatter between --- markers
+    parts = content.split("---")
+    assert len(parts) >= 3, "Expected frontmatter between --- markers"
+    frontmatter_text = parts[1]
+
+    # Parse with yaml.safe_load
+    parsed = yaml.safe_load(frontmatter_text)
+
+    # Assert features mapping exists
+    assert "features" in parsed, "features key missing from parsed YAML"
+    features_out = parsed["features"]
+
+    # Assert round-trip is exact (keys, values, types)
+    assert features_out == features_in, \
+        f"Features did not round-trip unchanged.\nIn:  {features_in}\nOut: {features_out}"
+
+    # Verify specific data types preserved
+    assert isinstance(features_out["atr20_pct"], float), "atr20_pct should be float"
+    assert isinstance(features_out["bars_since_52w_high"], int), "bars_since_52w_high should be int"
+    assert isinstance(features_out["above_ema200"], bool), "above_ema200 should be bool"

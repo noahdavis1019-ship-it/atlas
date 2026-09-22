@@ -12,10 +12,10 @@ from atlas.picker import features
 
 
 def test_atr20_pct_known_answer():
-    """ATR(20) as percentage: hand-built frame with known answer."""
+    """ATR(20) as ratio: hand-built frame with known answer."""
     # Build a simple 25-bar frame with predictable ATR
     dates = pd.date_range("2026-01-01", periods=25, freq="D")
-    
+
     # Simple case: constant $1 true range, close at $100
     df = pd.DataFrame({
         "High": [101.0] * 25,
@@ -23,12 +23,12 @@ def test_atr20_pct_known_answer():
         "Close": [100.0] * 25,
         "Volume": [1000000] * 25
     }, index=dates)
-    
+
     result = features.atr20_pct(df)
-    
+
     # ATR should be 1.0 (constant $1 range), close is 100
-    # ATR% = (1.0 / 100.0) * 100 = 1.0%
-    assert result == 1.0, f"Expected 1.0%, got {result}"
+    # ATR ratio = 1.0 / 100.0 = 0.01
+    assert result == 0.01, f"Expected 0.01 ratio, got {result}"
 
 
 def test_atr20_pctile_252_known_answer():
@@ -232,3 +232,39 @@ def test_insufficient_bars_omits_252bar_feature():
     assert "atr20_pct" in result, "atr20_pct should be present"
     assert "vol_ratio_20" in result, "vol_ratio_20 should be present"
     assert "dollar_vol_20" in result, "dollar_vol_20 should be present"
+
+
+def test_atr20_pct_returns_ratio_not_percentage():
+    """Y-4: atr20_pct returns ratio (e.g., 0.0267) not percentage (e.g., 2.67).
+
+    Single failure reason: atr20_pct multiplied by 100 (percentage) instead of returning raw ratio.
+    """
+    import pandas as pd
+    from datetime import date, timedelta
+    from atlas.picker import features
+
+    # Create realistic price data with volatility
+    today = date.today()
+    dates = pd.date_range(end=today, periods=50, freq='B')
+
+    # Price around $100 with $2 daily range (2% ATR)
+    df = pd.DataFrame({
+        "Date": dates,
+        "Open": [98.0, 102.0] * 25,  # Alternating
+        "High": [103.0] * 50,
+        "Low": [97.0] * 50,
+        "Close": [100.0] * 50,
+        "Volume": [1000000] * 50
+    }, index=dates)
+
+    result = features.compute_features(df)
+
+    # ATR should be a ratio (< 1.0), not a percentage (> 1.0)
+    assert "atr20_pct" in result, "atr20_pct should be computed"
+    atr = result["atr20_pct"]
+
+    # With $6 range and $100 close, ATR/close ~ 0.06 (ratio), not 6.0 (percentage)
+    assert atr < 1.0, \
+        f"atr20_pct should be a ratio (< 1.0), got {atr} (percentage?)"
+    assert 0.01 < atr < 0.20, \
+        f"atr20_pct should be ~0.06 for this data, got {atr}"

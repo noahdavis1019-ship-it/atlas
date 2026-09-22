@@ -154,16 +154,13 @@ def scan_and_rank(broker: Broker, as_of: str | None = None) -> Tuple[Dict, List[
 
     # V-3: Compute features for each ranked signal
     from atlas.picker import features as features_module
-    import pandas as pd
     for sig in ranked:
         symbol = sig["symbol"]
         if symbol in bars_by_symbol:
             df = bars_by_symbol[symbol]
-            # Only compute features if df is a DataFrame (not test mock)
-            if isinstance(df, pd.DataFrame):
-                # Compute features and add to signal if any were computed
-                feat = features_module.compute_features(df)
-                if feat:  # Only add if features were successfully computed
-                    sig["features"] = feat
+            # Compute features and add to signal if any were computed
+            feat = features_module.compute_features(df)
+            if feat:  # Only add if features were successfully computed
+                sig["features"] = feat
 
     return report, ranked

@@ -172,7 +172,7 @@ V-1: Pure functions of bar data describing what a setup looks like (base tightne
 
 | term | meaning |
 |---|---|
-| **atr20_pct** | ATR(20) as percentage of close. Measures absolute volatility normalized by price. |
+| **atr20_pct** | ATR(20) as ratio to close (e.g., 0.0267). Measures absolute volatility normalized by price. Y-4: Changed from percentage to ratio for consistency. |
 | **atr20_pctile_252** | ATR(20) percentile within its own trailing 252 bars. Is current volatility high or low relative to the past year? |
 | **bb_width_pctile_126** | Bollinger(20,2) bandwidth percentile over trailing 126 bars. Is the base tight or wide relative to recent history? |
 | **range20_atr** | (max High - min Low over prior 20 bars) / ATR(20). How much price range the base covers, normalized by volatility. |
