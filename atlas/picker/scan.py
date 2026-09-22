@@ -8,12 +8,74 @@ Execution (submit_market calls) happens only on trading days via nightly.py.
 """
 from __future__ import annotations
 
+import hashlib
 from typing import Dict, List, Tuple
 
 from atlas.data import bars
 from atlas.execute.broker import Broker
 from atlas.execute.types import AssetFilterError
 from atlas.picker import universe, willr
+
+
+def _tie_break_key(sig: Dict) -> Tuple:
+    """Tie-breaking key for ranking equal willr scores.
+
+    DD-1 / Rule 5:
+    - Admits: Tighter bases (lower range20_atr) rank first, preventing wide choppy bases
+      from dominating the selection. A symbol with no range20_atr (< 20 bars) sorts last.
+    - Rejects: Alphabetical bias that structurally favors A-names. Date-dependent hash
+      ensures different selections across days when scores are identical.
+    - Final tie-break: Seeded deterministic hash(symbol + signal_bar_date) so the bias
+      is unbiased across days.
+
+    Ranking order:
+    1. Most oversold (lowest willr value)
+    2. Tighter base (lower range20_atr, if present)
+    3. Deterministic date-dependent hash
+
+    Returns:
+        Tuple of (willr, range20_atr_or_inf, hash_int) for sorting
+    """
+    willr_val = sig["willr"]
+
+    # Extract range20_atr from features, or use inf if missing (sorts last)
+    features = sig.get("features", {})
+    range_val = features.get("range20_atr")
+    if range_val is None:
+        # Symbols without range20_atr sort after those with it
+        range_sort_key = float('inf')
+    else:
+        range_sort_key = float(range_val)
+
+    # Date-dependent deterministic hash as final tie-break
+    # Uses signal_bar_date to ensure different outcomes across days
+    symbol = sig["symbol"]
+    signal_bar_date = sig.get("signal_bar_date", "")
+    hash_input = f"{symbol}:{signal_bar_date}"
+    # Use first 8 bytes of SHA256 as integer (seeded by the string itself)
+    hash_int = int.from_bytes(hashlib.sha256(hash_input.encode()).digest()[:8], byteorder='big')
+
+    return (willr_val, range_sort_key, hash_int)
+
+
+def rank_signals(signals: List[Dict]) -> List[Dict]:
+    """Rank signals by willr depth, tie-breaking by tighter base then date-dependent hash.
+
+    DD-1: Equal scores resolve by tighter base (lower range20_atr), then deterministic
+    hash of symbol+date to eliminate alphabetical bias.
+
+    Args:
+        signals: List of signal dicts with "willr", optional "features" with "range20_atr"
+
+    Returns:
+        Sorted list of signals (most oversold first, ties broken by tighter base, then hash)
+    """
+    # Guard: ensure all signals are from the same strategy
+    strategies = {sig.get("strategy", "no_strategy") for sig in signals}
+    if len(strategies) > 1:
+        raise NotImplementedError(f"cross-strategy ranking: see V2-011 (got strategies: {strategies})")
+
+    return sorted(signals, key=_tie_break_key)
 
 
 def scan_and_rank(broker: Broker, as_of: str | None = None) -> Tuple[Dict, List[Dict]]:
@@ -142,19 +204,9 @@ def scan_and_rank(broker: Broker, as_of: str | None = None) -> Tuple[Dict, List[
         reasons.append("no signals crossed threshold (willr < -95)")
         return report, []
 
-    # Rank signals by Williams %R depth (most oversold = lowest value first)
-    # Guard: ensure all signals are from the same strategy
-    strategies = {sig.get("strategy", "no_strategy") for sig in signals}
-    if len(strategies) > 1:
-        raise NotImplementedError(f"cross-strategy ranking: see V2-011 (got strategies: {strategies})")
-
-    # Sort by willr ascending (most negative first)
-    # Tie-break: alphabetical (Q-5 will fix this bias)
-    ranked = sorted(signals, key=lambda sig: sig["willr"])
-
-    # V-3: Compute features for each ranked signal
+    # DD-1: Compute features BEFORE ranking so range20_atr is available for tie-breaking
     from atlas.picker import features as features_module
-    for sig in ranked:
+    for sig in signals:
         symbol = sig["symbol"]
         if symbol in bars_by_symbol:
             df = bars_by_symbol[symbol]
@@ -162,5 +214,8 @@ def scan_and_rank(broker: Broker, as_of: str | None = None) -> Tuple[Dict, List[
             feat = features_module.compute_features(df)
             if feat:  # Only add if features were successfully computed
                 sig["features"] = feat
+
+    # DD-1: Rank signals using tie-breaking: willr → range20_atr → hash(symbol+date)
+    ranked = rank_signals(signals)
 
     return report, ranked

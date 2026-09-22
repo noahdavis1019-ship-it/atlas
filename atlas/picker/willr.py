@@ -21,7 +21,8 @@ WILLR_THRESHOLD = -95
 EXIT_SESSIONS = 5  # Close after 5 trading days
 
 # V-2: Strategy version - bump on ANY change to entry, exit, filter, or ranking logic
-STRATEGY_VERSION = "willr_oversold@1"
+# DD-1: @1 → @2 — ranking changed to tie-break by range20_atr then hash(symbol+date)
+STRATEGY_VERSION = "willr_oversold@2"
 
 
 def _willr(high: pd.Series, low: pd.Series, close: pd.Series, period: int = 14) -> pd.Series:
