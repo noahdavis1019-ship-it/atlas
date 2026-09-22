@@ -2,6 +2,33 @@
 
 Engineering decisions made during development, with dates and reasoning.
 
+## 2026-09-22 — K-1: Snapshot timestamp bug — UTC storage and datetime comparison
+
+**What:** Actions run 35796330928 reported $10 cash drift from a fill 12 minutes BEFORE the snapshot being counted as AFTER the snapshot due to timestamp handling bugs.
+
+**Root cause:** Two bugs in reconcile.py:
+1. Line 97: `broker.clock().timestamp.isoformat().replace("+00:00","Z")` only converted UTC offsets to Z, leaving ET offsets like `-04:00` intact, violating GLOSSARY rule "timestamps stored UTC, displayed ET"
+2. Line 165: String comparison `fill_time > snapshot_time` sorted `"19:01:41Z" > "19:13:37-04:00"` lexically (Z > - in ASCII) rather than chronologically, incorrectly treating the 15:01 ET fill as AFTER the 15:13 ET snapshot
+
+**Incident details:**
+- Snapshot taken at 15:13:37 ET (stored as `2026-09-22T19:13:37.249242-04:00`)
+- Fill at 15:01:41 ET (stored as `2026-09-22T19:01:41Z`)
+- String comparison: `"19:01:41Z" > "19:13:37-04:00"` = true (WRONG)
+- Datetime comparison: fill at 19:01:41 UTC < snapshot at 19:13:37 ET (15:13:37 ET = 19:13:37 UTC) = correct
+
+**Fixes applied (K-1):**
+1. reconcile.py:102: Added `.astimezone(ZoneInfo("UTC"))` before `.isoformat()` to force UTC conversion, ensuring snapshot timestamps always end with Z
+2. reconcile.py:173: Changed from string comparison to `datetime.fromisoformat()` parsing both sides as timezone-aware datetimes, comparing chronologically
+3. Added Rule-5 comments at both locations explaining what each admits/rejects and citing the Actions run 35796330928 incident
+4. Added `from datetime import datetime` import
+
+**Tests added:**
+- `test_snapshot_stored_in_utc`: Verifies snapshot timestamp ends with Z (UTC), not -04:00 (ET offset)
+- `test_fill_before_et_snapshot_not_counted_as_since`: Reproduces the Actions run 35796330928 scenario (fill 12 min before snapshot)
+- `test_fill_after_snapshot_is_counted`: Verifies fill 1 second after snapshot is counted correctly
+
+**Verification:** Fresh store resync + reconcile on 2026-09-22: drift=0, fills_since_snapshot=0.
+
 ## 2026-09-22 — G-5 workflow incident: dry-run mode executed smoke and placed real order
 
 **What:** GitHub Actions workflow run 35771034014 (workflow_dispatch with mode=dry-run) executed `atlas smoke` instead of `atlas nightly --dry-run` and placed a real SPY order on the paper account at 2026-09-22T19:01:41Z (15:01:41 ET).

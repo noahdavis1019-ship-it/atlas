@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any, Dict, List, Optional
 
 from atlas.execute.broker import Broker
@@ -87,14 +88,19 @@ def pull_facts(store: Store, broker: Broker, rep: Optional[Report] = None) -> Re
 
 def snapshot(store: Store, broker: Broker, rep: Optional[Report] = None) -> Report:
     """Record account + positions as the broker reports them right now."""
+    from zoneinfo import ZoneInfo
     rep = rep or Report("snapshot")
     rep.attempted += 1
     acct = broker.account()
     positions = broker.positions()
-    # H-1: Use broker clock for snapshot timestamp (same lesson as U-4).
-    # The "fills since snapshot" window compares fill.filled_at (Alpaca timestamp)
-    # against snapshot.taken_at, so both must come from the broker's clock.
-    taken_at = broker.clock().timestamp.isoformat().replace("+00:00", "Z")
+    # K-1: SNAPSHOT TIMESTAMP STORED IN UTC (Rule 5).
+    # Admits: broker.clock().timestamp in any timezone (UTC, ET, etc.).
+    # Rejects: storing non-UTC offsets (-04:00, -05:00) in the database.
+    # Why: GLOSSARY rule "timestamps stored UTC, displayed ET"; comparison at reconcile.py:165
+    # must work across mixed offsets. The .replace("+00:00","Z") used before K-1 only handled
+    # UTC and left ET offsets intact, causing string comparison of "19:01:41Z" > "19:13:37-04:00"
+    # to incorrectly sort a pre-snapshot fill after the snapshot (Actions run 35796330928, $10.00).
+    taken_at = broker.clock().timestamp.astimezone(ZoneInfo("UTC")).isoformat().replace("+00:00", "Z")
     sid = store.add_snapshot(acct, positions, taken_at=taken_at)
     rep.succeeded += 1
     rep.facts.update(snapshot_id=sid, cash=acct.cash, equity=acct.equity, spendable=acct.spendable,
@@ -158,11 +164,19 @@ def reconcile(store: Store, broker: Broker) -> Report:
             rep.skipped += 1
             rep.reasons.append("cash: skipped — no prior snapshot to derive from (first run)")
         else:
-            since = snap["taken_at"]
+            # K-1: COMPARE TIMESTAMPS AS DATETIME OBJECTS (Rule 5).
+            # Admits: ISO8601 timestamps with any offset (Z, +00:00, -04:00, -05:00).
+            # Rejects: string comparison of mixed-offset timestamps.
+            # Why: string comparison "19:01:41Z" > "19:13:37-04:00" is lexically true but
+            # chronologically false (Z sorts after - in ASCII). This caused a fill 12 minutes
+            # BEFORE the snapshot to be counted as AFTER (Actions run 35796330928, $10.00).
+            # Parse both sides as timezone-aware datetime, compare chronologically.
+            since = datetime.fromisoformat(snap["taken_at"].replace("Z", "+00:00"))
             moved = 0.0
             n = 0
             for f in store.fills():
-                if f["filled_at"] > since:
+                filled_at = datetime.fromisoformat(f["filled_at"].replace("Z", "+00:00"))
+                if filled_at > since:
                     # Options cost premium × multiplier (typically 100); stocks cost price × qty
                     # Option symbols contain digits (e.g. AAPL260909C00315000); stock symbols don't (e.g. AAPL)
                     multiplier = 100 if any(c.isdigit() for c in f["symbol"]) else 1
@@ -173,7 +187,7 @@ def reconcile(store: Store, broker: Broker) -> Report:
             rep.facts["fills_since_snapshot"] = n
             if abs(derived - acct.cash) > CASH_TOL:
                 rep.drift.append(Drift("cash", None, round(derived, 2), acct.cash,
-                                       f"snapshot {snap['snapshot_id']} at {since} + {n} fills"))
+                                       f"snapshot {snap['snapshot_id']} at {snap['taken_at']} + {n} fills"))
             rep.succeeded += 1
     except Exception as e:  # noqa: BLE001
         rep.reasons.append(f"error: {type(e).__name__}: {e}")
