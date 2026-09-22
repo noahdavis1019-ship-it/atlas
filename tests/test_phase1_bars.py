@@ -150,21 +150,23 @@ def test_get_daily_bars_uses_fresh_cache(mock_fetch, tmp_path: Path, monkeypatch
     """get_daily_bars uses cache if latest bar is recent."""
     monkeypatch.setenv("ATLAS_HOME", str(tmp_path))
 
-    # Create cache with today's data
+    # Create cache with today's data and sufficient lookback for 365-day default
+    # Y-2: Cache must have approximately 365 days of bars to pass validation
     today = date.today()
+    dates = pd.date_range(end=today, periods=251, freq='B')  # ~365 calendar days of business days
     df = pd.DataFrame({
-        "Date": pd.to_datetime([today - timedelta(days=1), today]),
-        "Open": [100.0, 101.0],
-        "High": [105.0, 106.0],
-        "Low": [99.0, 100.0],
-        "Close": [104.0, 105.0],
-        "Volume": [1000000, 1100000],
+        "Date": dates,
+        "Open": 100.0,
+        "High": 105.0,
+        "Low": 99.0,
+        "Close": 104.0,
+        "Volume": 1000000,
     }).set_index("Date")
     bars.save_bars_to_cache("AAPL", df)
 
     # get_daily_bars should use cache, not fetch
     result = bars.get_daily_bars("AAPL")
-    assert len(result) == 2
+    assert len(result) == 251
     mock_fetch.assert_not_called()
 
 

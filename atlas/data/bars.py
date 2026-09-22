@@ -213,6 +213,7 @@ def get_daily_bars(symbol: str, lookback_days: int = 365) -> pd.DataFrame:
 
     Cache policy:
     - If cache exists and latest bar is from today or yesterday, use it
+    - Y-2: AND cache first bar is within tolerance of requested lookback
     - Otherwise fetch fresh data and update cache
     """
     cached = load_cached_bars(symbol)
@@ -224,7 +225,21 @@ def get_daily_bars(symbol: str, lookback_days: int = 365) -> pd.DataFrame:
         # Cache is fresh if latest bar is today or yesterday
         # (yesterday is acceptable because market may not have closed yet today)
         if (today - latest).days <= 1:
-            return cached
+            # Y-2: Also validate cache has approximately the right lookback range
+            # When lookback_days changed (365→400 in V-1), reject old short caches
+            first = cached.index[0].date()
+            expected_start = today - timedelta(days=lookback_days)
+            days_short = (first - expected_start).days
+
+            # Rule-5: 30-day tolerance allows for weekends/holidays/delisting gaps
+            # while rejecting caches from a different lookback setting.
+            # 30 days = ~6 weeks = ~20-22 business days.
+            # Admits: 365-day lookback (251 bars) when 365 requested (0 days short)
+            # Admits: 400-day fetch with gaps (e.g., 370 days of actual data) when 400 requested
+            # Rejects: 365-day lookback (251 bars, first ~2025-09-22) when 400 requested (~50 days short)
+            # The V-1 case: 365→400 lookback created ~34 calendar days difference, rejected by this threshold
+            if days_short <= 30:
+                return cached
 
     # Fetch fresh data
     start = today - timedelta(days=lookback_days)
@@ -270,9 +285,16 @@ def get_daily_bars_batch(symbols: List[str], lookback_days: int = 365) -> Dict[s
         if cached is not None and not cached.empty:
             latest = cached.index[-1].date()
             if (today - latest).days <= 1:
-                # Cache is fresh
-                results[symbol] = cached
-                continue
+                # Y-2: Also validate cache has approximately the right lookback range
+                first = cached.index[0].date()
+                expected_start = today - timedelta(days=lookback_days)
+                days_short = (first - expected_start).days
+
+                # Rule-5: 30-day tolerance (same as get_daily_bars)
+                if days_short <= 30:
+                    # Cache is fresh and has sufficient lookback
+                    results[symbol] = cached
+                    continue
 
         # Need to fetch this symbol
         symbols_to_fetch.append(symbol)
