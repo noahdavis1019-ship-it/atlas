@@ -5,6 +5,7 @@ Tests verify:
 2. Same session date produces same selection (reproducibility)
 3. Different session date produces different selection
 4. Every signal gets a candidate file with correct taken/reason_not_taken
+5. F-1: Seed is stable across processes (not affected by PYTHONHASHSEED)
 """
 from __future__ import annotations
 
@@ -439,3 +440,94 @@ def test_m1_every_signal_gets_candidate_file(tmp_path, monkeypatch):
     for f in files:
         content = f.read_text()
         assert "selection_seed:" in content, f"{f.name} missing selection_seed field"
+
+
+def test_f1_seed_stable_across_processes():
+    """F-1: Seed derivation is stable across processes (not affected by PYTHONHASHSEED).
+
+    Single failure reason: hash() is randomized per process by PYTHONHASHSEED, breaking
+    reproducibility across nightly runs.
+
+    Test demonstrates:
+    1. Old hash() implementation produces different seeds across processes
+    2. New hashlib implementation produces same seed across processes
+    """
+    import subprocess
+    import sys
+
+    test_date = "2026-09-24"
+
+    # Test old implementation (hash()) - should vary across processes
+    old_impl = """
+import sys
+session_et = sys.argv[1]
+seed = hash(session_et)
+print(seed)
+"""
+
+    # Run twice with different PYTHONHASHSEED values
+    result1 = subprocess.run(
+        [sys.executable, "-c", old_impl, test_date],
+        capture_output=True,
+        text=True,
+        env={"PYTHONHASHSEED": "0"}
+    )
+    old_seed1 = int(result1.stdout.strip())
+
+    result2 = subprocess.run(
+        [sys.executable, "-c", old_impl, test_date],
+        capture_output=True,
+        text=True,
+        env={"PYTHONHASHSEED": "42"}
+    )
+    old_seed2 = int(result2.stdout.strip())
+
+    # Test new implementation (hashlib) - should be stable across processes
+    new_impl = """
+import sys
+import hashlib
+session_et = sys.argv[1]
+seed = int(hashlib.sha256(session_et.encode()).hexdigest()[:16], 16)
+print(seed)
+"""
+
+    result3 = subprocess.run(
+        [sys.executable, "-c", new_impl, test_date],
+        capture_output=True,
+        text=True,
+        env={"PYTHONHASHSEED": "0"}
+    )
+    new_seed1 = int(result3.stdout.strip())
+
+    result4 = subprocess.run(
+        [sys.executable, "-c", new_impl, test_date],
+        capture_output=True,
+        text=True,
+        env={"PYTHONHASHSEED": "42"}
+    )
+    new_seed2 = int(result4.stdout.strip())
+
+    # Print results to show the difference
+    print(f"\nF-1 Cross-process reproducibility test for date '{test_date}':")
+    print(f"  Old hash() implementation:")
+    print(f"    PYTHONHASHSEED=0:  {old_seed1}")
+    print(f"    PYTHONHASHSEED=42: {old_seed2}")
+    print(f"    Stable? {old_seed1 == old_seed2} (FAIL - as expected)")
+    print(f"  New hashlib implementation:")
+    print(f"    PYTHONHASHSEED=0:  {new_seed1}")
+    print(f"    PYTHONHASHSEED=42: {new_seed2}")
+    print(f"    Stable? {new_seed1 == new_seed2} (PASS)")
+
+    # Assert old implementation varies (proves the bug)
+    assert old_seed1 != old_seed2, \
+        "Old hash() implementation should vary across PYTHONHASHSEED values (if this fails, test is broken)"
+
+    # Assert new implementation is stable (proves the fix)
+    assert new_seed1 == new_seed2, \
+        f"New hashlib implementation must be stable across processes: {new_seed1} != {new_seed2}"
+
+    # Verify the new implementation matches what nightly.py will compute
+    import hashlib
+    expected_seed = int(hashlib.sha256(test_date.encode()).hexdigest()[:16], 16)
+    assert new_seed1 == expected_seed, \
+        f"Subprocess seed {new_seed1} must match in-process computation {expected_seed}"

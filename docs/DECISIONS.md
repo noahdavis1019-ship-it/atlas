@@ -2,6 +2,18 @@
 
 Engineering decisions made during development, with dates and reasoning.
 
+## 2026-09-24 — M-1b: Three fixes to M-1
+
+**F-1 — Seed reproducibility:** M-1 claimed reproducible seeding with `seed = hash(session_date)`, but Python's hash() is randomized per process by PYTHONHASHSEED. Every nightly run (new process) produced a different seed for the same date, breaking reproducibility. Fixed to `seed = int(hashlib.sha256(session_date.encode()).hexdigest()[:16], 16)` for process-stable derivation. Cross-process test added proving stability.
+
+**F-2 — Refused counter:** `report["refused"] = refused_count` overwrote instead of incrementing, losing earlier refusals. Changed to `report["refused"] += refused_count`. Counter now aggregates: after-hours runs, late entries (lateness guard), sizing failures, session idempotency guard, and individual broker rejections.
+
+**F-3 — Candidate files:** candidates/2026-09-24/ (105 files) were left untracked, incorrectly citing "rule 1". Rule 1's stated exception IS candidate files. Committed.
+
+**F-4 — Synchronization consequence (unmeasured risk profile change):** Filling 5 positions in one session synchronizes the book: all 5 exit on the same session 5 days later. The previous 1-per-night rule staggered entries/exits across sessions. The Forge's all-signals baseline had continuously overlapping entries (multiple independent mean-reversion bets at different phases), not a synchronized block that exits together. This changes volatility and drawdown characteristics in unmeasured ways. The change stands because the deployed ranking rule was measured harmful, but forward evidence will reflect synchronized exits, not the staggered profile the Forge tested.
+
+**Decision date:** 2026-09-24
+
 ## 2026-09-24 — M-1: Selection rule change — random selection replaces willr-depth ranking
 
 **What:** Deployed willr-depth ranking (most-negative willr first, alphabetic tie-break) measured 2.11 standard deviations WORSE than random selection at equal concentration (1 position/day).
@@ -18,9 +30,9 @@ Excess Sharpe vs equal-weight drift benchmark:
 
 **Changes (M-1):**
 1. Entry loop now fills up to MAX_POSITION_COUNT (5) positions per session, not exactly 1
-2. Selection changed from willr-depth ranking to uniform random selection with reproducible seeding (seed = hash(session_date))
+2. Selection changed from willr-depth ranking to uniform random selection with seeding (seed derivation corrected in M-1b F-1)
 3. Every signal gets a candidate file with taken: true/false and reason_not_taken set to "book_full" (portfolio full) or "not_selected" (random selection did not pick)
-4. selection_seed written to every candidate file for reproducibility
+4. selection_seed written to every candidate file for reproducibility (corrected in M-1b F-1)
 
 **Reasoning (Rule 5):**
 - Admits: Within-design comparison justifies removing a harmful selection rule

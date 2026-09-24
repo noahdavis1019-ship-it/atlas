@@ -374,10 +374,13 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
     # M-1: Fill up to MAX_POSITION_COUNT total positions (currently 5)
     slots_available = MAX_POSITION_COUNT - len(current_positions)
 
-    # M-1: Seed derived from session date for reproducibility (always compute, even if book is full)
+    # M-1b F-1: Seed derived from session date for reproducibility (always compute, even if book is full)
+    # Process-stable hash: hash() is randomized per process by PYTHONHASHSEED, breaking reproducibility.
+    # Use SHA256 for stable derivation across processes.
     import random
+    import hashlib
     # session_et is YYYY-MM-DD format from line 104
-    seed = hash(session_et)
+    seed = int(hashlib.sha256(session_et.encode()).hexdigest()[:16], 16)
 
     if slots_available <= 0:
         # No slots available - all signals get reason_not_taken: book_full
@@ -520,7 +523,8 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
                 report["submitted"] = submitted_count
                 report["filled"] = filled_count
                 report["submitted_pending"] = pending_count
-                report["refused"] = refused_count
+                # F-2: Increment refused counter (aggregates: after-hours runs, late entries, sizing failures, session guard, broker rejections)
+                report["refused"] += refused_count
 
     # M-1: Record candidate files for all signals (taken and not taken)
     # Dry-run: writes NOTHING (no files)
