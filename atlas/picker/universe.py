@@ -24,9 +24,10 @@ from atlas.execute.types import AssetFilterError
 # acquisitions, fallen angels) are absent. Backtest results on this panel are upper
 # bounds on true strategy performance.
 #
-# STRATEGY VALIDATION: willr_oversold's 99.65% entry-set agreement was measured on
+# PORTING VERIFICATION: willr_oversold's 99.65% entry-set agreement was measured on
 # THIS panel (current S&P 500 with max history), not on a time-varying panel from
 # 1962-2025. The agreement number carries over because we're scanning the same universe.
+# (This is a technical porting check, NOT strategy validation. See willr.py header.)
 #
 # Note: BF.B and BRK.B use dots (Alpaca format) not hyphens (stock_screener format).
 # This is 501 symbols, not 503 - earlier version had duplicates from format mismatch.

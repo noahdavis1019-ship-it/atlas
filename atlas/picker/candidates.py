@@ -28,6 +28,7 @@ class Candidate(TypedDict):
     V-4: EVERY crossing gets a candidate file.
     - taken: true → entered (submitted order, filled or pending)
     - taken: false → not entered (reason_not_taken explains why)
+    M-1: selection_seed added for reproducibility of random selection
     """
     ticker: str
     date: str  # YYYY-MM-DD - scan session date
@@ -41,15 +42,18 @@ class Candidate(TypedDict):
     sector: NotRequired[str]  # S-2: Optional field, omit when not known
     features: NotRequired[dict[str, any]]  # V-3: Characteristics from atlas.picker.features, omit if not computed
     reason_not_taken: NotRequired[str]  # V-4: Only present when taken=false
+    selection_seed: NotRequired[int]  # M-1: Random selection seed (hash of session date)
 
 
-# Closed set of refusal reasons — any other value is a bug
+# M-1: Closed set of refusal reasons — any other value is a bug
 VALID_REASONS = frozenset([
-    "ranked_below_cutoff",
-    "position_limit_reached",
-    "already_held",
-    "order_refused",
-    "market_closed"  # Q-3: Seven-day scanning - weekend/holiday runs
+    "ranked_below_cutoff",      # Legacy (pre M-1): ranked lower than cutoff
+    "position_limit_reached",    # Legacy: never used (superseded by book_full)
+    "already_held",              # Legacy: symbol already in portfolio
+    "order_refused",             # Broker or sizing refused the order
+    "market_closed",             # Q-3: Seven-day scanning - weekend/holiday runs
+    "book_full",                 # M-1: MAX_POSITION_COUNT (5) positions already held
+    "not_selected",              # M-1: Random selection did not pick this signal
 ])
 
 # Banned outcome fields — never write these (rule 2)
@@ -140,6 +144,9 @@ def write_candidate(candidate: Candidate, base_dir: Path | str = "candidates") -
         f.write(f"taken: {str(taken).lower()}\n")  # V-4: Python bool → YAML bool (true/false)
         if "sector" in candidate and candidate["sector"]:
             f.write(f"sector: {candidate['sector']}\n")
+        # M-1: Write selection_seed if present
+        if "selection_seed" in candidate and candidate["selection_seed"] is not None:
+            f.write(f"selection_seed: {candidate['selection_seed']}\n")
         # V-3: Write features mapping if present
         if "features" in candidate and candidate["features"]:
             f.write("features:\n")
@@ -245,6 +252,10 @@ def record_candidates(
         # R-6: Only add sector if it exists and is not empty (don't write placeholders)
         if "sector" in symbol_data and symbol_data["sector"]:
             candidate["sector"] = symbol_data["sector"]
+
+        # M-1: Add selection_seed if present
+        if "selection_seed" in symbol_data and symbol_data["selection_seed"] is not None:
+            candidate["selection_seed"] = symbol_data["selection_seed"]
 
         # V-3: Only add features if present and not empty
         if "features" in symbol_data and symbol_data["features"]:

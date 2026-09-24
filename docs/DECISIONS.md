@@ -2,6 +2,34 @@
 
 Engineering decisions made during development, with dates and reasoning.
 
+## 2026-09-24 — M-1: Selection rule change — random selection replaces willr-depth ranking
+
+**What:** Deployed willr-depth ranking (most-negative willr first, alphabetic tie-break) measured 2.11 standard deviations WORSE than random selection at equal concentration (1 position/day).
+
+**Measured in Forge on panel_free_v1 (1962-2015, daily bars, same cost model):**
+Excess Sharpe vs equal-weight drift benchmark:
+- All signals equal weight: +0.7040
+- 1/day least-negative willr: -0.1260
+- 1/day uniform random (30 seeds): -0.0994 +/- 0.1081 (std dev)
+- 1/day most-negative, random tie: -0.2641
+- 1/day most-negative, alphabetic tie: -0.3272 (deployed rule)
+
+**Z-score:** (deployed - random_mean) / random_std = (-0.3272 - (-0.0994)) / 0.1081 = -2.11
+
+**Changes (M-1):**
+1. Entry loop now fills up to MAX_POSITION_COUNT (5) positions per session, not exactly 1
+2. Selection changed from willr-depth ranking to uniform random selection with reproducible seeding (seed = hash(session_date))
+3. Every signal gets a candidate file with taken: true/false and reason_not_taken set to "book_full" (portfolio full) or "not_selected" (random selection did not pick)
+4. selection_seed written to every candidate file for reproducibility
+
+**Reasoning (Rule 5):**
+- Admits: Within-design comparison justifies removing a harmful selection rule
+- Rejects: Claim that random selection is validated (it is not; DSR haircut 1.3784 graduates ZERO specs)
+- Distribution: This change is justified by deployed vs random at equal concentration, not by validation of the new rule
+- Consequence: Forward trades now accumulate under random selection to measure whether concentration itself (vs equal-weight all signals) carries edge
+
+**Decision date:** 2026-09-24
+
 ## 2026-09-22 — K-1: Snapshot timestamp bug — UTC storage and datetime comparison
 
 **What:** Actions run 35796330928 reported $10 cash drift from a fill 12 minutes BEFORE the snapshot being counted as AFTER the snapshot due to timestamp handling bugs.

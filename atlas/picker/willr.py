@@ -6,8 +6,12 @@ Strategy:
   - Exit after 5 sessions
 
 From stock_screener/signals/willr_oversold.py (deployed configuration).
-Validated: PF 1.5043, after_costs 1.4309, n_trades 77,356, exposure 19.43%
-Panel: panel_free_v1/daily, data_window: pre-2015-12-31
+Backtest metrics (pre-2015-12-31): PF 1.5043, after_costs 1.4309, n_trades 77,356, exposure 19.43%
+Panel: panel_free_v1/daily
+
+NOTE: Under correct DSR scale term (cross-sectional std = 0.5656), haircut is 1.3784
+and ZERO specs graduate. willr_oversold is NOT validated. Deployed for forward evidence
+collection to support strategy research.
 """
 from __future__ import annotations
 

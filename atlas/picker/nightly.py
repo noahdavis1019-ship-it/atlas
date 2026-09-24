@@ -360,41 +360,60 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
         reasons.append("no signals crossed threshold (willr < -95)")
         return report
 
-    # Rank signals by Williams %R depth (most oversold = lowest value first)
-    # Single strategy only: cross-strategy ranking belongs in V2-011
-    # Admissible: signals that crossed willr < -95
-    # Rejects: weaker signals (less oversold)
-    # Distribution: willr_oversold signals only
-
+    # M-1: Random selection instead of willr-depth ranking
+    # Measured in Forge on panel_free_v1 (1962-2015): ranking by most-negative willr
+    # performed 2.11 std deviations WORSE than random (excess Sharpe vs equal-weight drift:
+    # most-negative alphabetic -0.3272, uniform random -0.0994 +/- 0.1081).
+    # Selection: uniform random with reproducible seeding (seed = hash of session date).
     # Guard: ensure all signals are from the same strategy
     strategies = {sig.get("strategy", "no_strategy") for sig in signals}
     if len(strategies) > 1:
         raise NotImplementedError(f"cross-strategy ranking: see V2-011 (got strategies: {strategies})")
 
-    # Sort by willr ascending (most negative first)
-    # Tie-break rule (V2-011a): When willr values are identical (e.g., multiple at -100.0),
-    # Python's sorted() is stable and preserves original scan order, which is universe order
-    # (alphabetical by ticker). Consequence: alphabetically first ticker wins ties.
-    # Example: GNRC vs VTR both at -100.0 → GNRC selected (G < V).
-    # Future: Add secondary sort key (volume, gap from 200-day MA, etc.)
-    ranked = sorted(signals, key=lambda sig: sig["willr"])
-    report["ranked"] = len(ranked)
+    # Determine how many positions we can take
+    # M-1: Fill up to MAX_POSITION_COUNT total positions (currently 5)
+    slots_available = MAX_POSITION_COUNT - len(current_positions)
 
-    # Pick the top-ranked signal
-    picked = ranked[0]
-    report["taken"] = 1
-    report["passed_filters"] = 1  # Keep for backward compatibility
+    # M-1: Seed derived from session date for reproducibility (always compute, even if book is full)
+    import random
+    # session_et is YYYY-MM-DD format from line 104
+    seed = hash(session_et)
 
-    # Report signals that lost the slot race (ranked but not taken)
-    # In phase 1, this is just "not the top-ranked signal"
-    # In future phases with MAX_POSITION_COUNT > 1, this will include slot limit
-    not_taken = len(ranked) - 1
+    if slots_available <= 0:
+        # No slots available - all signals get reason_not_taken: book_full
+        reasons.append(f"book_full: {MAX_POSITION_COUNT} positions already held")
+        report["book_full"] = len(signals)
+        # Will write all signals as candidates with taken: false, reason_not_taken: book_full
+        picked_signals = []
+    else:
+        # Select up to slots_available signals using seeded random selection
+        rng = random.Random(seed)
+
+        # Shuffle signals with the seeded RNG
+        shuffled = signals.copy()
+        rng.shuffle(shuffled)
+
+        # Take up to slots_available
+        num_to_take = min(slots_available, len(shuffled))
+        picked_signals = shuffled[:num_to_take]
+
+        reasons.append(f"selected {num_to_take} of {len(signals)} signals via random selection (seed={seed})")
+
+    report["taken"] = len(picked_signals)
+    report["passed_filters"] = len(picked_signals)  # Keep for backward compatibility
+
+    # Report signals that were not selected
+    not_taken = len(signals) - len(picked_signals)
     if not_taken > 0:
-        report["not_taken_rank"] = not_taken
-        reasons.append(f"not_taken_rank: {not_taken} signals ranked lower than top pick")
+        if slots_available <= 0:
+            reasons.append(f"not_taken: {not_taken} signals (book_full)")
+        else:
+            reasons.append(f"not_taken: {not_taken} signals (not_selected)")
 
-    reasons.append(f"picked {picked['symbol']} (willr={picked['willr']:.1f}, strongest of {len(signals)} signals)")
+    # Record the seed in the report for candidate files (always present, even when book is full)
+    report["selection_seed"] = seed
 
+    # M-1: Size and submit each picked signal (up to slots_available)
     # V2-011a: Size at 20% of equity per position (5 concurrent positions)
     # Per-position cap = $2000 / 5 = $400
     # Admits: positions where spendable × 0.20 >= $10 (Alpaca min notional)
@@ -402,111 +421,155 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
     notional = account.spendable * POSITION_SIZE_PCT
     if notional < 10.0:
         reasons.append(f"sized_notional={notional:.2f} < min_trade=10.00")
-        report["refused"] += 1
-        return report
-
-    report["sized"] = 1
-
-    # H-1: SESSION-BASED ENTRY GUARD (idempotency from Alpaca)
-    # Rule 5: This check admits: zero Atlas entry orders submitted this session (any status except rejected/canceled).
-    # Rejects: any crossing when ANY Atlas entry order exists this session, regardless of symbol.
-    # Does NOT block exits - sell orders are allowed even when entry orders exist.
-    # Why read from broker: GitHub scheduler can fire late or workflow can be manually re-run on a fresh runner
-    # (no local state). Reading broker.orders() makes nightly idempotent across fresh runners (rule 1: Alpaca is source of truth).
-    # Define "same session": orders submitted since previous session close (16:00 ET) through now.
-    # Only Atlas entry orders (client_order_id starts with "atlas-", side=buy) count - ignores manual trades and exits.
-    symbol = picked["symbol"]
-
-    # Calculate previous session close time (most recent 16:00 ET before now)
-    from datetime import datetime, time, timedelta
-    from zoneinfo import ZoneInfo
-    clock = broker.clock()
-    now_et = clock.timestamp.astimezone(ZoneInfo("America/New_York"))
-
-    # If before 16:00 today, previous close was yesterday at 16:00
-    # If after 16:00 today, previous close was today at 16:00
-    session_close_time = time(16, 0, 0)  # 4:00 PM ET
-    if now_et.time() >= session_close_time:
-        # After close today - previous close is today at 16:00
-        prev_close_et = now_et.replace(hour=16, minute=0, second=0, microsecond=0)
+        report["refused"] += len(picked_signals)
+        # Mark all picked signals as refused
+        for sig in picked_signals:
+            sig["_entry_refused"] = True
+            sig["_refusal_reason"] = f"sized_notional={notional:.2f} < min_trade=10.00"
+        # Don't return yet - still need to write candidate files
     else:
-        # Before close today - previous close is yesterday at 16:00
-        prev_close_et = (now_et.replace(hour=16, minute=0, second=0, microsecond=0) - timedelta(days=1))
+        report["sized"] = len(picked_signals)
 
-    # Convert to UTC for comparison with order.submitted_at (which is in UTC ISO format)
-    from dateutil import parser as dateparser
-    prev_close_utc = prev_close_et.astimezone(ZoneInfo("UTC"))
+        # H-1: SESSION-BASED ENTRY GUARD (idempotency from Alpaca)
+        # Rule 5: This check admits: zero Atlas entry orders submitted this session (any status except rejected/canceled).
+        # Rejects: any crossing when ANY Atlas entry order exists this session, regardless of symbol.
+        # Does NOT block exits - sell orders are allowed even when entry orders exist.
+        # Why read from broker: GitHub scheduler can fire late or workflow can be manually re-run on a fresh runner
+        # (no local state). Reading broker.orders() makes nightly idempotent across fresh runners (rule 1: Alpaca is source of truth).
+        # Define "same session": orders submitted since previous session close (16:00 ET) through now.
+        # Only Atlas entry orders (client_order_id starts with "atlas-", side=buy) count - ignores manual trades and exits.
 
-    broker_orders = broker.orders(status="all", limit=500)
-    atlas_buy_orders_this_session = [
-        o for o in broker_orders
-        if o.side == "buy"
-        and o.client_order_id.startswith("atlas-")
-        and o.status not in ("canceled", "expired", "rejected")  # Terminal failures don't count
-        and dateparser.isoparse(o.submitted_at) > prev_close_utc  # Only count orders from THIS session
-    ]
+        # Calculate previous session close time (most recent 16:00 ET before now)
+        from datetime import datetime, time, timedelta
+        from zoneinfo import ZoneInfo
+        clock = broker.clock()
+        now_et = clock.timestamp.astimezone(ZoneInfo("America/New_York"))
 
-    if atlas_buy_orders_this_session:
-        # Already entered this session (any symbol) - refuse duplicate entry
-        # This is a session-based guard, not a position limit
-        existing_symbols = list({o.symbol for o in atlas_buy_orders_this_session})[:3]
-        reasons.append(f"already_entered_this_session: {len(atlas_buy_orders_this_session)} Atlas entry order(s) "
-                      f"exist this session, symbols: {existing_symbols}")
-        report["refused"] += 1
-        return report
-
-    # Submit (or dry-run)
-    if dry_run:
-        # Dry run: count what would be submitted, but don't actually submit
-        report["would_submit"] = 1
-        reasons.append(f"would_submit: {symbol} notional=${notional:.2f} (DRY RUN)")
-    else:
-        # Live run: submit the order
-        # V2-013: Pass strategy to encode in client_order_id for exit logic
-        strategy_name = picked.get("strategy", "willr_oversold")  # Phase 1: only one strategy
-        result = stocks.enter(store, broker, symbol, notional, strategy=strategy_name)
-
-        # W-1: Distinguish pending (accepted, awaiting auction) from refused (broker rejected)
-        if result.filled:
-            report["submitted"] = 1
-            report["filled"] = 1
-        elif result.pending:
-            report["submitted"] = 1
-            report["submitted_pending"] = 1
-            reasons.append(f"submitted_pending: {result.text()}")
+        # If before 16:00 today, previous close was yesterday at 16:00
+        # If after 16:00 today, previous close was today at 16:00
+        session_close_time = time(16, 0, 0)  # 4:00 PM ET
+        if now_et.time() >= session_close_time:
+            # After close today - previous close is today at 16:00
+            prev_close_et = now_et.replace(hour=16, minute=0, second=0, microsecond=0)
         else:
-            # Refusal: broker rejected the order
-            report["refused"] += 1
-            reasons.append(f"refused: {result.text()}")
+            # Before close today - previous close is yesterday at 16:00
+            prev_close_et = (now_et.replace(hour=16, minute=0, second=0, microsecond=0) - timedelta(days=1))
 
-    # V-4b: Record candidate files for all crossings
+        # Convert to UTC for comparison with order.submitted_at (which is in UTC ISO format)
+        from dateutil import parser as dateparser
+        prev_close_utc = prev_close_et.astimezone(ZoneInfo("UTC"))
+
+        broker_orders = broker.orders(status="all", limit=500)
+        atlas_buy_orders_this_session = [
+            o for o in broker_orders
+            if o.side == "buy"
+            and o.client_order_id.startswith("atlas-")
+            and o.status not in ("canceled", "expired", "rejected")  # Terminal failures don't count
+            and dateparser.isoparse(o.submitted_at) > prev_close_utc  # Only count orders from THIS session
+        ]
+
+        if atlas_buy_orders_this_session:
+            # Already entered this session (any symbol) - refuse all picks
+            # This is a session-based guard, not a position limit
+            existing_symbols = list({o.symbol for o in atlas_buy_orders_this_session})[:3]
+            reasons.append(f"already_entered_this_session: {len(atlas_buy_orders_this_session)} Atlas entry order(s) "
+                          f"exist this session, symbols: {existing_symbols}")
+            report["refused"] += len(picked_signals)
+            # Mark all picked signals as refused
+            for sig in picked_signals:
+                sig["_entry_refused"] = True
+                sig["_refusal_reason"] = "already_entered_this_session"
+        else:
+            # Submit each picked signal (or dry-run)
+            submitted_count = 0
+            filled_count = 0
+            pending_count = 0
+            refused_count = 0
+
+            for sig in picked_signals:
+                symbol = sig["symbol"]
+                if dry_run:
+                    # Dry run: count what would be submitted, but don't actually submit
+                    report["would_submit"] = report.get("would_submit", 0) + 1
+                    reasons.append(f"would_submit: {symbol} notional=${notional:.2f} (DRY RUN)")
+                    sig["_would_submit"] = True
+                else:
+                    # Live run: submit the order
+                    # V2-013: Pass strategy to encode in client_order_id for exit logic
+                    strategy_name = sig.get("strategy", "willr_oversold")  # Phase 1: only one strategy
+                    result = stocks.enter(store, broker, symbol, notional, strategy=strategy_name)
+
+                    # W-1: Distinguish pending (accepted, awaiting auction) from refused (broker rejected)
+                    if result.filled:
+                        submitted_count += 1
+                        filled_count += 1
+                        sig["_entry_filled"] = True
+                    elif result.pending:
+                        submitted_count += 1
+                        pending_count += 1
+                        reasons.append(f"submitted_pending: {symbol} {result.text()}")
+                        sig["_entry_pending"] = True
+                    else:
+                        # Refusal: broker rejected the order
+                        refused_count += 1
+                        reasons.append(f"refused: {symbol} {result.text()}")
+                        sig["_entry_refused"] = True
+                        sig["_refusal_reason"] = result.text()
+
+            if not dry_run:
+                report["submitted"] = submitted_count
+                report["filled"] = filled_count
+                report["submitted_pending"] = pending_count
+                report["refused"] = refused_count
+
+    # M-1: Record candidate files for all signals (taken and not taken)
     # Dry-run: writes NOTHING (no files)
     # Live run: write files with taken/reason_not_taken fields
     # Rule 7: Recorder failure must not stop the run - catch and record error
     if not dry_run:
-        # Build evaluated list with all ranked signals and their outcomes
+        # Build evaluated list with ALL signals and their outcomes
         evaluated = []
         entered_symbols = set()
 
-        for rank_idx, sig in enumerate(ranked, start=1):
+        # Get session date from broker clock (same logic as session_et derivation at top)
+        from zoneinfo import ZoneInfo
+        session_date = clk.timestamp.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+
+        # Build set of picked symbols for quick lookup
+        picked_symbols = {sig["symbol"] for sig in picked_signals}
+
+        # Process all signals (both picked and not picked)
+        for rank_idx, sig in enumerate(signals, start=1):
             ticker = sig["symbol"]
 
-            # Determine outcome for this crossing
-            if ticker == picked["symbol"]:
-                # This was the top-ranked signal - check if actually entered
-                if report["filled"] > 0 or report["submitted_pending"] > 0:
+            # Determine outcome for this signal
+            if ticker in picked_symbols:
+                # This signal was selected - check if actually entered
+                if sig.get("_entry_filled") or sig.get("_entry_pending"):
                     # Successfully submitted (filled or pending)
                     was_entered = True
                     reason_not_taken = None
                     entered_symbols.add(ticker)
+                elif sig.get("_entry_refused"):
+                    # Broker or sizing refused
+                    was_entered = False
+                    reason_not_taken = "order_refused"
+                elif sig.get("_would_submit"):
+                    # Dry-run mode (shouldn't happen here since we check dry_run above)
+                    was_entered = False
+                    reason_not_taken = "would_submit"
                 else:
-                    # Broker refused
+                    # Unknown state - shouldn't happen
                     was_entered = False
                     reason_not_taken = "order_refused"
             else:
-                # Ranked lower than top pick
-                was_entered = False
-                reason_not_taken = "ranked_below_cutoff"
+                # Signal was not selected
+                if slots_available <= 0:
+                    was_entered = False
+                    reason_not_taken = "book_full"
+                else:
+                    was_entered = False
+                    reason_not_taken = "not_selected"
 
             # Build candidate dict
             candidate_data = {
@@ -517,16 +580,13 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
                 "score": sig["willr"],
                 "entry_price_ref": sig["close"],
                 "signal_bar_date": sig["signal_bar_date"],
+                "selection_seed": report.get("selection_seed"),  # M-1: Include seed for reproducibility
             }
 
             if not was_entered:
                 candidate_data["reason_not_taken"] = reason_not_taken
 
             evaluated.append(candidate_data)
-
-        # Get session date from broker clock (same logic as session_et derivation at top)
-        from zoneinfo import ZoneInfo
-        session_date = clk.timestamp.astimezone(ZoneInfo("America/New_York")).date().isoformat()
 
         # Call record_candidates - catch exceptions per rule 7
         try:

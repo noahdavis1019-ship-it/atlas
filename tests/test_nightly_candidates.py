@@ -26,12 +26,13 @@ from atlas import config
 
 
 def test_v4b_three_crossings_one_slot_files_in_configured_dir(tmp_path, monkeypatch):
-    """V-4b: 3 crossings, 1 slot → 3 files in configured dir, one taken:true.
+    """M-1 updated: 3 crossings, 5 slots → 3 files, all taken:true (random selection).
 
     Single failure reason: nightly.py does not call record_candidates.
 
-    End-to-end test: nightly_scan → ranking → entry → record_candidates.
+    End-to-end test: nightly_scan → random selection → entry → record_candidates.
     Verifies files written to config.candidates_dir() with correct taken field.
+    M-1: Now takes up to 5 positions, so all 3 signals should be taken.
     """
     # Set up temp ATLAS_HOME and ATLAS_CANDIDATES_DIR
     monkeypatch.setenv("ATLAS_HOME", str(tmp_path / "atlas_home"))
@@ -130,9 +131,9 @@ def test_v4b_three_crossings_one_slot_files_in_configured_dir(tmp_path, monkeypa
     # Run nightly scan (live, not dry-run)
     report = nightly.nightly_scan(store, broker, dry_run=False)
 
-    # Verify entry happened (top-ranked AAPL)
-    assert report["filled"] == 1 or report["submitted_pending"] == 1, \
-        f"Expected 1 entry, got filled={report['filled']} pending={report['submitted_pending']}"
+    # M-1: With 3 signals and 5 slots, all 3 should be taken
+    taken = report.get("filled", 0) + report.get("submitted_pending", 0)
+    assert taken == 3, f"Expected 3 entries (all signals), got {taken}"
 
     # Verify 3 candidate files written
     session_dir = candidates_dir / "2026-09-18"
@@ -141,25 +142,14 @@ def test_v4b_three_crossings_one_slot_files_in_configured_dir(tmp_path, monkeypa
     files = list(session_dir.glob("*.md"))
     assert len(files) == 3, f"Expected 3 candidate files, got {len(files)}: {[f.name for f in files]}"
 
-    # Verify AAPL has taken: true
-    aapl_file = session_dir / "AAPL-2026-09-18.md"
-    assert aapl_file.exists(), "AAPL candidate file missing"
-    aapl_content = aapl_file.read_text()
-    assert "taken: true" in aapl_content, "AAPL file must have taken: true"
-    assert "reason_not_taken:" not in aapl_content, "AAPL file must not have reason_not_taken"
-
-    # Verify MSFT and GOOGL have taken: false, reason_not_taken: ranked_below_cutoff
-    msft_file = session_dir / "MSFT-2026-09-18.md"
-    assert msft_file.exists(), "MSFT candidate file missing"
-    msft_content = msft_file.read_text()
-    assert "taken: false" in msft_content, "MSFT file must have taken: false"
-    assert "reason_not_taken: ranked_below_cutoff" in msft_content
-
-    googl_file = session_dir / "GOOGL-2026-09-18.md"
-    assert googl_file.exists(), "GOOGL candidate file missing"
-    googl_content = googl_file.read_text()
-    assert "taken: false" in googl_content, "GOOGL file must have taken: false"
-    assert "reason_not_taken: ranked_below_cutoff" in googl_content
+    # M-1: All 3 files should have taken: true (all signals were selected)
+    for symbol in ["AAPL", "MSFT", "GOOGL"]:
+        file_path = session_dir / f"{symbol}-2026-09-18.md"
+        assert file_path.exists(), f"{symbol} candidate file missing"
+        content = file_path.read_text()
+        assert "taken: true" in content, f"{symbol} file must have taken: true"
+        assert "reason_not_taken:" not in content, f"{symbol} file must not have reason_not_taken"
+        assert "selection_seed:" in content, f"{symbol} file must have selection_seed field"
 
 
 def test_v4b_dry_run_writes_zero_files(tmp_path, monkeypatch):
