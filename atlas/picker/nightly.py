@@ -228,10 +228,9 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
     # Refresh positions after exits
     current_positions = broker.positions()
 
-    # Check if we already have max positions
-    if len(current_positions) >= MAX_POSITION_COUNT:
-        reasons.append(f"max_positions={MAX_POSITION_COUNT} already held")
-        return report
+    # P-2: Removed early return when book is full
+    # Book-full case is handled correctly at lines 385-415 after the scan runs
+    # This allows candidate recording with reason_not_taken: book_full
 
     # V2-013 Part A: Lateness guard - refuse entries if run starts >30 min after session open
     # Laptop closed → launchd fires late on wake → entries use stale prices, not opening auction.
@@ -355,6 +354,8 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
     # Scan for signals - single strategy: willr_oversold
     signals = willr.scan_universe(syms_to_scan, bars_by_symbol)
     report["crossed"] = len(signals)
+    # P-3: Mark that scan actually ran (distinguishes "scanned, found 0" from "did not scan")
+    report["scanned"] = True
 
     if not signals:
         reasons.append("no signals crossed threshold (willr < -95)")
