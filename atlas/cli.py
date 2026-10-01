@@ -433,10 +433,86 @@ def cmd_scan(store: Store, broker: Broker, as_of: Optional[str] = None) -> int:
     return 0
 
 
+def _check_unpushed_commits() -> None:
+    """Verify HEAD is not ahead of origin/main (T-5: unpushed commits guard).
+
+    Fails loudly if HEAD has commits that origin/main doesn't have. This prevents
+    running production code that hasn't been pushed (G-9e: cloud was 7 commits behind
+    for a week because `git status --porcelain` only shows working tree, not unpushed commits).
+
+    Raises:
+        SystemExit: If HEAD is ahead of origin/main, exits with code 3
+    """
+    import subprocess
+
+    try:
+        # Fetch origin to ensure we have latest remote state
+        # Use --quiet to suppress "Fetching origin..." output
+        subprocess.run(
+            ["git", "fetch", "origin", "--quiet"],
+            check=True,
+            capture_output=True,
+            text=True
+        )
+
+        # Get HEAD and origin/main SHAs
+        result = subprocess.run(
+            ["git", "rev-parse", "HEAD", "origin/main"],
+            check=True,
+            capture_output=True,
+            text=True
+        )
+        head_sha, origin_main_sha = result.stdout.strip().split('\n')
+
+        if head_sha == origin_main_sha:
+            # HEADs match - no unpushed commits
+            return
+
+        # Check if HEAD is ahead of origin/main (has commits origin/main doesn't have)
+        # `git rev-list origin/main..HEAD` lists commits in HEAD that aren't in origin/main
+        result = subprocess.run(
+            ["git", "rev-list", "origin/main..HEAD"],
+            check=True,
+            capture_output=True,
+            text=True
+        )
+        unpushed_commits = result.stdout.strip().split('\n') if result.stdout.strip() else []
+
+        if unpushed_commits:
+            # HEAD is ahead - FAIL LOUDLY
+            print("\n" + "=" * 70)
+            print("ERROR: HEAD IS AHEAD OF origin/main")
+            print("=" * 70)
+            print(f"  HEAD:        {head_sha[:8]}")
+            print(f"  origin/main: {origin_main_sha[:8]}")
+            print(f"  Unpushed commits: {len(unpushed_commits)}")
+            print()
+            print("This nightly run would execute code that hasn't been pushed.")
+            print("The cloud would run different code than this local execution.")
+            print()
+            print("Fix:")
+            print("  git push origin main")
+            print()
+            print("Refusing to run until HEAD matches origin/main.")
+            print("=" * 70 + "\n")
+            sys.exit(3)
+
+    except subprocess.CalledProcessError as e:
+        # Git command failed - log warning but don't block execution
+        # (Could be in a non-git directory, detached HEAD, etc.)
+        print(f"[nightly] WARNING: Could not check unpushed commits: {e}")
+        print(f"[nightly] Proceeding anyway (git check failed, not blocking)")
+
+
 def cmd_nightly(store: Store, broker: Broker, dry_run: bool = False) -> int:
     """Run the nightly scanner: load universe → scan → pick → size → submit (or dry-run)."""
     from atlas.picker import nightly
     from atlas.execute.types import BrokerError
+
+    # T-5: Check for unpushed commits BEFORE any work (cannot be bypassed)
+    # G-9e defect: 7 commits sat unpushed for a week while cloud ran old code
+    # This guard fails loudly if HEAD is ahead of origin/main
+    _check_unpushed_commits()
 
     run_id = store.start_run("nightly")
 
