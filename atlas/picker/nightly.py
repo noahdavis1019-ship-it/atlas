@@ -485,6 +485,7 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
             reasons.append(f"already_entered_this_session: {len(atlas_buy_orders_this_session)} Atlas entry order(s) "
                           f"exist this session, symbols: {existing_symbols}")
             report["refused"] += len(picked_signals)
+            report["already_entered_this_session"] = len(picked_signals)  # S-3b: distinguishable report-level reason
             # Mark all picked signals as refused
             for sig in picked_signals:
                 sig["_entry_refused"] = True

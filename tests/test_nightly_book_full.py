@@ -196,8 +196,8 @@ def test_r1_book_full_scan_must_not_run(tmp_path, monkeypatch):
         f"R-1: report['book_full'] must be 1 (condition occurred), got {report.get('book_full')}"
 
     # Verify scanned flag proves scan didn't run
-    assert report.get("scanned") is not True, \
-        f"R-1: report['scanned'] must not be True (scan didn't run), got {report.get('scanned')}"
+    assert report["scanned"] is False, \
+        f"R-1: report['scanned'] must be False (scan didn't run), got {report['scanned']}"
 
     # Verify crossed is 0 (from initialization, not from scanning)
     assert report.get("crossed") == 0, \

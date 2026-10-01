@@ -135,6 +135,10 @@ def test_p4_double_entry_guard_refuses_second_run_same_session(tmp_path, monkeyp
     assert report2.get("refused", 0) == 1, \
         f"P-4: Second run must refuse 1 entry (double-entry guard), got {report2.get('refused', 0)}"
 
+    # S-3b: Assert REPORT-LEVEL reason from idempotency guard
+    assert report2["already_entered_this_session"] == 1, \
+        f"P-4: Second run must have already_entered_this_session=1 (idempotency guard), got {report2.get('already_entered_this_session')}"
+
     submitted2 = report2.get("filled", 0) + report2.get("submitted_pending", 0)
     assert submitted2 == 0, \
         f"P-4: Second run must submit 0 entries (already ran), got {submitted2}"
