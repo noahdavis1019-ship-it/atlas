@@ -86,6 +86,7 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
         "due_for_exit": 0,      # V2-013: positions where hold >= EXIT_SESSIONS
         "exited": 0,            # V2-013: successful exits
         "exit_refused": 0,      # V2-013: exit attempts that failed
+        "scanned": False,       # R-2: Initialized to False, set to True at scan completion (line 362)
         "reasons": reasons,
     }
 
@@ -228,9 +229,14 @@ def nightly_scan(store: Store, broker: Broker, dry_run: bool = False) -> Dict:
     # Refresh positions after exits
     current_positions = broker.positions()
 
-    # P-2: Removed early return when book is full
-    # Book-full case is handled correctly at lines 385-415 after the scan runs
-    # This allows candidate recording with reason_not_taken: book_full
+    # R-1: Restore MAX_POSITION_COUNT guard (reverts erroneous 4cb71e0 removal)
+    # The scan must not run when the book is full (expensive bars fetch + willr computation).
+    # P-2 requirement satisfied here: report book_full condition with count of positions held.
+    # No signal count available at this point (scan hasn't run), so report indicates condition only.
+    if len(current_positions) >= MAX_POSITION_COUNT:
+        reasons.append(f"book_full: {MAX_POSITION_COUNT} positions already held, 0 evaluated")
+        report["book_full"] = 1  # Condition occurred, no signals to count (scan didn't run)
+        return report
 
     # V2-013 Part A: Lateness guard - refuse entries if run starts >30 min after session open
     # Laptop closed → launchd fires late on wake → entries use stale prices, not opening auction.
