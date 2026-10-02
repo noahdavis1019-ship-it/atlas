@@ -8,16 +8,19 @@ G-9e defect: 7 commits sat unpushed for a week. Every local session printed
 The cloud executed the PRE-M-1 ranking rule (2.11 sigma worse than random) while
 the laptop thought it was running M-1 random selection.
 
-The guard:
-1. Fetches origin to get latest remote state
-2. Compares HEAD to origin/main
-3. If HEAD is ahead (has commits origin/main doesn't), fails with exit code 3
-4. If git commands fail (non-git dir, etc.), logs warning and proceeds
+The guard (U-2 hardened version):
+1. Skips in CI environments (ATLAS_CI=1 or GITHUB_ACTIONS=true)
+2. Skips if not a git repo or no origin/main ref (check is meaningless)
+3. Fetches origin to get latest remote state (10-second timeout per U-3)
+4. Compares HEAD to origin/main
+5. If HEAD is ahead (has commits origin/main doesn't), REFUSES with exit code 3
+6. If fetch fails or times out, REFUSES with exit code 3 (unperformed check ≠ passed check)
 
-This test verifies the guard detects and refuses unpushed commits.
+This test verifies the guard detects unpushed commits and distinguishes SKIP vs REFUSE cases.
 """
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -43,7 +46,13 @@ def test_t5_unpushed_commits_guard_blocks_when_head_ahead():
     """
     # Mock git commands to simulate HEAD ahead of origin/main
     def mock_run(cmd, **kwargs):
-        if cmd == ["git", "fetch", "origin", "--quiet"]:
+        if cmd == ["git", "rev-parse", "--git-dir"]:
+            # We're in a git repo
+            return Mock(returncode=0, stdout=".git\n", stderr="")
+        elif cmd == ["git", "rev-parse", "--verify", "origin/main"]:
+            # origin/main ref exists
+            return Mock(returncode=0, stdout="def5678901234\n", stderr="")
+        elif cmd == ["git", "fetch", "origin", "--quiet"]:
             # Fetch succeeds
             return Mock(returncode=0, stdout="", stderr="")
         elif cmd == ["git", "rev-parse", "HEAD", "origin/main"]:
@@ -54,12 +63,13 @@ def test_t5_unpushed_commits_guard_blocks_when_head_ahead():
             return Mock(returncode=0, stdout="abc1234567890\n123456789abc\n", stderr="")
         return Mock(returncode=1, stdout="", stderr="unknown command")
 
-    with patch("subprocess.run", side_effect=mock_run):
-        with pytest.raises(SystemExit) as exc_info:
-            _check_unpushed_commits()
+    with patch("os.getenv", return_value=None):  # Not in CI
+        with patch("subprocess.run", side_effect=mock_run):
+            with pytest.raises(SystemExit) as exc_info:
+                _check_unpushed_commits()
 
-        # Must exit with code 3 (unpushed commits detected)
-        assert exc_info.value.code == 3
+            # Must exit with code 3 (unpushed commits detected)
+            assert exc_info.value.code == 3
 
 
 def test_t5_unpushed_commits_guard_allows_when_head_matches():
@@ -76,41 +86,167 @@ def test_t5_unpushed_commits_guard_allows_when_head_matches():
     """
     # Mock git commands to simulate HEAD matching origin/main
     def mock_run(cmd, **kwargs):
-        if cmd == ["git", "fetch", "origin", "--quiet"]:
+        if cmd == ["git", "rev-parse", "--git-dir"]:
+            # We're in a git repo
+            return Mock(returncode=0, stdout=".git\n", stderr="")
+        elif cmd == ["git", "rev-parse", "--verify", "origin/main"]:
+            # origin/main ref exists
+            return Mock(returncode=0, stdout="abc1234567890\n", stderr="")
+        elif cmd == ["git", "fetch", "origin", "--quiet"]:
             return Mock(returncode=0, stdout="", stderr="")
         elif cmd == ["git", "rev-parse", "HEAD", "origin/main"]:
             # HEAD and origin/main are the same
             return Mock(returncode=0, stdout="abc1234567890\nabc1234567890\n", stderr="")
         return Mock(returncode=1, stdout="", stderr="unknown command")
 
-    with patch("subprocess.run", side_effect=mock_run):
-        # Should not raise SystemExit
-        _check_unpushed_commits()  # No exception = success
+    with patch("os.getenv", return_value=None):  # Not in CI
+        with patch("subprocess.run", side_effect=mock_run):
+            # Should not raise SystemExit
+            _check_unpushed_commits()  # No exception = success
 
 
-def test_t5_unpushed_commits_guard_warns_on_git_failure():
-    """T-5: Guard warns but proceeds when git commands fail.
+def test_u2_guard_skips_in_ci_environment_atlas_ci():
+    """U-2: Guard skips when ATLAS_CI=1 (CI environment).
 
-    Single failure reason: Guard blocks on git failure (should warn and proceed).
+    Single failure reason: Guard attempts check in CI where it's meaningless.
 
-    Simulates:
-    - git fetch fails (network error, non-git directory, etc.)
-    - Guard must log warning and proceed (not block execution)
-
-    This ensures the guard doesn't break execution in non-git environments
-    or when git is unavailable.
+    The guard must skip in CI environments where the checkout is detached and
+    origin/main ref may not exist. ATLAS_CI=1 signals this case.
     """
-    # Mock git fetch to fail
+    with patch("os.getenv") as mock_getenv:
+        # ATLAS_CI=1 signals CI environment
+        def getenv_side_effect(key):
+            if key == "ATLAS_CI":
+                return "1"
+            return None
+        mock_getenv.side_effect = getenv_side_effect
+
+        # Should not raise SystemExit, should print skip message
+        _check_unpushed_commits()  # No exception = skipped
+
+
+def test_u2_guard_skips_in_ci_environment_github_actions():
+    """U-2: Guard skips when GITHUB_ACTIONS=true (GitHub Actions runner).
+
+    Single failure reason: Guard attempts check in GitHub Actions where it's meaningless.
+
+    GitHub Actions sets GITHUB_ACTIONS=true. The guard must recognize this and skip.
+    """
+    with patch("os.getenv") as mock_getenv:
+        # GITHUB_ACTIONS=true signals GitHub Actions runner
+        def getenv_side_effect(key):
+            if key == "GITHUB_ACTIONS":
+                return "true"
+            return None
+        mock_getenv.side_effect = getenv_side_effect
+
+        # Should not raise SystemExit, should print skip message
+        _check_unpushed_commits()  # No exception = skipped
+
+
+def test_u2_guard_skips_when_not_git_repo():
+    """U-2: Guard skips when not in a git repository.
+
+    Single failure reason: Guard attempts check when git is unavailable.
+
+    When `git rev-parse --git-dir` fails (not a git repo), the guard must skip.
+    This is a SKIP case, not a REFUSE case, because the check is meaningless
+    outside a git repo.
+    """
     def mock_run(cmd, **kwargs):
-        if cmd == ["git", "fetch", "origin", "--quiet"]:
-            # Simulate git command failure
-            raise subprocess.CalledProcessError(1, cmd, stderr="fatal: not a git repository")
+        if cmd == ["git", "rev-parse", "--git-dir"]:
+            # Not a git repository
+            raise subprocess.CalledProcessError(128, cmd, stderr="fatal: not a git repository")
         return Mock(returncode=1, stdout="", stderr="unknown command")
 
-    with patch("subprocess.run", side_effect=mock_run):
-        # Should not raise SystemExit, should log warning
-        with patch("sys.stdout") as mock_stdout:
-            _check_unpushed_commits()  # No exception = proceeds with warning
+    with patch("os.getenv", return_value=None):  # Not in CI
+        with patch("subprocess.run", side_effect=mock_run):
+            # Should not raise SystemExit, should print skip message
+            _check_unpushed_commits()  # No exception = skipped
+
+
+def test_u2_guard_skips_when_no_origin_main_ref():
+    """U-2: Guard skips when origin/main ref doesn't exist.
+
+    Single failure reason: Guard attempts check when origin/main ref unavailable.
+
+    When `git rev-parse --verify origin/main` fails (no origin/main ref), the
+    guard must skip. This happens in fresh clones or detached checkouts.
+    This is a SKIP case because the check is meaningless without a remote ref.
+    """
+    def mock_run(cmd, **kwargs):
+        if cmd == ["git", "rev-parse", "--git-dir"]:
+            # We're in a git repo
+            return Mock(returncode=0, stdout=".git\n", stderr="")
+        elif cmd == ["git", "rev-parse", "--verify", "origin/main"]:
+            # origin/main ref doesn't exist
+            raise subprocess.CalledProcessError(1, cmd, stderr="fatal: needed a single revision")
+        return Mock(returncode=1, stdout="", stderr="unknown command")
+
+    with patch("os.getenv", return_value=None):  # Not in CI
+        with patch("subprocess.run", side_effect=mock_run):
+            # Should not raise SystemExit, should print skip message
+            _check_unpushed_commits()  # No exception = skipped
+
+
+def test_u2_guard_refuses_on_fetch_timeout():
+    """U-2/U-3: Guard refuses when git fetch times out.
+
+    Single failure reason: Guard proceeds after timeout (fails open).
+
+    When `git fetch origin` times out (after 10 seconds per U-3), the check
+    could not be performed. An unperformed check is not a passed check.
+    The guard must REFUSE (exit 3), not proceed.
+    """
+    def mock_run(cmd, **kwargs):
+        if cmd == ["git", "rev-parse", "--git-dir"]:
+            return Mock(returncode=0, stdout=".git\n", stderr="")
+        elif cmd == ["git", "rev-parse", "--verify", "origin/main"]:
+            return Mock(returncode=0, stdout="abc1234567890\n", stderr="")
+        elif cmd == ["git", "fetch", "origin", "--quiet"]:
+            # Fetch times out after 10 seconds
+            raise subprocess.TimeoutExpired(cmd, timeout=10)
+        return Mock(returncode=1, stdout="", stderr="unknown command")
+
+    with patch("os.getenv", return_value=None):  # Not in CI
+        with patch("subprocess.run", side_effect=mock_run):
+            with pytest.raises(SystemExit) as exc_info:
+                _check_unpushed_commits()
+
+            # Must exit with code 3 (check could not be performed, REFUSE)
+            assert exc_info.value.code == 3
+
+
+def test_u2_guard_refuses_on_fetch_network_failure():
+    """U-2: Guard refuses when git fetch fails (network, auth, DNS, etc.).
+
+    Single failure reason: Guard proceeds after fetch failure (fails open).
+
+    When `git fetch origin` fails for any reason (network, auth, DNS timeout),
+    the check could not be performed. An unperformed check is not a passed check.
+    The guard must REFUSE (exit 3), not proceed.
+
+    This is a REFUSE case, not a SKIP case, because we verified we're in a git
+    repo with an origin/main ref, but the fetch failed. The check is meaningful
+    but could not be completed.
+    """
+    def mock_run(cmd, **kwargs):
+        if cmd == ["git", "rev-parse", "--git-dir"]:
+            return Mock(returncode=0, stdout=".git\n", stderr="")
+        elif cmd == ["git", "rev-parse", "--verify", "origin/main"]:
+            return Mock(returncode=0, stdout="abc1234567890\n", stderr="")
+        elif cmd == ["git", "fetch", "origin", "--quiet"]:
+            # Fetch fails (network error, auth failure, etc.)
+            raise subprocess.CalledProcessError(1, cmd, stderr="fatal: unable to access 'https://github.com/...': Could not resolve host")
+        return Mock(returncode=1, stdout="", stderr="unknown command")
+
+    with patch("os.getenv", return_value=None):  # Not in CI
+        with patch("subprocess.run", side_effect=mock_run):
+            with pytest.raises(SystemExit) as exc_info:
+                _check_unpushed_commits()
+
+            # Must exit with code 3 (check could not be performed, REFUSE)
+            assert exc_info.value.code == 3
 
 
 def test_t5_guard_location_cannot_be_bypassed():

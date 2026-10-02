@@ -440,68 +440,168 @@ def _check_unpushed_commits() -> None:
     running production code that hasn't been pushed (G-9e: cloud was 7 commits behind
     for a week because `git status --porcelain` only shows working tree, not unpushed commits).
 
+    U-2: Guard must not fail open. Two cases:
+    1. CI environment (no origin/main ref): SKIP explicitly (check is meaningless)
+    2. Check failed (network, auth, timeout): REFUSE (unperformed check ≠ passed check)
+
     Raises:
-        SystemExit: If HEAD is ahead of origin/main, exits with code 3
+        SystemExit: If HEAD is ahead of origin/main, or if check cannot be performed
     """
     import subprocess
+    import os
 
+    # U-2: Detect CI environment where check is meaningless
+    # GitHub Actions sets GITHUB_ACTIONS=true, we also set ATLAS_CI=1
+    # In CI, the checkout is detached and origin/main ref may not exist
+    if os.getenv("ATLAS_CI") == "1" or os.getenv("GITHUB_ACTIONS") == "true":
+        print("[nightly] Unpushed commits check skipped (CI environment)")
+        return
+
+    # First, verify we're in a git repo and origin/main ref exists
+    # This distinguishes "not a git repo" from "fetch failed"
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "--git-dir"],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=5
+        )
+        # We're in a git repo
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, FileNotFoundError):
+        # Not a git repo, or git not installed
+        print("[nightly] Unpushed commits check skipped (not a git repository)")
+        return
+
+    # Check if origin/main ref exists (before fetching)
+    try:
+        subprocess.run(
+            ["git", "rev-parse", "--verify", "origin/main"],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=5
+        )
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        # origin/main ref doesn't exist - likely a fresh clone or detached checkout
+        print("[nightly] Unpushed commits check skipped (no origin/main ref)")
+        return
+
+    # U-3: Bound the fetch with explicit timeout (see U-3 for timeout choice)
+    # Timeout choice: 10 seconds (network operation during 07:00 window)
+    # On timeout: REFUSE (same as if check failed)
     try:
         # Fetch origin to ensure we have latest remote state
-        # Use --quiet to suppress "Fetching origin..." output
         subprocess.run(
             ["git", "fetch", "origin", "--quiet"],
             check=True,
             capture_output=True,
-            text=True
+            text=True,
+            timeout=10  # U-3: Explicit timeout
         )
+    except subprocess.TimeoutExpired:
+        # U-2: Fetch timed out - check could not be performed, REFUSE
+        print("\n" + "=" * 70)
+        print("ERROR: UNPUSHED COMMITS CHECK FAILED")
+        print("=" * 70)
+        print("  git fetch origin timed out after 10 seconds")
+        print()
+        print("An unperformed check is not a passed check.")
+        print("Cannot verify HEAD matches origin/main.")
+        print()
+        print("Fix:")
+        print("  Check network connectivity and retry")
+        print("  OR: Run in CI environment (sets ATLAS_CI=1)")
+        print()
+        print("Refusing to run until check can complete.")
+        print("=" * 70 + "\n")
+        sys.exit(3)
+    except subprocess.CalledProcessError as e:
+        # U-2: Fetch failed (network, auth, DNS, etc.) - check could not be performed, REFUSE
+        print("\n" + "=" * 70)
+        print("ERROR: UNPUSHED COMMITS CHECK FAILED")
+        print("=" * 70)
+        print(f"  git fetch origin failed: {e.stderr.strip() if e.stderr else str(e)}")
+        print()
+        print("An unperformed check is not a passed check.")
+        print("Cannot verify HEAD matches origin/main.")
+        print()
+        print("Possible causes: network failure, auth failure, DNS timeout")
+        print()
+        print("Fix:")
+        print("  Check network connectivity and retry")
+        print("  OR: Run in CI environment (sets ATLAS_CI=1)")
+        print()
+        print("Refusing to run until check can complete.")
+        print("=" * 70 + "\n")
+        sys.exit(3)
 
-        # Get HEAD and origin/main SHAs
+    # Get HEAD and origin/main SHAs
+    try:
         result = subprocess.run(
             ["git", "rev-parse", "HEAD", "origin/main"],
             check=True,
             capture_output=True,
-            text=True
+            text=True,
+            timeout=5
         )
         head_sha, origin_main_sha = result.stdout.strip().split('\n')
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
+        # rev-parse failed after successful fetch - should never happen, but REFUSE anyway
+        print("\n" + "=" * 70)
+        print("ERROR: UNPUSHED COMMITS CHECK FAILED")
+        print("=" * 70)
+        print(f"  git rev-parse failed: {e}")
+        print()
+        print("An unperformed check is not a passed check.")
+        print("Refusing to run until check can complete.")
+        print("=" * 70 + "\n")
+        sys.exit(3)
 
-        if head_sha == origin_main_sha:
-            # HEADs match - no unpushed commits
-            return
+    if head_sha == origin_main_sha:
+        # HEADs match - no unpushed commits
+        return
 
-        # Check if HEAD is ahead of origin/main (has commits origin/main doesn't have)
-        # `git rev-list origin/main..HEAD` lists commits in HEAD that aren't in origin/main
+    # Check if HEAD is ahead of origin/main (has commits origin/main doesn't have)
+    try:
         result = subprocess.run(
             ["git", "rev-list", "origin/main..HEAD"],
             check=True,
             capture_output=True,
-            text=True
+            text=True,
+            timeout=5
         )
         unpushed_commits = result.stdout.strip().split('\n') if result.stdout.strip() else []
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
+        # rev-list failed - REFUSE
+        print("\n" + "=" * 70)
+        print("ERROR: UNPUSHED COMMITS CHECK FAILED")
+        print("=" * 70)
+        print(f"  git rev-list failed: {e}")
+        print()
+        print("An unperformed check is not a passed check.")
+        print("Refusing to run until check can complete.")
+        print("=" * 70 + "\n")
+        sys.exit(3)
 
-        if unpushed_commits:
-            # HEAD is ahead - FAIL LOUDLY
-            print("\n" + "=" * 70)
-            print("ERROR: HEAD IS AHEAD OF origin/main")
-            print("=" * 70)
-            print(f"  HEAD:        {head_sha[:8]}")
-            print(f"  origin/main: {origin_main_sha[:8]}")
-            print(f"  Unpushed commits: {len(unpushed_commits)}")
-            print()
-            print("This nightly run would execute code that hasn't been pushed.")
-            print("The cloud would run different code than this local execution.")
-            print()
-            print("Fix:")
-            print("  git push origin main")
-            print()
-            print("Refusing to run until HEAD matches origin/main.")
-            print("=" * 70 + "\n")
-            sys.exit(3)
-
-    except subprocess.CalledProcessError as e:
-        # Git command failed - log warning but don't block execution
-        # (Could be in a non-git directory, detached HEAD, etc.)
-        print(f"[nightly] WARNING: Could not check unpushed commits: {e}")
-        print(f"[nightly] Proceeding anyway (git check failed, not blocking)")
+    if unpushed_commits:
+        # HEAD is ahead - FAIL LOUDLY
+        print("\n" + "=" * 70)
+        print("ERROR: HEAD IS AHEAD OF origin/main")
+        print("=" * 70)
+        print(f"  HEAD:        {head_sha[:8]}")
+        print(f"  origin/main: {origin_main_sha[:8]}")
+        print(f"  Unpushed commits: {len(unpushed_commits)}")
+        print()
+        print("This nightly run would execute code that hasn't been pushed.")
+        print("The cloud would run different code than this local execution.")
+        print()
+        print("Fix:")
+        print("  git push origin main")
+        print()
+        print("Refusing to run until HEAD matches origin/main.")
+        print("=" * 70 + "\n")
+        sys.exit(3)
 
 
 def cmd_nightly(store: Store, broker: Broker, dry_run: bool = False) -> int:
