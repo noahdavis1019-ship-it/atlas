@@ -121,6 +121,11 @@ most valuable thing you can send.** An objection backed by reasoning alone is no
   refuses red commits. Bypassing it with `--no-verify` defeats the only automated gate.
 - **Never `git checkout -- <path>` or `git restore` over uncommitted changes.** To run
   old code, `git stash` first or use `git worktree add /tmp/atlas-old <sha>`.
+- **Never `rm -rf candidates/` to resolve a git conflict.** Candidate files are the
+  decision record (Rule 1). On pull conflict: move local copy aside (e.g.,
+  `mv candidates/YYYY-MM-DD candidates/YYYY-MM-DD.local`), pull, then compare the two
+  sets. If cloud and local ran different code versions, the files WILL differ and both
+  records have value. The unpushed commits guard (T-5) prevents this divergence.
 
 ## Layout
 ```
