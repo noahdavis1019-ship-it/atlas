@@ -68,28 +68,34 @@ jobs:
           path: ${{ github.workspace }}/../rd-home
           key: rd-home-${{ github.run_id }}
 
-      - name: Evaluate (discovery, then validation, then holdout)
-        run: |
-          source venv/bin/activate
-          python -m research_desk seed
-          python -m research_desk evaluate --window discovery --full
-          python -m research_desk evaluate --window validation --full
-          python -m research_desk evaluate --window holdout --full
-          python -m research_desk report
-
-      - name: Watchlist
-        run: |
-          source venv/bin/activate
-          python -m research_desk watchlist
-
       - name: Commit research outputs
         run: |
+          source venv/bin/activate
           mkdir -p research_desk/reports/runs
-          mv build_summary.log "research_desk/reports/runs/$(date -u +%Y-%m-%d).log"
+          cp build_summary.log /tmp/run.log
           git config user.name "Research Desk Bot"
           git config user.email "noreply@atlas.local"
-          git add research_desk/
-          if ! git diff --cached --quiet; then
-            git commit -m "research desk: $(date -u +%Y-%m-%d) nightly"
-            for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
-          fi
+          # Agents and other runs push to main while this run works. Never rebase
+          # generated files: take main's tree (agents' nodes, web tags), re-derive this
+          # run's outputs on top of it from the cache, commit, push. Retry on a race.
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main
+            cp research_desk/data/features_discovery.csv.gz /tmp/fd.csv.gz 2>/dev/null || true
+            git reset -q --hard origin/main
+            mkdir -p research_desk/data
+            cp /tmp/fd.csv.gz research_desk/data/features_discovery.csv.gz 2>/dev/null || true
+            python -m research_desk seed
+            python -m research_desk evaluate --window discovery --full
+            python -m research_desk evaluate --window validation --full
+            python -m research_desk evaluate --window holdout --full
+            python -m research_desk report
+            python -m research_desk watchlist
+            cp /tmp/run.log "research_desk/reports/runs/$(date -u +%Y-%m-%d)-${{ github.run_id }}.log"
+            git add research_desk/
+            git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
+            git commit -q -m "research desk: $(date -u +%Y-%m-%d) nightly (run ${{ github.run_id }})"
+            git push -q origin HEAD:main && { echo "pushed"; exit 0; }
+            sleep $((i * 10))
+          done
+          echo "::error::could not push research outputs after 5 tries"
+          exit 1
