@@ -15,32 +15,32 @@
     "spec_hash": "d9bc342c6fb5",
     "discovery": {
      "node": {
-      "n": 5998,
-      "mean_bps": -17.0,
-      "median_bps": -27.9,
-      "hit": 0.455,
-      "t": -4.25
+      "n": 3000,
+      "mean_bps": -19.0,
+      "median_bps": -33.5,
+      "hit": 0.46,
+      "t": -2.8
      },
      "control": {
-      "n": 5998,
-      "mean_bps": -17.0,
-      "median_bps": -27.9,
-      "hit": 0.455,
-      "t": -4.25
+      "n": 3000,
+      "mean_bps": -19.0,
+      "median_bps": -33.5,
+      "hit": 0.46,
+      "t": -2.8
      },
      "half1": {
-      "n": 2910,
-      "mean_bps": -14.0,
-      "median_bps": -27.4,
-      "hit": 0.453,
-      "t": -2.42
+      "n": 1408,
+      "mean_bps": -4.0,
+      "median_bps": -19.6,
+      "hit": 0.479,
+      "t": -0.39
      },
      "half2": {
-      "n": 3088,
-      "mean_bps": -19.8,
-      "median_bps": -28.2,
-      "hit": 0.457,
-      "t": -3.58
+      "n": 1592,
+      "mean_bps": -32.3,
+      "median_bps": -43.7,
+      "hit": 0.444,
+      "t": -3.53
      },
      "window": "discovery",
      "evaluated": "2026-12-10"
@@ -62,32 +62,32 @@
     "spec_hash": "81154f9b5a4a",
     "discovery": {
      "node": {
-      "n": 5998,
-      "mean_bps": -19.1,
-      "median_bps": -14.7,
-      "hit": 0.479,
-      "t": -3.4
+      "n": 3000,
+      "mean_bps": -29.9,
+      "median_bps": -29.5,
+      "hit": 0.458,
+      "t": -3.5
      },
      "control": {
-      "n": 5998,
-      "mean_bps": -19.1,
-      "median_bps": -14.7,
-      "hit": 0.479,
-      "t": -3.4
+      "n": 3000,
+      "mean_bps": -29.9,
+      "median_bps": -29.5,
+      "hit": 0.458,
+      "t": -3.5
      },
      "half1": {
-      "n": 2910,
-      "mean_bps": -55.2,
-      "median_bps": -26.9,
-      "hit": 0.462,
-      "t": -6.87
+      "n": 1408,
+      "mean_bps": -59.8,
+      "median_bps": -37.3,
+      "hit": 0.45,
+      "t": -4.87
      },
      "half2": {
-      "n": 3088,
-      "mean_bps": 15.0,
-      "median_bps": -4.2,
-      "hit": 0.495,
-      "t": 1.93
+      "n": 1592,
+      "mean_bps": -3.4,
+      "median_bps": -27.1,
+      "hit": 0.465,
+      "t": -0.29
      },
      "window": "discovery",
      "evaluated": "2026-12-10"
@@ -112,11 +112,11 @@
       "n": 0
      },
      "control": {
-      "n": 5998,
-      "mean_bps": -17.0,
-      "median_bps": -27.9,
-      "hit": 0.455,
-      "t": -4.25
+      "n": 3000,
+      "mean_bps": -19.0,
+      "median_bps": -33.5,
+      "hit": 0.46,
+      "t": -2.8
      },
      "window": "discovery",
      "evaluated": "2026-12-10"
@@ -141,11 +141,11 @@
       "n": 0
      },
      "control": {
-      "n": 5998,
-      "mean_bps": -37.7,
-      "median_bps": -22.9,
-      "hit": 0.477,
-      "t": -4.38
+      "n": 3000,
+      "mean_bps": -52.6,
+      "median_bps": -25.1,
+      "hit": 0.468,
+      "t": -3.95
      },
      "window": "discovery",
      "evaluated": "2026-12-10"
@@ -167,32 +167,32 @@
     "spec_hash": "3332a42572a5",
     "discovery": {
      "node": {
-      "n": 5998,
-      "mean_bps": -3.0,
-      "median_bps": 7.9,
-      "hit": 0.514,
-      "t": -0.75
+      "n": 3000,
+      "mean_bps": -1.0,
+      "median_bps": 13.5,
+      "hit": 0.516,
+      "t": -0.15
      },
      "control": {
-      "n": 5998,
-      "mean_bps": -3.0,
-      "median_bps": 7.9,
-      "hit": 0.514,
-      "t": -0.75
+      "n": 3000,
+      "mean_bps": -1.0,
+      "median_bps": 13.5,
+      "hit": 0.516,
+      "t": -0.15
      },
      "half1": {
-      "n": 2910,
-      "mean_bps": -6.0,
-      "median_bps": 7.4,
-      "hit": 0.516,
-      "t": -1.03
+      "n": 1408,
+      "mean_bps": -16.0,
+      "median_bps": -0.4,
+      "hit": 0.5,
+      "t": -1.58
      },
      "half2": {
-      "n": 3088,
-      "mean_bps": -0.2,
-      "median_bps": 8.2,
-      "hit": 0.512,
-      "t": -0.04
+      "n": 1592,
+      "mean_bps": 12.3,
+      "median_bps": 23.7,
+      "hit": 0.53,
+      "t": 1.34
      },
      "window": "discovery",
      "evaluated": "2026-12-10"
@@ -217,11 +217,11 @@
       "n": 0
      },
      "control": {
-      "n": 5883,
-      "mean_bps": -10.2,
-      "median_bps": -13.9,
-      "hit": 0.47,
-      "t": -3.08
+      "n": 2969,
+      "mean_bps": -4.2,
+      "median_bps": -7.8,
+      "hit": 0.486,
+      "t": -0.77
      },
      "window": "discovery",
      "evaluated": "2026-12-10"
@@ -243,32 +243,32 @@
     "spec_hash": "204f0f0ad2b0",
     "discovery": {
      "node": {
-      "n": 1697,
-      "mean_bps": 7.2,
-      "median_bps": 2.5,
-      "hit": 0.503,
-      "t": 0.65
+      "n": 858,
+      "mean_bps": 9.0,
+      "median_bps": -8.1,
+      "hit": 0.492,
+      "t": 0.52
      },
      "control": {
-      "n": 5998,
-      "mean_bps": 28.4,
-      "median_bps": 17.6,
-      "hit": 0.526,
-      "t": 5.08
+      "n": 3000,
+      "mean_bps": 27.9,
+      "median_bps": 11.7,
+      "hit": 0.516,
+      "t": 3.27
      },
      "half1": {
-      "n": 809,
-      "mean_bps": -19.1,
-      "median_bps": 1.0,
-      "hit": 0.502,
-      "t": -1.25
+      "n": 398,
+      "mean_bps": -18.6,
+      "median_bps": -8.3,
+      "hit": 0.487,
+      "t": -0.79
      },
      "half2": {
-      "n": 888,
-      "mean_bps": 31.2,
-      "median_bps": 2.6,
-      "hit": 0.505,
-      "t": 1.96
+      "n": 460,
+      "mean_bps": 32.9,
+      "median_bps": -6.9,
+      "hit": 0.496,
+      "t": 1.31
      },
      "window": "discovery",
      "evaluated": "2026-12-10"
@@ -290,32 +290,596 @@
     "spec_hash": "dae174211103",
     "discovery": {
      "node": {
-      "n": 3106,
-      "mean_bps": -15.6,
-      "median_bps": -10.0,
-      "hit": 0.477,
-      "t": -3.55
+      "n": 1565,
+      "mean_bps": -6.6,
+      "median_bps": -0.8,
+      "hit": 0.498,
+      "t": -0.93
      },
      "control": {
-      "n": 5883,
-      "mean_bps": -12.5,
-      "median_bps": -4.5,
-      "hit": 0.489,
-      "t": -3.78
+      "n": 2969,
+      "mean_bps": -6.3,
+      "median_bps": 2.6,
+      "hit": 0.502,
+      "t": -1.14
      },
      "half1": {
-      "n": 1393,
-      "mean_bps": -28.1,
-      "median_bps": -23.9,
-      "hit": 0.444,
-      "t": -4.07
+      "n": 715,
+      "mean_bps": -24.9,
+      "median_bps": -21.5,
+      "hit": 0.456,
+      "t": -2.21
      },
      "half2": {
-      "n": 1713,
-      "mean_bps": -5.4,
-      "median_bps": 3.3,
-      "hit": 0.505,
-      "t": -0.96
+      "n": 850,
+      "mean_bps": 8.9,
+      "median_bps": 12.5,
+      "hit": 0.534,
+      "t": 1.0
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "PB-vwap",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "pb_vwap",
+   "hold": "eods",
+   "rationale": "Gap participants who missed the open buy (sell) the first return to the session's average price.",
+   "origin": "seed",
+   "created": "2026-12-10T09:43:19+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "ddd379162eb6",
+    "discovery": {
+     "node": {
+      "n": 1304,
+      "mean_bps": -12.7,
+      "median_bps": -66.2,
+      "hit": 0.236,
+      "t": -2.59
+     },
+     "control": {
+      "n": 1304,
+      "mean_bps": -12.7,
+      "median_bps": -66.2,
+      "hit": 0.236,
+      "t": -2.59
+     },
+     "half1": {
+      "n": 620,
+      "mean_bps": -4.3,
+      "median_bps": -62.2,
+      "hit": 0.253,
+      "t": -0.58
+     },
+     "half2": {
+      "n": 684,
+      "mean_bps": -20.4,
+      "median_bps": -69.0,
+      "hit": 0.221,
+      "t": -3.12
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "PB-ema9_5m",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "pb_ema9_5m",
+   "hold": "eods",
+   "rationale": "In a trending gap day, intraday momentum traders defend the short 5-minute average.",
+   "origin": "seed",
+   "created": "2026-12-10T09:43:19+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "bac698e716ea",
+    "discovery": {
+     "node": {
+      "n": 1516,
+      "mean_bps": -8.6,
+      "median_bps": -64.5,
+      "hit": 0.247,
+      "t": -1.91
+     },
+     "control": {
+      "n": 1516,
+      "mean_bps": -8.6,
+      "median_bps": -64.5,
+      "hit": 0.247,
+      "t": -1.91
+     },
+     "half1": {
+      "n": 725,
+      "mean_bps": 0.7,
+      "median_bps": -62.2,
+      "hit": 0.252,
+      "t": 0.1
+     },
+     "half2": {
+      "n": 791,
+      "mean_bps": -17.1,
+      "median_bps": -67.1,
+      "hit": 0.243,
+      "t": -2.81
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "PB-or15",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "pb_or15",
+   "hold": "eods",
+   "rationale": "The opening-range extreme is where the first wave of gap demand (supply) appeared; a retest that holds confirms it.",
+   "origin": "seed",
+   "created": "2026-12-10T09:43:19+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "994210416723",
+    "discovery": {
+     "node": {
+      "n": 1661,
+      "mean_bps": -11.5,
+      "median_bps": -63.6,
+      "hit": 0.285,
+      "t": -2.73
+     },
+     "control": {
+      "n": 1661,
+      "mean_bps": -11.5,
+      "median_bps": -63.6,
+      "hit": 0.285,
+      "t": -2.73
+     },
+     "half1": {
+      "n": 739,
+      "mean_bps": -11.2,
+      "median_bps": -61.8,
+      "hit": 0.286,
+      "t": -2.0
+     },
+     "half2": {
+      "n": 922,
+      "mean_bps": -11.8,
+      "median_bps": -67.9,
+      "hit": 0.284,
+      "t": -1.92
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "PB-gap50",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "pb_gap50",
+   "hold": "eods",
+   "rationale": "A half-filled gap that holds shows the overnight repricing was accepted, not faded.",
+   "origin": "seed",
+   "created": "2026-12-10T09:43:19+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "00446dad88a6",
+    "discovery": {
+     "node": {
+      "n": 900,
+      "mean_bps": -10.3,
+      "median_bps": -62.6,
+      "hit": 0.329,
+      "t": -1.86
+     },
+     "control": {
+      "n": 900,
+      "mean_bps": -10.3,
+      "median_bps": -62.6,
+      "hit": 0.329,
+      "t": -1.86
+     },
+     "half1": {
+      "n": 382,
+      "mean_bps": -11.0,
+      "median_bps": -62.6,
+      "hit": 0.309,
+      "t": -1.37
+     },
+     "half2": {
+      "n": 518,
+      "mean_bps": -9.7,
+      "median_bps": -62.2,
+      "hit": 0.344,
+      "t": -1.28
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "PB-prev_ext",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "pb_prev_ext",
+   "hold": "eods",
+   "rationale": "Yesterday's high (low) was resistance (support); after the gap it should flip and hold.",
+   "origin": "seed",
+   "created": "2026-12-10T09:43:19+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "6ad91535728f",
+    "discovery": {
+     "node": {
+      "n": 528,
+      "mean_bps": -20.7,
+      "median_bps": -63.4,
+      "hit": 0.348,
+      "t": -3.44
+     },
+     "control": {
+      "n": 528,
+      "mean_bps": -20.7,
+      "median_bps": -63.4,
+      "hit": 0.348,
+      "t": -3.44
+     },
+     "half1": {
+      "n": 221,
+      "mean_bps": -17.9,
+      "median_bps": -63.0,
+      "hit": 0.339,
+      "t": -1.84
+     },
+     "half2": {
+      "n": 307,
+      "mean_bps": -22.7,
+      "median_bps": -63.7,
+      "hit": 0.355,
+      "t": -2.97
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "PB-pm_ext",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "pb_pm_ext",
+   "hold": "eods",
+   "rationale": "The premarket high (low) is the first level gap traders watch; a retest after the open is a known re-entry.",
+   "origin": "seed",
+   "created": "2026-12-10T09:43:19+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "313018d775f6",
+    "discovery": {
+     "node": {
+      "n": 571,
+      "mean_bps": 2.3,
+      "median_bps": -64.4,
+      "hit": 0.282,
+      "t": 0.26
+     },
+     "control": {
+      "n": 571,
+      "mean_bps": 2.3,
+      "median_bps": -64.4,
+      "hit": 0.282,
+      "t": 0.26
+     },
+     "half1": {
+      "n": 265,
+      "mean_bps": 5.5,
+      "median_bps": -61.8,
+      "hit": 0.283,
+      "t": 0.41
+     },
+     "half2": {
+      "n": 306,
+      "mean_bps": -0.5,
+      "median_bps": -68.4,
+      "hit": 0.281,
+      "t": -0.04
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "PB-poc",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "pb_poc",
+   "hold": "eods",
+   "rationale": "Yesterday's highest-volume price is where most holders' cost sits; they defend it.",
+   "origin": "seed",
+   "created": "2026-12-10T09:43:19+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "025d9e3307dc",
+    "discovery": {
+     "node": {
+      "n": 319,
+      "mean_bps": -28.7,
+      "median_bps": -69.8,
+      "hit": 0.273,
+      "t": -2.85
+     },
+     "control": {
+      "n": 319,
+      "mean_bps": -28.7,
+      "median_bps": -69.8,
+      "hit": 0.273,
+      "t": -2.85
+     },
+     "half1": {
+      "n": 138,
+      "mean_bps": -46.6,
+      "median_bps": -72.3,
+      "hit": 0.21,
+      "t": -3.97
+     },
+     "half2": {
+      "n": 181,
+      "mean_bps": -15.0,
+      "median_bps": -68.4,
+      "hit": 0.32,
+      "t": -0.98
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "PB-va_edge",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "pb_va_edge",
+   "hold": "eods",
+   "rationale": "Price that left yesterday's value area returns to its edge and is rejected if the new value is accepted.",
+   "origin": "seed",
+   "created": "2026-12-10T09:43:19+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "a737d7a1a5ee",
+    "discovery": {
+     "node": {
+      "n": 444,
+      "mean_bps": -18.0,
+      "median_bps": -63.9,
+      "hit": 0.342,
+      "t": -2.48
+     },
+     "control": {
+      "n": 444,
+      "mean_bps": -18.0,
+      "median_bps": -63.9,
+      "hit": 0.342,
+      "t": -2.48
+     },
+     "half1": {
+      "n": 187,
+      "mean_bps": -20.4,
+      "median_bps": -63.4,
+      "hit": 0.321,
+      "t": -1.94
+     },
+     "half2": {
+      "n": 257,
+      "mean_bps": -16.2,
+      "median_bps": -64.2,
+      "hit": 0.358,
+      "t": -1.64
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "PB-delta_prev",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "pb_delta_prev",
+   "hold": "eods",
+   "rationale": "The price where buyers (sellers) were most one-sided before the gap marks resting interest that should defend it.",
+   "origin": "seed",
+   "created": "2026-12-10T09:43:19+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "bd028677989c",
+    "discovery": {
+     "node": {
+      "n": 350,
+      "mean_bps": -21.3,
+      "median_bps": -67.5,
+      "hit": 0.286,
+      "t": -2.38
+     },
+     "control": {
+      "n": 350,
+      "mean_bps": -21.3,
+      "median_bps": -67.5,
+      "hit": 0.286,
+      "t": -2.38
+     },
+     "half1": {
+      "n": 155,
+      "mean_bps": -33.8,
+      "median_bps": -67.4,
+      "hit": 0.232,
+      "t": -2.89
+     },
+     "half2": {
+      "n": 195,
+      "mean_bps": -11.3,
+      "median_bps": -67.7,
+      "hit": 0.328,
+      "t": -0.86
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "PB-delta_or15",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "pb_delta_or15",
+   "hold": "eods",
+   "rationale": "The price where the opening drive's buyers (sellers) were most aggressive is where they add on a retest.",
+   "origin": "seed",
+   "created": "2026-12-10T09:43:19+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "7743f281b08d",
+    "discovery": {
+     "node": {
+      "n": 1120,
+      "mean_bps": -17.3,
+      "median_bps": -66.4,
+      "hit": 0.241,
+      "t": -3.51
+     },
+     "control": {
+      "n": 1120,
+      "mean_bps": -17.3,
+      "median_bps": -66.4,
+      "hit": 0.241,
+      "t": -3.51
+     },
+     "half1": {
+      "n": 506,
+      "mean_bps": -10.1,
+      "median_bps": -63.3,
+      "hit": 0.253,
+      "t": -1.43
+     },
+     "half2": {
+      "n": 614,
+      "mean_bps": -23.2,
+      "median_bps": -70.0,
+      "hit": 0.231,
+      "t": -3.41
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "F1",
+   "parent": null,
+   "filter": "or15_ret_with_gap < 0",
+   "side": "against_gap",
+   "decision": "or15",
+   "hold": "eod",
+   "rationale": "A gap that loses ground in the first 15 minutes shows the catalyst was already priced; trapped gap buyers (sellers) exit through the day.",
+   "origin": "seed",
+   "created": "2026-12-10T09:43:19+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "309313b11919",
+    "discovery": {
+     "node": {
+      "n": 1610,
+      "mean_bps": -4.2,
+      "median_bps": -0.9,
+      "hit": 0.499,
+      "t": -0.61
+     },
+     "control": {
+      "n": 2969,
+      "mean_bps": -15.8,
+      "median_bps": -12.2,
+      "hit": 0.479,
+      "t": -2.87
+     },
+     "half1": {
+      "n": 760,
+      "mean_bps": -19.5,
+      "median_bps": -14.5,
+      "hit": 0.474,
+      "t": -2.02
+     },
+     "half2": {
+      "n": 850,
+      "mean_bps": 9.4,
+      "median_bps": 12.3,
+      "hit": 0.521,
+      "t": 0.94
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "S1",
+   "parent": null,
+   "filter": "day_gap_held == 1 and day_close_pos > 0.7",
+   "side": "with_gap",
+   "decision": "close",
+   "hold": "d2",
+   "rationale": "A gap that held and closed near the day's extreme was accepted by the whole session; follow-through over the next days is the swing.",
+   "origin": "seed",
+   "created": "2026-12-10T09:43:19+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "f3867e4238bf",
+    "discovery": {
+     "node": {
+      "n": 923,
+      "mean_bps": -27.8,
+      "median_bps": -26.8,
+      "hit": 0.462,
+      "t": -1.85
+     },
+     "control": {
+      "n": 3000,
+      "mean_bps": -29.9,
+      "median_bps": -29.5,
+      "hit": 0.458,
+      "t": -3.5
+     },
+     "half1": {
+      "n": 378,
+      "mean_bps": -57.5,
+      "median_bps": -9.5,
+      "hit": 0.484,
+      "t": -2.42
+     },
+     "half2": {
+      "n": 545,
+      "mean_bps": -7.2,
+      "median_bps": -36.4,
+      "hit": 0.446,
+      "t": -0.37
      },
      "window": "discovery",
      "evaluated": "2026-12-10"

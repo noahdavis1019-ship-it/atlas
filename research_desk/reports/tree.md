@@ -1,16 +1,28 @@
 # Hypothesis tree
 
-Nodes: 8 · tested in discovery: 8 · expected false 'promising' by chance at t>=2.0: ~0.2
+Nodes: 20 · tested in discovery: 20 · expected false 'promising' by chance at t>=2.0: ~0.5
 
-Status counts: pruned 5, too_few 3
+Status counts: pruned 17, too_few 3
 
 ```
-R0 [pruned] with_gap open->eod n=5998 mean=-17.0bps t=-4.25 hit=0.455 :: True
-R1 [pruned] with_gap close->d2 n=5998 mean=-19.1bps t=-3.4 hit=0.479 :: True
+F1 [pruned] against_gap or15->eod n=1610 mean=-4.2bps t=-0.61 hit=0.499 :: or15_ret_with_gap < 0
+PB-delta_or15 [pruned] with_gap pb_delta_or15->eods n=1120 mean=-17.3bps t=-3.51 hit=0.241 :: True
+PB-delta_prev [pruned] with_gap pb_delta_prev->eods n=350 mean=-21.3bps t=-2.38 hit=0.286 :: True
+PB-ema9_5m [pruned] with_gap pb_ema9_5m->eods n=1516 mean=-8.6bps t=-1.91 hit=0.247 :: True
+PB-gap50 [pruned] with_gap pb_gap50->eods n=900 mean=-10.3bps t=-1.86 hit=0.329 :: True
+PB-or15 [pruned] with_gap pb_or15->eods n=1661 mean=-11.5bps t=-2.73 hit=0.285 :: True
+PB-pm_ext [pruned] with_gap pb_pm_ext->eods n=571 mean=2.3bps t=0.26 hit=0.282 :: True
+PB-poc [pruned] with_gap pb_poc->eods n=319 mean=-28.7bps t=-2.85 hit=0.273 :: True
+PB-prev_ext [pruned] with_gap pb_prev_ext->eods n=528 mean=-20.7bps t=-3.44 hit=0.348 :: True
+PB-va_edge [pruned] with_gap pb_va_edge->eods n=444 mean=-18.0bps t=-2.48 hit=0.342 :: True
+PB-vwap [pruned] with_gap pb_vwap->eods n=1304 mean=-12.7bps t=-2.59 hit=0.236 :: True
+R0 [pruned] with_gap open->eod n=3000 mean=-19.0bps t=-2.8 hit=0.46 :: True
+R1 [pruned] with_gap close->d2 n=3000 mean=-29.9bps t=-3.5 hit=0.458 :: True
 R2 [too_few] with_gap open->eod n=0 mean=-bps t=- hit=- :: news_cat == 'earnings'
 R3 [too_few] with_gap close->d5 n=0 mean=-bps t=- hit=- :: news_cat == 'earnings'
-R4 [pruned] against_gap open->eod n=5998 mean=-3.0bps t=-0.75 hit=0.514 :: news_cat == 'none'
+R4 [pruned] against_gap open->eod n=3000 mean=-1.0bps t=-0.15 hit=0.516 :: news_cat == 'none'
 R5 [too_few] with_gap or15->eod n=0 mean=-bps t=- hit=- :: news_cat == 'analyst'
-R6 [pruned] long close->d2 n=1697 mean=7.2bps t=0.65 hit=0.503 :: gap_pct >= 0.02 and pre_above_ema50 == 1 and pre_ema20_vs_50 > 0
-R7 [pruned] long or15->eod n=3106 mean=-15.6bps t=-3.55 hit=0.477 :: gap_pct >= 0.02 and pre_open_above_vah == 1
+R6 [pruned] long close->d2 n=858 mean=9.0bps t=0.52 hit=0.492 :: gap_pct >= 0.02 and pre_above_ema50 == 1 and pre_ema20_vs_50 > 0
+R7 [pruned] long or15->eod n=1565 mean=-6.6bps t=-0.93 hit=0.498 :: gap_pct >= 0.02 and pre_open_above_vah == 1
+S1 [pruned] with_gap close->d2 n=923 mean=-27.8bps t=-1.85 hit=0.462 :: day_gap_held == 1 and day_close_pos > 0.7
 ```

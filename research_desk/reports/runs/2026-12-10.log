@@ -7,7 +7,7 @@
   "succeeded": 501,
   "failed": 0
  },
- "news_rows": 69969,
+ "news_rows": 69970,
  "news_articles_by_month": {
   "2023-01": 0,
   "2023-02": 0,
@@ -56,7 +56,7 @@
   "2026-09": 7613,
   "2026-10": 9614,
   "2026-11": 8074,
-  "2026-12": 2817
+  "2026-12": 2818
  },
  "news_empty_months": [
   "2023-01",
@@ -99,18 +99,18 @@
   "2026-02",
   "2026-03"
  ],
- "events": 34873,
+ "events": 11680,
  "events_by_cat": {
-  "none": 20948,
-  "analyst": 6793,
-  "earnings": 1914,
-  "other": 1544,
-  "mna": 992,
-  "contract": 917,
-  "guidance": 529,
-  "legal": 511,
-  "fda": 405,
-  "offering": 320
+  "none": 9844,
+  "other": 721,
+  "earnings": 499,
+  "analyst": 407,
+  "guidance": 65,
+  "mna": 54,
+  "contract": 35,
+  "legal": 23,
+  "offering": 18,
+  "fda": 14
  },
  "abs_gap_quantiles": {
   "0.5": 0.0043,
@@ -119,21 +119,22 @@
   "0.99": 0.05
  },
  "minute": {
-  "needed": 34873,
-  "attempted": 6000,
-  "succeeded": 6000,
+  "needed": 11680,
+  "attempted": 3000,
+  "succeeded": 3000,
   "failed": 0,
-  "deferred_budget": 28873
+  "deferred_budget": 8680
  },
  "features": {
-  "events": 34873,
-  "built": 5998,
+  "events": 11680,
+  "built": 3000,
   "skipped": {
-   "no_minute_file": 28873,
-   "thin_minute_data": 2
+   "no_minute_file": 8680
   }
  },
- "discovery_rows_committed": 5998,
- "http_requests": 30115,
+ "discovery_rows_committed": 3000,
+ "http_requests": 26914,
  "feed": "sip"
 }
+{"probe_options": {"SPY240119C00470000": {"ok": true, "bars": 2}, "SPY240315C00500000": {"ok": true, "bars": 30}, "SPY250620C00600000": {"ok": true, "bars": 35}}}
+{"probe_news": {"AAPL_asc": {"ok": true, "n": 0, "first": null, "last": null}, "AAPL_desc": {"ok": true, "n": 0, "first": null, "last": null}, "NVDA_nosort": {"ok": true, "n": 0, "first": null, "last": null}, "all_symbols": {"ok": true, "n": 0, "first": null, "last": null}, "AAPL_no_range": {"ok": true, "n": 50, "first": "2026-12-09T11:31:39Z", "last": "2026-11-16T21:31:25Z"}, "AAPL_date_only": {"ok": true, "n": 0, "first": null, "last": null}}}
