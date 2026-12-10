@@ -148,3 +148,33 @@ def test_untagged_lists_largest_gaps_first(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out.splitlines()
     assert out[0].startswith("2 untagged of 3")
     assert out[1:] == ["BBB,2024-03-06,-9.0%", "AAA,2024-03-05,+3.0%"]
+
+
+def test_split_finds_the_profitable_tercile_and_counts_scans():
+    rng = np.random.default_rng(0)
+    n = 300
+    x = rng.uniform(0, 1, n)
+    r = np.where(x > 0.67, 0.01, -0.005) + rng.normal(0, 0.002, n)
+    df = pd.DataFrame({"symbol": "A", "date": pd.date_range("2024-01-01", periods=n), "gap_pct": 0.04,
+                       "gap_dir": 1, "pre_x": x, "day_y": x, "out_open_eod": r})
+    tree = {"nodes": []}
+    T.add_node(tree, id="R", filter="True", side="with_gap", decision="open", hold="eod", rationale="r")
+    rows = T.split(tree, df, "R")
+    assert rows[0]["feature"] == "pre_x" and rows[0]["filter"].startswith("pre_x >=")
+    assert rows[0]["mean_bps"] > 50
+    assert all(not r_["feature"].startswith("day_") for r_ in rows)  # not known at the open
+    assert tree["scans"] == len(rows)
+
+
+def test_parent_is_judged_on_its_own_hold():
+    n = 200
+    rng = np.random.default_rng(1)
+    df = pd.DataFrame({"symbol": "A", "date": pd.date_range("2024-01-01", periods=n), "gap_pct": 0.04, "gap_dir": 1,
+                       "out_pb_vwap_eods": -0.004 + rng.normal(0, 0.001, n),
+                       "out_pb_vwap_eod": 0.006 + rng.normal(0, 0.002, n)})
+    tree = {"nodes": []}
+    T.add_node(tree, id="P", filter="True", side="with_gap", decision="pb_vwap", hold="eods", rationale="r")
+    T.add_node(tree, id="P.1", parent="P", filter="True", side="with_gap", decision="pb_vwap", hold="eod", rationale="r")
+    T.evaluate(tree, df, "discovery")
+    st = {x["id"]: x["status"] for x in tree["nodes"]}
+    assert st == {"P": "pruned", "P.1": "promising"}

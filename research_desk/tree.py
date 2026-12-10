@@ -138,7 +138,10 @@ def measure(node: Dict, df: pd.DataFrame, parent: Optional[Dict]) -> Dict:
     res = {"node": stats(net_returns(sel, side, decision, hold_)),
            "control": stats(net_returns(df, side, decision, hold_))}
     if parent is not None:
-        res["parent"] = stats(net_returns(select(df, parent["filter"]), side, decision, hold_))
+        # The parent idea as it was specified (its own side / decision / hold): a child
+        # that only changes the hold must beat the parent's result, not a copy of itself.
+        res["parent"] = stats(net_returns(select(df, parent["filter"]), parent["side"],
+                                          parent["decision"], parent["hold"]))
     if len(sel):
         mid = df["date"].sort_values().iloc[len(df) // 2]
         res["half1"] = stats(net_returns(sel[sel["date"] < mid], side, decision, hold_))
@@ -224,6 +227,45 @@ def evaluate(tree: Dict, df: pd.DataFrame, which: str, today: Optional[date] = N
     return counts
 
 
+# ------------------------------------------------------------------ split
+def split(tree: Dict, df: pd.DataFrame, node_id: str, bins: int = 3) -> List[Dict]:
+    """Decision-tree step: cut a node's events into terciles of each feature known at
+    its decision (plus web_cat groups) and measure every slice, best first.
+
+    Every slice measured is a look at the data, so tree["scans"] counts them and the
+    report adds them to the expected-false-positives count."""
+    node = by_id(tree)[node_id]
+    side, decision, hold_ = node["side"], node["decision"], node["hold"]
+    sel = select(df, node["filter"])
+    allowed = (allowed_columns(decision, df.columns) & set(df.columns)) - {"symbol", "date", "gap_dir", "news_cat", "news_n"}
+    rows: List[Dict] = []
+    base = "" if node["filter"].strip() in ("", "True") else f"({node['filter']}) and "
+    for col in sorted(allowed):
+        x = sel[col]
+        if col == "web_cat":
+            groups = [(f"web_cat == '{v}'", sel[x == v]) for v in x.dropna().unique() if v != "unchecked"]
+        elif pd.api.types.is_numeric_dtype(x) and x.nunique() > bins:
+            q = x.quantile([i / bins for i in range(1, bins)]).round(4).tolist()
+            groups = [(f"{col} < {q[0]}", sel[x < q[0]])]
+            groups += [(f"{col} >= {a} and {col} < {b}", sel[(x >= a) & (x < b)]) for a, b in zip(q, q[1:])]
+            groups.append((f"{col} >= {q[-1]}", sel[x >= q[-1]]))
+        elif pd.api.types.is_numeric_dtype(x) and x.nunique() > 1:
+            groups = [(f"{col} == {v}", sel[x == v]) for v in sorted(x.dropna().unique())]
+        else:
+            continue
+        mid = sel["date"].sort_values().iloc[len(sel) // 2] if len(sel) else None
+        for cond, g in groups:
+            st = stats(net_returns(g, side, decision, hold_))
+            if st.get("n", 0) == 0:
+                continue
+            h1 = stats(net_returns(g[g["date"] < mid], side, decision, hold_)).get("mean_bps", float("nan"))
+            h2 = stats(net_returns(g[g["date"] >= mid], side, decision, hold_)).get("mean_bps", float("nan"))
+            rows.append({"feature": col, "filter": base + cond, **st, "half1_bps": h1, "half2_bps": h2})
+    tree["scans"] = tree.get("scans", 0) + len(rows)
+    rows.sort(key=lambda r: (-(r.get("t") if r.get("t") == r.get("t") else -99)))
+    return rows
+
+
 # ------------------------------------------------------------------ report
 def report(tree: Dict) -> str:
     nodes = tree["nodes"]
@@ -231,9 +273,11 @@ def report(tree: Dict) -> str:
     for n in nodes:
         kids.setdefault(n["parent"], []).append(n)
     tested = sum(1 for n in nodes if "discovery" in n["results"])
+    scans = tree.get("scans", 0)
     lines = ["# Hypothesis tree", "",
-             f"Nodes: {len(nodes)} · tested in discovery: {tested} · "
-             f"expected false 'promising' by chance at t>={config.T_MIN}: ~{tested * 0.023:.1f}", ""]
+             f"Nodes: {len(nodes)} · tested in discovery: {tested} · slices scanned by `split`: {scans} · "
+             f"expected false 'promising' by chance at t>={config.T_MIN}: ~{(tested + scans) * 0.023:.1f} "
+             "(validation and holdout exist to catch these)", ""]
     counts: Dict[str, int] = {}
     for n in nodes:
         counts[n["status"]] = counts.get(n["status"], 0) + 1

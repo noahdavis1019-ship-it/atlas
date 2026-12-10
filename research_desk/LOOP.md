@@ -10,8 +10,15 @@ You do not trade, and you do not touch Atlas's trading code (`atlas/`, `tests/`,
    `research_desk/reports/tree.md` and the newest `research_desk/reports/runs/*.log`.
    If the newest run log shows a failed build or `discovery_rows_committed` missing, write
    one line about it in the cycle note and do steps 2-5 only if a feature table exists.
-2. Pick at most **two** parents to refine: prefer `promising` nodes, then pruned nodes whose
-   discovery result was close (t between 1 and 2) and whose rationale is still plausible.
+2. Pick at most **two** parents to refine, in this order: `promising` nodes; then pruned
+   nodes whose discovery result was close (t between 1 and 2); then ANY pruned node in your
+   lane: a losing group often holds a winning slice. The tree never stops because every
+   node is pruned. For each parent run `python -m research_desk split <id>`: it cuts the
+   parent's events by every feature known at its decision and lists the best slices.
+   Also compare holds (eod vs eods vs d1..d5) and sides: a bad stop or exit can hide a good
+   entry (PB-pm_ext: -0.02% with the 0.25-ATR stop, +0.29% held to the close).
+   Pick slices whose BOTH halves are positive and whose mechanism you can state. `split`
+   counts every slice it measured; the report adds them to the expected false positives.
    Roots with `too_few` need broader siblings, not children.
 3. Propose **at most three** new nodes this cycle. Each must:
    - change ONE thing vs its parent (one added condition, or a different decision / hold / side)

@@ -8,6 +8,7 @@
                             validation / holdout need --full (CI cache only)
   watchlist                 write reports/watchlist/<last session>.md (needs --full table)
   report                    write reports/tree.md
+  split <id> [--top 15]     cut a node's events by every known feature, best slices first
   untagged [--n 40]         discovery gaps without a web catalyst tag, largest gaps first
   probe-options             check whether this Alpaca account serves historical option bars
 """
@@ -86,6 +87,9 @@ def main(argv=None) -> int:
     sub.add_parser("watchlist")
     sub.add_parser("report")
     sub.add_parser("probe-options")
+    sp = sub.add_parser("split")
+    sp.add_argument("id")
+    sp.add_argument("--top", type=int, default=15)
     u = sub.add_parser("untagged")
     u.add_argument("--n", type=int, default=40)
     args = ap.parse_args(argv)
@@ -137,6 +141,15 @@ def main(argv=None) -> int:
         if not nd.empty:
             nd["t"] = pd.to_datetime(nd["t"], utc=True).dt.tz_convert(NY)
         print(watchlist.write(T.load(), df, nd, session))
+    elif args.cmd == "split":
+        df = _table(False)
+        tree = T.load()
+        rows = T.split(tree, df, args.id)
+        T.save(tree)  # records the scan count
+        print(f"{args.id}: {len(rows)} slices scanned (total scans {tree['scans']})")
+        for r in rows[:args.top]:
+            print(f"t={r['t']:>5} n={r['n']:>4} mean={r['mean_bps']:>6}bps hit={r['hit']} "
+                  f"halves={r['half1_bps']}/{r['half2_bps']} :: {r['filter']}")
     elif args.cmd == "untagged":
         df = _table(False)
         if df.empty:

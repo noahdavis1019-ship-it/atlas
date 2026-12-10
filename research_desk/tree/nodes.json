@@ -885,6 +885,385 @@
      "evaluated": "2026-12-10"
     }
    }
+  },
+  {
+   "id": "PB-pm_ext.1",
+   "parent": "PB-pm_ext",
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "pb_pm_ext",
+   "hold": "eod",
+   "rationale": "Same pullback, no stop: a 0.25-ATR stop sits inside normal retest noise (hit rate 28%), so the level's real hold is only visible with exit at the close.",
+   "origin": "loop",
+   "created": "2026-12-10T17:10:43+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "a9b179035bc3",
+    "discovery": {
+     "node": {
+      "n": 571,
+      "mean_bps": 29.2,
+      "median_bps": 8.4,
+      "hit": 0.524,
+      "t": 2.55
+     },
+     "control": {
+      "n": 571,
+      "mean_bps": 29.2,
+      "median_bps": 8.4,
+      "hit": 0.524,
+      "t": 2.55
+     },
+     "parent": {
+      "n": 571,
+      "mean_bps": 2.3,
+      "median_bps": -64.4,
+      "hit": 0.282,
+      "t": 0.26
+     },
+     "half1": {
+      "n": 265,
+      "mean_bps": 30.4,
+      "median_bps": 6.1,
+      "hit": 0.513,
+      "t": 1.81
+     },
+     "half2": {
+      "n": 306,
+      "mean_bps": 28.1,
+      "median_bps": 17.8,
+      "hit": 0.533,
+      "t": 1.8
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "PB-vwap.1",
+   "parent": "PB-vwap",
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "pb_vwap",
+   "hold": "eod",
+   "rationale": "Same VWAP pullback without the 0.25-ATR stop: test whether the stop, not the level, caused the loss.",
+   "origin": "loop",
+   "created": "2026-12-10T17:10:44+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "934c03c12a74",
+    "discovery": {
+     "node": {
+      "n": 1304,
+      "mean_bps": 0.8,
+      "median_bps": -7.3,
+      "hit": 0.486,
+      "t": 0.09
+     },
+     "control": {
+      "n": 1304,
+      "mean_bps": 0.8,
+      "median_bps": -7.3,
+      "hit": 0.486,
+      "t": 0.09
+     },
+     "parent": {
+      "n": 1304,
+      "mean_bps": -12.7,
+      "median_bps": -66.2,
+      "hit": 0.236,
+      "t": -2.59
+     },
+     "half1": {
+      "n": 620,
+      "mean_bps": 2.9,
+      "median_bps": -3.3,
+      "hit": 0.492,
+      "t": 0.21
+     },
+     "half2": {
+      "n": 684,
+      "mean_bps": -1.1,
+      "median_bps": -11.1,
+      "hit": 0.481,
+      "t": -0.11
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "PB-ema9_5m.1",
+   "parent": "PB-ema9_5m",
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "pb_ema9_5m",
+   "hold": "eod",
+   "rationale": "Same 5m EMA9 pullback without the 0.25-ATR stop: momentum retests wick through short averages before resuming.",
+   "origin": "loop",
+   "created": "2026-12-10T17:10:44+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "c4683fa501b4",
+    "discovery": {
+     "node": {
+      "n": 1516,
+      "mean_bps": 5.7,
+      "median_bps": -4.9,
+      "hit": 0.491,
+      "t": 0.78
+     },
+     "control": {
+      "n": 1516,
+      "mean_bps": 5.7,
+      "median_bps": -4.9,
+      "hit": 0.491,
+      "t": 0.78
+     },
+     "parent": {
+      "n": 1516,
+      "mean_bps": -8.6,
+      "median_bps": -64.5,
+      "hit": 0.247,
+      "t": -1.91
+     },
+     "half1": {
+      "n": 725,
+      "mean_bps": 10.5,
+      "median_bps": -8.2,
+      "hit": 0.487,
+      "t": 0.9
+     },
+     "half2": {
+      "n": 791,
+      "mean_bps": 1.3,
+      "median_bps": -3.3,
+      "hit": 0.494,
+      "t": 0.14
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "PB-pm_ext.1.1",
+   "parent": "PB-pm_ext.1",
+   "filter": "pre_dist_hi252 >= -0.07",
+   "side": "with_gap",
+   "decision": "pb_pm_ext",
+   "hold": "eod",
+   "rationale": "Within 7% of the 52-week high there is little overhead supply from trapped holders, so a gap-up retest of the premarket high meets fewer sellers (gap downs: near highs, longs exit on the break).",
+   "origin": "loop",
+   "created": "2026-12-10T17:10:59+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "8f20f2727867",
+    "discovery": {
+     "node": {
+      "n": 177,
+      "mean_bps": 80.7,
+      "median_bps": 63.5,
+      "hit": 0.588,
+      "t": 4.12
+     },
+     "control": {
+      "n": 571,
+      "mean_bps": 29.2,
+      "median_bps": 8.4,
+      "hit": 0.524,
+      "t": 2.55
+     },
+     "parent": {
+      "n": 571,
+      "mean_bps": 29.2,
+      "median_bps": 8.4,
+      "hit": 0.524,
+      "t": 2.55
+     },
+     "half1": {
+      "n": 77,
+      "mean_bps": 12.6,
+      "median_bps": -16.0,
+      "hit": 0.468,
+      "t": 0.5
+     },
+     "half2": {
+      "n": 100,
+      "mean_bps": 133.1,
+      "median_bps": 79.3,
+      "hit": 0.68,
+      "t": 4.82
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "PB-pm_ext.1.2",
+   "parent": "PB-pm_ext.1",
+   "filter": "pre_above_ema50 == 1",
+   "side": "with_gap",
+   "decision": "pb_pm_ext",
+   "hold": "eod",
+   "rationale": "Trend confluence: above the daily 50 EMA, dip buyers and trend funds are already positioned to defend the gap's first retest.",
+   "origin": "loop",
+   "created": "2026-12-10T17:11:00+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "1a1b73fb3d03",
+    "discovery": {
+     "node": {
+      "n": 336,
+      "mean_bps": 55.5,
+      "median_bps": 39.2,
+      "hit": 0.574,
+      "t": 3.48
+     },
+     "control": {
+      "n": 571,
+      "mean_bps": 29.2,
+      "median_bps": 8.4,
+      "hit": 0.524,
+      "t": 2.55
+     },
+     "parent": {
+      "n": 571,
+      "mean_bps": 29.2,
+      "median_bps": 8.4,
+      "hit": 0.524,
+      "t": 2.55
+     },
+     "half1": {
+      "n": 153,
+      "mean_bps": 19.4,
+      "median_bps": 6.8,
+      "hit": 0.523,
+      "t": 0.78
+     },
+     "half2": {
+      "n": 183,
+      "mean_bps": 85.6,
+      "median_bps": 59.3,
+      "hit": 0.617,
+      "t": 4.19
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "PB-pm_ext.1.3",
+   "parent": "PB-pm_ext.1",
+   "filter": "or15_pb_pm_ext_dist < 0.0065",
+   "side": "with_gap",
+   "decision": "pb_pm_ext",
+   "hold": "eod",
+   "rationale": "If price at 09:45 is still within 0.65% of the premarket extreme, the open did not reject the gap level; a shallow retest of a level buyers just defended tends to hold.",
+   "origin": "loop",
+   "created": "2026-12-10T17:11:00+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "e307dc207e34",
+    "discovery": {
+     "node": {
+      "n": 269,
+      "mean_bps": 59.3,
+      "median_bps": 56.1,
+      "hit": 0.595,
+      "t": 3.71
+     },
+     "control": {
+      "n": 571,
+      "mean_bps": 29.2,
+      "median_bps": 8.4,
+      "hit": 0.524,
+      "t": 2.55
+     },
+     "parent": {
+      "n": 571,
+      "mean_bps": 29.2,
+      "median_bps": 8.4,
+      "hit": 0.524,
+      "t": 2.55
+     },
+     "half1": {
+      "n": 131,
+      "mean_bps": 83.8,
+      "median_bps": 56.1,
+      "hit": 0.603,
+      "t": 3.41
+     },
+     "half2": {
+      "n": 138,
+      "mean_bps": 36.1,
+      "median_bps": 54.2,
+      "hit": 0.587,
+      "t": 1.75
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "PB-vwap.1.1",
+   "parent": "PB-vwap.1",
+   "filter": "or15_pb_pm_ext_dist < 0.0065",
+   "side": "with_gap",
+   "decision": "pb_vwap",
+   "hold": "eod",
+   "rationale": "Price holding near the premarket extreme at 09:45 shows the gap was accepted; the first VWAP retest on such a day is a reload, not a reversal.",
+   "origin": "loop",
+   "created": "2026-12-10T17:11:01+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "645440b509d2",
+    "discovery": {
+     "node": {
+      "n": 225,
+      "mean_bps": 69.1,
+      "median_bps": 44.4,
+      "hit": 0.582,
+      "t": 4.1
+     },
+     "control": {
+      "n": 1304,
+      "mean_bps": 0.8,
+      "median_bps": -7.3,
+      "hit": 0.486,
+      "t": 0.09
+     },
+     "parent": {
+      "n": 1304,
+      "mean_bps": 0.8,
+      "median_bps": -7.3,
+      "hit": 0.486,
+      "t": 0.09
+     },
+     "half1": {
+      "n": 122,
+      "mean_bps": 91.1,
+      "median_bps": 32.7,
+      "hit": 0.574,
+      "t": 3.56
+     },
+     "half2": {
+      "n": 103,
+      "mean_bps": 43.0,
+      "median_bps": 49.8,
+      "hit": 0.592,
+      "t": 2.07
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
   }
- ]
+ ],
+ "scans": 333
 }
