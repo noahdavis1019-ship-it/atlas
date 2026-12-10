@@ -132,3 +132,19 @@ def test_web_tags_merge(tmp_path, monkeypatch):
     df = pd.DataFrame({"symbol": ["AAA", "BBB"], "date": pd.to_datetime(["2024-03-05", "2024-03-05"])})
     out = build.apply_web_tags(df)
     assert out["web_cat"].tolist() == ["earnings", "unchecked"]
+
+
+def test_untagged_lists_largest_gaps_first(tmp_path, monkeypatch, capsys):
+    from research_desk import cli
+    feats = tmp_path / "f.csv.gz"
+    pd.DataFrame({"symbol": ["AAA", "BBB", "CCC"], "date": ["2024-03-05", "2024-03-06", "2024-03-07"],
+                  "prev_date": ["2024-03-04", "2024-03-05", "2024-03-06"],
+                  "gap_pct": [0.03, -0.09, 0.05]}).to_csv(feats, index=False, compression="gzip")
+    tags = tmp_path / "t.csv"
+    tags.write_text("symbol,date,web_cat,source\nCCC,2024-03-07,earnings,https://example.com\n")
+    monkeypatch.setattr(config, "DISCOVERY_FEATURES", feats)
+    monkeypatch.setattr(config, "WEB_TAGS_FILE", tags)
+    assert cli.main(["untagged", "--n", "5"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[0].startswith("2 untagged of 3")
+    assert out[1:] == ["BBB,2024-03-06,-9.0%", "AAA,2024-03-05,+3.0%"]

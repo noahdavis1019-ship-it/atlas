@@ -99,5 +99,7 @@ minutes; delta is estimated from 1m bars as volume x sign(close - open)).
 Call vs put volume: the nightly run probes whether this Alpaca account serves historical
 option bars (`probe-options` in the run log). The feature is built only if it does.
 Futures: no Alpaca data; not covered yet.
-Web catalysts: the research loop checks gaps without Alpaca news on the web and records
-them in `catalysts/web_tags.csv` (column `web_cat`).
+Catalysts: Alpaca serves no news before 2026-04 on this account (run 2: zero articles for
+2023-01..2026-03), so `news_cat` is `none` for the study window. The catalyst agent tags each
+gap from a Google search into `catalysts/web_tags.csv` (column `web_cat`, pre-open news only).
+Alpaca news is still used for the nightly watchlist's after-close headlines.

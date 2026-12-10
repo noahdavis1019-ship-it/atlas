@@ -23,21 +23,36 @@ You do not trade, and you do not touch Atlas's trading code (`atlas/`, `tests/`,
    matches when it is known, add a test in `research_desk/tests/`, and mark the node's
    rationale "needs feature X (added <date>)". CI computes it on the next nightly build;
    evaluate that node next cycle.
-4b. Web catalyst check (saves time where Alpaca news is missing). For the node you are
-   refining, take up to 10 discovery events with `news_cat == 'none'` and search the web
-   for why `<symbol>` gapped on `<date>`. Append one row per checked event to
-   `research_desk/catalysts/web_tags.csv`: `symbol,date,web_cat,source` with web_cat in
-   earnings|guidance|analyst|fda|mna|contract|offering|legal|macro|sector|none and source
-   the URL. Tag ONLY news published before 09:30 ET that day (after-close news from the
-   prior evening counts); intraday news is not a catalyst for the open and is tagged `none`.
-   Nodes may then filter on `web_cat`. Also use search for setup ideas (gap-and-go,
-   opening-range, VWAP reclaim, failed-gap fades); an idea from the web is a hypothesis
-   to test, never evidence.
+4b. Catalysts come from Google, not Alpaca (Noah, 2026-12-10: Alpaca serves no news before
+   2026-04 on this account, so `news_cat` is `none` for all of 2024-2025; do not filter on
+   it). The catalyst column is `web_cat`. See "Lanes" for who tags.
 5. `python -m research_desk evaluate --window discovery` then `python -m research_desk report`.
 6. Run `python -m pytest research_desk/tests -q`. Never commit over a red result.
 7. Commit only `research_desk/` changes with message `research loop: <date> <node ids>` and
    push to the default branch. Then append a 3-5 line cycle note to the Notion page
    "Research Desk — cycle log": nodes added, results, what the tree now suggests next.
+
+## Lanes (three scheduled agents, staggered so they never run at once)
+
+Each run names its lane in the prompt. Work only in your lane; add nodes only under your
+lane's roots (or new roots with your lane's prefix). Same rules, gates and Never-list for all.
+
+- **scalp**: roots `PB-*`, `R0`, `R5`, `R7` (open / or15 / pb_* decisions, holds 1030 / eod /
+  eods). Grow confluences on pullback entries: which levels hold, for which gaps.
+- **swing**: roots `S1`, `F1`, `R1`, `R3`, `R6` (close decisions, d1-d5 holds, failed-gap
+  fades). New roots: prefix `S` or `F`.
+- **catalyst**: tags gaps, then proposes `web_cat` children under any lane's promising nodes
+  (prefix the id with the parent's id as usual; note "catalyst lane" in the rationale).
+  Each run: `python -m research_desk untagged --n 40`, then for each line search Google for
+  why the stock gapped that morning and append `symbol,date,web_cat,source` to
+  `research_desk/catalysts/web_tags.csv`. web_cat is one of
+  earnings|guidance|analyst|fda|mna|contract|offering|legal|macro|sector|none.
+  Tag ONLY news published before 09:30 ET that day (the prior evening counts); a cause that
+  appeared after the open is `none`. source is the URL you relied on. One row per event,
+  no guessing: if search finds nothing clear, tag `none`.
+
+Commit conflicts: `git pull --rebase` before committing; if `nodes.json` or `web_tags.csv`
+conflicts, keep both sides' rows/nodes (never drop another lane's work), re-run the tests.
 
 ## What the tree is looking for (Noah, 2026-12-10)
 
@@ -46,7 +61,7 @@ You do not trade, and you do not touch Atlas's trading code (`atlas/`, `tests/`,
 - Scalps out by the close: pullback entries `pb_<level>` (roots `PB-*`), hold `eods`
   (with stop) or `eod`; or `open` / `or15` decisions. Swings 1-5 days: `close` decisions
   or `pb_*` with hold d1/d2/d5.
-- Confluences to add one at a time: catalyst (`news_cat`, `web_cat`), call/put volume once
+- Confluences to add one at a time: catalyst (`web_cat`), call/put volume once
   option data exists, daily/hourly trend, premarket volume, volume delta
   (`pre_prev_delta_ratio`, `pre_pm_delta_ratio`, `or15_delta_ratio`), distance of the level
   at 09:45 (`or15_pb_<level>_dist`), gap size. Every number is a starting point, not a rule.

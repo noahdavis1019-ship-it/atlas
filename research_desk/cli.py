@@ -8,6 +8,7 @@
                             validation / holdout need --full (CI cache only)
   watchlist                 write reports/watchlist/<last session>.md (needs --full table)
   report                    write reports/tree.md
+  untagged [--n 40]         discovery gaps without a web catalyst tag, largest gaps first
   probe-options             check whether this Alpaca account serves historical option bars
 """
 from __future__ import annotations
@@ -85,6 +86,8 @@ def main(argv=None) -> int:
     sub.add_parser("watchlist")
     sub.add_parser("report")
     sub.add_parser("probe-options")
+    u = sub.add_parser("untagged")
+    u.add_argument("--n", type=int, default=40)
     args = ap.parse_args(argv)
 
     if args.cmd == "seed":
@@ -134,6 +137,16 @@ def main(argv=None) -> int:
         if not nd.empty:
             nd["t"] = pd.to_datetime(nd["t"], utc=True).dt.tz_convert(NY)
         print(watchlist.write(T.load(), df, nd, session))
+    elif args.cmd == "untagged":
+        df = _table(False)
+        if df.empty:
+            print("no discovery table yet", file=sys.stderr)
+            return 1
+        x = df[df["web_cat"] == "unchecked"].assign(_a=df["gap_pct"].abs())
+        x = x.sort_values(["_a", "date"], ascending=[False, True]).head(args.n)
+        print(f"{int((df['web_cat'] == 'unchecked').sum())} untagged of {len(df)} discovery events")
+        for _, r in x.iterrows():
+            print(f"{r['symbol']},{r['date']:%Y-%m-%d},{r['gap_pct']:+.1%}")
     elif args.cmd == "probe-options":
         # Call vs put volume needs historical option bars. One small request per contract;
         # prints status and bar counts only (never credentials).
