@@ -245,6 +245,7 @@ inside `research_desk/`. Where a word differs from Atlas's own, Atlas's meaning 
 | **hold** | How long a node's outcome is measured: `1030`, `eod`, `d1`, `d2`, `d5`. Not Atlas's *horizon*. |
 | **window** | Date span a node is measured on: `discovery` (visible to the research loop), `validation` and `holdout` (CI only; holdout once per node). |
 | **promising / validated / holdout_pass** | Node statuses after discovery, validation and holdout. Only `holdout_pass` may become a QuantConnect strategy draft. |
+- **spin-off gap (research desk)** — the parent stock opening lower on a spin-off ex-date by roughly the value of the spun-off company. Split-adjusted bars show it as a gap, but it is not a catalyst move, so the build drops these events (`summary["spin_offs"]`).
 - **pullback (research desk)** — a `pb_<level>` decision: after 09:45, the first return of price to a level on the far side of the gap (support under a gap up, resistance over a gap down), filled at that level. No trade if the level was already on the wrong side of price at 09:45.
 - **level (research desk)** — one of `features.LEVELS`: VWAP, 5m EMA9, opening-range extreme, half-gap, prior high/low, premarket high/low, prior POC, value-area edge, volume-delta levels.
 - **volume delta (research desk)** — buy-minus-sell volume estimated from 1m bars as volume × sign(close − open); a delta level is the price bin where it was most one-sided.

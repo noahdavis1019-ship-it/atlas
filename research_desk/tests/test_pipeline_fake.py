@@ -51,6 +51,10 @@ class FakeClient:
                                      "v": 100.0, "vw": px, "n": 1}))
         return pd.concat(out, ignore_index=True) if out else pd.DataFrame()
 
+    def spin_offs(self, symbols, start, end):
+        self.requests += 1
+        return pd.DataFrame({"symbol": ["AAA"], "date": pd.to_datetime(["2024-03-12"])})
+
     def news(self, symbols, start, end):
         self.requests += 1
         if pd.Timestamp(start).month == 3 and pd.Timestamp(start).year == 2024:

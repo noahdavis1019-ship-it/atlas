@@ -90,6 +90,18 @@ class Client:
                 return out
             params["page_token"] = tok
 
+    def spin_offs(self, symbols: Iterable[str], start: datetime, end: datetime) -> pd.DataFrame:
+        """Spin-off ex-dates for the parent symbols. Columns: symbol, date (naive)."""
+        params = {"symbols": ",".join(symbols), "types": "spin_off",
+                  "start": pd.Timestamp(start).strftime("%Y-%m-%d"),
+                  "end": pd.Timestamp(end).strftime("%Y-%m-%d"), "limit": 1000}
+        rows = self._paged("/v1/corporate-actions", params, "corporate_actions")
+        out = [{"symbol": r.get("source_symbol") or r.get("symbol"), "date": r.get("ex_date")}
+               for r in rows if r.get("S") == "spin_offs"]
+        df = pd.DataFrame(out, columns=["symbol", "date"]).dropna()
+        df["date"] = pd.to_datetime(df["date"])
+        return df.drop_duplicates().reset_index(drop=True)
+
     def bars(self, symbols: Iterable[str], timeframe: str, start: datetime, end: datetime) -> pd.DataFrame:
         """Split-adjusted bars. Columns: symbol, t (NY time), o, h, l, c, v, vw, n."""
         syms = list(symbols)

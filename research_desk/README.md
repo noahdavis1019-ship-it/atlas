@@ -85,6 +85,12 @@ python -m pytest research_desk/tests -q       # its own tests; Atlas's `make tes
 - `data/features_discovery.csv.gz` — discovery-window feature table (committed by CI)
 - `reports/tree.md`, `reports/watchlist/<date>.md`, `reports/runs/<date>.log`
 
+## Spin-off gaps are dropped
+
+Bars are split-adjusted only, so a parent's spin-off ex-date (GE 2024-04-02, FLEX
+2024-01-03, J 2024-09-30) looks like a 15–25% gap down. The build reads Alpaca's
+corporate actions and drops those events; the run summary counts them under `spin_offs`.
+
 ## Market adjustment (2026-12-10)
 
 Every node is scored on its **excess return**: the trade's return minus beta × SPY's

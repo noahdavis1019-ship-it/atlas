@@ -11,6 +11,7 @@ Steps (each reports attempted / succeeded / skipped, Atlas rule 6):
 """
 from __future__ import annotations
 
+import logging
 import gzip
 import json
 from datetime import date, datetime, timedelta
@@ -31,6 +32,8 @@ HOURLY_DIR = "hourly_sip_v2"
 NEWS_DIR = "news_v2"
 SPY_DAILY_FILE = "spy_daily_sip.csv.gz"
 SPY_MIN_DIR = "spy_1m"  # one file per month, regular + extended hours
+
+log = logging.getLogger(__name__)
 
 
 def universe() -> List[str]:
@@ -306,6 +309,8 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
 
     ev = eventsmod.detect(daily, news)
     ev = ev[pd.to_datetime(ev["date"]) >= pd.Timestamp(config.DISCOVERY[0])]
+    so, summary["spin_offs"] = update_spin_offs(c, list(ev["symbol"].unique()), config.DISCOVERY[0], today)
+    ev, summary["spin_offs"]["events_dropped"] = drop_spin_offs(ev, so)
     ev.to_csv(home / "events.csv.gz", index=False, compression="gzip")
     summary["events"] = int(len(ev))
     summary["events_by_cat"] = ev["news_cat"].value_counts().to_dict()
@@ -325,6 +330,34 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
     summary["http_requests"] = c.requests
     summary["feed"] = c.feed
     return summary
+
+
+def update_spin_offs(c: Client, syms: List[str], start: date, today: date) -> (pd.DataFrame, Dict[str, int]):
+    """Spin-off ex-dates for symbols that gapped. A failed batch is counted and skipped:
+    its gaps stay in, and the run summary says how many batches failed."""
+    counts = {"attempted": 0, "succeeded": 0, "failed": 0}
+    parts = []
+    for batch in _chunks(sorted(set(syms)), 100):
+        counts["attempted"] += 1
+        try:
+            parts.append(c.spin_offs(batch, start, today))
+            counts["succeeded"] += 1
+        except Exception as e:  # noqa: BLE001 - failure isolation, recorded below
+            counts["failed"] += 1
+            log.warning("spin-off batch failed: %s", type(e).__name__)
+    so = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=["symbol", "date"])
+    return so, counts
+
+
+def drop_spin_offs(ev: pd.DataFrame, so: pd.DataFrame) -> (pd.DataFrame, int):
+    """Drop events on a spin-off ex-date: the parent opens lower by the child's value, which
+    split-only bars show as a gap (GE 2024-04-02 -19.9%, FLEX 2024-01-03 -24.6%)."""
+    if so.empty:
+        return ev, 0
+    key = set(zip(so["symbol"], pd.to_datetime(so["date"]).dt.normalize()))
+    hit = [(s, d) in key for s, d in zip(ev["symbol"], pd.to_datetime(ev["date"]).dt.normalize())]
+    hit = pd.Series(hit, index=ev.index)
+    return ev[~hit], int(hit.sum())
 
 
 def apply_web_tags(df: pd.DataFrame) -> pd.DataFrame:
