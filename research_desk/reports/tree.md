@@ -1,11 +1,13 @@
 # Hypothesis tree
 
-Nodes: 36 · tested in discovery: 36 · slices scanned by `split`: 1456 · expected false 'promising' by chance at t>=2.0: ~34.3 (validation and holdout exist to catch these)
+Nodes: 38 · tested in discovery: 38 · slices scanned by `split`: 1765 · expected false 'promising' by chance at t>=2.0: ~41.5 (validation and holdout exist to catch these)
 
-Status counts: failed_validation 4, holdout_fail 2, promising 1, pruned 26, too_few 3
+Status counts: failed_validation 4, holdout_fail 2, promising 2, pruned 27, too_few 3
 
 ```
 F1 [pruned] against_gap or15->eod n=2596 mean=31.1bps t=5.06 hit=0.521 :: or15_ret_with_gap < 0
+  F1.1 [promising] against_gap or15->eod n=866 mean=119.1bps t=9.6 hit=0.607 :: (or15_ret_with_gap < 0) and (or15_relvol_prev < 1.6435)
+    F1.1.1 [pruned] against_gap or15->d5 n=866 mean=91.8bps t=2.78 hit=0.499 :: ((or15_ret_with_gap < 0) and (or15_relvol_prev < 1.6435)) and (True)
 F2 [holdout_fail] long close->d5 n=2714 mean=165.4bps t=11.59 hit=0.59 | val n=237 71.9bps :: gap_dir < 0
   F2.1 [holdout_fail] long close->d5 n=1559 mean=240.4bps t=12.26 hit=0.639 | val n=77 157.5bps :: (gap_dir < 0) and (pre_above_ema20 == 0)
 PB-delta_or15 [pruned] with_gap pb_delta_or15->eods n=2273 mean=-27.7bps t=-7.09 hit=0.241 :: True
