@@ -85,6 +85,16 @@ python -m pytest research_desk/tests -q       # its own tests; Atlas's `make tes
 - `data/features_discovery.csv.gz` — discovery-window feature table (committed by CI)
 - `reports/tree.md`, `reports/watchlist/<date>.md`, `reports/runs/<date>.log`
 
+## Market adjustment (2026-12-10)
+
+Every node is scored on its **excess return**: the trade's return minus beta × SPY's
+return over the same entry→exit window (`market.py`). Beta is `pre_beta`, from the 120
+sessions before the event, clipped to [0, 3]; 1 when unknown. This removes wins that only
+came from the market moving the same way (e.g. a long set-up that "worked" in a rally).
+`results` still keep the raw numbers as `node_raw`. Turn it off with
+`config.MARKET_ADJUST = False`. Results measured before 2026-12-10 were raw: re-measure a
+node before comparing it with a newer one.
+
 ## Gap study (2026-12-10)
 
 Events are opens >= 3% away from the prior close (both directions); news-only days are off

@@ -112,8 +112,13 @@ def validate_spec(node: Dict, columns) -> None:
 
 
 # ------------------------------------------------------------------ statistics
-def net_returns(df: pd.DataFrame, side: str, decision: str, hold: str) -> pd.Series:
-    r = df[f"out_{decision}_{hold}"]
+def net_returns(df: pd.DataFrame, side: str, decision: str, hold: str, adjusted: bool = True) -> pd.Series:
+    """Signed return after cost. adjusted: score the SPY-adjusted xout_* column when the
+    table has it (market.py); raw out_* otherwise."""
+    col = f"out_{decision}_{hold}"
+    if adjusted and config.MARKET_ADJUST and f"x{col}" in df.columns:
+        col = f"x{col}"
+    r = df[col]
     sign = {"long": 1, "short": -1}.get(side)
     s = df["gap_dir"].replace(0, 1) * (1 if side == "with_gap" else -1) if sign is None else sign
     return (r * s - config.COST_BPS / 1e4).dropna()
@@ -141,6 +146,7 @@ def measure(node: Dict, df: pd.DataFrame, parent: Optional[Dict]) -> Dict:
     side, decision, hold_ = node["side"], node["decision"], node["hold"]
     sel = select(df, node["filter"])
     res = {"node": stats(net_returns(sel, side, decision, hold_)),
+           "node_raw": stats(net_returns(sel, side, decision, hold_, adjusted=False)),
            "control": stats(net_returns(df, side, decision, hold_))}
     if parent is not None:
         # The parent idea as it was specified (its own side / decision / hold): a child

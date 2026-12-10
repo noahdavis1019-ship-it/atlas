@@ -80,6 +80,16 @@ conflicts, keep both sides' rows/nodes (never drop another lane's work), re-run 
   at 09:45 (`or15_pb_<level>_dist`), gap size. Every number is a starting point, not a rule.
 - New level types are welcome: add them to `features.LEVELS` with a test.
 
+## Market adjustment (2026-12-10)
+
+Every node is scored on its **excess return**: the trade's return minus beta × SPY's
+return over the same entry→exit window (`market.py`). Beta is `pre_beta`, from the 120
+sessions before the event, clipped to [0, 3]; 1 when unknown. This removes wins that only
+came from the market moving the same way (e.g. a long set-up that "worked" in a rally).
+`results` still keep the raw numbers as `node_raw`. Turn it off with
+`config.MARKET_ADJUST = False`. Results measured before 2026-12-10 were raw: re-measure a
+node before comparing it with a newer one.
+
 ## Never
 
 - Never read or request validation / holdout rows, and never run `evaluate --window

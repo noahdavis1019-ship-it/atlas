@@ -72,6 +72,12 @@ STOP_ATR = 0.25
 # coded strategy.
 COST_BPS = 10.0
 
+# MARKET_ADJUST = True: nodes are scored on SPY-adjusted returns (stock return minus
+# beta x SPY over the same window, market.py) so a 1-5 day hold in a rising market,
+# or many gaps on one market-wide day, cannot pass as a setup. Raw results are kept
+# beside them (results.<window>.node_raw). Noah, 2026-12-10.
+MARKET_ADJUST = True
+
 # MIN_N = 30 trades in discovery. Below this, a mean is mostly noise.
 MIN_N = 30
 # T_MIN = 2.0: one-sided ~2.3% false-positive rate PER TEST. With hundreds of

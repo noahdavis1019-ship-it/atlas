@@ -20,7 +20,7 @@ from typing import Dict, List, Optional
 import numpy as np
 import pandas as pd
 
-from research_desk import config, events as eventsmod, features as F
+from research_desk import config, events as eventsmod, features as F, market
 from research_desk.alpaca import Client, NY
 
 
@@ -29,6 +29,8 @@ from research_desk.alpaca import Client, NY
 DAILY_FILE = "daily_sip_v2.csv.gz"
 HOURLY_DIR = "hourly_sip_v2"
 NEWS_DIR = "news_v2"
+SPY_DAILY_FILE = "spy_daily_sip.csv.gz"
+SPY_MIN_DIR = "spy_1m"  # one file per month, regular + extended hours
 
 
 def universe() -> List[str]:
@@ -88,6 +90,68 @@ def update_hourly(c: Client, syms: List[str], home: Path, today: date) -> Dict[s
             new.sort_values("t").to_csv(d / f"{s}.csv.gz", index=False, compression="gzip")
             counts["succeeded"] += 1
     return counts
+
+
+# ---------------------------------------------------------------- SPY (market)
+def update_spy(c: Client, home: Path, today: date) -> Dict[str, int]:
+    """SPY daily closes (WARMUP_START on) and 1m bars per month (DISCOVERY start on).
+    A month file is final once fetched after the month ended (as for news)."""
+    counts = {"months_attempted": 0, "months_succeeded": 0, "months_failed": 0}
+    b = c.bars(["SPY"], "1Day", datetime.combine(config.WARMUP_START, datetime.min.time()),
+               datetime.combine(today, datetime.min.time()) + timedelta(hours=23))
+    if not b.empty:
+        b["date"] = pd.to_datetime(b["t"].dt.date)
+        b[["date", "c"]].to_csv(home / SPY_DAILY_FILE, index=False, compression="gzip")
+    d = home / SPY_MIN_DIR
+    d.mkdir(exist_ok=True)
+    month = date(config.DISCOVERY[0].year, config.DISCOVERY[0].month, 1)
+    while month <= today:
+        nxt = date(month.year + (month.month == 12), month.month % 12 + 1, 1)
+        p = d / f"{month:%Y-%m}.csv.gz"
+        done = d / f"{month:%Y-%m}.final"
+        if not done.exists():
+            counts["months_attempted"] += 1
+            try:
+                m = c.bars(["SPY"], "1Min", datetime.combine(month, datetime.min.time()),
+                           datetime.combine(min(nxt, today + timedelta(days=1)), datetime.min.time()))
+                m.drop(columns="symbol").to_csv(p, index=False, compression="gzip")
+                if today >= nxt:
+                    done.touch()
+                counts["months_succeeded"] += 1
+            except Exception as e:  # rule 7: one month failing leaves the others
+                counts["months_failed"] += 1
+                print(f"[spy] {month:%Y-%m}: {e}")
+        month = nxt
+    return counts
+
+
+def load_spy_daily(home: Path) -> pd.Series:
+    p = home / SPY_DAILY_FILE
+    if not p.exists():
+        return pd.Series(dtype=float)
+    x = pd.read_csv(p, parse_dates=["date"])
+    return x.set_index("date")["c"].sort_index()
+
+
+class SpyMinutes:
+    """Regular-session SPY 1m bars by date. Every month read is kept: ~8k regular bars a
+    month, a few hundred thousand rows in all, so events can stay sorted by symbol."""
+    def __init__(self, home: Path):
+        self.home, self.months, self.by_day = home, set(), {}
+
+    def day(self, day) -> Optional[pd.DataFrame]:
+        day = pd.Timestamp(day)
+        key = f"{day:%Y-%m}"
+        if key not in self.months:
+            self.months.add(key)
+            p = self.home / SPY_MIN_DIR / f"{key}.csv.gz"
+            if p.exists():
+                m = pd.read_csv(p)
+                m["t"] = pd.to_datetime(m["t"], utc=True).dt.tz_convert(NY)
+                mins = m["t"].dt.hour * 60 + m["t"].dt.minute
+                m = m[(mins >= 570) & (mins < 960)]
+                self.by_day.update({k: g.reset_index(drop=True) for k, g in m.groupby(m["t"].dt.date)})
+        return self.by_day.get(day.date())
 
 
 def load_hourly(home: Path, sym: str) -> pd.DataFrame:
@@ -189,8 +253,10 @@ def load_minutes(home: Path, sym: str, day) -> Optional[pd.DataFrame]:
 
 # ---------------------------------------------------------------- features
 def build_features(ev: pd.DataFrame, daily: pd.DataFrame, home: Path) -> (pd.DataFrame, Dict):
-    counts = {"events": int(len(ev)), "built": 0, "skipped": {}}
-    ctx = F.daily_context(daily)
+    counts = {"events": int(len(ev)), "built": 0, "skipped": {}, "market_adjusted": 0}
+    spy_daily = load_spy_daily(home)
+    spy_min = SpyMinutes(home)
+    ctx = F.daily_context(daily, spy_close=spy_daily if len(spy_daily) else None)
     ev = ev.merge(ctx, on=["symbol", "date"], how="left").sort_values(["symbol", "date"])
     rows = []
     hourly_cache: Dict[str, pd.DataFrame] = {}
@@ -209,6 +275,10 @@ def build_features(ev: pd.DataFrame, daily: pd.DataFrame, home: Path) -> (pd.Dat
         hf = F.hourly_trend_at(hourly_cache[e["symbol"]], cutoff)
         row = {**e.to_dict(), **mf, **hf}
         row.update(F.daily_outcomes(pd.Series(row)))
+        if len(spy_daily):
+            x = market.excess(row, spy_min.day(e["date"]), spy_daily)
+            row.update(x)
+            counts["market_adjusted"] += bool(x)
         rows.append(row)
         counts["built"] += 1
     df = pd.DataFrame(rows)
@@ -227,6 +297,7 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
     daily = update_daily(c, syms, home, today)
     summary["daily_rows"] = int(len(daily))
     summary["hourly"] = update_hourly(c, syms, home, today)
+    summary["spy"] = update_spy(c, home, today)
     news = update_news(c, syms, home, today)
     summary["news_rows"] = int(len(news))
     summary["news_articles_by_month"] = getattr(update_news, "last_counts", {})

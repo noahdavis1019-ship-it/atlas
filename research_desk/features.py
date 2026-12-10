@@ -69,9 +69,17 @@ def _ema(s: pd.Series, n: int) -> pd.Series:
 
 
 # ---------------------------------------------------------------- daily context
-def daily_context(daily: pd.DataFrame) -> pd.DataFrame:
-    """Per (symbol, date): pre-open daily features from sessions BEFORE date only."""
+# BETA_WINDOW = 120 sessions (~6 months): long enough that one earnings jump does not
+# dominate the estimate, short enough to follow a stock whose risk has changed.
+BETA_WINDOW = 120
+
+
+def daily_context(daily: pd.DataFrame, spy_close: Optional[pd.Series] = None) -> pd.DataFrame:
+    """Per (symbol, date): pre-open daily features from sessions BEFORE date only.
+
+    spy_close: SPY daily closes indexed by date; adds pre_beta (see market.py)."""
     d = daily.sort_values(["symbol", "date"]).copy()
+    spy_r = spy_close.sort_index().pct_change() if spy_close is not None else None
     out = []
     for sym, x in d.groupby("symbol", sort=False):
         c, h, l, v = x["c"], x["h"], x["l"], x["v"]
@@ -93,6 +101,13 @@ def daily_context(daily: pd.DataFrame) -> pd.DataFrame:
             "pre_prev_range_pct": ((h - l) / c).shift(),
             "pre_prev_close_pos": ((c - l) / (h - l).replace(0, np.nan)).shift(),
         })
+        if spy_r is not None:
+            sr = spy_r.reindex(x["date"]).to_numpy()
+            r = c.pct_change().to_numpy()
+            rs, ss = pd.Series(r), pd.Series(sr)
+            cov = rs.rolling(BETA_WINDOW, min_periods=60).cov(ss)
+            var = ss.rolling(BETA_WINDOW, min_periods=60).var()
+            f["pre_beta"] = (cov / var).shift().to_numpy()
         # daily outcomes: closes of the next sessions (filled per event later)
         for k in (1, 2, 5):
             f[f"_c_fwd{k}"] = c.shift(-k).values
@@ -185,7 +200,7 @@ def _pullback(reg: pd.DataFrame, level: pd.Series, gap_dir: int, p0: float,
     Valid only if the level is on the far side of price at 09:45 (p0). Fill at the level,
     or at the bar open if the bar opened through it. Stop checked from the fill bar on
     (conservative: a fill bar whose range also reaches the stop counts as stopped)."""
-    out = {"entry": np.nan, "eod": np.nan, "eods": np.nan, "dist": np.nan}
+    out = {"entry": np.nan, "eod": np.nan, "eods": np.nan, "dist": np.nan, "t": pd.NaT, "ts": pd.NaT}
     mins = reg["t"].dt.hour * 60 + reg["t"].dt.minute
     scan = reg[(mins >= config.PB_SCAN_START_MIN) & (mins < config.PB_SCAN_END_MIN)]
     if scan.empty:
@@ -203,12 +218,15 @@ def _pullback(reg: pd.DataFrame, level: pd.Series, gap_dir: int, p0: float,
     i = int(np.argmax(touched))
     fill = min(o[i], lv[i]) if gap_dir > 0 else max(o[i], lv[i])
     out["entry"] = fill
+    out["t"] = scan["t"].iloc[i]
     out["eod"] = day_c / fill - 1
     if stop_dist and not np.isnan(stop_dist):
         stop = fill - gap_dir * stop_dist
         rest = reg.loc[scan.index[i]:]
-        hit = (rest["l"] <= stop).any() if gap_dir > 0 else (rest["h"] >= stop).any()
-        out["eods"] = (stop / fill - 1) if hit else out["eod"]
+        hitm = (rest["l"] <= stop) if gap_dir > 0 else (rest["h"] >= stop)
+        out["eods"] = (stop / fill - 1) if hitm.any() else out["eod"]
+        if hitm.any():
+            out["ts"] = rest.loc[hitm.idxmax(), "t"]
     return out
 
 
@@ -328,6 +346,7 @@ def minute_features(m: pd.DataFrame, ev: pd.Series) -> Optional[Dict[str, float]
     for lv in LEVELS:
         r = _pullback(reg, series[lv], gap_dir, entry_or15, stop_dist, day_c)
         f[f"_entry_pb_{lv}"] = r["entry"]
+        f[f"_t_pb_{lv}"], f[f"_ts_pb_{lv}"] = r["t"], r["ts"]  # for the SPY adjustment
         f[f"out_pb_{lv}_eod"] = r["eod"]
         f[f"out_pb_{lv}_eods"] = r["eods"]
         f[f"or15_pb_{lv}_dist"] = r["dist"]
@@ -350,6 +369,7 @@ def minute_features(m: pd.DataFrame, ev: pd.Series) -> Optional[Dict[str, float]
         f["out_or15_mfe_up"] = float(after["h"].max()) / entry_or15 - 1 if len(after) else np.nan
         f["out_or15_mfe_dn"] = float(after["l"].min()) / entry_or15 - 1 if len(after) else np.nan
     f["_entry_open"], f["_entry_or15"] = entry_open, entry_or15
+    f["_t_open"] = reg["t"].iloc[0]
     return f
 
 
