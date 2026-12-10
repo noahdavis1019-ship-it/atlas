@@ -150,6 +150,27 @@ def main(argv=None) -> int:
             except Exception as ex:  # report, do not fail the nightly run
                 out[sym] = {"ok": False, "error": str(ex)}
         print(json.dumps({"probe_options": out}))
+        # News history: run 2 got zero articles for every month before 2026-04.
+        # Try the same window several ways to find which parameter (or the plan) limits it.
+        news = {}
+        base = {"start": "2024-05-20T00:00:00Z", "end": "2024-05-25T00:00:00Z", "limit": 50,
+                "include_content": "false"}
+        for name, extra in [("AAPL_asc", {"symbols": "AAPL", "sort": "asc"}),
+                            ("AAPL_desc", {"symbols": "AAPL", "sort": "desc"}),
+                            ("NVDA_nosort", {"symbols": "NVDA"}),
+                            ("all_symbols", {}),
+                            ("AAPL_no_range", {"symbols": "AAPL", "start": None, "end": None}),
+                            ("AAPL_date_only", {"symbols": "AAPL", "start": "2024-05-20", "end": "2024-05-25"})]:
+            q = {k: v for k, v in {**base, **extra}.items() if v is not None}
+            try:
+                j = c._get("/v1beta1/news", q)
+                rows = j.get("news") or []
+                news[name] = {"ok": True, "n": len(rows),
+                              "first": rows[0].get("created_at") if rows else None,
+                              "last": rows[-1].get("created_at") if rows else None}
+            except Exception as ex:
+                news[name] = {"ok": False, "error": str(ex)}
+        print(json.dumps({"probe_news": news}))
     elif args.cmd == "report":
         out = config.REPORTS_DIR / "tree.md"
         out.parent.mkdir(parents=True, exist_ok=True)
