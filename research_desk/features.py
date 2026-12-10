@@ -1,0 +1,235 @@
+"""Features and outcomes per event, at three decision points.
+
+Decision points (what is known, and the price outcomes are measured from):
+  open  : known before 09:30 of the event session. Price = first regular 1m open.
+  or15  : known at 09:45 (first 15 minutes done). Price = close of the 09:44 bar.
+  close : known at 16:00 of the event session. Price = event session daily close.
+
+Every feature column is prefixed by the earliest decision point that may use it:
+  pre_*  usable at open, or15, close
+  or15_* usable at or15, close
+  day_*  usable at close only
+The evaluator refuses a filter that uses a column not yet known at the node's
+decision point, so a node cannot peek at the future by accident.
+
+Outcome columns: out_<decision>_<hold>, raw (unsigned) returns.
+  holds 1030 and eod exist for decisions open and or15; d1, d2, d5 for all three.
+"""
+from __future__ import annotations
+
+from typing import Dict, Optional
+
+import numpy as np
+import pandas as pd
+
+NY = "America/New_York"
+FEATURE_PREFIX_ALLOWED = {
+    "open": ("pre_",),
+    "or15": ("pre_", "or15_"),
+    "close": ("pre_", "or15_", "day_"),
+}
+HOLDS = {"open": ("1030", "eod", "d1", "d2", "d5"),
+            "or15": ("1030", "eod", "d1", "d2", "d5"),
+            "close": ("d1", "d2", "d5")}
+# Event-table columns known at the open, usable by every node.
+BASE_COLUMNS = {"gap_pct", "gap_dir", "news_cat", "news_n", "symbol", "date"}
+
+
+def _ema(s: pd.Series, n: int) -> pd.Series:
+    return s.ewm(span=n, adjust=False).mean()
+
+
+# ---------------------------------------------------------------- daily context
+def daily_context(daily: pd.DataFrame) -> pd.DataFrame:
+    """Per (symbol, date): pre-open daily features from sessions BEFORE date only."""
+    d = daily.sort_values(["symbol", "date"]).copy()
+    out = []
+    for sym, x in d.groupby("symbol", sort=False):
+        c, h, l, v = x["c"], x["h"], x["l"], x["v"]
+        tr = pd.concat([h - l, (h - c.shift()).abs(), (l - c.shift()).abs()], axis=1).max(axis=1)
+        ema20, ema50 = _ema(c, 20), _ema(c, 50)
+        f = pd.DataFrame({
+            "symbol": sym,
+            "date": x["date"],
+            # all shifted by one session: the value as of the prior close
+            "pre_atr_pct": (tr.rolling(14).mean() / c).shift(),
+            "pre_ret5": (c / c.shift(5) - 1).shift(),
+            "pre_ret20": (c / c.shift(20) - 1).shift(),
+            "pre_above_ema20": (c > ema20).astype(float).shift(),
+            "pre_above_ema50": (c > ema50).astype(float).shift(),
+            "pre_ema20_vs_50": (ema20 / ema50 - 1).shift(),
+            "pre_ema20_slope5": (ema20 / ema20.shift(5) - 1).shift(),
+            "pre_dist_hi252": (c / h.rolling(252, min_periods=120).max() - 1).shift(),
+            "pre_avgvol20": v.rolling(20).mean().shift(),
+            "pre_prev_range_pct": ((h - l) / c).shift(),
+            "pre_prev_close_pos": ((c - l) / (h - l).replace(0, np.nan)).shift(),
+        })
+        # daily outcomes: closes of the next sessions (filled per event later)
+        for k in (1, 2, 5):
+            f[f"_c_fwd{k}"] = c.shift(-k).values
+        f["_c"] = c.values
+        f["_h"], f["_l"], f["_v"] = h.values, l.values, v.values
+        out.append(f)
+    return pd.concat(out, ignore_index=True) if out else pd.DataFrame()
+
+
+# --------------------------------------------------------------- hourly context
+def hourly_trend_at(hourly_sym: pd.DataFrame, cutoff: pd.Timestamp) -> Dict[str, float]:
+    """1h and 4h trend from bars that ENDED at or before cutoff (tz NY)."""
+    hb = hourly_sym[hourly_sym["t"] + pd.Timedelta(hours=1) <= cutoff]
+    res = {"pre_h1_ema_spread": np.nan, "pre_h4_ema_spread": np.nan, "pre_h1_ret10": np.nan}
+    if len(hb) >= 50:
+        c = hb["c"].reset_index(drop=True)
+        res["pre_h1_ema_spread"] = float(_ema(c, 20).iloc[-1] / _ema(c, 50).iloc[-1] - 1)
+        res["pre_h1_ret10"] = float(c.iloc[-1] / c.iloc[-11] - 1)
+    h4 = (hb.set_index("t")["c"].resample("4h", origin="start_day").last().dropna())
+    # The last 4h bucket may hold fewer than four bars, but every bar in it ended
+    # at or before cutoff, so it carries no future information.
+    if len(h4) >= 20:
+        res["pre_h4_ema_spread"] = float(_ema(h4, 10).iloc[-1] / _ema(h4, 20).iloc[-1] - 1)
+    return res
+
+
+# --------------------------------------------------------------- volume profile
+def volume_profile(m: pd.DataFrame, bins: int = 50, value_area: float = 0.70) -> Optional[Dict[str, float]]:
+    """POC / VAH / VAL from 1m bars (price = bar vwap if present, else close)."""
+    if m.empty or m["v"].sum() <= 0:
+        return None
+    px = m["vw"].where(m["vw"].notna() & (m["vw"] > 0), m["c"]).to_numpy(float)
+    vol = m["v"].to_numpy(float)
+    lo, hi = float(m["l"].min()), float(m["h"].max())
+    if hi <= lo:
+        return {"poc": lo, "vah": hi, "val": lo}
+    edges = np.linspace(lo, hi, bins + 1)
+    idx = np.clip(np.searchsorted(edges, px, side="right") - 1, 0, bins - 1)
+    hist = np.bincount(idx, weights=vol, minlength=bins)
+    poc_i = int(hist.argmax())
+    lo_i = hi_i = poc_i
+    total, acc = hist.sum(), hist[poc_i]
+    while acc < value_area * total and (lo_i > 0 or hi_i < bins - 1):
+        down = hist[lo_i - 1] if lo_i > 0 else -1
+        up = hist[hi_i + 1] if hi_i < bins - 1 else -1
+        if up >= down:
+            hi_i += 1
+            acc += hist[hi_i]
+        else:
+            lo_i -= 1
+            acc += hist[lo_i]
+    mid = (edges[:-1] + edges[1:]) / 2
+    return {"poc": float(mid[poc_i]), "vah": float(edges[hi_i + 1]), "val": float(edges[lo_i])}
+
+
+# ---------------------------------------------------------------- minute block
+def _regular(m: pd.DataFrame, day) -> pd.DataFrame:
+    t = m["t"]
+    mins = t.dt.hour * 60 + t.dt.minute
+    return m[(t.dt.date == day) & (mins >= 570) & (mins < 960)]
+
+
+def _premarket(m: pd.DataFrame, day) -> pd.DataFrame:
+    t = m["t"]
+    mins = t.dt.hour * 60 + t.dt.minute
+    return m[(t.dt.date == day) & (mins < 570)]
+
+
+def _resample(x: pd.DataFrame, rule: str) -> pd.DataFrame:
+    r = x.set_index("t").resample(rule, origin="start_day", offset="30min")
+    return pd.DataFrame({"o": r["o"].first(), "h": r["h"].max(), "l": r["l"].min(),
+                         "c": r["c"].last(), "v": r["v"].sum()}).dropna()
+
+
+def minute_features(m: pd.DataFrame, ev: pd.Series) -> Optional[Dict[str, float]]:
+    """m: 1m bars (tz NY) covering prev session + event session, extended hours included."""
+    day, prev_day = ev["date"].date(), ev["prev_date"].date()
+    reg, prev_reg = _regular(m, day), _regular(m, prev_day)
+    if len(reg) < 30 or len(prev_reg) < 30:
+        return None
+    f: Dict[str, float] = {}
+    prev_c, gap_dir = float(ev["prev_c"]), int(ev["gap_dir"]) or 1
+
+    # ---- pre-open
+    vp = volume_profile(prev_reg)
+    entry_open = float(reg["o"].iloc[0])
+    if vp:
+        width = max(vp["vah"] - vp["val"], 1e-9)
+        # In percent of price, not value-area widths: a quiet prior day has a tiny
+        # value area, and dividing by it produces meaningless extremes.
+        f["pre_open_vs_poc_pct"] = (entry_open - vp["poc"]) / prev_c
+        f["pre_open_above_vah"] = float(entry_open > vp["vah"])
+        f["pre_open_below_val"] = float(entry_open < vp["val"])
+        f["pre_va_width_pct"] = width / prev_c
+    pm = _premarket(m, day)
+    prev_vol = float(prev_reg["v"].sum())
+    f["pre_pm_vol_ratio"] = float(pm["v"].sum()) / prev_vol if prev_vol > 0 else np.nan
+    f["pre_pm_ret"] = float(pm["c"].iloc[-1]) / prev_c - 1 if len(pm) else np.nan
+    f["pre_prev_last30_ret"] = float(prev_reg["c"].iloc[-1] / prev_reg["c"].iloc[-30] - 1)
+
+    # ---- first 15 minutes
+    first = reg[reg["t"].dt.hour * 60 + reg["t"].dt.minute < 585]
+    prev_first = prev_reg[prev_reg["t"].dt.hour * 60 + prev_reg["t"].dt.minute < 585]
+    if len(first) >= 10:
+        entry_or15 = float(first["c"].iloc[-1])
+        pv = (first["c"] * first["v"]).sum() / max(first["v"].sum(), 1)
+        f["or15_ret"] = entry_or15 / entry_open - 1
+        f["or15_ret_with_gap"] = gap_dir * f["or15_ret"]
+        f["or15_range_pct"] = float(first["h"].max() - first["l"].min()) / entry_open
+        f["or15_close_pos"] = float((entry_or15 - first["l"].min()) / max(first["h"].max() - first["l"].min(), 1e-9))
+        f["or15_vs_vwap"] = entry_or15 / pv - 1
+        f["or15_gap_filled"] = float(first["l"].min() <= prev_c) if gap_dir > 0 else float(first["h"].max() >= prev_c)
+        f["or15_relvol_prev"] = float(first["v"].sum()) / max(float(prev_first["v"].sum()), 1)
+        f["or15_up_bar_frac_1m"] = float((first["c"] > first["o"]).mean())
+        b3 = _resample(first, "3min")
+        b5 = _resample(first, "5min")
+        f["or15_higher_highs_3m"] = float((b3["h"].diff() > 0).sum()) if len(b3) > 1 else np.nan
+        f["or15_up_bar_frac_5m"] = float((b5["c"] > b5["o"]).mean()) if len(b5) else np.nan
+    else:
+        entry_or15 = np.nan
+
+    # ---- full session (known at close)
+    day_c = float(reg["c"].iloc[-1])
+    dv = (reg["c"] * reg["v"]).sum() / max(reg["v"].sum(), 1)
+    f["day_ret_oc"] = day_c / entry_open - 1
+    f["day_ret_oc_with_gap"] = gap_dir * f["day_ret_oc"]
+    f["day_close_pos"] = float((day_c - reg["l"].min()) / max(reg["h"].max() - reg["l"].min(), 1e-9))
+    f["day_close_vs_vwap"] = day_c / dv - 1
+    f["day_gap_held"] = float(np.sign(day_c - prev_c) == gap_dir)
+    f["day_last60_ret"] = float(reg["c"].iloc[-1] / reg["c"].iloc[-60] - 1) if len(reg) >= 60 else np.nan
+    f["day_vol"] = float(reg["v"].sum())
+
+    # ---- intraday outcomes
+    def px_at(hhmm: int) -> float:
+        mins = reg["t"].dt.hour * 60 + reg["t"].dt.minute
+        x = reg[mins < hhmm]
+        return float(x["c"].iloc[-1]) if len(x) else np.nan
+
+    p1030 = px_at(630)
+    f["out_open_1030"] = p1030 / entry_open - 1
+    f["out_open_eod"] = day_c / entry_open - 1
+    f["out_open_mfe_up"] = float(reg["h"].max()) / entry_open - 1
+    f["out_open_mfe_dn"] = float(reg["l"].min()) / entry_open - 1
+    if not np.isnan(entry_or15):
+        after = reg[reg["t"].dt.hour * 60 + reg["t"].dt.minute >= 585]
+        f["out_or15_1030"] = p1030 / entry_or15 - 1
+        f["out_or15_eod"] = day_c / entry_or15 - 1
+        f["out_or15_mfe_up"] = float(after["h"].max()) / entry_or15 - 1 if len(after) else np.nan
+        f["out_or15_mfe_dn"] = float(after["l"].min()) / entry_or15 - 1 if len(after) else np.nan
+    f["_entry_open"], f["_entry_or15"] = entry_open, entry_or15
+    return f
+
+
+def daily_outcomes(row: pd.Series) -> Dict[str, float]:
+    """d1/d2/d5 outcomes for each decision, from daily closes after the event session."""
+    out: Dict[str, float] = {}
+    entries = {"open": row.get("_entry_open"), "or15": row.get("_entry_or15"), "close": row.get("_c")}
+    for k in (1, 2, 5):
+        fwd = row.get(f"_c_fwd{k}")
+        for name, px in entries.items():
+            out[f"out_{name}_d{k}"] = (fwd / px - 1) if (px and fwd and not np.isnan(px) and not np.isnan(fwd)) else np.nan
+    if row.get("pre_avgvol20") and row.get("day_vol"):
+        out["day_relvol20"] = row["day_vol"] / row["pre_avgvol20"]
+    return out
+
+
+def allowed_columns(decision: str, columns) -> set:
+    pref = FEATURE_PREFIX_ALLOWED[decision]
+    return {c for c in columns if c.startswith(pref)} | BASE_COLUMNS

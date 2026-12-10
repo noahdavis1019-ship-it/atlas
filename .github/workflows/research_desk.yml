@@ -1,0 +1,89 @@
+name: Research Desk Nightly
+
+# Separate from Atlas Nightly: different schedule, concurrency group and cache.
+# Reads market data only; never places an order.
+on:
+  schedule:
+    # 01:37 UTC Tue-Sat = 21:37 ET (EDT) / 20:37 ET (EST), after the session closes.
+    - cron: '37 1 * * 2-6'
+  workflow_dispatch:
+    inputs:
+      max_events:
+        description: 'Minute-bar events to fetch this run (backfill budget)'
+        required: false
+        default: '6000'
+
+concurrency:
+  group: research-desk
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
+      ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+      RD_HOME: ${{ github.workspace }}/../rd-home
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install
+        run: |
+          python3 -m venv venv
+          source venv/bin/activate
+          pip install -e .
+
+      # Raw bars, news and the full feature table (all windows) live only here.
+      # Validation / holdout rows are never committed, so the research loop cannot see them.
+      - name: Restore data cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/../rd-home
+          key: rd-home-${{ github.run_id }}
+          restore-keys: rd-home-
+
+      - name: Build
+        run: |
+          source venv/bin/activate
+          python -m research_desk build --max-events "${{ github.event.inputs.max_events || '6000' }}" | tee build_summary.log
+
+      - name: Save data cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ github.workspace }}/../rd-home
+          key: rd-home-${{ github.run_id }}
+
+      - name: Evaluate (discovery, then validation, then holdout)
+        run: |
+          source venv/bin/activate
+          python -m research_desk seed
+          python -m research_desk evaluate --window discovery --full
+          python -m research_desk evaluate --window validation --full
+          python -m research_desk evaluate --window holdout --full
+          python -m research_desk report
+
+      - name: Watchlist
+        run: |
+          source venv/bin/activate
+          python -m research_desk watchlist
+
+      - name: Commit research outputs
+        run: |
+          mkdir -p research_desk/reports/runs
+          mv build_summary.log "research_desk/reports/runs/$(date -u +%Y-%m-%d).log"
+          git config user.name "Research Desk Bot"
+          git config user.email "noreply@atlas.local"
+          git add research_desk/
+          if ! git diff --cached --quiet; then
+            git commit -m "research desk: $(date -u +%Y-%m-%d) nightly"
+            for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          fi

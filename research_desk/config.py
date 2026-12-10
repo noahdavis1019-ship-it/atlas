@@ -1,0 +1,98 @@
+"""Research desk settings. Every threshold carries its reasoning (Atlas rule 5).
+
+The research desk is separate from Atlas's single trading strategy. It searches for
+catalyst -> price relationships and never places an order.
+"""
+from __future__ import annotations
+
+import os
+from datetime import date
+from pathlib import Path
+
+PKG_DIR = Path(__file__).resolve().parent
+
+# ---------------------------------------------------------------------------
+# Time windows. The split is what keeps a search over hundreds of ideas honest.
+#
+# DISCOVERY  : the research loop may look at these rows as often as it likes.
+#              Only this window's feature rows are committed to the repo.
+# VALIDATION : only CI sees these rows (they live in the CI cache, never committed).
+#              A "promising" node is tested here automatically, pass/fail only.
+# HOLDOUT    : tested at most ONCE per node, only after it passed validation.
+#              A node that fails holdout is dead; it cannot be re-tuned and retried
+#              under the same id.
+# WARMUP     : daily / hourly history needed before DISCOVERY starts so that a
+#              50-day EMA on 2024-01-02 is computed from real data.
+# ---------------------------------------------------------------------------
+WARMUP_START = date(2023, 1, 3)
+DISCOVERY = (date(2024, 1, 1), date(2025, 6, 30))
+VALIDATION = (date(2025, 7, 1), date(2025, 12, 31))
+HOLDOUT = (date(2026, 1, 1), date(2099, 12, 31))  # grows as new sessions arrive
+
+WINDOWS = {"discovery": DISCOVERY, "validation": VALIDATION, "holdout": HOLDOUT}
+
+# ---------------------------------------------------------------------------
+# Catalyst event definition
+# ---------------------------------------------------------------------------
+# GAP_MIN = 2%: an open at least 2% away from the prior close. Admits the
+# earnings/news gaps this desk is about; rejects ordinary overnight drift
+# (for S&P 500 names most opens are within ~1% of the prior close; the build
+# report prints the measured distribution so this can be checked, not trusted).
+GAP_MIN = 0.02
+
+# A news-only event (gap below GAP_MIN) needs a categorized headline between the
+# prior close (16:00 ET) and the open (09:30 ET). Uncategorized headlines
+# ("other") do not create an event on their own: they are too frequent to mean
+# anything, but they are still recorded on gap events.
+NEWS_ONLY_CATEGORIES = {"earnings", "guidance", "analyst", "fda", "mna", "contract", "offering", "legal"}
+
+# ---------------------------------------------------------------------------
+# Evaluation gates
+# ---------------------------------------------------------------------------
+# COST_BPS = 10: subtracted from every stock round trip. Covers a ~2-5bp spread
+# on S&P names plus slippage at the open, when spreads are widest. Options are
+# NOT modeled here; options expression is QuantConnect's job once a node is a
+# coded strategy.
+COST_BPS = 10.0
+
+# MIN_N = 30 trades in discovery. Below this, a mean is mostly noise.
+MIN_N = 30
+# T_MIN = 2.0: one-sided ~2.3% false-positive rate PER TEST. With hundreds of
+# nodes tested, several false "promising" nodes are expected; that is what the
+# validation and holdout windows are for. The tree report prints how many nodes
+# have been tested so the expected false count is visible.
+T_MIN = 2.0
+# Validation is a smaller window, so the bar is: same sign, positive net mean,
+# t >= 1.0, n >= 15. It confirms direction, it does not re-prove significance.
+VAL_MIN_N = 15
+VAL_T_MIN = 1.0
+
+# ---------------------------------------------------------------------------
+# Data
+# ---------------------------------------------------------------------------
+# SIP = consolidated volume (all exchanges). IEX alone is ~2-3% of volume and
+# would distort every volume feature. Alpaca serves historical SIP on free
+# accounts for data older than 15 minutes (to be confirmed on the first CI run;
+# the client falls back to IEX on a 403 and records which feed was used).
+FEED = os.environ.get("RD_FEED", "sip")
+
+# Minute-bar fetch budget per build run. ~1 request per event at <=200 req/min
+# means 6000 events ~ 30-60 min of a GitHub Actions run. Backfill completes over
+# several nightly runs; each run reports attempted / succeeded / skipped.
+MAX_EVENTS_PER_RUN = int(os.environ.get("RD_MAX_EVENTS", "6000"))
+
+
+def rd_home() -> Path:
+    """Cache directory for raw bars, news and the full feature table.
+
+    Never committed. In CI it is restored/saved with actions/cache.
+    """
+    p = Path(os.environ.get("RD_HOME", str(Path.home() / ".research_desk")))
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+# Committed outputs
+TREE_FILE = PKG_DIR / "tree" / "nodes.json"
+DISCOVERY_FEATURES = PKG_DIR / "data" / "features_discovery.csv.gz"
+REPORTS_DIR = PKG_DIR / "reports"

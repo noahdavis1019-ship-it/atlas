@@ -1,0 +1,108 @@
+{
+ "nodes": [
+  {
+   "id": "R0",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "open",
+   "hold": "eod",
+   "rationale": "Baseline: do 2%+ catalyst gaps continue intraday on average? Every other open/eod node is judged against this.",
+   "origin": "seed",
+   "created": "2026-12-10T00:29:30+00:00",
+   "status": "proposed",
+   "results": {}
+  },
+  {
+   "id": "R1",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "close",
+   "hold": "d2",
+   "rationale": "Baseline swing: after a catalyst day, does the move continue for two more sessions?",
+   "origin": "seed",
+   "created": "2026-12-10T00:29:30+00:00",
+   "status": "proposed",
+   "results": {}
+  },
+  {
+   "id": "R2",
+   "parent": null,
+   "filter": "news_cat == 'earnings'",
+   "side": "with_gap",
+   "decision": "open",
+   "hold": "eod",
+   "rationale": "Earnings gaps carry new fundamental information; continuation should beat no-news gaps.",
+   "origin": "seed",
+   "created": "2026-12-10T00:29:30+00:00",
+   "status": "proposed",
+   "results": {}
+  },
+  {
+   "id": "R3",
+   "parent": null,
+   "filter": "news_cat == 'earnings'",
+   "side": "with_gap",
+   "decision": "close",
+   "hold": "d5",
+   "rationale": "Post-earnings drift (the PEAD desk found a filtered edge; this is the unfiltered root).",
+   "origin": "seed",
+   "created": "2026-12-10T00:29:30+00:00",
+   "status": "proposed",
+   "results": {}
+  },
+  {
+   "id": "R4",
+   "parent": null,
+   "filter": "news_cat == 'none'",
+   "side": "against_gap",
+   "decision": "open",
+   "hold": "eod",
+   "rationale": "Gaps with no identifiable news are often order-flow noise and tend to fill.",
+   "origin": "seed",
+   "created": "2026-12-10T00:29:30+00:00",
+   "status": "proposed",
+   "results": {}
+  },
+  {
+   "id": "R5",
+   "parent": null,
+   "filter": "news_cat == 'analyst'",
+   "side": "with_gap",
+   "decision": "or15",
+   "hold": "eod",
+   "rationale": "Analyst-driven gaps are weaker information; only those that hold the first 15 minutes may continue.",
+   "origin": "seed",
+   "created": "2026-12-10T00:29:30+00:00",
+   "status": "proposed",
+   "results": {}
+  },
+  {
+   "id": "R6",
+   "parent": null,
+   "filter": "gap_pct >= 0.02 and pre_above_ema50 == 1 and pre_ema20_vs_50 > 0",
+   "side": "long",
+   "decision": "close",
+   "hold": "d2",
+   "rationale": "Catalyst in the direction of an existing daily uptrend: trend + catalyst confluence (the setup Noah described).",
+   "origin": "seed",
+   "created": "2026-12-10T00:29:30+00:00",
+   "status": "proposed",
+   "results": {}
+  },
+  {
+   "id": "R7",
+   "parent": null,
+   "filter": "gap_pct >= 0.02 and pre_open_above_vah == 1",
+   "side": "long",
+   "decision": "or15",
+   "hold": "eod",
+   "rationale": "Opening above the prior day's value area means price accepted a new level; acceptance should continue.",
+   "origin": "seed",
+   "created": "2026-12-10T00:29:30+00:00",
+   "status": "proposed",
+   "results": {}
+  }
+ ]
+}

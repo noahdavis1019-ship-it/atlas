@@ -1,0 +1,255 @@
+"""The hypothesis tree: every idea tested, how it did, and what grew from it.
+
+A node is one testable idea:
+  filter   pandas query over the feature table, e.g. "news_cat == 'earnings' and pre_above_ema50 == 1"
+  side     long | short | with_gap | against_gap
+  decision    open | or15 | close       (decision point, see features.py)
+  hold  1030 | eod | d1 | d2 | d5
+  parent   id of the node it refines (None for a root)
+  rationale  WHY this should work: the market mechanism, in one or two sentences
+
+Lifecycle (status):
+  proposed -> (discovery) too_few | pruned | promising
+  promising -> (validation, CI only) validated | failed_validation
+  validated -> (holdout, CI only, once) holdout_pass | holdout_fail
+
+Rules the code enforces:
+  * a filter may only use columns known at the node's decision (features.allowed_columns)
+  * a node's spec is frozen once evaluated; a changed idea is a new child node
+  * holdout runs at most once per node, ever
+"""
+from __future__ import annotations
+
+import ast
+import hashlib
+import json
+import math
+from datetime import date, datetime, timezone
+from pathlib import Path
+from typing import Dict, List, Optional
+
+import numpy as np
+import pandas as pd
+
+from research_desk import config
+from research_desk.features import HOLDS, allowed_columns
+
+SIDES = ("long", "short", "with_gap", "against_gap")
+SPEC_KEYS = ("filter", "side", "decision", "hold")
+
+
+class TreeError(ValueError):
+    pass
+
+
+# ------------------------------------------------------------------ persistence
+def load(path: Optional[Path] = None) -> Dict:
+    path = path or config.TREE_FILE  # read at call time so tests can redirect it
+    if not path.exists():
+        return {"nodes": []}
+    return json.loads(path.read_text())
+
+
+def save(tree: Dict, path: Optional[Path] = None) -> None:
+    path = path or config.TREE_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(tree, indent=1, default=str) + "\n")
+
+
+def spec_hash(node: Dict) -> str:
+    raw = json.dumps({k: node[k] for k in SPEC_KEYS}, sort_keys=True)
+    return hashlib.sha256(raw.encode()).hexdigest()[:12]
+
+
+def by_id(tree: Dict) -> Dict[str, Dict]:
+    return {n["id"]: n for n in tree["nodes"]}
+
+
+def add_node(tree: Dict, *, id: str, filter: str, side: str, decision: str, hold: str,
+             rationale: str, parent: Optional[str] = None, origin: str = "loop") -> Dict:
+    nodes = by_id(tree)
+    if id in nodes:
+        raise TreeError(f"node {id} exists; a changed idea needs a new id")
+    if parent is not None and parent not in nodes:
+        raise TreeError(f"parent {parent} not found")
+    node = {"id": id, "parent": parent, "filter": filter, "side": side, "decision": decision,
+            "hold": hold, "rationale": rationale, "origin": origin,
+            "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "status": "proposed", "results": {}}
+    validate_spec(node, columns=None)
+    tree["nodes"].append(node)
+    return node
+
+
+# ------------------------------------------------------------------ validation
+def filter_names(expr: str) -> set:
+    try:
+        t = ast.parse(expr, mode="eval")
+    except SyntaxError as e:
+        raise TreeError(f"filter does not parse: {e}") from e
+    return {n.id for n in ast.walk(t) if isinstance(n, ast.Name)} - {"True", "False"}
+
+
+def validate_spec(node: Dict, columns) -> None:
+    if node["side"] not in SIDES:
+        raise TreeError(f"side {node['side']!r} not in {SIDES}")
+    if node["decision"] not in HOLDS:
+        raise TreeError(f"decision {node['decision']!r} not in {tuple(HOLDS)}")
+    if node["hold"] not in HOLDS[node["decision"]]:
+        raise TreeError(f"hold {node['hold']!r} not valid for decision {node['decision']!r}")
+    names = filter_names(node["filter"])
+    if columns is not None:
+        allowed = allowed_columns(node["decision"], columns)
+        future = sorted(names - allowed)
+        if future:
+            raise TreeError(f"node {node['id']}: filter uses columns not known at decision "
+                            f"{node['decision']!r} (or not in the table): {future}")
+
+
+# ------------------------------------------------------------------ statistics
+def net_returns(df: pd.DataFrame, side: str, decision: str, hold: str) -> pd.Series:
+    r = df[f"out_{decision}_{hold}"]
+    sign = {"long": 1, "short": -1}.get(side)
+    s = df["gap_dir"].replace(0, 1) * (1 if side == "with_gap" else -1) if sign is None else sign
+    return (r * s - config.COST_BPS / 1e4).dropna()
+
+
+def stats(x: pd.Series) -> Dict:
+    n = int(len(x))
+    if n == 0:
+        return {"n": 0}
+    sd = float(x.std(ddof=1)) if n > 1 else float("nan")
+    t = float(x.mean() / (sd / math.sqrt(n))) if n > 1 and sd > 0 else float("nan")
+    return {"n": n, "mean_bps": round(float(x.mean()) * 1e4, 1),
+            "median_bps": round(float(x.median()) * 1e4, 1),
+            "hit": round(float((x > 0).mean()), 3), "t": round(t, 2)}
+
+
+def select(df: pd.DataFrame, expr: str) -> pd.DataFrame:
+    if expr.strip() in ("", "True"):
+        return df
+    return df.query(expr, engine="python")
+
+
+def measure(node: Dict, df: pd.DataFrame, parent: Optional[Dict]) -> Dict:
+    """Stats of node vs its parent's selection and vs all events (control), same side/decision/hold."""
+    side, decision, hold_ = node["side"], node["decision"], node["hold"]
+    sel = select(df, node["filter"])
+    res = {"node": stats(net_returns(sel, side, decision, hold_)),
+           "control": stats(net_returns(df, side, decision, hold_))}
+    if parent is not None:
+        res["parent"] = stats(net_returns(select(df, parent["filter"]), side, decision, hold_))
+    if len(sel):
+        mid = df["date"].sort_values().iloc[len(df) // 2]
+        res["half1"] = stats(net_returns(sel[sel["date"] < mid], side, decision, hold_))
+        res["half2"] = stats(net_returns(sel[sel["date"] >= mid], side, decision, hold_))
+    return res
+
+
+def _mean(r: Dict, k: str) -> float:
+    return r.get(k, {}).get("mean_bps", float("nan"))
+
+
+def discovery_status(res: Dict) -> str:
+    s = res["node"]
+    if s.get("n", 0) < config.MIN_N:
+        return "too_few"
+    # A node that selects every event IS the control; it is judged on its own mean.
+    is_control = s["n"] == res["control"].get("n")
+    ok = (s["mean_bps"] > 0 and s["t"] >= config.T_MIN
+          and (is_control or s["mean_bps"] > _mean(res, "control"))
+          and ("parent" not in res or s["mean_bps"] > _mean(res, "parent"))
+          and _mean(res, "half1") > 0 and _mean(res, "half2") > 0)
+    return "promising" if ok else "pruned"
+
+
+def window(df: pd.DataFrame, name: str) -> pd.DataFrame:
+    lo, hi = config.WINDOWS[name]
+    d = pd.to_datetime(df["date"])
+    return df[(d >= pd.Timestamp(lo)) & (d <= pd.Timestamp(hi))]
+
+
+# ------------------------------------------------------------------ evaluation
+def evaluate(tree: Dict, df: pd.DataFrame, which: str, today: Optional[date] = None) -> Dict:
+    """Evaluate nodes for one window. Returns counters (attempted/succeeded/skipped by reason).
+
+    discovery : nodes with status proposed (and promising/too_few/pruned re-measured
+                when the discovery table grew; spec must be unchanged)
+    validation: promising nodes without a validation result
+    holdout   : validated nodes without a holdout result (once, ever)
+    """
+    nodes = by_id(tree)
+    w = window(df, which)
+    counts = {"attempted": 0, "succeeded": 0, "skipped": {}, "rows_in_window": int(len(w))}
+    if w.empty:
+        # A missing table is a data outage, not a failed idea: no status changes.
+        counts["skipped"]["window_empty"] = len(tree["nodes"])
+        return counts
+
+    def skip(reason):
+        counts["skipped"][reason] = counts["skipped"].get(reason, 0) + 1
+
+    for node in tree["nodes"]:
+        h = spec_hash(node)
+        frozen = node["results"].get("spec_hash")
+        if frozen and frozen != h:
+            raise TreeError(f"node {node['id']} spec changed after evaluation; add a child instead")
+        if which == "discovery" and node["status"] not in ("proposed", "too_few", "pruned", "promising"):
+            skip("past_discovery"); continue
+        if which == "validation" and (node["status"] != "promising" or "validation" in node["results"]):
+            skip("not_eligible"); continue
+        if which == "holdout" and (node["status"] != "validated" or "holdout" in node["results"]):
+            skip("not_eligible"); continue
+        counts["attempted"] += 1
+        try:
+            validate_spec(node, w.columns)
+        except TreeError as e:
+            node["status"], node["results"]["error"] = "invalid", str(e)
+            skip("invalid_spec"); continue
+        parent = nodes.get(node["parent"]) if node["parent"] else None
+        res = measure(node, w, parent)
+        res["window"] = which
+        res["evaluated"] = (today or date.today()).isoformat()
+        node["results"]["spec_hash"] = h
+        node["results"][which] = res
+        s = res["node"]
+        if which == "discovery":
+            node["status"] = discovery_status(res)
+        elif which == "validation":
+            ok = (s.get("n", 0) >= config.VAL_MIN_N and s["mean_bps"] > 0 and s["t"] >= config.VAL_T_MIN)
+            node["status"] = "validated" if ok else "failed_validation"
+        else:
+            node["status"] = "holdout_pass" if (s.get("n", 0) >= 1 and s["mean_bps"] > 0) else "holdout_fail"
+        counts["succeeded"] += 1
+    return counts
+
+
+# ------------------------------------------------------------------ report
+def report(tree: Dict) -> str:
+    nodes = tree["nodes"]
+    kids: Dict[Optional[str], List[Dict]] = {}
+    for n in nodes:
+        kids.setdefault(n["parent"], []).append(n)
+    tested = sum(1 for n in nodes if "discovery" in n["results"])
+    lines = ["# Hypothesis tree", "",
+             f"Nodes: {len(nodes)} · tested in discovery: {tested} · "
+             f"expected false 'promising' by chance at t>={config.T_MIN}: ~{tested * 0.023:.1f}", ""]
+    counts: Dict[str, int] = {}
+    for n in nodes:
+        counts[n["status"]] = counts.get(n["status"], 0) + 1
+    lines.append("Status counts: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
+    lines += ["", "```"]
+
+    def walk(pid, depth):
+        for n in sorted(kids.get(pid, []), key=lambda x: x["id"]):
+            d = n["results"].get("discovery", {}).get("node", {})
+            v = n["results"].get("validation", {}).get("node", {})
+            extra = f" | val n={v.get('n')} {v.get('mean_bps')}bps" if v else ""
+            lines.append(f"{'  ' * depth}{n['id']} [{n['status']}] {n['side']} {n['decision']}->{n['hold']} "
+                         f"n={d.get('n', '-')} mean={d.get('mean_bps', '-')}bps t={d.get('t', '-')} "
+                         f"hit={d.get('hit', '-')}{extra} :: {n['filter']}")
+            walk(n["id"], depth + 1)
+
+    walk(None, 0)
+    lines.append("```")
+    return "\n".join(lines) + "\n"

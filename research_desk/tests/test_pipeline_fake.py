@@ -1,0 +1,95 @@
+"""End-to-end: build -> seed -> evaluate -> watchlist on a fake data client (no network)."""
+from __future__ import annotations
+
+from datetime import date, datetime
+
+import numpy as np
+import pandas as pd
+
+from research_desk import build, cli, config, tree as T
+from research_desk.alpaca import NY
+
+SYMS = ["AAA", "BBB"]
+
+
+class FakeClient:
+    def __init__(self):
+        self.requests, self.feed, self.feed_fallbacks = 0, "sip", 0
+        days = pd.bdate_range("2023-01-03", "2024-04-30")
+        rng = np.random.default_rng(1)
+        rows = []
+        for s in SYMS:
+            c = 100 * np.cumprod(1 + rng.normal(0.0005, 0.01, len(days)))
+            o = c * (1 + rng.choice([0, 0, 0, 0.03, -0.03], len(days)))  # some 3% gaps
+            for d, oo, cc in zip(days, o, c):
+                rows.append({"symbol": s, "t": pd.Timestamp(d, tz=NY), "o": oo, "h": max(oo, cc) * 1.01,
+                             "l": min(oo, cc) * 0.99, "c": cc, "v": 1e6, "vw": (oo + cc) / 2, "n": 100})
+        self.daily = pd.DataFrame(rows)
+
+    def bars(self, symbols, timeframe, start, end):
+        self.requests += 1
+        start, end = pd.Timestamp(start, tz=NY), pd.Timestamp(end, tz=NY)
+        if timeframe == "1Day":
+            d = self.daily[self.daily["symbol"].isin(symbols)]
+            return d[(d["t"] >= start) & (d["t"] <= end)].reset_index(drop=True)
+        if timeframe == "1Hour":
+            out = []
+            for s in symbols:
+                for _, r in self.daily[(self.daily["symbol"] == s) & (self.daily["t"] >= start)].iterrows():
+                    for h in range(4, 20):
+                        out.append({"symbol": s, "t": r["t"] + pd.Timedelta(hours=h), "o": r["c"], "h": r["c"],
+                                    "l": r["c"], "c": r["c"] * (1 + 0.0001 * h), "v": 1e4, "vw": r["c"], "n": 1})
+            return pd.DataFrame(out)
+        # 1Min: two sessions, linear path from open to close
+        out = []
+        s = symbols[0]
+        d = self.daily[(self.daily["symbol"] == s) & (self.daily["t"] >= start.normalize()) & (self.daily["t"] <= end)]
+        for _, r in d.iterrows():
+            t = pd.date_range(r["t"] + pd.Timedelta(hours=4), r["t"] + pd.Timedelta(hours=19, minutes=59), freq="1min")
+            px = np.linspace(r["o"], r["c"], len(t))
+            out.append(pd.DataFrame({"symbol": s, "t": t, "o": px, "h": px * 1.001, "l": px * 0.999, "c": px,
+                                     "v": 100.0, "vw": px, "n": 1}))
+        return pd.concat(out, ignore_index=True) if out else pd.DataFrame()
+
+    def news(self, symbols, start, end):
+        self.requests += 1
+        if pd.Timestamp(start).month == 3 and pd.Timestamp(start).year == 2024:
+            return [{"id": 1, "t": "2024-03-11T21:00:00Z", "headline": "AAA Q4 earnings beat", "symbols": ["AAA"], "source": "x"}]
+        return []
+
+
+def test_pipeline(tmp_path, monkeypatch):
+    monkeypatch.setenv("RD_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(config, "TREE_FILE", tmp_path / "nodes.json")
+    monkeypatch.setattr(config, "DISCOVERY_FEATURES", tmp_path / "disc.csv.gz")
+    monkeypatch.setattr(config, "REPORTS_DIR", tmp_path / "reports")
+    monkeypatch.setattr(build, "Client", FakeClient)
+    monkeypatch.setattr(build, "universe", lambda: SYMS)
+
+    s = build.run(max_events=10_000, today=date(2024, 4, 30))
+    assert s["events"] > 0 and s["features"]["built"] > 0, s
+    assert s["minute"]["failed"] == 0
+    df = build.load_table(full=False)
+    assert len(df) == s["discovery_rows_committed"] and {"pre_h1_ema_spread", "or15_ret", "out_close_d2"} <= set(df.columns)
+    assert (df.loc[(df["symbol"] == "AAA") & (df["date"] == "2024-03-12"), "news_cat"] == "earnings").all()
+
+    assert cli.main(["seed"]) == 0
+    assert cli.main(["evaluate", "--window", "discovery"]) == 0
+    tree = T.load()
+    assert all(n["status"] != "proposed" for n in tree["nodes"]), [n["status"] for n in tree["nodes"]]
+    assert cli.main(["report"]) == 0 and (tmp_path / "reports" / "tree.md").exists()
+    assert cli.main(["watchlist"]) == 0
+    wl = list((tmp_path / "reports" / "watchlist").glob("*.md"))
+    assert [p.name for p in wl] == ["2024-04-30.md"]  # last session, even with no event on it
+    assert "No rule has passed validation yet" in wl[0].read_text()
+
+
+def test_pipeline_leaves_repo_outputs_alone(tmp_path, monkeypatch):
+    """The pipeline test must write only under tmp_path (Atlas rule 4)."""
+    import research_desk
+    root = __import__("pathlib").Path(research_desk.__file__).parent
+    watched = [root / "tree" / "nodes.json", root / "data" / "features_discovery.csv.gz"]
+    before = {p: (p.stat().st_mtime_ns if p.exists() else None) for p in watched}
+    test_pipeline(tmp_path, monkeypatch)
+    after = {p: (p.stat().st_mtime_ns if p.exists() else None) for p in watched}
+    assert before == after

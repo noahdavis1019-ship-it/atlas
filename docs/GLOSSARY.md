@@ -231,3 +231,17 @@ meaning. If a value can't be known, the row records *why* in a `reason` column.
 ## Banned words
 
 `book` · `interval` · `mode` · `live` · `unknown` · `ledger` · `journal` · `attestation` · `quarantine` · `reconstruct`
+
+## Research desk (`research_desk/` only)
+
+The research desk searches for catalyst setups; it never trades. Its terms apply only
+inside `research_desk/`. Where a word differs from Atlas's own, Atlas's meaning wins everywhere else.
+
+| term | meaning |
+|---|---|
+| **catalyst event** | A (symbol, session) where the open is ≥ 2% from the prior close, or a categorized headline appeared between the prior close and the open. |
+| **node** | One testable idea in the hypothesis tree: filter, side, decision, hold, parent, rationale. Frozen once evaluated. |
+| **decision** | When a node's conditions are known and its outcome is measured from: `open`, `or15` (09:45), `close`. Not Atlas's *entry*. |
+| **hold** | How long a node's outcome is measured: `1030`, `eod`, `d1`, `d2`, `d5`. Not Atlas's *horizon*. |
+| **window** | Date span a node is measured on: `discovery` (visible to the research loop), `validation` and `holdout` (CI only; holdout once per node). |
+| **promising / validated / holdout_pass** | Node statuses after discovery, validation and holdout. Only `holdout_pass` may become a QuantConnect strategy draft. |

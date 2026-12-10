@@ -1,0 +1,253 @@
+"""Fetch data into the cache and build the event feature table.
+
+Steps (each reports attempted / succeeded / skipped, Atlas rule 6):
+  1. daily bars   all universe symbols, WARMUP_START -> today (incremental)
+  2. hourly bars  same, for the 1h / 4h trend features (incremental)
+  3. news         month files for the whole universe (current month always refreshed)
+  4. events       gap / news catalysts from 1 + 3
+  5. minute bars  one request per event (prev session + event session), budgeted
+  6. features     one row per event with minute data -> features_all (cache)
+                  and features_discovery (committed, discovery window only)
+"""
+from __future__ import annotations
+
+import gzip
+import json
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from typing import Dict, List, Optional
+
+import numpy as np
+import pandas as pd
+
+from research_desk import config, events as eventsmod, features as F
+from research_desk.alpaca import Client, NY
+
+
+def universe() -> List[str]:
+    from atlas.picker.universe import PANEL_FREE_V1_TICKERS  # current S&P 500 (survivorship: see that file)
+    return list(PANEL_FREE_V1_TICKERS)
+
+
+def _chunks(xs, n):
+    for i in range(0, len(xs), n):
+        yield xs[i:i + n]
+
+
+# ---------------------------------------------------------------- daily / hourly
+def update_daily(c: Client, syms: List[str], home: Path, today: date) -> pd.DataFrame:
+    path = home / "daily.csv.gz"
+    old = pd.read_csv(path, parse_dates=["date"]) if path.exists() else pd.DataFrame()
+    start = config.WARMUP_START if old.empty else (old["date"].max() - pd.Timedelta(days=10)).date()
+    parts = []
+    for batch in _chunks(syms, 100):
+        b = c.bars(batch, "1Day", datetime.combine(start, datetime.min.time()),
+                   datetime.combine(today, datetime.min.time()) + timedelta(hours=23))
+        if not b.empty:
+            b["date"] = pd.to_datetime(b["t"].dt.date)
+            parts.append(b.drop(columns=["t"]))
+    new = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+    df = pd.concat([old, new], ignore_index=True)
+    if df.empty:
+        return df
+    df = df.drop_duplicates(["symbol", "date"], keep="last").sort_values(["symbol", "date"])
+    df.to_csv(path, index=False, compression="gzip")
+    return df
+
+
+def update_hourly(c: Client, syms: List[str], home: Path, today: date) -> Dict[str, int]:
+    d = home / "hourly"
+    d.mkdir(exist_ok=True)
+    counts = {"attempted": 0, "succeeded": 0, "failed": 0}
+    for batch in _chunks(syms, 25):
+        counts["attempted"] += len(batch)
+        olds = {s: (pd.read_csv(d / f"{s}.csv.gz", parse_dates=["t"]) if (d / f"{s}.csv.gz").exists() else None)
+                for s in batch}
+        starts = [config.WARMUP_START if o is None or o.empty
+                  else (pd.to_datetime(o["t"], utc=True).max().date() - timedelta(days=3)) for o in olds.values()]
+        try:
+            b = c.bars(batch, "1Hour", datetime.combine(min(starts), datetime.min.time()),
+                       datetime.combine(today, datetime.min.time()) + timedelta(hours=23))
+        except Exception as e:  # one failing batch does not stop the others (rule 7)
+            counts["failed"] += len(batch)
+            print(f"[hourly] batch failed: {e}")
+            continue
+        for s in batch:
+            new = b[b["symbol"] == s].drop(columns="symbol")
+            o = olds[s]
+            if o is not None and not o.empty:
+                o["t"] = pd.to_datetime(o["t"], utc=True).dt.tz_convert(NY)
+                new = pd.concat([o, new], ignore_index=True).drop_duplicates("t", keep="last")
+            new.sort_values("t").to_csv(d / f"{s}.csv.gz", index=False, compression="gzip")
+            counts["succeeded"] += 1
+    return counts
+
+
+def load_hourly(home: Path, sym: str) -> pd.DataFrame:
+    p = home / "hourly" / f"{sym}.csv.gz"
+    if not p.exists():
+        return pd.DataFrame(columns=["t", "c"])
+    h = pd.read_csv(p)
+    h["t"] = pd.to_datetime(h["t"], utc=True).dt.tz_convert(NY)
+    return h
+
+
+# ---------------------------------------------------------------- news
+def update_news(c: Client, syms: List[str], home: Path, today: date) -> pd.DataFrame:
+    d = home / "news"
+    d.mkdir(exist_ok=True)
+    month = date(config.WARMUP_START.year, config.WARMUP_START.month, 1)
+    current = date(today.year, today.month, 1)
+    frames = []
+    while month <= current:
+        nxt = date(month.year + (month.month == 12), month.month % 12 + 1, 1)
+        p = d / f"{month:%Y-%m}.json.gz"
+        stored = None
+        if p.exists():
+            with gzip.open(p, "rt") as fh:
+                stored = json.load(fh)
+        # A month file is final only if it was fetched after the month ended.
+        if stored is None or date.fromisoformat(stored["fetched"]) <= nxt:
+            rows = []
+            for batch in _chunks(syms, 250):  # keeps the URL short
+                rows += c.news(batch, datetime.combine(month, datetime.min.time()),
+                               datetime.combine(min(nxt, today + timedelta(days=1)), datetime.min.time()))
+            stored = {"fetched": today.isoformat(), "rows": rows}
+            with gzip.open(p, "wt") as fh:
+                json.dump(stored, fh)
+        rows = stored["rows"]
+        uni = set(syms)
+        recs = [{"symbol": s, "t": r["t"], "headline": r["headline"]}
+                for r in rows for s in r.get("symbols", []) if s in uni]
+        if recs:
+            frames.append(pd.DataFrame(recs))
+        month = nxt
+    if not frames:
+        return pd.DataFrame(columns=["symbol", "t", "headline"])
+    n = pd.concat(frames, ignore_index=True).drop_duplicates()
+    n["t"] = pd.to_datetime(n["t"], utc=True).dt.tz_convert(NY)
+    return n
+
+
+# ---------------------------------------------------------------- minute bars
+def minute_path(home: Path, sym: str, day) -> Path:
+    return home / "minute" / sym / f"{pd.Timestamp(day):%Y-%m-%d}.csv.gz"
+
+
+def fetch_minutes(c: Client, ev: pd.DataFrame, home: Path, budget: int, today: date) -> Dict:
+    """Fetch missing minute files. Order: today's events, discovery, validation, holdout."""
+    counts = {"needed": 0, "attempted": 0, "succeeded": 0, "failed": 0, "deferred_budget": 0}
+    ev = ev.copy()
+    d = pd.to_datetime(ev["date"])
+    prio = np.select([d.dt.date == today,
+                      d <= pd.Timestamp(config.DISCOVERY[1]),
+                      d <= pd.Timestamp(config.VALIDATION[1])], [0, 1, 2], 3)
+    ev = ev.assign(_p=prio).sort_values(["_p", "date"])
+    for _, e in ev.iterrows():
+        p = minute_path(home, e["symbol"], e["date"])
+        if p.exists():
+            continue
+        counts["needed"] += 1
+        if counts["attempted"] >= budget:
+            counts["deferred_budget"] += 1
+            continue
+        counts["attempted"] += 1
+        start = datetime.combine(pd.Timestamp(e["prev_date"]).date(), datetime.min.time()) + timedelta(hours=4)
+        end = datetime.combine(pd.Timestamp(e["date"]).date(), datetime.min.time()) + timedelta(hours=20)
+        try:
+            m = c.bars([e["symbol"]], "1Min", start, end)
+        except Exception as ex:
+            counts["failed"] += 1
+            print(f"[minute] {e['symbol']} {pd.Timestamp(e['date']).date()}: {ex}")
+            continue
+        p.parent.mkdir(parents=True, exist_ok=True)
+        m.drop(columns="symbol").to_csv(p, index=False, compression="gzip")
+        counts["succeeded"] += 1
+    return counts
+
+
+def load_minutes(home: Path, sym: str, day) -> Optional[pd.DataFrame]:
+    p = minute_path(home, sym, day)
+    if not p.exists():
+        return None
+    m = pd.read_csv(p)
+    if m.empty:
+        return m
+    m["t"] = pd.to_datetime(m["t"], utc=True).dt.tz_convert(NY)
+    return m
+
+
+# ---------------------------------------------------------------- features
+def build_features(ev: pd.DataFrame, daily: pd.DataFrame, home: Path) -> (pd.DataFrame, Dict):
+    counts = {"events": int(len(ev)), "built": 0, "skipped": {}}
+    ctx = F.daily_context(daily)
+    ev = ev.merge(ctx, on=["symbol", "date"], how="left").sort_values(["symbol", "date"])
+    rows = []
+    hourly_cache: Dict[str, pd.DataFrame] = {}
+    for _, e in ev.iterrows():
+        m = load_minutes(home, e["symbol"], e["date"])
+        if m is None:
+            counts["skipped"]["no_minute_file"] = counts["skipped"].get("no_minute_file", 0) + 1
+            continue
+        mf = F.minute_features(m, e) if not m.empty else None
+        if mf is None:
+            counts["skipped"]["thin_minute_data"] = counts["skipped"].get("thin_minute_data", 0) + 1
+            continue
+        if e["symbol"] not in hourly_cache:
+            hourly_cache = {e["symbol"]: load_hourly(home, e["symbol"])}  # one symbol in memory at a time
+        cutoff = pd.Timestamp(e["date"]).tz_localize(NY) + pd.Timedelta(hours=4)
+        hf = F.hourly_trend_at(hourly_cache[e["symbol"]], cutoff)
+        row = {**e.to_dict(), **mf, **hf}
+        row.update(F.daily_outcomes(pd.Series(row)))
+        rows.append(row)
+        counts["built"] += 1
+    df = pd.DataFrame(rows)
+    if not df.empty:
+        df = df[[c for c in df.columns if not c.startswith("_")]]
+    return df, counts
+
+
+def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = None) -> Dict:
+    today = today or datetime.now().date()
+    home = config.rd_home()
+    c = Client()
+    syms = universe()
+    summary: Dict = {"run_date": today.isoformat(), "universe": len(syms)}
+
+    daily = update_daily(c, syms, home, today)
+    summary["daily_rows"] = int(len(daily))
+    summary["hourly"] = update_hourly(c, syms, home, today)
+    news = update_news(c, syms, home, today)
+    summary["news_rows"] = int(len(news))
+
+    ev = eventsmod.detect(daily, news)
+    ev = ev[pd.to_datetime(ev["date"]) >= pd.Timestamp(config.DISCOVERY[0])]
+    ev.to_csv(home / "events.csv.gz", index=False, compression="gzip")
+    summary["events"] = int(len(ev))
+    summary["events_by_cat"] = ev["news_cat"].value_counts().to_dict()
+    dd = daily.sort_values(["symbol", "date"])
+    gaps = (dd["o"] / dd.groupby("symbol")["c"].shift(1) - 1).abs().dropna()
+    summary["abs_gap_quantiles"] = {q: round(float(gaps.quantile(q)), 4) for q in (0.5, 0.9, 0.95, 0.99)}
+
+    summary["minute"] = fetch_minutes(c, ev, home, max_events, today)
+    feats, fc = build_features(ev, daily, home)
+    summary["features"] = fc
+    if not feats.empty:
+        feats.to_csv(home / "features_all.csv.gz", index=False, compression="gzip")
+        disc = feats[pd.to_datetime(feats["date"]) <= pd.Timestamp(config.DISCOVERY[1])]
+        config.DISCOVERY_FEATURES.parent.mkdir(parents=True, exist_ok=True)
+        disc.to_csv(config.DISCOVERY_FEATURES, index=False, compression="gzip")
+        summary["discovery_rows_committed"] = int(len(disc))
+    summary["http_requests"] = c.requests
+    summary["feed"] = c.feed
+    summary["feed_fallbacks_to_iex"] = c.feed_fallbacks
+    return summary
+
+
+def load_table(full: bool) -> pd.DataFrame:
+    """full=True: every window (CI cache). full=False: committed discovery rows only."""
+    p = config.rd_home() / "features_all.csv.gz" if full else config.DISCOVERY_FEATURES
+    if not p.exists():
+        return pd.DataFrame()
+    df = pd.read_csv(p, parse_dates=["date", "prev_date"])
+    return df

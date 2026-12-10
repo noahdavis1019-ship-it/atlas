@@ -1,0 +1,139 @@
+"""Read-only Alpaca market-data client for the research desk.
+
+Data API only (bars, news). No trading endpoint is referenced here.
+Credentials come from atlas.config.load_credentials (env vars in CI, the 600 key
+file locally) and are never printed: errors report status code and path only.
+"""
+from __future__ import annotations
+
+import time
+from datetime import datetime
+from typing import Dict, Iterable, List, Optional
+
+import pandas as pd
+import requests
+
+from research_desk import config
+
+DATA_URL = "https://data.alpaca.markets"
+NY = "America/New_York"
+
+
+class DataError(RuntimeError):
+    pass
+
+
+def _utc(x) -> str:
+    """Naive datetimes are New York time. Returns RFC3339 UTC."""
+    ts = pd.Timestamp(x)
+    if ts.tzinfo is None:
+        ts = ts.tz_localize(NY)
+    return ts.tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _headers() -> Dict[str, str]:
+    from atlas.config import load_credentials
+
+    c = load_credentials()
+    return {"APCA-API-KEY-ID": c.key_id, "APCA-API-SECRET-KEY": c.secret}
+
+
+class Client:
+    def __init__(self, session: Optional[requests.Session] = None, feed: str = config.FEED):
+        self.s = session or requests.Session()
+        self.feed = feed
+        self.feed_fallbacks = 0  # counted, reported by build
+        self.requests = 0
+        self._h: Optional[Dict[str, str]] = None
+
+    def _get(self, path: str, params: dict) -> dict:
+        if self._h is None:
+            self._h = _headers()
+        for attempt in range(6):
+            self.requests += 1
+            r = self.s.get(DATA_URL + path, params=params, headers=self._h, timeout=60)
+            if r.status_code == 200:
+                return r.json()
+            if r.status_code == 429 or r.status_code >= 500:
+                # Retry: honour X-RateLimit-Reset when present, else exponential, cap 60s.
+                reset = r.headers.get("X-RateLimit-Reset")
+                wait = 2 ** attempt
+                if reset:
+                    try:
+                        wait = max(1.0, float(reset) - time.time())
+                    except ValueError:
+                        pass
+                time.sleep(min(wait, 60))
+                continue
+            raise DataError(f"HTTP {r.status_code} on {path}")
+        raise DataError(f"retries exhausted on {path}")
+
+    def _paged(self, path: str, params: dict, key: str) -> List:
+        out: List = []
+        params = dict(params)
+        while True:
+            js = self._get(path, params)
+            items = js.get(key) or []
+            if isinstance(items, dict):  # multi-symbol bars: {sym: [bars]}
+                for sym, rows in items.items():
+                    for row in rows:
+                        row["S"] = sym
+                        out.append(row)
+            else:
+                out.extend(items)
+            tok = js.get("next_page_token")
+            if not tok:
+                return out
+            params["page_token"] = tok
+
+    def bars(self, symbols: Iterable[str], timeframe: str, start: datetime, end: datetime) -> pd.DataFrame:
+        """Split-adjusted bars. Columns: symbol, t (NY time), o, h, l, c, v, vw, n."""
+        syms = list(symbols)
+        params = {
+            "symbols": ",".join(syms),
+            "timeframe": timeframe,
+            "start": _utc(start),
+            "end": _utc(end),
+            "limit": 10000,
+            "adjustment": "split",
+            "feed": self.feed,
+        }
+        try:
+            rows = self._paged("/v2/stocks/bars", params, "bars")
+        except DataError as e:
+            if "HTTP 403" in str(e) and self.feed == "sip":
+                # Plan does not permit SIP for this range; fall back and count it.
+                self.feed_fallbacks += 1
+                params["feed"] = "iex"
+                rows = self._paged("/v2/stocks/bars", params, "bars")
+            else:
+                raise
+        return bars_frame(rows)
+
+    def news(self, symbols: Iterable[str], start: datetime, end: datetime) -> List[dict]:
+        params = {
+            "symbols": ",".join(symbols),
+            "start": _utc(start),
+            "end": _utc(end),
+            "limit": 50,
+            "sort": "asc",
+            "include_content": "false",
+        }
+        rows = self._paged("/v1beta1/news", params, "news")
+        return [
+            {"id": r.get("id"), "t": r.get("created_at"), "headline": r.get("headline", ""),
+             "symbols": r.get("symbols", []), "source": r.get("source", "")}
+            for r in rows
+        ]
+
+
+def bars_frame(rows: List[dict]) -> pd.DataFrame:
+    cols = ["symbol", "t", "o", "h", "l", "c", "v", "vw", "n"]
+    if not rows:
+        return pd.DataFrame(columns=cols)
+    df = pd.DataFrame(rows).rename(columns={"S": "symbol"})
+    df["t"] = pd.to_datetime(df["t"], utc=True).dt.tz_convert(NY)
+    for c in cols:
+        if c not in df:
+            df[c] = float("nan")
+    return df[cols].sort_values(["symbol", "t"]).reset_index(drop=True)

@@ -1,0 +1,86 @@
+# Research desk — catalyst → price relationships
+
+Separate from Atlas's single trading strategy. Atlas trades one strategy on paper; the
+research desk **searches** for catalyst setups that might become one. It reads market data
+only and never places an order.
+
+**Goal.** Find repeatable cause → effect relationships between a catalyst (earnings,
+guidance, analyst action, FDA, M&A, contract, offering, legal, or a news-less gap) and what
+price does next, across the daily, 4h, 1h, 15m, 5m, 3m and 1m charts. Then turn the
+relationships that survive into (a) a nightly watchlist and (b) strategies coded and
+backtested in QuantConnect.
+
+## Who does what
+
+| Part | Tool | Where it runs |
+|---|---|---|
+| Data: daily, hourly, 1-minute bars + news since 2023 | Alpaca data API (same keys as Atlas) | GitHub Actions, nightly (`.github/workflows/research_desk.yml`) |
+| Hypothesis tree: propose → test → branch or prune | Claude research loop ([LOOP.md](LOOP.md)) | Claude cloud scheduled task (computer can be off) |
+| Chart confirmation, Pine indicators of findings | TradingView MCP ([TRADINGVIEW.md](TRADINGVIEW.md)) | Noah's computer, when it is on |
+| Backtest of a finished strategy (fills, options) | QuantConnect | Only once a node is validated and coded |
+
+## The honesty rules (enforced in code, see `tree.py`)
+
+1. **Three windows.** Discovery 2024-01-01 → 2025-06-30 (the loop sees these rows).
+   Validation 2025-07-01 → 2025-12-31 and holdout 2026 → now: **CI only, never committed**.
+2. A **promising** node (n ≥ 30, t ≥ 2, beats its parent and the all-events control,
+   positive in both halves of discovery) is tested on validation automatically.
+3. A **validated** node gets **one** holdout test, ever. Fail = dead.
+4. **No look-ahead.** Columns are prefixed by when they are known: `pre_` (before the
+   open), `or15_` (09:45), `day_` (16:00). A node whose filter uses a column not yet known
+   at its decision point is refused.
+5. **Frozen specs.** Once evaluated, a node's filter/side/decision/hold cannot change.
+   A new idea is a new child node.
+6. The tree report prints how many nodes were tested and how many "promising" results
+   are expected by chance alone.
+7. Every return is net of 10 bps cost. Options are not modeled here (QuantConnect's job).
+
+## Decision points and outcomes
+
+| decision | known at | price measured from | holds |
+|---|---|---|---|
+| `open` | before 09:30 | first regular 1m open | 1030, eod, d1, d2, d5 |
+| `or15` | 09:45 | close of the 09:44 bar | 1030, eod, d1, d2, d5 |
+| `close` | 16:00 | session close | d1, d2, d5 |
+
+`decision` and `hold` are research-desk terms (see docs/GLOSSARY.md); they are not Atlas's *entry* and *horizon*.
+
+Sides: `long`, `short`, `with_gap`, `against_gap`.
+
+## Feature table (one row per event)
+
+- Event: `gap_pct`, `gap_dir`, `news_cat`, `news_n`, `intraday_news_n`
+- Daily (prior close): ATR %, 5/20-day returns, above 20/50 EMA, EMA20 vs EMA50, EMA20 slope,
+  distance from 52-week high, prior range, prior close position
+- 4h / 1h (bars ended before 04:00 ET): EMA spreads, 10-bar return
+- Prior-day volume profile: open vs POC (%), above VAH / below VAL, value-area width
+- Premarket: volume vs prior day, premarket return
+- First 15 min (1m / 3m / 5m): return, range, close position, vs VWAP, gap filled, relative
+  volume, share of up bars, higher highs
+- Session: open→close, close position, close vs VWAP, gap held, last-hour return, rel. volume
+- Outcomes: `out_<decision>_<hold>`, plus intraday max favorable / adverse moves
+
+**Not yet in the table: put/call ratio.** Needs per-underlying option volume history
+(Alpaca option bars, or another source). Adding it is an open node for the loop; check
+how far back Alpaca's option history goes before relying on it.
+
+**Known bias:** the universe is today's S&P 500 (Atlas's panel), so names that left the
+index since 2024 are missing. Results are an upper bound.
+
+## Commands
+
+```bash
+python -m research_desk seed
+python -m research_desk add --id R2.1 --parent R2 --filter "news_cat == 'earnings' and pre_above_ema50 == 1" --side with_gap --decision open --hold eod --rationale "..."
+python -m research_desk evaluate --window discovery
+python -m research_desk report
+python -m research_desk build                 # needs Alpaca keys
+python -m research_desk watchlist             # needs the CI cache
+python -m pytest research_desk/tests -q       # its own tests; Atlas's `make test` is unchanged
+```
+
+## Files
+
+- `tree/nodes.json` — every idea and its results (committed, the research record)
+- `data/features_discovery.csv.gz` — discovery-window feature table (committed by CI)
+- `reports/tree.md`, `reports/watchlist/<date>.md`, `reports/runs/<date>.log`
