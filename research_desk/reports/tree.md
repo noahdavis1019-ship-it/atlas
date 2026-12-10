@@ -1,8 +1,8 @@
 # Hypothesis tree
 
-Nodes: 33 · tested in discovery: 33 · slices scanned by `split`: 1183 · expected false 'promising' by chance at t>=2.0: ~28.0 (validation and holdout exist to catch these)
+Nodes: 36 · tested in discovery: 36 · slices scanned by `split`: 1456 · expected false 'promising' by chance at t>=2.0: ~34.3 (validation and holdout exist to catch these)
 
-Status counts: failed_validation 4, holdout_fail 2, pruned 24, too_few 3
+Status counts: failed_validation 4, holdout_fail 2, promising 1, pruned 26, too_few 3
 
 ```
 F1 [pruned] against_gap or15->eod n=2596 mean=31.1bps t=5.06 hit=0.521 :: or15_ret_with_gap < 0
@@ -28,6 +28,8 @@ PB-vwap [pruned] with_gap pb_vwap->eods n=2722 mean=-20.7bps t=-5.56 hit=0.252 :
   PB-vwap.1 [pruned] with_gap pb_vwap->eod n=2722 mean=-49.8bps t=-7.83 hit=0.455 :: True
     PB-vwap.1.1 [pruned] with_gap pb_vwap->eod n=431 mean=-8.4bps t=-0.56 hit=0.51 :: or15_pb_pm_ext_dist < 0.0065
       PB-vwap.1.1.1 [pruned] with_gap pb_vwap->eod n=759 mean=-81.7bps t=-6.88 hit=0.439 :: or15_ret_with_gap < 0.004
+    PB-vwap.1.2 [promising] with_gap pb_vwap->eod n=810 mean=26.6bps t=2.71 hit=0.54 :: pre_atr_pct < 0.027
+    PB-vwap.1.3 [pruned] against_gap pb_vwap->eod n=2722 mean=29.8bps t=4.68 hit=0.517 :: True
 R0 [pruned] with_gap open->eod n=5484 mean=-32.2bps t=-5.99 hit=0.451 :: True
 R1 [pruned] with_gap close->d2 n=5484 mean=13.1bps t=1.86 hit=0.507 :: True
 R2 [too_few] with_gap open->eod n=0 mean=-bps t=- hit=- :: news_cat == 'earnings'
@@ -36,6 +38,7 @@ R4 [failed_validation] against_gap open->eod n=5484 mean=12.2bps t=2.27 hit=0.52
 R5 [too_few] with_gap or15->eod n=0 mean=-bps t=- hit=- :: news_cat == 'analyst'
 R6 [pruned] long close->d2 n=1034 mean=8.7bps t=0.57 hit=0.502 :: gap_pct >= 0.02 and pre_above_ema50 == 1 and pre_ema20_vs_50 > 0
 R7 [pruned] long or15->eod n=2661 mean=-73.8bps t=-12.66 hit=0.416 :: gap_pct >= 0.02 and pre_open_above_vah == 1
+  R7.1 [pruned] short or15->eod n=2661 mean=53.8bps t=9.22 hit=0.548 :: (gap_pct >= 0.02 and pre_open_above_vah == 1) and (True)
 S1 [pruned] with_gap close->d2 n=1392 mean=-41.9bps t=-3.44 hit=0.449 :: day_gap_held == 1 and day_close_pos > 0.7
 S2 [failed_validation] against_gap close->d1 n=1392 mean=36.1bps t=4.2 hit=0.55 | val n=153 0.1bps :: day_gap_held == 1 and day_close_pos > 0.7
 ```

@@ -1821,7 +1821,169 @@
      "evaluated": "2026-12-10"
     }
    }
+  },
+  {
+   "id": "PB-vwap.1.2",
+   "parent": "PB-vwap.1",
+   "filter": "pre_atr_pct < 0.027",
+   "side": "with_gap",
+   "decision": "pb_vwap",
+   "hold": "eod",
+   "rationale": "Low-volatility names (daily ATR < 2.7%, mostly large caps) rarely gap 3%+ without real information: the gap is a repricing of 1-2+ ATRs that institutions finish over the session (VWAP-benchmarked orders), so the first retest of VWAP is where that flow buys (gap up) / sells (gap down), and price resumes in the gap direction into the close.",
+   "origin": "loop",
+   "created": "2026-12-10T20:51:59+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "b6a5c84c2937",
+    "discovery": {
+     "node": {
+      "n": 810,
+      "mean_bps": 26.6,
+      "median_bps": 19.4,
+      "hit": 0.54,
+      "t": 2.71
+     },
+     "control": {
+      "n": 2722,
+      "mean_bps": -49.8,
+      "median_bps": -33.4,
+      "hit": 0.455,
+      "t": -7.83
+     },
+     "parent": {
+      "n": 2722,
+      "mean_bps": -49.8,
+      "median_bps": -33.4,
+      "hit": 0.455,
+      "t": -7.83
+     },
+     "half1": {
+      "n": 547,
+      "mean_bps": 24.0,
+      "median_bps": 15.7,
+      "hit": 0.528,
+      "t": 1.88
+     },
+     "half2": {
+      "n": 263,
+      "mean_bps": 32.2,
+      "median_bps": 29.9,
+      "hit": 0.563,
+      "t": 2.23
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "PB-vwap.1.3",
+   "parent": "PB-vwap.1",
+   "filter": "True",
+   "side": "against_gap",
+   "decision": "pb_vwap",
+   "hold": "eod",
+   "rationale": "Gap failure: a gap stock that trades back to session VWAP after 09:45 has given back its opening drive; the morning's gap chasers are now at or under their average cost and exit as price crosses VWAP, and with no new information the move continues toward the gap fill into the close. Side flip of PB-vwap.1 (with_gap -49.8bps, t=-7.8 at n=2722).",
+   "origin": "loop",
+   "created": "2026-12-10T20:52:00+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "06837191dd41",
+    "discovery": {
+     "node": {
+      "n": 2722,
+      "mean_bps": 29.8,
+      "median_bps": 13.4,
+      "hit": 0.517,
+      "t": 4.68
+     },
+     "control": {
+      "n": 2722,
+      "mean_bps": 29.8,
+      "median_bps": 13.4,
+      "hit": 0.517,
+      "t": 4.68
+     },
+     "parent": {
+      "n": 2722,
+      "mean_bps": -49.8,
+      "median_bps": -33.4,
+      "hit": 0.455,
+      "t": -7.83
+     },
+     "half1": {
+      "n": 1165,
+      "mean_bps": -14.5,
+      "median_bps": -9.9,
+      "hit": 0.482,
+      "t": -1.61
+     },
+     "half2": {
+      "n": 1557,
+      "mean_bps": 62.8,
+      "median_bps": 41.6,
+      "hit": 0.543,
+      "t": 7.17
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "R7.1",
+   "parent": "R7",
+   "filter": "(gap_pct >= 0.02 and pre_open_above_vah == 1) and (True)",
+   "side": "short",
+   "decision": "or15",
+   "hold": "eod",
+   "rationale": "Responsive selling: a 2%+ gap up that opens above the prior day's value area is out of balance; without a catalyst strong enough to build value higher, holders who bought inside value sell into the gap and price rotates back toward value (prior VAH/POC) during the session. Side flip of R7 (long -73.8bps, t=-12.7 at n=2661).",
+   "origin": "loop",
+   "created": "2026-12-10T20:52:00+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "4bdeebea1c6c",
+    "discovery": {
+     "node": {
+      "n": 2661,
+      "mean_bps": 53.8,
+      "median_bps": 25.1,
+      "hit": 0.548,
+      "t": 9.22
+     },
+     "control": {
+      "n": 5410,
+      "mean_bps": 18.0,
+      "median_bps": 13.4,
+      "hit": 0.521,
+      "t": 3.94
+     },
+     "parent": {
+      "n": 2661,
+      "mean_bps": -73.8,
+      "median_bps": -45.1,
+      "hit": 0.416,
+      "t": -12.66
+     },
+     "half1": {
+      "n": 1471,
+      "mean_bps": -12.9,
+      "median_bps": -20.0,
+      "hit": 0.462,
+      "t": -1.76
+     },
+     "half2": {
+      "n": 1190,
+      "mean_bps": 136.1,
+      "median_bps": 100.0,
+      "hit": 0.653,
+      "t": 15.45
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
   }
  ],
- "scans": 1183
+ "scans": 1456
 }
