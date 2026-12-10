@@ -1546,7 +1546,7 @@
    "rationale": "Swing lane root (2026-12-10). Gap-down reversal: a >=3% gap down in an S&P 500 name forces de-risking sellers (stops, mandate/risk-limit selling, momentum funds) to trade at the open and through day 1; liquidity providers who buy that one-sided flow at the close earn the short-term reversal premium over the following week (Lehmann 1990; Nagel 2012). Long at the day-1 close, hold 5 sessions. Must beat the bull-market drift of long-all-gaps d5, not just zero.",
    "origin": "loop",
    "created": "2026-12-10T17:23:34+00:00",
-   "status": "holdout_fail",
+   "status": "validated",
    "results": {
     "spec_hash": "642f582dc790",
     "discovery": {
@@ -1613,22 +1613,28 @@
      "window": "validation",
      "evaluated": "2026-12-10"
     },
-    "holdout": {
-     "node": {
-      "n": 0
-     },
-     "control": {
-      "n": 0
-     },
-     "half1": {
-      "n": 0
-     },
-     "half2": {
-      "n": 0
-     },
-     "window": "holdout",
-     "evaluated": "2026-12-10"
-    }
+    "voided": [
+     {
+      "window": "holdout",
+      "result": {
+       "node": {
+        "n": 0
+       },
+       "control": {
+        "n": 0
+       },
+       "half1": {
+        "n": 0
+       },
+       "half2": {
+        "n": 0
+       },
+       "window": "holdout",
+       "evaluated": "2026-12-10"
+      },
+      "why": "fewer than VAL_MIN_N trades with known outcomes (bug fixed 2026-12-10); no rows of this window were measured"
+     }
+    ]
    }
   },
   {
@@ -1720,7 +1726,7 @@
    "rationale": "Swing lane (2026-12-10). One added condition vs F2: the name was already below its 20-day EMA before the gap. A gap down that extends an existing decline is the capitulation leg: the last holders and trend-following shorts sell at the open, leaving few motivated sellers, so the subsequent week's reversal is larger than for a gap down out of an uptrend (which is more often new information and drifts). split F2 slice: n=632, both discovery halves positive.",
    "origin": "loop",
    "created": "2026-12-10T17:23:44+00:00",
-   "status": "holdout_fail",
+   "status": "validated",
    "results": {
     "spec_hash": "6bb1a97cad66",
     "discovery": {
@@ -1801,25 +1807,31 @@
      "window": "validation",
      "evaluated": "2026-12-10"
     },
-    "holdout": {
-     "node": {
-      "n": 0
-     },
-     "control": {
-      "n": 0
-     },
-     "parent": {
-      "n": 0
-     },
-     "half1": {
-      "n": 0
-     },
-     "half2": {
-      "n": 0
-     },
-     "window": "holdout",
-     "evaluated": "2026-12-10"
-    }
+    "voided": [
+     {
+      "window": "holdout",
+      "result": {
+       "node": {
+        "n": 0
+       },
+       "control": {
+        "n": 0
+       },
+       "parent": {
+        "n": 0
+       },
+       "half1": {
+        "n": 0
+       },
+       "half2": {
+        "n": 0
+       },
+       "window": "holdout",
+       "evaluated": "2026-12-10"
+      },
+      "why": "fewer than VAL_MIN_N trades with known outcomes (bug fixed 2026-12-10); no rows of this window were measured"
+     }
+    ]
    }
   },
   {

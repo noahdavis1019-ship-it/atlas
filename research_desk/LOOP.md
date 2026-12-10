@@ -19,6 +19,10 @@ You do not trade, and you do not touch Atlas's trading code (`atlas/`, `tests/`,
    entry (PB-pm_ext: -0.02% with the 0.25-ATR stop, +0.29% held to the close).
    Pick slices whose BOTH halves are positive and whose mechanism you can state. `split`
    counts every slice it measured; the report adds them to the expected false positives.
+   Regime check (swing lane, 2026-12-10): about a third of discovery rows fall in the
+   2025 tariff-crash weeks. Before proposing a slice, re-measure it without
+   2025-03-01..2025-04-30 and say both numbers in the rationale; a slice that only works
+   inside the crash is a regime bet, not a setup.
    Roots with `too_few` need broader siblings, not children.
 3. Propose **at most three** new nodes this cycle. Each must:
    - change ONE thing vs its parent (one added condition, or a different decision / hold / side)

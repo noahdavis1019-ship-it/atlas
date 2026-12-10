@@ -190,3 +190,21 @@ def test_child_filter_includes_parent_conditions():
     c2 = T.add_node(tree, id="P.2", parent="P", filter="(gap_pct >= 0.05) and pre_atr_pct < 0.03",
                     side="with_gap", decision="open", hold="eod", rationale="r")
     assert c2["filter"] == "(gap_pct >= 0.05) and pre_atr_pct < 0.03"
+
+
+def test_holdout_and_validation_wait_when_too_few_trades():
+    n = 40
+    df = pd.DataFrame({"symbol": "A", "date": pd.to_datetime(["2025-08-01"] * n + ["2026-02-02"] * 3),
+                       "gap_pct": 0.04, "gap_dir": 1,
+                       "out_close_d5": [0.01] * n + [np.nan] * 3})  # 2026 rows: no 5-day outcome yet
+    tree = {"nodes": []}
+    T.add_node(tree, id="X", filter="True", side="long", decision="close", hold="d5", rationale="r")
+    tree["nodes"][0]["status"] = "validated"
+    c = T.evaluate(tree, df, "holdout")
+    node = tree["nodes"][0]
+    assert node["status"] == "validated" and "holdout" not in node["results"]
+    assert c["skipped"].get("too_few_outcomes") == 1
+    tree["nodes"][0]["status"] = "promising"
+    small = df.iloc[:5]
+    T.evaluate(tree, small, "validation")
+    assert tree["nodes"][0]["status"] == "promising" and "validation" not in tree["nodes"][0]["results"]

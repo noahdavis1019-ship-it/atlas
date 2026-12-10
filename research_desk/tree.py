@@ -216,6 +216,11 @@ def evaluate(tree: Dict, df: pd.DataFrame, which: str, today: Optional[date] = N
             skip("invalid_spec"); continue
         parent = nodes.get(node["parent"]) if node["parent"] else None
         res = measure(node, w, parent)
+        if which in ("validation", "holdout") and res["node"].get("n", 0) < config.VAL_MIN_N:
+            # Too few trades with a known outcome yet (e.g. 2026 events whose 5-day exit
+            # has not happened). Not a result: wait for data instead of spending the
+            # node's one validation / holdout look on nothing (F2, F2.1 on 2026-12-10).
+            skip("too_few_outcomes"); continue
         res["window"] = which
         res["evaluated"] = (today or date.today()).isoformat()
         node["results"]["spec_hash"] = h
