@@ -1,0 +1,49 @@
+{
+ "run_date": "2026-12-10",
+ "universe": 501,
+ "daily_rows": 491821,
+ "hourly": {
+  "attempted": 501,
+  "succeeded": 501,
+  "failed": 0
+ },
+ "news_rows": 69947,
+ "events": 36666,
+ "events_by_cat": {
+  "none": 22623,
+  "analyst": 6793,
+  "earnings": 1914,
+  "other": 1662,
+  "mna": 992,
+  "contract": 917,
+  "guidance": 529,
+  "legal": 511,
+  "fda": 405,
+  "offering": 320
+ },
+ "abs_gap_quantiles": {
+  "0.5": 0.0047,
+  "0.9": 0.0158,
+  "0.95": 0.0228,
+  "0.99": 0.0506
+ },
+ "minute": {
+  "needed": 36666,
+  "attempted": 6000,
+  "succeeded": 6000,
+  "failed": 0,
+  "deferred_budget": 30666
+ },
+ "features": {
+  "events": 36666,
+  "built": 5987,
+  "skipped": {
+   "no_minute_file": 30666,
+   "thin_minute_data": 13
+  }
+ },
+ "discovery_rows_committed": 5987,
+ "http_requests": 20275,
+ "feed": "sip",
+ "feed_fallbacks_to_iex": 27
+}

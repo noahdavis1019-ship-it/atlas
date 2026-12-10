@@ -10,8 +10,42 @@
    "rationale": "Baseline: do 2%+ catalyst gaps continue intraday on average? Every other open/eod node is judged against this.",
    "origin": "seed",
    "created": "2026-12-10T00:29:30+00:00",
-   "status": "proposed",
-   "results": {}
+   "status": "pruned",
+   "results": {
+    "spec_hash": "d9bc342c6fb5",
+    "discovery": {
+     "node": {
+      "n": 5987,
+      "mean_bps": 0.4,
+      "median_bps": -0.6,
+      "hit": 0.499,
+      "t": 0.11
+     },
+     "control": {
+      "n": 5987,
+      "mean_bps": 0.4,
+      "median_bps": -0.6,
+      "hit": 0.499,
+      "t": 0.11
+     },
+     "half1": {
+      "n": 2976,
+      "mean_bps": 1.4,
+      "median_bps": -8.6,
+      "hit": 0.488,
+      "t": 0.24
+     },
+     "half2": {
+      "n": 3011,
+      "mean_bps": -0.5,
+      "median_bps": 4.1,
+      "hit": 0.509,
+      "t": -0.09
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
   },
   {
    "id": "R1",
@@ -23,8 +57,42 @@
    "rationale": "Baseline swing: after a catalyst day, does the move continue for two more sessions?",
    "origin": "seed",
    "created": "2026-12-10T00:29:30+00:00",
-   "status": "proposed",
-   "results": {}
+   "status": "pruned",
+   "results": {
+    "spec_hash": "81154f9b5a4a",
+    "discovery": {
+     "node": {
+      "n": 5987,
+      "mean_bps": -26.3,
+      "median_bps": -25.0,
+      "hit": 0.466,
+      "t": -4.63
+     },
+     "control": {
+      "n": 5987,
+      "mean_bps": -26.3,
+      "median_bps": -25.0,
+      "hit": 0.466,
+      "t": -4.63
+     },
+     "half1": {
+      "n": 2976,
+      "mean_bps": -44.0,
+      "median_bps": -28.6,
+      "hit": 0.463,
+      "t": -5.56
+     },
+     "half2": {
+      "n": 3011,
+      "mean_bps": -8.9,
+      "median_bps": -20.5,
+      "hit": 0.469,
+      "t": -1.09
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
   },
   {
    "id": "R2",
@@ -36,8 +104,24 @@
    "rationale": "Earnings gaps carry new fundamental information; continuation should beat no-news gaps.",
    "origin": "seed",
    "created": "2026-12-10T00:29:30+00:00",
-   "status": "proposed",
-   "results": {}
+   "status": "too_few",
+   "results": {
+    "spec_hash": "47c1a8be56b6",
+    "discovery": {
+     "node": {
+      "n": 0
+     },
+     "control": {
+      "n": 5987,
+      "mean_bps": 0.4,
+      "median_bps": -0.6,
+      "hit": 0.499,
+      "t": 0.11
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
   },
   {
    "id": "R3",
@@ -49,8 +133,24 @@
    "rationale": "Post-earnings drift (the PEAD desk found a filtered edge; this is the unfiltered root).",
    "origin": "seed",
    "created": "2026-12-10T00:29:30+00:00",
-   "status": "proposed",
-   "results": {}
+   "status": "too_few",
+   "results": {
+    "spec_hash": "4ac0ffd97324",
+    "discovery": {
+     "node": {
+      "n": 0
+     },
+     "control": {
+      "n": 5987,
+      "mean_bps": -42.3,
+      "median_bps": -33.4,
+      "hit": 0.471,
+      "t": -4.97
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
   },
   {
    "id": "R4",
@@ -62,8 +162,42 @@
    "rationale": "Gaps with no identifiable news are often order-flow noise and tend to fill.",
    "origin": "seed",
    "created": "2026-12-10T00:29:30+00:00",
-   "status": "proposed",
-   "results": {}
+   "status": "pruned",
+   "results": {
+    "spec_hash": "3332a42572a5",
+    "discovery": {
+     "node": {
+      "n": 5987,
+      "mean_bps": -20.4,
+      "median_bps": -19.4,
+      "hit": 0.472,
+      "t": -5.13
+     },
+     "control": {
+      "n": 5987,
+      "mean_bps": -20.4,
+      "median_bps": -19.4,
+      "hit": 0.472,
+      "t": -5.13
+     },
+     "half1": {
+      "n": 2976,
+      "mean_bps": -21.4,
+      "median_bps": -11.4,
+      "hit": 0.481,
+      "t": -3.78
+     },
+     "half2": {
+      "n": 3011,
+      "mean_bps": -19.5,
+      "median_bps": -24.1,
+      "hit": 0.463,
+      "t": -3.47
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
   },
   {
    "id": "R5",
@@ -75,8 +209,24 @@
    "rationale": "Analyst-driven gaps are weaker information; only those that hold the first 15 minutes may continue.",
    "origin": "seed",
    "created": "2026-12-10T00:29:30+00:00",
-   "status": "proposed",
-   "results": {}
+   "status": "too_few",
+   "results": {
+    "spec_hash": "aea9e707d7c3",
+    "discovery": {
+     "node": {
+      "n": 0
+     },
+     "control": {
+      "n": 5767,
+      "mean_bps": -11.1,
+      "median_bps": -15.2,
+      "hit": 0.467,
+      "t": -3.31
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
   },
   {
    "id": "R6",
@@ -88,8 +238,42 @@
    "rationale": "Catalyst in the direction of an existing daily uptrend: trend + catalyst confluence (the setup Noah described).",
    "origin": "seed",
    "created": "2026-12-10T00:29:30+00:00",
-   "status": "proposed",
-   "results": {}
+   "status": "pruned",
+   "results": {
+    "spec_hash": "204f0f0ad2b0",
+    "discovery": {
+     "node": {
+      "n": 1711,
+      "mean_bps": 6.5,
+      "median_bps": -7.2,
+      "hit": 0.49,
+      "t": 0.58
+     },
+     "control": {
+      "n": 5987,
+      "mean_bps": 24.7,
+      "median_bps": 9.6,
+      "hit": 0.516,
+      "t": 4.36
+     },
+     "half1": {
+      "n": 827,
+      "mean_bps": 19.0,
+      "median_bps": 18.4,
+      "hit": 0.521,
+      "t": 1.3
+     },
+     "half2": {
+      "n": 884,
+      "mean_bps": -5.3,
+      "median_bps": -28.8,
+      "hit": 0.462,
+      "t": -0.32
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
   },
   {
    "id": "R7",
@@ -101,8 +285,42 @@
    "rationale": "Opening above the prior day's value area means price accepted a new level; acceptance should continue.",
    "origin": "seed",
    "created": "2026-12-10T00:29:30+00:00",
-   "status": "proposed",
-   "results": {}
+   "status": "pruned",
+   "results": {
+    "spec_hash": "dae174211103",
+    "discovery": {
+     "node": {
+      "n": 2919,
+      "mean_bps": -13.6,
+      "median_bps": -9.2,
+      "hit": 0.481,
+      "t": -2.95
+     },
+     "control": {
+      "n": 5767,
+      "mean_bps": -9.9,
+      "median_bps": -2.9,
+      "hit": 0.492,
+      "t": -2.96
+     },
+     "half1": {
+      "n": 1355,
+      "mean_bps": -26.9,
+      "median_bps": -28.4,
+      "hit": 0.44,
+      "t": -3.85
+     },
+     "half2": {
+      "n": 1564,
+      "mean_bps": -2.0,
+      "median_bps": 7.3,
+      "hit": 0.517,
+      "t": -0.33
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
   }
  ]
 }
