@@ -85,6 +85,13 @@ python -m pytest research_desk/tests -q       # its own tests; Atlas's `make tes
 - `data/features_discovery.csv.gz` — discovery-window feature table (committed by CI)
 - `reports/tree.md`, `reports/watchlist/<date>.md`, `reports/runs/<date>.log`
 
+## Date-clustered t (2026-12-10)
+
+Gaps bunch on market-wide days, so 20 trades on one session are closer to one piece
+of evidence than to 20. `stats` reports `t_day`, the t with standard errors clustered by
+session, and `days`, the number of distinct sessions. The gates (T_MIN, VAL_T_MIN) and
+`split`'s ranking use `t_day` (`config.T_CLUSTER`). The report shows `t_day=…/<days>d`.
+
 ## Spin-off gaps are dropped
 
 Bars are split-adjusted only, so a parent's spin-off ex-date (GE 2024-04-02, FLEX

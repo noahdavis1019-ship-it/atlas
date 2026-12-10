@@ -124,15 +124,39 @@ def net_returns(df: pd.DataFrame, side: str, decision: str, hold: str, adjusted:
     return (r * s - config.COST_BPS / 1e4).dropna()
 
 
-def stats(x: pd.Series) -> Dict:
+def stats(x: pd.Series, dates: Optional[pd.Series] = None) -> Dict:
+    """n, mean, median, hit rate, naive t, and with dates the date-clustered t.
+
+    t_day: trades on the same session share that day's market move, so they are not
+    independent. Standard error clustered by session (sum of each day's residuals,
+    small-sample factor G/(G-1)); equals the naive t when there is one trade a day."""
     n = int(len(x))
     if n == 0:
         return {"n": 0}
     sd = float(x.std(ddof=1)) if n > 1 else float("nan")
     t = float(x.mean() / (sd / math.sqrt(n))) if n > 1 and sd > 0 else float("nan")
-    return {"n": n, "mean_bps": round(float(x.mean()) * 1e4, 1),
-            "median_bps": round(float(x.median()) * 1e4, 1),
-            "hit": round(float((x > 0).mean()), 3), "t": round(t, 2)}
+    out = {"n": n, "mean_bps": round(float(x.mean()) * 1e4, 1),
+           "median_bps": round(float(x.median()) * 1e4, 1),
+           "hit": round(float((x > 0).mean()), 3), "t": round(t, 2)}
+    if dates is not None:
+        g = (x - x.mean()).groupby(pd.to_datetime(dates.values)).sum()
+        days = int(len(g))
+        var = float((g ** 2).sum()) / n ** 2 * days / (days - 1) if days > 1 else float("nan")
+        out["days"] = days
+        out["t_day"] = round(float(x.mean()) / math.sqrt(var), 2) if var == var and var > 0 else float("nan")
+    return out
+
+
+def rstats(df: pd.DataFrame, side: str, decision: str, hold: str, adjusted: bool = True) -> Dict:
+    """stats of net_returns, clustered by the rows' session dates."""
+    x = net_returns(df, side, decision, hold, adjusted)
+    return stats(x, df.loc[x.index, "date"] if "date" in df.columns else None)
+
+
+def gate_t(s: Dict) -> float:
+    """The t the gates use: date-clustered when known (config.T_CLUSTER), else naive."""
+    td = s.get("t_day", float("nan"))
+    return td if (config.T_CLUSTER and td == td) else s.get("t", float("nan"))
 
 
 def select(df: pd.DataFrame, expr: str) -> pd.DataFrame:
@@ -145,18 +169,18 @@ def measure(node: Dict, df: pd.DataFrame, parent: Optional[Dict]) -> Dict:
     """Stats of node vs its parent's selection and vs all events (control), same side/decision/hold."""
     side, decision, hold_ = node["side"], node["decision"], node["hold"]
     sel = select(df, node["filter"])
-    res = {"node": stats(net_returns(sel, side, decision, hold_)),
-           "node_raw": stats(net_returns(sel, side, decision, hold_, adjusted=False)),
-           "control": stats(net_returns(df, side, decision, hold_))}
+    res = {"node": rstats(sel, side, decision, hold_),
+           "node_raw": rstats(sel, side, decision, hold_, adjusted=False),
+           "control": rstats(df, side, decision, hold_)}
     if parent is not None:
         # The parent idea as it was specified (its own side / decision / hold): a child
         # that only changes the hold must beat the parent's result, not a copy of itself.
-        res["parent"] = stats(net_returns(select(df, parent["filter"]), parent["side"],
-                                          parent["decision"], parent["hold"]))
+        res["parent"] = rstats(select(df, parent["filter"]), parent["side"],
+                                          parent["decision"], parent["hold"])
     if len(sel):
         mid = df["date"].sort_values().iloc[len(df) // 2]
-        res["half1"] = stats(net_returns(sel[sel["date"] < mid], side, decision, hold_))
-        res["half2"] = stats(net_returns(sel[sel["date"] >= mid], side, decision, hold_))
+        res["half1"] = rstats(sel[sel["date"] < mid], side, decision, hold_)
+        res["half2"] = rstats(sel[sel["date"] >= mid], side, decision, hold_)
     return res
 
 
@@ -170,7 +194,7 @@ def discovery_status(res: Dict) -> str:
         return "too_few"
     # A node that selects every event IS the control; it is judged on its own mean.
     is_control = s["n"] == res["control"].get("n")
-    ok = (s["mean_bps"] > 0 and s["t"] >= config.T_MIN
+    ok = (s["mean_bps"] > 0 and gate_t(s) >= config.T_MIN
           and (is_control or s["mean_bps"] > _mean(res, "control"))
           and ("parent" not in res or s["mean_bps"] > _mean(res, "parent"))
           and _mean(res, "half1") > 0 and _mean(res, "half2") > 0)
@@ -235,7 +259,7 @@ def evaluate(tree: Dict, df: pd.DataFrame, which: str, today: Optional[date] = N
         if which == "discovery":
             node["status"] = discovery_status(res)
         elif which == "validation":
-            ok = (s.get("n", 0) >= config.VAL_MIN_N and s["mean_bps"] > 0 and s["t"] >= config.VAL_T_MIN)
+            ok = (s.get("n", 0) >= config.VAL_MIN_N and s["mean_bps"] > 0 and gate_t(s) >= config.VAL_T_MIN)
             node["status"] = "validated" if ok else "failed_validation"
         else:
             node["status"] = "holdout_pass" if (s.get("n", 0) >= 1 and s["mean_bps"] > 0) else "holdout_fail"
@@ -271,14 +295,14 @@ def split(tree: Dict, df: pd.DataFrame, node_id: str, bins: int = 3) -> List[Dic
             continue
         mid = sel["date"].sort_values().iloc[len(sel) // 2] if len(sel) else None
         for cond, g in groups:
-            st = stats(net_returns(g, side, decision, hold_))
+            st = rstats(g, side, decision, hold_)
             if st.get("n", 0) == 0:
                 continue
-            h1 = stats(net_returns(g[g["date"] < mid], side, decision, hold_)).get("mean_bps", float("nan"))
-            h2 = stats(net_returns(g[g["date"] >= mid], side, decision, hold_)).get("mean_bps", float("nan"))
+            h1 = rstats(g[g["date"] < mid], side, decision, hold_).get("mean_bps", float("nan"))
+            h2 = rstats(g[g["date"] >= mid], side, decision, hold_).get("mean_bps", float("nan"))
             rows.append({"feature": col, "filter": base + cond, **st, "half1_bps": h1, "half2_bps": h2})
     tree["scans"] = tree.get("scans", 0) + len(rows)
-    rows.sort(key=lambda r: (-(r.get("t") if r.get("t") == r.get("t") else -99)))
+    rows.sort(key=lambda r: -(gate_t(r) if gate_t(r) == gate_t(r) else -99))
     return rows
 
 
@@ -306,7 +330,7 @@ def report(tree: Dict) -> str:
             v = n["results"].get("validation", {}).get("node", {})
             extra = f" | val n={v.get('n')} {v.get('mean_bps')}bps" if v else ""
             lines.append(f"{'  ' * depth}{n['id']} [{n['status']}] {n['side']} {n['decision']}->{n['hold']} "
-                         f"n={d.get('n', '-')} mean={d.get('mean_bps', '-')}bps t={d.get('t', '-')} "
+                         f"n={d.get('n', '-')} mean={d.get('mean_bps', '-')}bps t={d.get('t', '-')} t_day={d.get('t_day', '-')}/{d.get('days', '-')}d "
                          f"hit={d.get('hit', '-')}{extra} :: {n['filter']}")
             walk(n["id"], depth + 1)
 

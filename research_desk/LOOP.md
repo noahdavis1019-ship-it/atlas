@@ -90,6 +90,9 @@ came from the market moving the same way (e.g. a long set-up that "worked" in a 
 `config.MARKET_ADJUST = False`. Results measured before 2026-12-10 were raw: re-measure a
 node before comparing it with a newer one.
 
+Gates now use `t_day` (date-clustered, see README). A node with few distinct days
+(`days` well under n) is weaker than its n suggests: prefer children that add days.
+
 ## Never
 
 - Never read or request validation / holdout rows, and never run `evaluate --window

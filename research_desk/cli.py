@@ -148,7 +148,7 @@ def main(argv=None) -> int:
         T.save(tree)  # records the scan count
         print(f"{args.id}: {len(rows)} slices scanned (total scans {tree['scans']})")
         for r in rows[:args.top]:
-            print(f"t={r['t']:>5} n={r['n']:>4} mean={r['mean_bps']:>6}bps hit={r['hit']} "
+            print(f"t={r['t']:>5} t_day={r.get('t_day', '-')!s:>5}/{r.get('days', '-')}d n={r['n']:>4} mean={r['mean_bps']:>6}bps hit={r['hit']} "
                   f"halves={r['half1_bps']}/{r['half2_bps']} :: {r['filter']}")
     elif args.cmd == "untagged":
         df = _table(False)

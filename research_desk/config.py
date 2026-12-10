@@ -78,6 +78,11 @@ COST_BPS = 10.0
 # beside them (results.<window>.node_raw). Noah, 2026-12-10.
 MARKET_ADJUST = True
 
+# Gates use the date-clustered t (tree.stats t_day): gaps bunch on market-wide days
+# (earnings season, macro shocks), and 1183+ scans already make chance "promising"
+# nodes likely, so trades on one session count as one piece of evidence.
+T_CLUSTER = True
+
 # MIN_N = 30 trades in discovery. Below this, a mean is mostly noise.
 MIN_N = 30
 # T_MIN = 2.0: one-sided ~2.3% false-positive rate PER TEST. With hundreds of
