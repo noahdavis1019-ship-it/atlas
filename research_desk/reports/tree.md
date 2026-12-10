@@ -1,11 +1,13 @@
 # Hypothesis tree
 
-Nodes: 30 · tested in discovery: 30 · slices scanned by `split`: 597 · expected false 'promising' by chance at t>=2.0: ~14.4 (validation and holdout exist to catch these)
+Nodes: 33 · tested in discovery: 33 · slices scanned by `split`: 913 · expected false 'promising' by chance at t>=2.0: ~21.8 (validation and holdout exist to catch these)
 
-Status counts: promising 5, pruned 22, too_few 3
+Status counts: promising 8, pruned 22, too_few 3
 
 ```
 F1 [pruned] against_gap or15->eod n=1610 mean=-4.2bps t=-0.61 hit=0.499 :: or15_ret_with_gap < 0
+F2 [promising] long close->d5 n=1364 mean=150.3bps t=7.83 hit=0.573 :: gap_dir < 0
+  F2.1 [promising] long close->d5 n=632 mean=228.4bps t=7.47 hit=0.627 :: (gap_dir < 0) and (pre_above_ema20 == 0)
 PB-delta_or15 [pruned] with_gap pb_delta_or15->eods n=1120 mean=-17.3bps t=-3.51 hit=0.241 :: True
 PB-delta_prev [pruned] with_gap pb_delta_prev->eods n=350 mean=-21.3bps t=-2.38 hit=0.286 :: True
 PB-ema9_5m [pruned] with_gap pb_ema9_5m->eods n=1516 mean=-8.6bps t=-1.91 hit=0.247 :: True
@@ -35,4 +37,5 @@ R5 [too_few] with_gap or15->eod n=0 mean=-bps t=- hit=- :: news_cat == 'analyst'
 R6 [pruned] long close->d2 n=858 mean=9.0bps t=0.52 hit=0.492 :: gap_pct >= 0.02 and pre_above_ema50 == 1 and pre_ema20_vs_50 > 0
 R7 [pruned] long or15->eod n=1565 mean=-6.6bps t=-0.93 hit=0.498 :: gap_pct >= 0.02 and pre_open_above_vah == 1
 S1 [pruned] with_gap close->d2 n=923 mean=-27.8bps t=-1.85 hit=0.462 :: day_gap_held == 1 and day_close_pos > 0.7
+S2 [promising] against_gap close->d1 n=923 mean=45.3bps t=4.25 hit=0.561 :: day_gap_held == 1 and day_close_pos > 0.7
 ```

@@ -1425,7 +1425,155 @@
      "evaluated": "2026-12-10"
     }
    }
+  },
+  {
+   "id": "F2",
+   "parent": null,
+   "filter": "gap_dir < 0",
+   "side": "long",
+   "decision": "close",
+   "hold": "d5",
+   "rationale": "Swing lane root (2026-12-10). Gap-down reversal: a >=3% gap down in an S&P 500 name forces de-risking sellers (stops, mandate/risk-limit selling, momentum funds) to trade at the open and through day 1; liquidity providers who buy that one-sided flow at the close earn the short-term reversal premium over the following week (Lehmann 1990; Nagel 2012). Long at the day-1 close, hold 5 sessions. Must beat the bull-market drift of long-all-gaps d5, not just zero.",
+   "origin": "loop",
+   "created": "2026-12-10T17:23:34+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "642f582dc790",
+    "discovery": {
+     "node": {
+      "n": 1364,
+      "mean_bps": 150.3,
+      "median_bps": 95.3,
+      "hit": 0.573,
+      "t": 7.83
+     },
+     "control": {
+      "n": 3000,
+      "mean_bps": 93.2,
+      "median_bps": 51.2,
+      "hit": 0.547,
+      "t": 7.06
+     },
+     "half1": {
+      "n": 673,
+      "mean_bps": 86.5,
+      "median_bps": 31.0,
+      "hit": 0.527,
+      "t": 3.34
+     },
+     "half2": {
+      "n": 691,
+      "mean_bps": 212.4,
+      "median_bps": 154.8,
+      "hit": 0.616,
+      "t": 7.55
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "S2",
+   "parent": null,
+   "filter": "day_gap_held == 1 and day_close_pos > 0.7",
+   "side": "against_gap",
+   "decision": "close",
+   "hold": "d1",
+   "rationale": "Swing lane root (2026-12-10), S1's filter with the opposite side and a 1-day hold. A gap that held all day and closed in the top 30% of its range has had its demand pulled into day 1: late chasers and closing-auction (MOC/index) buying lift the print, then with no new buyers overnight the next session gives part of it back. Fade at the close, out at the next close. S1 (with_gap d2) lost money on exactly this filter, which is the motivation.",
+   "origin": "loop",
+   "created": "2026-12-10T17:23:34+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "20bb7a756fa9",
+    "discovery": {
+     "node": {
+      "n": 923,
+      "mean_bps": 45.3,
+      "median_bps": 37.0,
+      "hit": 0.561,
+      "t": 4.25
+     },
+     "control": {
+      "n": 3000,
+      "mean_bps": 16.7,
+      "median_bps": 22.0,
+      "hit": 0.537,
+      "t": 2.61
+     },
+     "half1": {
+      "n": 378,
+      "mean_bps": 34.6,
+      "median_bps": 9.4,
+      "hit": 0.513,
+      "t": 1.78
+     },
+     "half2": {
+      "n": 545,
+      "mean_bps": 52.7,
+      "median_bps": 53.5,
+      "hit": 0.594,
+      "t": 4.37
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "F2.1",
+   "parent": "F2",
+   "filter": "(gap_dir < 0) and (pre_above_ema20 == 0)",
+   "side": "long",
+   "decision": "close",
+   "hold": "d5",
+   "rationale": "Swing lane (2026-12-10). One added condition vs F2: the name was already below its 20-day EMA before the gap. A gap down that extends an existing decline is the capitulation leg: the last holders and trend-following shorts sell at the open, leaving few motivated sellers, so the subsequent week's reversal is larger than for a gap down out of an uptrend (which is more often new information and drifts). split F2 slice: n=632, both discovery halves positive.",
+   "origin": "loop",
+   "created": "2026-12-10T17:23:44+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "6bb1a97cad66",
+    "discovery": {
+     "node": {
+      "n": 632,
+      "mean_bps": 228.4,
+      "median_bps": 156.4,
+      "hit": 0.627,
+      "t": 7.47
+     },
+     "control": {
+      "n": 3000,
+      "mean_bps": 93.2,
+      "median_bps": 51.2,
+      "hit": 0.547,
+      "t": 7.06
+     },
+     "parent": {
+      "n": 1364,
+      "mean_bps": 150.3,
+      "median_bps": 95.3,
+      "hit": 0.573,
+      "t": 7.83
+     },
+     "half1": {
+      "n": 285,
+      "mean_bps": 145.6,
+      "median_bps": 77.5,
+      "hit": 0.575,
+      "t": 3.5
+     },
+     "half2": {
+      "n": 347,
+      "mean_bps": 296.4,
+      "median_bps": 259.9,
+      "hit": 0.669,
+      "t": 6.78
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
   }
  ],
- "scans": 597
+ "scans": 913
 }
