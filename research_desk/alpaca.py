@@ -23,12 +23,17 @@ class DataError(RuntimeError):
     pass
 
 
-def _utc(x) -> str:
-    """Naive datetimes are New York time. Returns RFC3339 UTC."""
+def _ts(x) -> pd.Timestamp:
+    """Naive datetimes are New York time."""
     ts = pd.Timestamp(x)
     if ts.tzinfo is None:
         ts = ts.tz_localize(NY)
-    return ts.tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ")
+    return ts.tz_convert("UTC")
+
+
+def _utc(x) -> str:
+    """RFC3339 UTC string."""
+    return _ts(x).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _headers() -> Dict[str, str]:
@@ -42,7 +47,6 @@ class Client:
     def __init__(self, session: Optional[requests.Session] = None, feed: str = config.FEED):
         self.s = session or requests.Session()
         self.feed = feed
-        self.feed_fallbacks = 0  # counted, reported by build
         self.requests = 0
         self._h: Optional[Dict[str, str]] = None
 
@@ -89,6 +93,12 @@ class Client:
     def bars(self, symbols: Iterable[str], timeframe: str, start: datetime, end: datetime) -> pd.DataFrame:
         """Split-adjusted bars. Columns: symbol, t (NY time), o, h, l, c, v, vw, n."""
         syms = list(symbols)
+        # Free plans serve SIP only for data older than 15 minutes. Asking for a range
+        # that reaches "now" gets HTTP 403 for the whole request, so stop 16 min ago.
+        latest = pd.Timestamp.now(tz="UTC") - pd.Timedelta(minutes=16)
+        end = min(_ts(end), latest)
+        if _ts(start) >= end:
+            return bars_frame([])
         params = {
             "symbols": ",".join(syms),
             "timeframe": timeframe,
@@ -101,13 +111,11 @@ class Client:
         try:
             rows = self._paged("/v2/stocks/bars", params, "bars")
         except DataError as e:
-            if "HTTP 403" in str(e) and self.feed == "sip":
-                # Plan does not permit SIP for this range; fall back and count it.
-                self.feed_fallbacks += 1
-                params["feed"] = "iex"
-                rows = self._paged("/v2/stocks/bars", params, "bars")
-            else:
-                raise
+            if "HTTP 403" in str(e):
+                # Never fall back to IEX: IEX volume is ~3% of the market and mixing
+                # feeds silently corrupts every volume feature (first run, 2026-12-10).
+                raise DataError(f"{e}: feed {self.feed!r} refused for this range; not mixing feeds") from e
+            raise
         return bars_frame(rows)
 
     def news(self, symbols: Iterable[str], start: datetime, end: datetime) -> List[dict]:

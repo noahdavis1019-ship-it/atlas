@@ -95,7 +95,7 @@ def main(argv=None) -> int:
         T.save(tree)
         print(json.dumps({"window": args.window, **counts}))
     elif args.cmd == "watchlist":
-        from research_desk import watchlist
+        from research_desk import build, watchlist
         from research_desk.alpaca import NY
         df = _table(True)
         if df.empty:
@@ -103,8 +103,8 @@ def main(argv=None) -> int:
             return 1
         home = config.rd_home()
         # The last trading session in the daily cache, not the last day that had an event.
-        session = pd.read_csv(home / "daily.csv.gz", usecols=["date"], parse_dates=["date"])["date"].max().date()
-        p = home / "news" / f"{session:%Y-%m}.json.gz"  # written by build
+        session = pd.read_csv(home / build.DAILY_FILE, usecols=["date"], parse_dates=["date"])["date"].max().date()
+        p = home / build.NEWS_DIR / f"{session:%Y-%m}.json.gz"  # written by build
         rows = json.load(gzip.open(p, "rt"))["rows"] if p.exists() else []
         recs = [{"symbol": s, "t": r["t"], "headline": r["headline"]} for r in rows for s in r.get("symbols", [])]
         nd = pd.DataFrame(recs, columns=["symbol", "t", "headline"])

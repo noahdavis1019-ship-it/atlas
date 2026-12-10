@@ -24,6 +24,13 @@ from research_desk import config, events as eventsmod, features as F
 from research_desk.alpaca import Client, NY
 
 
+# Cache names carry a version. v1 (first run, 2026-12-10) held IEX daily/hourly bars
+# and empty 2024 news months; renaming forces a clean refetch instead of trusting them.
+DAILY_FILE = "daily_sip_v2.csv.gz"
+HOURLY_DIR = "hourly_sip_v2"
+NEWS_DIR = "news_v2"
+
+
 def universe() -> List[str]:
     from atlas.picker.universe import PANEL_FREE_V1_TICKERS  # current S&P 500 (survivorship: see that file)
     return list(PANEL_FREE_V1_TICKERS)
@@ -36,7 +43,7 @@ def _chunks(xs, n):
 
 # ---------------------------------------------------------------- daily / hourly
 def update_daily(c: Client, syms: List[str], home: Path, today: date) -> pd.DataFrame:
-    path = home / "daily.csv.gz"
+    path = home / DAILY_FILE
     old = pd.read_csv(path, parse_dates=["date"]) if path.exists() else pd.DataFrame()
     start = config.WARMUP_START if old.empty else (old["date"].max() - pd.Timedelta(days=10)).date()
     parts = []
@@ -56,7 +63,7 @@ def update_daily(c: Client, syms: List[str], home: Path, today: date) -> pd.Data
 
 
 def update_hourly(c: Client, syms: List[str], home: Path, today: date) -> Dict[str, int]:
-    d = home / "hourly"
+    d = home / HOURLY_DIR
     d.mkdir(exist_ok=True)
     counts = {"attempted": 0, "succeeded": 0, "failed": 0}
     for batch in _chunks(syms, 25):
@@ -84,7 +91,7 @@ def update_hourly(c: Client, syms: List[str], home: Path, today: date) -> Dict[s
 
 
 def load_hourly(home: Path, sym: str) -> pd.DataFrame:
-    p = home / "hourly" / f"{sym}.csv.gz"
+    p = home / HOURLY_DIR / f"{sym}.csv.gz"
     if not p.exists():
         return pd.DataFrame(columns=["t", "c"])
     h = pd.read_csv(p)
@@ -94,11 +101,13 @@ def load_hourly(home: Path, sym: str) -> pd.DataFrame:
 
 # ---------------------------------------------------------------- news
 def update_news(c: Client, syms: List[str], home: Path, today: date) -> pd.DataFrame:
-    d = home / "news"
+    d = home / NEWS_DIR
     d.mkdir(exist_ok=True)
     month = date(config.WARMUP_START.year, config.WARMUP_START.month, 1)
     current = date(today.year, today.month, 1)
     frames = []
+    counts_by_month: Dict[str, int] = {}
+    update_news.last_counts = counts_by_month  # reported by run()
     while month <= current:
         nxt = date(month.year + (month.month == 12), month.month % 12 + 1, 1)
         p = d / f"{month:%Y-%m}.json.gz"
@@ -109,13 +118,14 @@ def update_news(c: Client, syms: List[str], home: Path, today: date) -> pd.DataF
         # A month file is final only if it was fetched after the month ended.
         if stored is None or date.fromisoformat(stored["fetched"]) <= nxt:
             rows = []
-            for batch in _chunks(syms, 250):  # keeps the URL short
+            for batch in _chunks(syms, 50):  # small symbol lists per request
                 rows += c.news(batch, datetime.combine(month, datetime.min.time()),
                                datetime.combine(min(nxt, today + timedelta(days=1)), datetime.min.time()))
             stored = {"fetched": today.isoformat(), "rows": rows}
             with gzip.open(p, "wt") as fh:
                 json.dump(stored, fh)
         rows = stored["rows"]
+        counts_by_month[f"{month:%Y-%m}"] = len(rows)
         uni = set(syms)
         recs = [{"symbol": s, "t": r["t"], "headline": r["headline"]}
                 for r in rows for s in r.get("symbols", []) if s in uni]
@@ -219,6 +229,9 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
     summary["hourly"] = update_hourly(c, syms, home, today)
     news = update_news(c, syms, home, today)
     summary["news_rows"] = int(len(news))
+    summary["news_articles_by_month"] = getattr(update_news, "last_counts", {})
+    empty = [m for m, n in summary["news_articles_by_month"].items() if n == 0]
+    summary["news_empty_months"] = empty  # a past month with zero articles is a data defect, not quiet news
 
     ev = eventsmod.detect(daily, news)
     ev = ev[pd.to_datetime(ev["date"]) >= pd.Timestamp(config.DISCOVERY[0])]
@@ -240,7 +253,6 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
         summary["discovery_rows_committed"] = int(len(disc))
     summary["http_requests"] = c.requests
     summary["feed"] = c.feed
-    summary["feed_fallbacks_to_iex"] = c.feed_fallbacks
     return summary
 
 

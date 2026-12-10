@@ -14,7 +14,7 @@ SYMS = ["AAA", "BBB"]
 
 class FakeClient:
     def __init__(self):
-        self.requests, self.feed, self.feed_fallbacks = 0, "sip", 0
+        self.requests, self.feed = 0, "sip"
         days = pd.bdate_range("2023-01-03", "2024-04-30")
         rng = np.random.default_rng(1)
         rows = []
