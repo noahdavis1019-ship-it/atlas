@@ -84,3 +84,20 @@ python -m pytest research_desk/tests -q       # its own tests; Atlas's `make tes
 - `tree/nodes.json` — every idea and its results (committed, the research record)
 - `data/features_discovery.csv.gz` — discovery-window feature table (committed by CI)
 - `reports/tree.md`, `reports/watchlist/<date>.md`, `reports/runs/<date>.log`
+
+## Gap study (2026-12-10)
+
+Events are opens >= 3% away from the prior close (both directions); news-only days are off
+(`config.NEWS_ONLY_EVENTS`). For each event the desk measures, per entry level, a pullback
+trade: from 09:45 to 15:00 wait for price to return to the level on the far side of the gap,
+fill there, exit at the close (`eod`) or at a stop 0.25 x daily ATR away (`eods`), or hold
+1-5 days. Levels (`features.LEVELS`): VWAP, 5m EMA9, opening-range extreme, half-gap, prior
+high/low, premarket high/low, prior POC, value-area edge, and two volume-delta levels (the
+price where buying or selling was most one-sided before the gap, and in the first 15
+minutes; delta is estimated from 1m bars as volume x sign(close - open)).
+
+Call vs put volume: the nightly run probes whether this Alpaca account serves historical
+option bars (`probe-options` in the run log). The feature is built only if it does.
+Futures: no Alpaca data; not covered yet.
+Web catalysts: the research loop checks gaps without Alpaca news on the web and records
+them in `catalysts/web_tags.csv` (column `web_cat`).

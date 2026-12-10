@@ -8,6 +8,7 @@
                             validation / holdout need --full (CI cache only)
   watchlist                 write reports/watchlist/<last session>.md (needs --full table)
   report                    write reports/tree.md
+  probe-options             check whether this Alpaca account serves historical option bars
 """
 from __future__ import annotations
 
@@ -24,7 +25,7 @@ from research_desk import config, tree as T
 # Root ideas. Each is a question, not a belief: the tree prunes what the data rejects.
 SEEDS = [
     dict(id="R0", filter="True", side="with_gap", decision="open", hold="eod",
-         rationale="Baseline: do 2%+ catalyst gaps continue intraday on average? Every other open/eod node is judged against this."),
+         rationale="Baseline: do 3%+ gaps continue intraday on average? Every other open/eod node is judged against this."),
     dict(id="R1", filter="True", side="with_gap", decision="close", hold="d2",
          rationale="Baseline swing: after a catalyst day, does the move continue for two more sessions?"),
     dict(id="R2", filter="news_cat == 'earnings'", side="with_gap", decision="open", hold="eod",
@@ -39,6 +40,27 @@ SEEDS = [
          rationale="Catalyst in the direction of an existing daily uptrend: trend + catalyst confluence (the setup Noah described)."),
     dict(id="R7", filter="gap_pct >= 0.02 and pre_open_above_vah == 1", side="long", decision="or15", hold="eod",
          rationale="Opening above the prior day's value area means price accepted a new level; acceptance should continue."),
+    # ---- Pullback roots (2026-12-10): one per entry level, both gap directions, scalp with a stop.
+    # Gap up -> long (calls) at support; gap down -> short (puts) at resistance.
+    *[dict(id=f"PB-{lv}", filter="True", side="with_gap", decision=f"pb_{lv}", hold="eods",
+           rationale=why) for lv, why in [
+        ("vwap", "Gap participants who missed the open buy (sell) the first return to the session's average price."),
+        ("ema9_5m", "In a trending gap day, intraday momentum traders defend the short 5-minute average."),
+        ("or15", "The opening-range extreme is where the first wave of gap demand (supply) appeared; a retest that holds confirms it."),
+        ("gap50", "A half-filled gap that holds shows the overnight repricing was accepted, not faded."),
+        ("prev_ext", "Yesterday's high (low) was resistance (support); after the gap it should flip and hold."),
+        ("pm_ext", "The premarket high (low) is the first level gap traders watch; a retest after the open is a known re-entry."),
+        ("poc", "Yesterday's highest-volume price is where most holders' cost sits; they defend it."),
+        ("va_edge", "Price that left yesterday's value area returns to its edge and is rejected if the new value is accepted."),
+        ("delta_prev", "The price where buyers (sellers) were most one-sided before the gap marks resting interest that should defend it."),
+        ("delta_or15", "The price where the opening drive's buyers (sellers) were most aggressive is where they add on a retest."),
+    ]],
+    # ---- Direction roots: failed gaps (puts on a failing gap up, calls on a failing gap down)
+    dict(id="F1", filter="or15_ret_with_gap < 0", side="against_gap", decision="or15", hold="eod",
+         rationale="A gap that loses ground in the first 15 minutes shows the catalyst was already priced; trapped gap buyers (sellers) exit through the day."),
+    # ---- Swing root on the daily: gap held into the close
+    dict(id="S1", filter="day_gap_held == 1 and day_close_pos > 0.7", side="with_gap", decision="close", hold="d2",
+         rationale="A gap that held and closed near the day's extreme was accepted by the whole session; follow-through over the next days is the swing."),
 ]
 
 
@@ -62,6 +84,7 @@ def main(argv=None) -> int:
     e.add_argument("--full", action="store_true")
     sub.add_parser("watchlist")
     sub.add_parser("report")
+    sub.add_parser("probe-options")
     args = ap.parse_args(argv)
 
     if args.cmd == "seed":
@@ -111,6 +134,22 @@ def main(argv=None) -> int:
         if not nd.empty:
             nd["t"] = pd.to_datetime(nd["t"], utc=True).dt.tz_convert(NY)
         print(watchlist.write(T.load(), df, nd, session))
+    elif args.cmd == "probe-options":
+        # Call vs put volume needs historical option bars. One small request per contract;
+        # prints status and bar counts only (never credentials).
+        from research_desk.alpaca import Client
+        c = Client()
+        out = {}
+        for sym, start, end in [("SPY240119C00470000", "2024-01-02", "2024-01-19"),
+                                ("SPY240315C00500000", "2024-02-01", "2024-03-15"),
+                                ("SPY250620C00600000", "2025-05-01", "2025-06-20")]:
+            try:
+                j = c._get("/v1beta1/options/bars", {"symbols": sym, "timeframe": "1Day",
+                                                     "start": start, "end": end, "limit": 1000})
+                out[sym] = {"ok": True, "bars": len((j.get("bars") or {}).get(sym, []))}
+            except Exception as ex:  # report, do not fail the nightly run
+                out[sym] = {"ok": False, "error": str(ex)}
+        print(json.dumps({"probe_options": out}))
     elif args.cmd == "report":
         out = config.REPORTS_DIR / "tree.md"
         out.parent.mkdir(parents=True, exist_ok=True)

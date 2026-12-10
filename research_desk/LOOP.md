@@ -23,11 +23,34 @@ You do not trade, and you do not touch Atlas's trading code (`atlas/`, `tests/`,
    matches when it is known, add a test in `research_desk/tests/`, and mark the node's
    rationale "needs feature X (added <date>)". CI computes it on the next nightly build;
    evaluate that node next cycle.
+4b. Web catalyst check (saves time where Alpaca news is missing). For the node you are
+   refining, take up to 10 discovery events with `news_cat == 'none'` and search the web
+   for why `<symbol>` gapped on `<date>`. Append one row per checked event to
+   `research_desk/catalysts/web_tags.csv`: `symbol,date,web_cat,source` with web_cat in
+   earnings|guidance|analyst|fda|mna|contract|offering|legal|macro|sector|none and source
+   the URL. Tag ONLY news published before 09:30 ET that day (after-close news from the
+   prior evening counts); intraday news is not a catalyst for the open and is tagged `none`.
+   Nodes may then filter on `web_cat`. Also use search for setup ideas (gap-and-go,
+   opening-range, VWAP reclaim, failed-gap fades); an idea from the web is a hypothesis
+   to test, never evidence.
 5. `python -m research_desk evaluate --window discovery` then `python -m research_desk report`.
 6. Run `python -m pytest research_desk/tests -q`. Never commit over a red result.
 7. Commit only `research_desk/` changes with message `research loop: <date> <node ids>` and
    push to the default branch. Then append a 3-5 line cycle note to the Notion page
    "Research Desk — cycle log": nodes added, results, what the tree now suggests next.
+
+## What the tree is looking for (Noah, 2026-12-10)
+
+- Stocks that gap >= 3% at the open, both directions: calls / long on gap ups, puts / short
+  on gap downs, and fades of gaps that fail (root F1).
+- Scalps out by the close: pullback entries `pb_<level>` (roots `PB-*`), hold `eods`
+  (with stop) or `eod`; or `open` / `or15` decisions. Swings 1-5 days: `close` decisions
+  or `pb_*` with hold d1/d2/d5.
+- Confluences to add one at a time: catalyst (`news_cat`, `web_cat`), call/put volume once
+  option data exists, daily/hourly trend, premarket volume, volume delta
+  (`pre_prev_delta_ratio`, `pre_pm_delta_ratio`, `or15_delta_ratio`), distance of the level
+  at 09:45 (`or15_pb_<level>_dist`), gap size. Every number is a starting point, not a rule.
+- New level types are welcome: add them to `features.LEVELS` with a test.
 
 ## Never
 

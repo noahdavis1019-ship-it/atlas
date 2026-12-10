@@ -55,6 +55,12 @@ jobs:
           source venv/bin/activate
           python -m research_desk build --max-events "${{ github.event.inputs.max_events || '6000' }}" | tee build_summary.log
 
+      - name: Probe option data (call/put volume feasibility)
+        continue-on-error: true
+        run: |
+          source venv/bin/activate
+          python -m research_desk probe-options | tee -a build_summary.log
+
       - name: Save data cache
         if: always()
         uses: actions/cache/save@v4

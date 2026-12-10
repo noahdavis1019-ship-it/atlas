@@ -256,10 +256,26 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
     return summary
 
 
+def apply_web_tags(df: pd.DataFrame) -> pd.DataFrame:
+    """Add web_cat from research_desk/catalysts/web_tags.csv ('unchecked' where absent).
+
+    The loop writes a tag only for news published before the event session's open,
+    so web_cat is known at the open like news_cat."""
+    df = df.drop(columns=["web_cat"], errors="ignore")
+    p = config.WEB_TAGS_FILE
+    if df.empty or not p.exists():
+        return df.assign(web_cat="unchecked")
+    tags = pd.read_csv(p, parse_dates=["date"])[["symbol", "date", "web_cat"]]
+    tags = tags.drop_duplicates(["symbol", "date"], keep="last")
+    out = df.merge(tags, on=["symbol", "date"], how="left")
+    out["web_cat"] = out["web_cat"].fillna("unchecked")
+    return out
+
+
 def load_table(full: bool) -> pd.DataFrame:
     """full=True: every window (CI cache). full=False: committed discovery rows only."""
     p = config.rd_home() / "features_all.csv.gz" if full else config.DISCOVERY_FEATURES
     if not p.exists():
         return pd.DataFrame()
     df = pd.read_csv(p, parse_dates=["date", "prev_date"])
-    return df
+    return apply_web_tags(df)

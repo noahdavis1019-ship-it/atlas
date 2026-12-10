@@ -3,7 +3,7 @@
 Sections, in order of trust:
   1. VALIDATED rules (status validated / holdout_pass) that fired today with an
      decision at the close -> names for the next 1-5 sessions.
-  2. VALIDATED rules with an open / or15 decision -> names with a catalyst after
+  2. VALIDATED rules with an open / or15 / pullback (pb_*) decision -> names with a catalyst after
      today's close; the pre-open conditions already known are shown, the rest
      (gap, first 15 minutes) must be checked tomorrow.
   3. RESEARCH ONLY: promising-but-unvalidated rules that fired today.
@@ -66,7 +66,7 @@ def render(tree: Dict, feats: pd.DataFrame, news: pd.DataFrame, session: date) -
         if not after.empty:
             after["cat"] = after["headline"].map(newsmod.classify)
     L += ["", "## 2. Validated open / first-15-minute rules: names to check tomorrow", ""]
-    pre_rules = [x for x in trusted if x["decision"] in ("open", "or15")]
+    pre_rules = [x for x in trusted if x["decision"] in ("open", "or15") or x["decision"].startswith("pb_")]
     if not pre_rules:
         L.append("None validated yet.")
     elif after.empty:

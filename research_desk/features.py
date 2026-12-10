@@ -12,8 +12,15 @@ Every feature column is prefixed by the earliest decision point that may use it:
 The evaluator refuses a filter that uses a column not yet known at the node's
 decision point, so a node cannot peek at the future by accident.
 
+Pullback decisions pb_<level> (one per entry level in LEVELS):
+  From 09:45 to 15:00, wait for price to come back to a level on the far side of
+  the gap (support under a gap up, resistance over a gap down) and fill there.
+  Known at the decision: pre_* and or15_* only. Holds: eod (exit at the close),
+  eods (same with a stop STOP_ATR x daily ATR beyond the fill), d1, d2, d5.
+  A level already on the wrong side of price at 09:45 gives no trade (NaN).
+
 Outcome columns: out_<decision>_<hold>, raw (unsigned) returns.
-  holds 1030 and eod exist for decisions open and or15; d1, d2, d5 for all three.
+  holds 1030 and eod exist for decisions open and or15; d1, d2, d5 for all.
 """
 from __future__ import annotations
 
@@ -22,17 +29,39 @@ from typing import Dict, Optional
 import numpy as np
 import pandas as pd
 
+from research_desk import config
+
 NY = "America/New_York"
+
+# Pullback entry levels. Each is on the far side of the gap (support under a gap up,
+# resistance over a gap down). Dynamic levels move bar by bar; the value used for a
+# bar is the one known at the end of the PREVIOUS bar.
+LEVELS = (
+    "vwap",        # session VWAP from 09:30 (dynamic)
+    "ema9_5m",     # 9-period EMA of completed 5-minute closes (dynamic)
+    "or15",        # opening-range low (gap up) / high (gap down)
+    "gap50",       # halfway between the prior close and the open
+    "prev_ext",    # prior session high (gap up) / low (gap down)
+    "pm_ext",      # premarket high (gap up) / low (gap down)
+    "poc",         # prior session volume-profile point of control
+    "va_edge",     # prior session value-area high (gap up) / low (gap down)
+    "delta_prev",  # price where buyers (gap up) / sellers (gap down) were most one-sided, prior session + premarket
+    "delta_or15",  # same, from the first 15 minutes of the event session
+)
+
 FEATURE_PREFIX_ALLOWED = {
     "open": ("pre_",),
     "or15": ("pre_", "or15_"),
     "close": ("pre_", "or15_", "day_"),
+    **{f"pb_{lv}": ("pre_", "or15_") for lv in LEVELS},
 }
 HOLDS = {"open": ("1030", "eod", "d1", "d2", "d5"),
-            "or15": ("1030", "eod", "d1", "d2", "d5"),
-            "close": ("d1", "d2", "d5")}
+         "or15": ("1030", "eod", "d1", "d2", "d5"),
+         "close": ("d1", "d2", "d5"),
+         **{f"pb_{lv}": ("eod", "eods", "d1", "d2", "d5") for lv in LEVELS}}
 # Event-table columns known at the open, usable by every node.
-BASE_COLUMNS = {"gap_pct", "gap_dir", "news_cat", "news_n", "symbol", "date"}
+# web_cat: catalyst checked on the web by the research loop (published before the open).
+BASE_COLUMNS = {"gap_pct", "gap_dir", "news_cat", "news_n", "web_cat", "symbol", "date"}
 
 
 def _ema(s: pd.Series, n: int) -> pd.Series:
@@ -119,6 +148,85 @@ def volume_profile(m: pd.DataFrame, bins: int = 50, value_area: float = 0.70) ->
     return {"poc": float(mid[poc_i]), "vah": float(edges[hi_i + 1]), "val": float(edges[lo_i])}
 
 
+# ------------------------------------------------------------- volume delta
+def _signed_volume(m: pd.DataFrame) -> np.ndarray:
+    """Buy-minus-sell volume estimated per 1m bar: volume x sign(close - open).
+
+    Alpaca bars carry no buy/sell split; a bar that closed up is counted as buying.
+    Coarse, but consistent across the whole table."""
+    return m["v"].to_numpy(float) * np.sign(m["c"].to_numpy(float) - m["o"].to_numpy(float))
+
+
+def delta_ratio(m: pd.DataFrame) -> float:
+    v = float(m["v"].sum())
+    return float(_signed_volume(m).sum()) / v if v > 0 else np.nan
+
+
+def delta_level(m: pd.DataFrame, direction: int, bins: int = 50) -> float:
+    """Price bin where signed volume was most one-sided in `direction` (+1 buyers, -1 sellers)."""
+    if m.empty or m["v"].sum() <= 0:
+        return np.nan
+    px = m["vw"].where(m["vw"].notna() & (m["vw"] > 0), m["c"]).to_numpy(float)
+    lo, hi = float(m["l"].min()), float(m["h"].max())
+    if hi <= lo:
+        return np.nan
+    edges = np.linspace(lo, hi, bins + 1)
+    idx = np.clip(np.searchsorted(edges, px, side="right") - 1, 0, bins - 1)
+    hist = np.bincount(idx, weights=_signed_volume(m) * direction, minlength=bins)
+    i = int(hist.argmax())
+    return float((edges[i] + edges[i + 1]) / 2) if hist[i] > 0 else np.nan
+
+
+# ------------------------------------------------------------ pullback entries
+def _pullback(reg: pd.DataFrame, level: pd.Series, gap_dir: int, p0: float,
+              stop_dist: float, day_c: float) -> Dict[str, float]:
+    """One pullback trade. level: per-bar level value known BEFORE that bar (index aligned to reg).
+
+    Valid only if the level is on the far side of price at 09:45 (p0). Fill at the level,
+    or at the bar open if the bar opened through it. Stop checked from the fill bar on
+    (conservative: a fill bar whose range also reaches the stop counts as stopped)."""
+    out = {"entry": np.nan, "eod": np.nan, "eods": np.nan, "dist": np.nan}
+    mins = reg["t"].dt.hour * 60 + reg["t"].dt.minute
+    scan = reg[(mins >= config.PB_SCAN_START_MIN) & (mins < config.PB_SCAN_END_MIN)]
+    if scan.empty:
+        return out
+    l0 = level.loc[scan.index[0]]
+    if np.isnan(l0) or np.isnan(p0) or gap_dir * (p0 - l0) <= 0:
+        return out
+    out["dist"] = gap_dir * (p0 - l0) / p0
+    lv = level.loc[scan.index].to_numpy(float)
+    o, h, l = (scan[k].to_numpy(float) for k in ("o", "h", "l"))
+    touched = (l <= lv) if gap_dir > 0 else (h >= lv)
+    touched &= ~np.isnan(lv)
+    if not touched.any():
+        return out
+    i = int(np.argmax(touched))
+    fill = min(o[i], lv[i]) if gap_dir > 0 else max(o[i], lv[i])
+    out["entry"] = fill
+    out["eod"] = day_c / fill - 1
+    if stop_dist and not np.isnan(stop_dist):
+        stop = fill - gap_dir * stop_dist
+        rest = reg.loc[scan.index[i]:]
+        hit = (rest["l"] <= stop).any() if gap_dir > 0 else (rest["h"] >= stop).any()
+        out["eods"] = (stop / fill - 1) if hit else out["eod"]
+    return out
+
+
+def _level_series(reg: pd.DataFrame, static: Dict[str, float]) -> Dict[str, pd.Series]:
+    """Per-bar level values known before each bar."""
+    pv = reg["vw"].where(reg["vw"].notna() & (reg["vw"] > 0), reg["c"]) * reg["v"]
+    vwap = (pv.cumsum() / reg["v"].cumsum().replace(0, np.nan)).shift(1)
+    b5 = _resample(reg, "5min")
+    e5 = _ema(b5["c"], 9)
+    avail = pd.DataFrame({"t": b5.index + pd.Timedelta(minutes=5), "ema": e5.to_numpy()})
+    # A 5m bar's EMA is usable from the first 1m bar that starts at/after the 5m bar's end.
+    ema = pd.merge_asof(reg[["t"]].reset_index(), avail, on="t", direction="backward").set_index("index")["ema"]
+    out = {"vwap": vwap, "ema9_5m": ema}
+    for k, v in static.items():
+        out[k] = pd.Series(v, index=reg.index, dtype=float)
+    return out
+
+
 # ---------------------------------------------------------------- minute block
 def _regular(m: pd.DataFrame, day) -> pd.DataFrame:
     t = m["t"]
@@ -163,6 +271,8 @@ def minute_features(m: pd.DataFrame, ev: pd.Series) -> Optional[Dict[str, float]
     f["pre_pm_vol_ratio"] = float(pm["v"].sum()) / prev_vol if prev_vol > 0 else np.nan
     f["pre_pm_ret"] = float(pm["c"].iloc[-1]) / prev_c - 1 if len(pm) else np.nan
     f["pre_prev_last30_ret"] = float(prev_reg["c"].iloc[-1] / prev_reg["c"].iloc[-30] - 1)
+    f["pre_prev_delta_ratio"] = delta_ratio(prev_reg)
+    f["pre_pm_delta_ratio"] = delta_ratio(pm) if len(pm) else np.nan
 
     # ---- first 15 minutes
     first = reg[reg["t"].dt.hour * 60 + reg["t"].dt.minute < 585]
@@ -182,6 +292,8 @@ def minute_features(m: pd.DataFrame, ev: pd.Series) -> Optional[Dict[str, float]
         b5 = _resample(first, "5min")
         f["or15_higher_highs_3m"] = float((b3["h"].diff() > 0).sum()) if len(b3) > 1 else np.nan
         f["or15_up_bar_frac_5m"] = float((b5["c"] > b5["o"]).mean()) if len(b5) else np.nan
+        f["or15_delta_ratio"] = delta_ratio(first)
+        f["or15_delta_with_gap"] = gap_dir * f["or15_delta_ratio"]
     else:
         entry_or15 = np.nan
 
@@ -195,6 +307,30 @@ def minute_features(m: pd.DataFrame, ev: pd.Series) -> Optional[Dict[str, float]
     f["day_gap_held"] = float(np.sign(day_c - prev_c) == gap_dir)
     f["day_last60_ret"] = float(reg["c"].iloc[-1] / reg["c"].iloc[-60] - 1) if len(reg) >= 60 else np.nan
     f["day_vol"] = float(reg["v"].sum())
+    f["day_delta_ratio"] = delta_ratio(reg)
+
+    # ---- pullback entries (decision pb_<level>, known: pre_ and or15_)
+    prev_side = prev_reg["h"].max() if gap_dir > 0 else prev_reg["l"].min()
+    pm_side = (pm["h"].max() if gap_dir > 0 else pm["l"].min()) if len(pm) else np.nan
+    static = {
+        "or15": (first["l"].min() if gap_dir > 0 else first["h"].max()) if len(first) >= 10 else np.nan,
+        "gap50": (prev_c + entry_open) / 2,
+        "prev_ext": float(prev_side),
+        "pm_ext": float(pm_side),
+        "poc": vp["poc"] if vp else np.nan,
+        "va_edge": (vp["vah"] if gap_dir > 0 else vp["val"]) if vp else np.nan,
+        "delta_prev": delta_level(pd.concat([prev_reg, pm]), gap_dir),
+        "delta_or15": delta_level(first, gap_dir) if len(first) >= 10 else np.nan,
+    }
+    atr = ev.get("pre_atr_pct", np.nan)
+    stop_dist = config.STOP_ATR * float(atr) * prev_c if atr is not None and not pd.isna(atr) else np.nan
+    series = _level_series(reg, static)
+    for lv in LEVELS:
+        r = _pullback(reg, series[lv], gap_dir, entry_or15, stop_dist, day_c)
+        f[f"_entry_pb_{lv}"] = r["entry"]
+        f[f"out_pb_{lv}_eod"] = r["eod"]
+        f[f"out_pb_{lv}_eods"] = r["eods"]
+        f[f"or15_pb_{lv}_dist"] = r["dist"]
 
     # ---- intraday outcomes
     def px_at(hhmm: int) -> float:
@@ -220,7 +356,8 @@ def minute_features(m: pd.DataFrame, ev: pd.Series) -> Optional[Dict[str, float]
 def daily_outcomes(row: pd.Series) -> Dict[str, float]:
     """d1/d2/d5 outcomes for each decision, from daily closes after the event session."""
     out: Dict[str, float] = {}
-    entries = {"open": row.get("_entry_open"), "or15": row.get("_entry_or15"), "close": row.get("_c")}
+    entries = {"open": row.get("_entry_open"), "or15": row.get("_entry_or15"), "close": row.get("_c"),
+               **{f"pb_{lv}": row.get(f"_entry_pb_{lv}") for lv in LEVELS}}
     for k in (1, 2, 5):
         fwd = row.get(f"_c_fwd{k}")
         for name, px in entries.items():

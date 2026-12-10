@@ -42,7 +42,8 @@ def _daily(opens, closes, vols=None):
                          "c": closes, "v": vols or [1e6] * n})
 
 
-def test_detect_gap_and_news_events():
+def test_detect_gap_and_news_events(monkeypatch):
+    monkeypatch.setattr(config, "NEWS_ONLY_EVENTS", True)  # off by default since 2026-12-10
     d = _daily([100, 103, 100.5], [100, 100, 100])  # Mon gap +3%, Tue gap +0.5%
     no_news = events.detect(d, pd.DataFrame(columns=["symbol", "t", "headline"]))
     assert list(no_news["date"].dt.strftime("%m-%d")) == ["03-04"]

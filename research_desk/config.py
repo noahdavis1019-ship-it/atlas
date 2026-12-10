@@ -34,17 +34,34 @@ WINDOWS = {"discovery": DISCOVERY, "validation": VALIDATION, "holdout": HOLDOUT}
 # ---------------------------------------------------------------------------
 # Catalyst event definition
 # ---------------------------------------------------------------------------
-# GAP_MIN = 2%: an open at least 2% away from the prior close. Admits the
-# earnings/news gaps this desk is about; rejects ordinary overnight drift
-# (for S&P 500 names most opens are within ~1% of the prior close; the build
-# report prints the measured distribution so this can be checked, not trusted).
-GAP_MIN = 0.02
+# GAP_MIN = 3%: Noah's starting point (2026-12-10). The first run (2026-12-10) measured
+# |gap| p95 = 2.3%, p99 = 5.1% for S&P 500 names, so 3% keeps roughly the top 2-3%
+# of opens: real repricings, not overnight drift. A starting point, not a belief:
+# nodes may filter on gap_pct for larger gaps.
+GAP_MIN = 0.03
 
 # A news-only event (gap below GAP_MIN) needs a categorized headline between the
 # prior close (16:00 ET) and the open (09:30 ET). Uncategorized headlines
 # ("other") do not create an event on their own: they are too frequent to mean
 # anything, but they are still recorded on gap events.
+# NEWS_ONLY_EVENTS = False: the study starts from gaps (Noah, 2026-12-10). A headline
+# without a 3% gap is recorded on gap events but does not create an event by itself;
+# this keeps the minute-bar budget on the setups being studied.
+NEWS_ONLY_EVENTS = False
 NEWS_ONLY_CATEGORIES = {"earnings", "guidance", "analyst", "fda", "mna", "contract", "offering", "legal"}
+
+# ---------------------------------------------------------------------------
+# Pullback entries (features.LEVELS)
+# ---------------------------------------------------------------------------
+# Scan for a pullback from 09:45 (after the 15-minute opening range is known) to
+# 15:00 (later fills leave under an hour for a same-day scalp to work).
+PB_SCAN_START_MIN = 9 * 60 + 45
+PB_SCAN_END_MIN = 15 * 60
+# STOP_ATR = 0.25: the stop sits a quarter of the daily ATR beyond the fill. For a
+# 2% ATR name that is ~0.5%, about the noise of a few 1m bars, so a level that held
+# is not stopped by ordinary wiggle, while a level that broke exits early. The
+# no-stop outcome (eod) is recorded beside it so the stop's effect is measured.
+STOP_ATR = 0.25
 
 # ---------------------------------------------------------------------------
 # Evaluation gates
@@ -72,8 +89,8 @@ VAL_T_MIN = 1.0
 # ---------------------------------------------------------------------------
 # SIP = consolidated volume (all exchanges). IEX alone is ~2-3% of volume and
 # would distort every volume feature. Alpaca serves historical SIP on free
-# accounts for data older than 15 minutes (to be confirmed on the first CI run;
-# the client falls back to IEX on a 403 and records which feed was used).
+# accounts for data older than 15 minutes. The client stops on a 403 rather than
+# mixing in IEX (run 1 showed mixed feeds put catalyst-day relvol at ~35x).
 FEED = os.environ.get("RD_FEED", "sip")
 
 # Minute-bar fetch budget per build run. ~1 request per event at <=200 req/min
@@ -96,3 +113,6 @@ def rd_home() -> Path:
 TREE_FILE = PKG_DIR / "tree" / "nodes.json"
 DISCOVERY_FEATURES = PKG_DIR / "data" / "features_discovery.csv.gz"
 REPORTS_DIR = PKG_DIR / "reports"
+# Catalysts the research loop checked on the web (symbol, date, web_cat, source).
+# Only news published before the event session's open may be tagged.
+WEB_TAGS_FILE = PKG_DIR / "catalysts" / "web_tags.csv"

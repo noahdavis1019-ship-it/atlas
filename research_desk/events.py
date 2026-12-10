@@ -78,6 +78,6 @@ def detect(daily: pd.DataFrame, news: pd.DataFrame) -> pd.DataFrame:
 
     is_gap = d["gap_pct"].abs() >= config.GAP_MIN
     is_news = d["news_cat"].isin(config.NEWS_ONLY_CATEGORIES)
-    ev = d[is_gap | is_news].rename(columns={"o": "open"})
+    ev = d[is_gap | (is_news & config.NEWS_ONLY_EVENTS)].rename(columns={"o": "open"})
     return ev[["symbol", "date", "prev_date", "prev_c", "open", "gap_pct", "gap_dir",
                "news_cat", "news_n", "intraday_news_n"]].reset_index(drop=True)
