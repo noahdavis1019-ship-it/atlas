@@ -1263,7 +1263,169 @@
      "evaluated": "2026-12-10"
     }
    }
+  },
+  {
+   "id": "PB-pm_ext.1.1.1",
+   "parent": "PB-pm_ext.1.1",
+   "filter": "or15_pb_vwap_dist < 0.0034",
+   "side": "with_gap",
+   "decision": "pb_pm_ext",
+   "hold": "eod",
+   "rationale": "Confluence: when VWAP sits within 0.34% of price at 09:45 next to the premarket extreme, the retest hits two levels at once - the session's average cost (where intraday participants are flat) and the premarket breakout line - so dip buyers (gap ups) / rally sellers (gap downs) from both groups defend the same zone.",
+   "origin": "loop",
+   "created": "2026-12-10T17:20:24+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "564c29053279",
+    "discovery": {
+     "node": {
+      "n": 135,
+      "mean_bps": 51.0,
+      "median_bps": 36.4,
+      "hit": 0.578,
+      "t": 2.67
+     },
+     "control": {
+      "n": 571,
+      "mean_bps": 29.2,
+      "median_bps": 8.4,
+      "hit": 0.524,
+      "t": 2.55
+     },
+     "parent": {
+      "n": 177,
+      "mean_bps": 80.7,
+      "median_bps": 63.5,
+      "hit": 0.588,
+      "t": 4.12
+     },
+     "half1": {
+      "n": 64,
+      "mean_bps": 57.1,
+      "median_bps": 6.1,
+      "hit": 0.516,
+      "t": 1.77
+     },
+     "half2": {
+      "n": 71,
+      "mean_bps": 45.6,
+      "median_bps": 45.6,
+      "hit": 0.634,
+      "t": 2.07
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "PB-pm_ext.1.1.2",
+   "parent": "PB-pm_ext.1.1",
+   "filter": "pre_h1_ema_spread < 0.0015",
+   "side": "with_gap",
+   "decision": "pb_pm_ext",
+   "hold": "eod",
+   "rationale": "Trend: a flat hourly EMA spread before the gap means the name was basing, not already extended; a gap out of a base meets fresh participation and less profit-taking from holders who rode the run, so the premarket-extreme retest is bought rather than distributed.",
+   "origin": "loop",
+   "created": "2026-12-10T17:20:24+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "de70ba8767b2",
+    "discovery": {
+     "node": {
+      "n": 299,
+      "mean_bps": 11.6,
+      "median_bps": 3.0,
+      "hit": 0.512,
+      "t": 0.74
+     },
+     "control": {
+      "n": 571,
+      "mean_bps": 29.2,
+      "median_bps": 8.4,
+      "hit": 0.524,
+      "t": 2.55
+     },
+     "parent": {
+      "n": 177,
+      "mean_bps": 80.7,
+      "median_bps": 63.5,
+      "hit": 0.588,
+      "t": 4.12
+     },
+     "half1": {
+      "n": 139,
+      "mean_bps": 30.5,
+      "median_bps": -3.7,
+      "hit": 0.496,
+      "t": 1.2
+     },
+     "half2": {
+      "n": 160,
+      "mean_bps": -4.9,
+      "median_bps": 5.9,
+      "hit": 0.525,
+      "t": -0.26
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
+  },
+  {
+   "id": "PB-vwap.1.1.1",
+   "parent": "PB-vwap.1.1",
+   "filter": "or15_ret_with_gap < 0.004",
+   "side": "with_gap",
+   "decision": "pb_vwap",
+   "hold": "eod",
+   "rationale": "Opening drive not spent: if the first 15 minutes moved less than 0.4% further in the gap direction, early chasers have not yet been filled and the gap is still being accepted near the open; the first VWAP retest then fills close to the acceptance price, with the day's continuation still ahead.",
+   "origin": "loop",
+   "created": "2026-12-10T17:20:25+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "97f115839a04",
+    "discovery": {
+     "node": {
+      "n": 426,
+      "mean_bps": -13.5,
+      "median_bps": 2.5,
+      "hit": 0.502,
+      "t": -1.07
+     },
+     "control": {
+      "n": 1304,
+      "mean_bps": 0.8,
+      "median_bps": -7.3,
+      "hit": 0.486,
+      "t": 0.09
+     },
+     "parent": {
+      "n": 225,
+      "mean_bps": 69.1,
+      "median_bps": 44.4,
+      "hit": 0.582,
+      "t": 4.1
+     },
+     "half1": {
+      "n": 210,
+      "mean_bps": -10.5,
+      "median_bps": 5.0,
+      "hit": 0.51,
+      "t": -0.57
+     },
+     "half2": {
+      "n": 216,
+      "mean_bps": -16.4,
+      "median_bps": -0.6,
+      "hit": 0.495,
+      "t": -0.95
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-10"
+    }
+   }
   }
  ],
- "scans": 333
+ "scans": 597
 }
