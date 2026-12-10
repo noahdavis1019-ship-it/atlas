@@ -25,7 +25,9 @@ You do not trade, and you do not touch Atlas's trading code (`atlas/`, `tests/`,
    - state the market mechanism in `--rationale` (why buyers/sellers should behave this way),
      not "to see if it works". Use web search for catalyst mechanics when useful.
    - use only columns known at its decision point (the CLI refuses look-ahead)
-   Add with `python -m research_desk add ...`. Ids: parent id + `.k` (e.g. `R2.1`, `R2.1.3`).
+   Add with `python -m research_desk add ...`. Give only the NEW condition: `add` prepends the
+   parent's filter automatically (nodes before 2026-12-10 17:30 UTC did not inherit; e.g.
+   PB-pm_ext.1.1.1/.1.1.2, PB-vwap.1.1.1 measured their condition alone). Ids: parent id + `.k` (e.g. `R2.1`, `R2.1.3`).
 4. If an idea needs a feature the table lacks, add it to `features.py` with a prefix that
    matches when it is known, add a test in `research_desk/tests/`, and mark the node's
    rationale "needs feature X (added <date>)". CI computes it on the next nightly build;

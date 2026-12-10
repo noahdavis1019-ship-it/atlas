@@ -178,3 +178,15 @@ def test_parent_is_judged_on_its_own_hold():
     T.evaluate(tree, df, "discovery")
     st = {x["id"]: x["status"] for x in tree["nodes"]}
     assert st == {"P": "pruned", "P.1": "promising"}
+
+
+def test_child_filter_includes_parent_conditions():
+    tree = {"nodes": []}
+    T.add_node(tree, id="P", filter="gap_pct >= 0.05", side="with_gap", decision="open", hold="eod", rationale="r")
+    c = T.add_node(tree, id="P.1", parent="P", filter="pre_above_ema50 == 1", side="with_gap",
+                   decision="open", hold="eod", rationale="r")
+    assert c["filter"] == "(gap_pct >= 0.05) and (pre_above_ema50 == 1)"
+    # already restated by the caller (as split prints it): not doubled
+    c2 = T.add_node(tree, id="P.2", parent="P", filter="(gap_pct >= 0.05) and pre_atr_pct < 0.03",
+                    side="with_gap", decision="open", hold="eod", rationale="r")
+    assert c2["filter"] == "(gap_pct >= 0.05) and pre_atr_pct < 0.03"

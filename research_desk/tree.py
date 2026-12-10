@@ -72,6 +72,11 @@ def add_node(tree: Dict, *, id: str, filter: str, side: str, decision: str, hold
         raise TreeError(f"node {id} exists; a changed idea needs a new id")
     if parent is not None and parent not in nodes:
         raise TreeError(f"parent {parent} not found")
+    # A child refines its parent: its stored filter always contains the parent's
+    # conditions (a child that dropped them would test a different population).
+    pf = nodes[parent]["filter"].strip() if parent is not None else "True"
+    if pf not in ("", "True") and not filter.strip().startswith(f"({pf})"):
+        filter = f"({pf}) and ({filter.strip()})"
     node = {"id": id, "parent": parent, "filter": filter, "side": side, "decision": decision,
             "hold": hold, "rationale": rationale, "origin": origin,
             "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
