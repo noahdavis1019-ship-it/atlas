@@ -100,6 +100,9 @@ OPTION_SYMBOLS_PER_REQUEST = 100
 # Events whose flow is fetched per run: ~6-10 requests each, so 500 keeps the option step
 # near 30 minutes inside the 300-minute job; the backlog fills over the following nights.
 OPTION_FLOW_BUDGET = 500
+# A hard cap on the option step: the job stops at 300 minutes and the minute-bar step
+# already takes ~150; a cancelled job loses its commit. Unfetched events wait a night.
+OPTION_FLOW_MAX_MINUTES = 45
 
 # RULES: name of the current scoring rules (SPY-adjusted returns, t_day gates, ex-crash
 # gate). When it changes, discovery re-grades nodes already past discovery, so the

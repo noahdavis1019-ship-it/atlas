@@ -119,3 +119,10 @@ def test_option_columns_known_at_their_decision():
     cols = ["or15_opt_cp", "pre_opt_cp_prev"]
     assert set(cols) <= F.allowed_columns("or15", cols)
     assert F.allowed_columns("open", cols) & set(cols) == {"pre_opt_cp_prev"}
+
+
+def test_fetch_option_flow_stops_at_time_cap(tmp_path):
+    ev = pd.DataFrame({"symbol": ["AAA", "BBB"], "date": pd.to_datetime(["2024-03-05"] * 2),
+                       "prev_date": pd.to_datetime(["2024-03-04"] * 2), "prev_c": [100.0, 50.0]})
+    n = build.fetch_option_flow(FakeOptClient(), ev, tmp_path, budget=10, today=date(2024, 3, 6), max_seconds=0)
+    assert n["attempted"] == 0 and n["deferred_time"] == 2

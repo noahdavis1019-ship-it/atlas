@@ -12,6 +12,7 @@ Steps (each reports attempted / succeeded / skipped, Atlas rule 6):
 from __future__ import annotations
 
 import logging
+import time
 import gzip
 import json
 from datetime import date, datetime, timedelta
@@ -247,11 +248,14 @@ def option_path(home: Path, sym: str, day) -> Path:
     return home / "options" / sym / f"{pd.Timestamp(day):%Y-%m-%d}.json"
 
 
-def fetch_option_flow(c: Client, ev: pd.DataFrame, home: Path, budget: int, today: date) -> Dict:
+def fetch_option_flow(c: Client, ev: pd.DataFrame, home: Path, budget: int, today: date,
+                      max_seconds: Optional[float] = None) -> Dict:
     """Call/put volume per event (options.flow), cached as one small JSON per event.
     Same priority as minute files. A failed event is counted and retried next run."""
     counts = {"needed": 0, "attempted": 0, "succeeded": 0, "failed": 0, "deferred_budget": 0,
-              "before_history": 0, "no_contracts": 0}
+              "before_history": 0, "no_contracts": 0, "deferred_time": 0}
+    max_seconds = config.OPTION_FLOW_MAX_MINUTES * 60 if max_seconds is None else max_seconds
+    t0 = time.monotonic()
     d = pd.to_datetime(ev["date"])
     prio = np.select([d.dt.date == today, d <= pd.Timestamp(config.DISCOVERY[1]),
                       d <= pd.Timestamp(config.VALIDATION[1])], [0, 1, 2], 3)
@@ -265,6 +269,9 @@ def fetch_option_flow(c: Client, ev: pd.DataFrame, home: Path, budget: int, toda
         counts["needed"] += 1
         if counts["attempted"] >= budget:
             counts["deferred_budget"] += 1
+            continue
+        if time.monotonic() - t0 >= max_seconds:
+            counts["deferred_time"] += 1  # the job has a hard limit; the rest waits a night
             continue
         counts["attempted"] += 1
         try:
