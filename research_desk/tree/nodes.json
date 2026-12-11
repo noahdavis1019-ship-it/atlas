@@ -3264,7 +3264,226 @@
      "evaluated": "2026-12-11"
     }
    }
+  },
+  {
+   "id": "F2.2",
+   "parent": "F2",
+   "filter": "(gap_dir < 0) and (True)",
+   "side": "long",
+   "decision": "close",
+   "hold": "d1",
+   "rationale": "Swing lane (2026-12-11). One change vs F2: hold 1 session instead of 5. On SPY-adjusted returns F2's d5 edge is mostly market drift (+34.6bps t_day 1.10), but the first session after the gap-down close carries a clean excess rebound: +27.6bps t_day=2.19/306d, and +25.8bps t_day=2.32/266d without 2025-03/04. Mechanism: day-1 gap-down selling is liquidity-demanding (stops, risk cuts, index/ETF outflows concentrated into the open and close), so the closing print is depressed by temporary impact that reverses once that flow stops overnight. The same test on gap-ups (short at close, d1) is +3.7bps t_day 0.17, so the reversal is a gap-down effect, which is why R1.1 (both directions) failed validation.",
+   "origin": "loop",
+   "created": "2026-12-11T10:11:51+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "f3eb67592660",
+    "discovery": {
+     "node": {
+      "n": 2707,
+      "mean_bps": 27.6,
+      "median_bps": 16.6,
+      "hit": 0.53,
+      "t": 4.65,
+      "days": 306,
+      "t_day": 2.19
+     },
+     "node_raw": {
+      "n": 2707,
+      "mean_bps": -28.2,
+      "median_bps": 5.9,
+      "hit": 0.51,
+      "t": -3.84,
+      "days": 306,
+      "t_day": -0.44
+     },
+     "control": {
+      "n": 5477,
+      "mean_bps": 1.7,
+      "median_bps": -5.9,
+      "hit": 0.487,
+      "t": 0.39,
+      "days": 364,
+      "t_day": 0.13
+     },
+     "parent": {
+      "n": 2707,
+      "mean_bps": 34.6,
+      "median_bps": -4.6,
+      "hit": 0.496,
+      "t": 2.73,
+      "days": 306,
+      "t_day": 1.1
+     },
+     "half1": {
+      "n": 1198,
+      "mean_bps": 34.1,
+      "median_bps": 14.2,
+      "hit": 0.532,
+      "t": 3.85,
+      "days": 203,
+      "t_day": 2.45
+     },
+     "half2": {
+      "n": 1509,
+      "mean_bps": 22.4,
+      "median_bps": 20.2,
+      "hit": 0.529,
+      "t": 2.8,
+      "days": 103,
+      "t_day": 1.13
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-11"
+    }
+   }
+  },
+  {
+   "id": "F2.2.1",
+   "parent": "F2.2",
+   "filter": "((gap_dir < 0) and (True)) and (day_delta_ratio < -0.0383)",
+   "side": "long",
+   "decision": "close",
+   "hold": "d1",
+   "rationale": "Swing lane (2026-12-11). One added condition vs F2.2: day-1 signed volume (delta ratio, volume x sign of each 1m bar) was in the most net-selling third. F2.2's rebound is the reversal of temporary price impact from liquidity-demanding sellers; the more one-sided that selling was through the session, the more of the close is impact rather than information, and the larger the overnight/next-day bounce once the flow stops. Excess: n=902 +42.6bps t_day=2.63/217d, halves +37.8/+47.4; without 2025-03/04 +34.9bps t_day=2.55 n=558.",
+   "origin": "loop",
+   "created": "2026-12-11T10:12:07+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "9f12e13fb7ab",
+    "discovery": {
+     "node": {
+      "n": 902,
+      "mean_bps": 42.6,
+      "median_bps": 40.6,
+      "hit": 0.563,
+      "t": 4.07,
+      "days": 217,
+      "t_day": 2.63
+     },
+     "node_raw": {
+      "n": 902,
+      "mean_bps": -47.3,
+      "median_bps": 11.7,
+      "hit": 0.522,
+      "t": -3.5,
+      "days": 217,
+      "t_day": -0.48
+     },
+     "control": {
+      "n": 5477,
+      "mean_bps": 1.7,
+      "median_bps": -5.9,
+      "hit": 0.487,
+      "t": 0.39,
+      "days": 364,
+      "t_day": 0.13
+     },
+     "parent": {
+      "n": 2707,
+      "mean_bps": 27.6,
+      "median_bps": 16.6,
+      "hit": 0.53,
+      "t": 4.65,
+      "days": 306,
+      "t_day": 2.19
+     },
+     "half1": {
+      "n": 393,
+      "mean_bps": 35.0,
+      "median_bps": 28.5,
+      "hit": 0.562,
+      "t": 2.37,
+      "days": 140,
+      "t_day": 1.96
+     },
+     "half2": {
+      "n": 509,
+      "mean_bps": 48.4,
+      "median_bps": 47.9,
+      "hit": 0.564,
+      "t": 3.31,
+      "days": 77,
+      "t_day": 1.97
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-11"
+    }
+   }
+  },
+  {
+   "id": "F2.2.2",
+   "parent": "F2.2",
+   "filter": "((gap_dir < 0) and (True)) and (or15_relvol_prev >= 1.6247 and or15_relvol_prev < 3.9017)",
+   "side": "long",
+   "decision": "close",
+   "hold": "d1",
+   "rationale": "Swing lane (2026-12-11). One added condition vs F2.2: first-15-minute volume in the middle third (1.6-3.9x the prior day's pace). Low early volume means few forced sellers and little impact to reverse; extreme early volume usually marks a genuine information shock (guidance cut, downgrade) that keeps repricing. The middle band is heavy but not news-scale selling, the profile of de-risking flow whose impact unwinds the next day. Excess: n=891 +49.9bps t_day=3.63/205d, halves +47.4/+52.1; without 2025-03/04 +44.2bps t_day=2.8 n=513.",
+   "origin": "loop",
+   "created": "2026-12-11T10:12:07+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "88eab07a9944",
+    "discovery": {
+     "node": {
+      "n": 891,
+      "mean_bps": 49.9,
+      "median_bps": 32.4,
+      "hit": 0.559,
+      "t": 4.93,
+      "days": 205,
+      "t_day": 3.63
+     },
+     "node_raw": {
+      "n": 891,
+      "mean_bps": -31.0,
+      "median_bps": 14.4,
+      "hit": 0.524,
+      "t": -2.35,
+      "days": 205,
+      "t_day": -0.35
+     },
+     "control": {
+      "n": 5477,
+      "mean_bps": 1.7,
+      "median_bps": -5.9,
+      "hit": 0.487,
+      "t": 0.39,
+      "days": 364,
+      "t_day": 0.13
+     },
+     "parent": {
+      "n": 2707,
+      "mean_bps": 27.6,
+      "median_bps": 16.6,
+      "hit": 0.53,
+      "t": 4.65,
+      "days": 306,
+      "t_day": 2.19
+     },
+     "half1": {
+      "n": 356,
+      "mean_bps": 58.8,
+      "median_bps": 35.3,
+      "hit": 0.559,
+      "t": 3.75,
+      "days": 128,
+      "t_day": 3.13
+     },
+     "half2": {
+      "n": 535,
+      "mean_bps": 44.0,
+      "median_bps": 31.3,
+      "hit": 0.559,
+      "t": 3.32,
+      "days": 77,
+      "t_day": 2.22
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-11"
+    }
+   }
   }
  ],
- "scans": 2754
+ "scans": 2933
 }
