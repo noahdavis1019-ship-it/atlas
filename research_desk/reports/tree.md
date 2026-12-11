@@ -1,8 +1,8 @@
 # Hypothesis tree
 
-Nodes: 40 · tested in discovery: 40 · slices scanned by `split`: 2174 · expected false 'promising' by chance at t>=2.0: ~50.9 (validation and holdout exist to catch these)
+Nodes: 43 · tested in discovery: 43 · slices scanned by `split`: 2413 · expected false 'promising' by chance at t>=2.0: ~56.5 (validation and holdout exist to catch these)
 
-Status counts: failed_validation 4, pruned 31, too_few 3, validated 2
+Status counts: failed_validation 4, promising 2, pruned 32, too_few 3, validated 2
 
 ```
 F1 [pruned] against_gap or15->eod n=2596 mean=1.4bps t=0.3 t_day=0.16/336d hit=0.504 :: or15_ret_with_gap < 0
@@ -36,6 +36,9 @@ PB-vwap [pruned] with_gap pb_vwap->eods n=2722 mean=-20.6bps t=-6.35 t_day=-2.06
     PB-vwap.1.3 [pruned] against_gap pb_vwap->eod n=2722 mean=0.9bps t=0.17 t_day=0.04/326d hit=0.5 :: True
 R0 [pruned] with_gap open->eod n=5484 mean=-12.7bps t=-2.78 t_day=-0.81/364d hit=0.464 :: True
 R1 [pruned] with_gap close->d2 n=5484 mean=-36.7bps t=-6.48 t_day=-2.6/364d hit=0.455 :: True
+  R1.1 [pruned] against_gap close->d2 n=5484 mean=16.7bps t=2.95 t_day=1.18/364d hit=0.52 :: True
+    R1.1.1 [promising] against_gap close->d2 n=1825 mean=27.9bps t=3.8 t_day=2.65/297d hit=0.535 :: pre_avgvol20 < 2356216.8
+    R1.1.2 [promising] against_gap close->d2 n=1723 mean=53.1bps t=5.0 t_day=2.36/298d hit=0.55 :: or15_pb_delta_prev_dist >= 0.0618
 R2 [too_few] with_gap open->eod n=0 mean=-bps t=- t_day=-/-d hit=- :: news_cat == 'earnings'
 R3 [too_few] with_gap close->d5 n=0 mean=-bps t=- t_day=-/-d hit=- :: news_cat == 'earnings'
 R4 [failed_validation] against_gap open->eod n=5484 mean=12.2bps t=2.27 t_day=-/-d hit=0.526 | val n=508 -39.3bps :: news_cat == 'none'
