@@ -3417,7 +3417,7 @@
    "rationale": "Initiative selling in calm names: a low-ATR stock that opens below the prior day's value area has been repriced out of balance, and in large caps that is institutional distribution rather than a flush; responsive buyers are absent, so the first rally to session VWAP meets sellers working VWAP-benchmarked orders and the move resumes down into the close. Split: n=420/158d +42.5bps t_day 2.55, halves +53/+32; without 2025-03-01..04-30 +41.3bps t_day 2.1 n=340.",
    "origin": "loop",
    "created": "2026-12-11T08:50:30+00:00",
-   "status": "promising",
+   "status": "failed_validation",
    "results": {
     "spec_hash": "7a803863dd6b",
     "discovery": {
@@ -3485,6 +3485,73 @@
       "t_day": 2.1
      },
      "window": "discovery",
+     "evaluated": "2026-12-11"
+    },
+    "validation": {
+     "node": {
+      "n": 63,
+      "mean_bps": -59.5,
+      "median_bps": -69.1,
+      "hit": 0.444,
+      "t": -1.73,
+      "days": 28,
+      "t_day": -1.98
+     },
+     "node_raw": {
+      "n": 63,
+      "mean_bps": -56.1,
+      "median_bps": -46.5,
+      "hit": 0.46,
+      "t": -1.56,
+      "days": 28,
+      "t_day": -1.62
+     },
+     "control": {
+      "n": 225,
+      "mean_bps": -31.1,
+      "median_bps": -19.3,
+      "hit": 0.453,
+      "t": -1.81,
+      "days": 52,
+      "t_day": -1.23
+     },
+     "parent": {
+      "n": 108,
+      "mean_bps": -56.4,
+      "median_bps": -50.6,
+      "hit": 0.463,
+      "t": -2.27,
+      "days": 34,
+      "t_day": -2.43
+     },
+     "half1": {
+      "n": 28,
+      "mean_bps": -30.6,
+      "median_bps": 80.5,
+      "hit": 0.571,
+      "t": -0.52,
+      "days": 10,
+      "t_day": -0.69
+     },
+     "half2": {
+      "n": 35,
+      "mean_bps": -82.5,
+      "median_bps": -144.6,
+      "hit": 0.343,
+      "t": -2.02,
+      "days": 18,
+      "t_day": -2.0
+     },
+     "ex_crash": {
+      "n": 63,
+      "mean_bps": -59.5,
+      "median_bps": -69.1,
+      "hit": 0.444,
+      "t": -1.73,
+      "days": 28,
+      "t_day": -1.98
+     },
+     "window": "validation",
      "evaluated": "2026-12-11"
     }
    }
@@ -3663,7 +3730,7 @@
    "rationale": "Swing lane (2026-12-11). One added condition vs F2.2: day-1 signed volume (delta ratio, volume x sign of each 1m bar) was in the most net-selling third. F2.2's rebound is the reversal of temporary price impact from liquidity-demanding sellers; the more one-sided that selling was through the session, the more of the close is impact rather than information, and the larger the overnight/next-day bounce once the flow stops. Excess: n=902 +42.6bps t_day=2.63/217d, halves +37.8/+47.4; without 2025-03/04 +34.9bps t_day=2.55 n=558.",
    "origin": "loop",
    "created": "2026-12-11T10:12:07+00:00",
-   "status": "promising",
+   "status": "failed_validation",
    "results": {
     "spec_hash": "9f12e13fb7ab",
     "discovery": {
@@ -3732,6 +3799,73 @@
      },
      "window": "discovery",
      "evaluated": "2026-12-11"
+    },
+    "validation": {
+     "node": {
+      "n": 99,
+      "mean_bps": 22.1,
+      "median_bps": 18.3,
+      "hit": 0.525,
+      "t": 0.79,
+      "days": 34,
+      "t_day": 0.62
+     },
+     "node_raw": {
+      "n": 99,
+      "mean_bps": 50.1,
+      "median_bps": 65.6,
+      "hit": 0.586,
+      "t": 1.74,
+      "days": 34,
+      "t_day": 1.31
+     },
+     "control": {
+      "n": 500,
+      "mean_bps": -14.2,
+      "median_bps": -25.3,
+      "hit": 0.444,
+      "t": -1.08,
+      "days": 56,
+      "t_day": -0.9
+     },
+     "parent": {
+      "n": 234,
+      "mean_bps": 5.1,
+      "median_bps": -15.5,
+      "hit": 0.466,
+      "t": 0.27,
+      "days": 48,
+      "t_day": 0.2
+     },
+     "half1": {
+      "n": 43,
+      "mean_bps": 31.3,
+      "median_bps": 79.9,
+      "hit": 0.535,
+      "t": 0.68,
+      "days": 14,
+      "t_day": 0.5
+     },
+     "half2": {
+      "n": 56,
+      "mean_bps": 15.1,
+      "median_bps": 12.7,
+      "hit": 0.518,
+      "t": 0.42,
+      "days": 20,
+      "t_day": 0.36
+     },
+     "ex_crash": {
+      "n": 99,
+      "mean_bps": 22.1,
+      "median_bps": 18.3,
+      "hit": 0.525,
+      "t": 0.79,
+      "days": 34,
+      "t_day": 0.62
+     },
+     "window": "validation",
+     "evaluated": "2026-12-11"
     }
    }
   },
@@ -3745,7 +3879,7 @@
    "rationale": "Swing lane (2026-12-11). One added condition vs F2.2: first-15-minute volume in the middle third (1.6-3.9x the prior day's pace). Low early volume means few forced sellers and little impact to reverse; extreme early volume usually marks a genuine information shock (guidance cut, downgrade) that keeps repricing. The middle band is heavy but not news-scale selling, the profile of de-risking flow whose impact unwinds the next day. Excess: n=891 +49.9bps t_day=3.63/205d, halves +47.4/+52.1; without 2025-03/04 +44.2bps t_day=2.8 n=513.",
    "origin": "loop",
    "created": "2026-12-11T10:12:07+00:00",
-   "status": "promising",
+   "status": "failed_validation",
    "results": {
     "spec_hash": "88eab07a9944",
     "discovery": {
@@ -3813,6 +3947,73 @@
       "t_day": 2.8
      },
      "window": "discovery",
+     "evaluated": "2026-12-11"
+    },
+    "validation": {
+     "node": {
+      "n": 62,
+      "mean_bps": 7.3,
+      "median_bps": -7.0,
+      "hit": 0.484,
+      "t": 0.18,
+      "days": 28,
+      "t_day": 0.19
+     },
+     "node_raw": {
+      "n": 62,
+      "mean_bps": 41.5,
+      "median_bps": 51.1,
+      "hit": 0.565,
+      "t": 0.99,
+      "days": 28,
+      "t_day": 1.08
+     },
+     "control": {
+      "n": 500,
+      "mean_bps": -14.2,
+      "median_bps": -25.3,
+      "hit": 0.444,
+      "t": -1.08,
+      "days": 56,
+      "t_day": -0.9
+     },
+     "parent": {
+      "n": 234,
+      "mean_bps": 5.1,
+      "median_bps": -15.5,
+      "hit": 0.466,
+      "t": 0.27,
+      "days": 48,
+      "t_day": 0.2
+     },
+     "half1": {
+      "n": 26,
+      "mean_bps": 56.8,
+      "median_bps": 54.0,
+      "hit": 0.577,
+      "t": 0.65,
+      "days": 14,
+      "t_day": 0.8
+     },
+     "half2": {
+      "n": 36,
+      "mean_bps": -28.4,
+      "median_bps": -38.9,
+      "hit": 0.417,
+      "t": -0.92,
+      "days": 14,
+      "t_day": -0.84
+     },
+     "ex_crash": {
+      "n": 62,
+      "mean_bps": 7.3,
+      "median_bps": -7.0,
+      "hit": 0.484,
+      "t": 0.18,
+      "days": 28,
+      "t_day": 0.19
+     },
+     "window": "validation",
      "evaluated": "2026-12-11"
     }
    }
