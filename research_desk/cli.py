@@ -149,7 +149,8 @@ def main(argv=None) -> int:
         print(f"{args.id}: {len(rows)} slices scanned (total scans {tree['scans']})")
         for r in rows[:args.top]:
             print(f"t={r['t']:>5} t_day={r.get('t_day', '-')!s:>5}/{r.get('days', '-')}d n={r['n']:>4} mean={r['mean_bps']:>6}bps hit={r['hit']} "
-                  f"halves={r['half1_bps']}/{r['half2_bps']} :: {r['filter']}")
+                  f"halves={r['half1_bps']}/{r['half2_bps']} ex-crash={r['ex_crash_bps']}bps"
+                  f" t_day={r['ex_crash_t_day']} n={r['ex_crash_n']} :: {r['filter']}")
     elif args.cmd == "untagged":
         df = _table(False)
         if df.empty:

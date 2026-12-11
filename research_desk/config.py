@@ -83,6 +83,10 @@ MARKET_ADJUST = True
 # nodes likely, so trades on one session count as one piece of evidence.
 T_CLUSTER = True
 
+# CRASH: the 2025 tariff sell-off and rebound. split shows each slice's numbers without
+# it (display only, not a gate): on 2026-12-11 most top slices came from these weeks.
+CRASH = (date(2025, 3, 1), date(2025, 4, 30))
+
 # MIN_N = 30 trades in discovery. Below this, a mean is mostly noise.
 MIN_N = 30
 # T_MIN = 2.0: one-sided ~2.3% false-positive rate PER TEST. With hundreds of

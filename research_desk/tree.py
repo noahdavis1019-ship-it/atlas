@@ -268,6 +268,13 @@ def evaluate(tree: Dict, df: pd.DataFrame, which: str, today: Optional[date] = N
 
 
 # ------------------------------------------------------------------ split
+def ex_crash(df: pd.DataFrame) -> pd.DataFrame:
+    """Rows outside config.CRASH (the 2025-03/04 tariff sell-off). Shown beside full numbers,
+    not a gate: F1.1's market part was 7.3 of 9.0 from 2025-04-08 alone."""
+    d = pd.to_datetime(df["date"])
+    return df[(d < pd.Timestamp(config.CRASH[0])) | (d > pd.Timestamp(config.CRASH[1]))]
+
+
 def split(tree: Dict, df: pd.DataFrame, node_id: str, bins: int = 3) -> List[Dict]:
     """Decision-tree step: cut a node's events into terciles of each feature known at
     its decision (plus web_cat groups) and measure every slice, best first.
@@ -300,7 +307,10 @@ def split(tree: Dict, df: pd.DataFrame, node_id: str, bins: int = 3) -> List[Dic
                 continue
             h1 = rstats(g[g["date"] < mid], side, decision, hold_).get("mean_bps", float("nan"))
             h2 = rstats(g[g["date"] >= mid], side, decision, hold_).get("mean_bps", float("nan"))
-            rows.append({"feature": col, "filter": base + cond, **st, "half1_bps": h1, "half2_bps": h2})
+            ex = rstats(ex_crash(g), side, decision, hold_)
+            rows.append({"feature": col, "filter": base + cond, **st, "half1_bps": h1, "half2_bps": h2,
+                         "ex_crash_n": ex.get("n", 0), "ex_crash_bps": ex.get("mean_bps", float("nan")),
+                         "ex_crash_t_day": ex.get("t_day", float("nan"))})
     tree["scans"] = tree.get("scans", 0) + len(rows)
     rows.sort(key=lambda r: -(gate_t(r) if gate_t(r) == gate_t(r) else -99))
     return rows

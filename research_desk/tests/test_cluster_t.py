@@ -42,3 +42,19 @@ def test_measure_reports_days(monkeypatch):
     node = {"filter": "True", "side": "with_gap", "decision": "open", "hold": "eod"}
     r = T.measure(node, df, None)
     assert r["node"]["days"] == 2 and "t_day" in r["node"]
+
+
+def test_split_reports_ex_crash_numbers():
+    # A slice that only works in the 2025-03/04 crash shows a big full mean and ~0 outside it.
+    dates = pd.to_datetime(["2024-05-01", "2024-06-03", "2024-07-01", "2025-04-08"] * 30)
+    feat = [0.1, 0.2, 0.3, 0.9] * 30
+    out = [0.0, 0.0, 0.0, 0.05] * 30
+    df = pd.DataFrame({"symbol": "A", "date": dates, "gap_dir": 1, "or15_x": feat, "out_or15_eod": out})
+    tree = {"nodes": [{"id": "N", "filter": "True", "side": "with_gap", "decision": "or15", "hold": "eod",
+                       "parent": None, "status": "pruned", "results": {}}], "scans": 0}
+    rows = T.split(tree, df, "N")
+    top = [r for r in rows if r["feature"] == "or15_x"][-1]
+    assert "ex_crash_bps" in top and "ex_crash_t_day" in top
+    hi = [r for r in rows if r["feature"] == "or15_x" and r["mean_bps"] > 100][0]
+    # the top tercile also holds the 0.3 rows (outside the crash, return 0): only those remain
+    assert hi["ex_crash_n"] == 30 and hi["ex_crash_bps"] <= 0 < hi["mean_bps"]
