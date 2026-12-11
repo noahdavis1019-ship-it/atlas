@@ -4504,7 +4504,247 @@
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
+  },
+  {
+   "id": "F3",
+   "parent": null,
+   "filter": "gap_dir > 0",
+   "side": "against_gap",
+   "decision": "or15",
+   "hold": "d1",
+   "rationale": "Swing lane root (2026-12-11). Fade gap-ups from 09:45 to the next close. On SPY-adjusted returns, riding a >=3% gap-up from 09:45 to the next close loses -41.7bps (t_day -2.88/327d) and still -31.6bps (t_day -2.64) without 2025-03/04, so gap-up prices set in the opening auction are too high on average. Mechanism: attention-driven buying (retail and momentum buyers chase the name that is up on the screen at the open, Barber-Odean 2008) lifts the open above what liquidity providers will hold; over the next session that attention fades and the premium decays. Short side after 10bps cost: +21.7bps t_day 1.5, ex-crash +11.6 t_day 0.97, so this root is a parent for slices where the decay is larger, not a setup on its own.",
+   "origin": "loop",
+   "created": "2026-12-11T22:12:14+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "8031fd167c1e",
+    "discovery": {
+     "node": {
+      "n": 2730,
+      "mean_bps": 21.7,
+      "median_bps": 30.4,
+      "hit": 0.557,
+      "t": 3.02,
+      "days": 327,
+      "t_day": 1.5
+     },
+     "node_raw": {
+      "n": 2730,
+      "mean_bps": -70.2,
+      "median_bps": -47.6,
+      "hit": 0.436,
+      "t": -8.37,
+      "days": 327,
+      "t_day": -1.66
+     },
+     "control": {
+      "n": 5403,
+      "mean_bps": 30.5,
+      "median_bps": 32.5,
+      "hit": 0.552,
+      "t": 5.53,
+      "days": 364,
+      "t_day": 1.76
+     },
+     "half1": {
+      "n": 1521,
+      "mean_bps": 9.7,
+      "median_bps": 21.2,
+      "hit": 0.544,
+      "t": 0.94,
+      "days": 229,
+      "t_day": 0.63
+     },
+     "half2": {
+      "n": 1209,
+      "mean_bps": 36.9,
+      "median_bps": 48.0,
+      "hit": 0.574,
+      "t": 3.79,
+      "days": 98,
+      "t_day": 1.49
+     },
+     "ex_crash": {
+      "n": 2133,
+      "mean_bps": 11.6,
+      "median_bps": 22.2,
+      "hit": 0.543,
+      "t": 1.36,
+      "days": 296,
+      "t_day": 0.97
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-11"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "F3.1",
+   "parent": "F3",
+   "filter": "(gap_dir > 0) and (pre_prev_range_pct < 0.0232)",
+   "side": "against_gap",
+   "decision": "or15",
+   "hold": "d1",
+   "rationale": "Swing lane (2026-12-11). One added condition vs F3: the prior day's range was in the quietest third (< 2.3%). For a normally quiet name a >=3% gap is several times its usual daily move, so it draws the most attention-driven buying relative to its information content, and the overshoot that F3 fades is largest. Excess: n=913 +40.5bps t_day=3.08/228d, halves +38.5/+43.5; without 2025-03/04 +39.8bps t_day=2.87 n=857 (almost all rows are outside the crash).",
+   "origin": "loop",
+   "created": "2026-12-11T22:12:32+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "bacc1f5a4673",
+    "discovery": {
+     "node": {
+      "n": 913,
+      "mean_bps": 40.5,
+      "median_bps": 43.2,
+      "hit": 0.584,
+      "t": 4.37,
+      "days": 228,
+      "t_day": 3.08
+     },
+     "node_raw": {
+      "n": 913,
+      "mean_bps": -3.7,
+      "median_bps": -12.1,
+      "hit": 0.472,
+      "t": -0.38,
+      "days": 228,
+      "t_day": -0.21
+     },
+     "control": {
+      "n": 5403,
+      "mean_bps": 30.5,
+      "median_bps": 32.5,
+      "hit": 0.552,
+      "t": 5.53,
+      "days": 364,
+      "t_day": 1.76
+     },
+     "parent": {
+      "n": 2730,
+      "mean_bps": 21.7,
+      "median_bps": 30.4,
+      "hit": 0.557,
+      "t": 3.02,
+      "days": 327,
+      "t_day": 1.5
+     },
+     "half1": {
+      "n": 588,
+      "mean_bps": 31.6,
+      "median_bps": 35.1,
+      "hit": 0.575,
+      "t": 2.68,
+      "days": 165,
+      "t_day": 1.94
+     },
+     "half2": {
+      "n": 325,
+      "mean_bps": 56.7,
+      "median_bps": 53.8,
+      "hit": 0.6,
+      "t": 3.77,
+      "days": 63,
+      "t_day": 3.03
+     },
+     "ex_crash": {
+      "n": 857,
+      "mean_bps": 39.8,
+      "median_bps": 43.8,
+      "hit": 0.583,
+      "t": 4.12,
+      "days": 215,
+      "t_day": 2.87
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-11"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "F3.2",
+   "parent": "F3",
+   "filter": "(gap_dir > 0) and (or15_pb_gap50_dist >= 0.0327)",
+   "side": "against_gap",
+   "decision": "or15",
+   "hold": "d1",
+   "rationale": "Swing lane (2026-12-11). One added condition vs F3: at 09:45 price is still >=3.3% above the half-gap level, i.e. the first 15 minutes have not retraced the gap at all. An unretraced gap-up at 09:45 holds the most late-arriving chase buyers and the most room to the half-gap and prior close, so the next-session decay of the opening premium is larger. Excess: n=810 +52.8bps t_day=2.82/232d, halves +50.7/+54.9; without 2025-03/04 +49.6bps t_day=2.35 n=644.",
+   "origin": "loop",
+   "created": "2026-12-11T22:12:32+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "266feb1da495",
+    "discovery": {
+     "node": {
+      "n": 810,
+      "mean_bps": 52.8,
+      "median_bps": 84.1,
+      "hit": 0.607,
+      "t": 3.71,
+      "days": 232,
+      "t_day": 2.82
+     },
+     "node_raw": {
+      "n": 810,
+      "mean_bps": -27.6,
+      "median_bps": -17.7,
+      "hit": 0.479,
+      "t": -1.73,
+      "days": 232,
+      "t_day": -0.97
+     },
+     "control": {
+      "n": 5403,
+      "mean_bps": 30.5,
+      "median_bps": 32.5,
+      "hit": 0.552,
+      "t": 5.53,
+      "days": 364,
+      "t_day": 1.76
+     },
+     "parent": {
+      "n": 2730,
+      "mean_bps": 21.7,
+      "median_bps": 30.4,
+      "hit": 0.557,
+      "t": 3.02,
+      "days": 327,
+      "t_day": 1.5
+     },
+     "half1": {
+      "n": 439,
+      "mean_bps": 43.1,
+      "median_bps": 86.6,
+      "hit": 0.599,
+      "t": 1.98,
+      "days": 160,
+      "t_day": 1.57
+     },
+     "half2": {
+      "n": 371,
+      "mean_bps": 64.3,
+      "median_bps": 84.0,
+      "hit": 0.617,
+      "t": 3.68,
+      "days": 72,
+      "t_day": 2.57
+     },
+     "ex_crash": {
+      "n": 644,
+      "mean_bps": 49.6,
+      "median_bps": 82.1,
+      "hit": 0.602,
+      "t": 2.97,
+      "days": 212,
+      "t_day": 2.35
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-11"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ],
- "scans": 3226
+ "scans": 3395
 }
