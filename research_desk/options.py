@@ -76,15 +76,18 @@ def features(raw: Optional[Dict], gap_dir: int) -> Dict[str, float]:
     or15_opt_cp        same for the first 15 minutes of the gap session
     or15_opt_cp_with_gap  or15_opt_cp signed by the gap: >0 = options agree with the gap
     or15_opt_vol_rel   first-15-minute option volume / previous whole-day option volume
-    NaN when there is no flow file or no listed contracts (not zero: unknown is not quiet)."""
+    NaN when there is no flow file, no listed contracts, or no volume in the window
+    (not zero: unknown is not quiet)."""
     nan = float("nan")
     keys = ("pre_opt_cp_prev", "or15_opt_cp", "or15_opt_cp_with_gap", "or15_opt_vol_rel")
     if not raw or not raw.get("contracts") or "or15_call_v" not in raw:
         return {k: nan for k in keys}
     pc, pp, oc, op = raw["prev_call_v"], raw["prev_put_v"], raw["or15_call_v"], raw["or15_put_v"]
-    cp = math.log((oc + 1) / (op + 1))
-    prev_total = pc + pp
-    return {"pre_opt_cp_prev": math.log((pc + 1) / (pp + 1)),
+    # Zero calls AND zero puts on an S&P 500 name is a hole in the data (Alpaca's early
+    # history: 23% of Feb-2024 events, AAPL 2024-02-02 included), not a balanced book.
+    prev_total, or15_total = pc + pp, oc + op
+    cp = math.log((oc + 1) / (op + 1)) if or15_total > 0 else nan
+    return {"pre_opt_cp_prev": math.log((pc + 1) / (pp + 1)) if prev_total > 0 else nan,
             "or15_opt_cp": cp,
             "or15_opt_cp_with_gap": cp * (gap_dir if gap_dir else 1),
-            "or15_opt_vol_rel": (oc + op) / prev_total if prev_total > 0 else nan}
+            "or15_opt_vol_rel": or15_total / prev_total if prev_total > 0 and or15_total > 0 else nan}

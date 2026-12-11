@@ -126,3 +126,12 @@ def test_fetch_option_flow_stops_at_time_cap(tmp_path):
                        "prev_date": pd.to_datetime(["2024-03-04"] * 2), "prev_c": [100.0, 50.0]})
     n = build.fetch_option_flow(FakeOptClient(), ev, tmp_path, budget=10, today=date(2024, 3, 6), max_seconds=0)
     assert n["attempted"] == 0 and n["deferred_time"] == 2
+
+
+def test_zero_option_volume_is_missing_not_balanced():
+    # AAPL 2024-02-02 came back with no option bars: a data hole, not calls == puts.
+    raw = {"contracts": 40, "prev_call_v": 0.0, "prev_put_v": 0.0, "or15_call_v": 0.0, "or15_put_v": 0.0}
+    assert all(np.isnan(v) for v in options.features(raw, 1).values())
+    raw2 = {"contracts": 40, "prev_call_v": 0.0, "prev_put_v": 0.0, "or15_call_v": 5.0, "or15_put_v": 1.0}
+    f = options.features(raw2, 1)
+    assert np.isnan(f["pre_opt_cp_prev"]) and np.isnan(f["or15_opt_vol_rel"]) and f["or15_opt_cp"] > 0
