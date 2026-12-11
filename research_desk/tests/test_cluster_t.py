@@ -76,3 +76,26 @@ def test_measure_reports_ex_crash():
     df = pd.DataFrame({"date": dates, "gap_dir": 1, "out_open_eod": [0.01, 0.05] * 3})
     r = T.measure({"filter": "True", "side": "with_gap", "decision": "open", "hold": "eod"}, df, None)
     assert r["ex_crash"]["n"] == 3
+
+
+def test_rules_change_regrades_past_discovery_nodes(monkeypatch):
+    # A node validated under older rules is re-measured on discovery when RULES changes;
+    # if it no longer passes, it is pruned and its later results are kept as superseded.
+    dates = pd.to_datetime(["2025-04-08"] * 40 + ["2024-06-03", "2024-06-04"] * 20)
+    df = pd.DataFrame({"symbol": "A", "date": dates, "gap_dir": 1,
+                       "out_open_eod": [0.05] * 40 + [0.0, -0.001] * 20})
+    node = {"id": "N", "parent": None, "filter": "True", "side": "with_gap", "decision": "open",
+            "hold": "eod", "status": "validated", "rationale": "", "results": {}}
+    node["results"] = {"spec_hash": T.spec_hash(node), "rules": "old",
+                       "discovery": {"node": {"n": 80}}, "validation": {"node": {"n": 20, "mean_bps": 5.0}}}
+    after = {"id": "M", "parent": None, "filter": "True", "side": "with_gap", "decision": "open",
+             "hold": "eod", "status": "proposed", "rationale": "", "results": {}}
+    tree = {"nodes": [node, after], "scans": 0}
+    T.evaluate(tree, df, "discovery")  # the node after a regraded one is still measured
+    assert node["status"] == "pruned" and after["status"] != "proposed"
+    assert node["results"]["rules"] == config.RULES
+    assert "validation" not in node["results"] and node["results"]["superseded"]["validation"]["node"]["n"] == 20
+    # Same rules: a node past discovery is left alone.
+    node["status"] = "validated"
+    T.evaluate(tree, df, "discovery")
+    assert node["status"] == "validated"

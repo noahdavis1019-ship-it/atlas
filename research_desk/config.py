@@ -83,6 +83,11 @@ MARKET_ADJUST = True
 # nodes likely, so trades on one session count as one piece of evidence.
 T_CLUSTER = True
 
+# RULES: name of the current scoring rules (SPY-adjusted returns, t_day gates, ex-crash
+# gate). When it changes, discovery re-grades nodes already past discovery, so the
+# watchlist never promotes an idea that only passed under older, looser rules.
+RULES = "2026-12-11 xret+t_day+ex_crash"
+
 # CRASH: the 2025 tariff sell-off and rebound. A discovery node must also pass MIN_N,
 # T_MIN and a positive mean without these weeks (tree.ex_crash_ok; Noah 2026-12-11):
 # on 2026-12-11 most top slices came from them. split prints the same numbers.

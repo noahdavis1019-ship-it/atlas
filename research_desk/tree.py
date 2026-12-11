@@ -245,7 +245,9 @@ def evaluate(tree: Dict, df: pd.DataFrame, which: str, today: Optional[date] = N
         frozen = node["results"].get("spec_hash")
         if frozen and frozen != h:
             raise TreeError(f"node {node['id']} spec changed after evaluation; add a child instead")
-        if which == "discovery" and node["status"] not in ("proposed", "too_few", "pruned", "promising"):
+        regrade = (which == "discovery" and node["status"] not in ("proposed", "too_few", "pruned", "promising")
+                   and node["results"].get("rules") != config.RULES and "discovery" in node["results"])
+        if which == "discovery" and node["status"] not in ("proposed", "too_few", "pruned", "promising") and not regrade:
             skip("past_discovery"); continue
         if which == "validation" and (node["status"] != "promising" or "validation" in node["results"]):
             skip("not_eligible"); continue
@@ -270,7 +272,21 @@ def evaluate(tree: Dict, df: pd.DataFrame, which: str, today: Optional[date] = N
         node["results"][which] = res
         s = res["node"]
         if which == "discovery":
-            node["status"] = discovery_status(res)
+            node["results"]["rules"] = config.RULES
+            status = discovery_status(res)
+            if regrade:
+                # Scoring rules changed since this node passed discovery. Still passes: keep
+                # its validation / holdout. Fails now: back to discovery status, and its later
+                # results are kept as superseded (F2, F2.1 on 2026-12-11).
+                if status != "promising":
+                    sup = node["results"].setdefault("superseded", {})
+                    for later in ("validation", "holdout"):
+                        if later in node["results"]:
+                            sup[later] = node["results"].pop(later)
+                    node["status"] = status
+                counts["regraded"] = counts.get("regraded", 0) + 1
+            else:
+                node["status"] = status
         elif which == "validation":
             ok = (s.get("n", 0) >= config.VAL_MIN_N and s["mean_bps"] > 0 and gate_t(s) >= config.VAL_T_MIN)
             node["status"] = "validated" if ok else "failed_validation"

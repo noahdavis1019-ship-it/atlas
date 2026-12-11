@@ -92,6 +92,10 @@ of evidence than to 20. `stats` reports `t_day`, the t with standard errors clus
 session, and `days`, the number of distinct sessions. The gates (T_MIN, VAL_T_MIN) and
 `split`'s ranking use `t_day` (`config.T_CLUSTER`). The report shows `t_day=…/<days>d`.
 
+Rules changes re-grade (`config.RULES`): when the scoring rules change, discovery re-measures
+nodes already past discovery; one that no longer passes goes back to pruned and its
+validation / holdout move to `results.superseded`.
+
 Ex-crash gate (2026-12-11): a discovery node must also pass MIN_N, T_MIN and a
 positive mean with 2025-03-01..2025-04-30 removed (`config.CRASH`, `results.<w>.ex_crash`).
 
