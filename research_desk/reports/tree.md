@@ -1,8 +1,8 @@
 # Hypothesis tree
 
-Nodes: 43 · tested in discovery: 43 · slices scanned by `split`: 2413 · expected false 'promising' by chance at t>=2.0: ~56.5 (validation and holdout exist to catch these)
+Nodes: 45 · tested in discovery: 45 · slices scanned by `split`: 2754 · expected false 'promising' by chance at t>=2.0: ~64.4 (validation and holdout exist to catch these)
 
-Status counts: failed_validation 6, pruned 32, too_few 3, validated 2
+Status counts: failed_validation 6, promising 1, pruned 33, too_few 3, validated 2
 
 ```
 F1 [pruned] against_gap or15->eod n=2593 mean=1.6bps t=0.34 t_day=0.18/336d hit=0.504 :: or15_ret_with_gap < 0
@@ -25,6 +25,7 @@ PB-pm_ext [pruned] with_gap pb_pm_ext->eods n=1228 mean=-7.8bps t=-1.51 t_day=-0
       PB-pm_ext.1.1.2 [pruned] with_gap pb_pm_ext->eod n=704 mean=-7.3bps t=-0.73 t_day=-0.22/180d hit=0.513 :: pre_h1_ema_spread < 0.0015
     PB-pm_ext.1.2 [failed_validation] with_gap pb_pm_ext->eod n=463 mean=36.8bps t=2.8 t_day=-/-d hit=0.551 | val n=85 -9.4bps :: pre_above_ema50 == 1
     PB-pm_ext.1.3 [pruned] with_gap pb_pm_ext->eod n=520 mean=6.5bps t=0.56 t_day=0.3/185d hit=0.512 :: or15_pb_pm_ext_dist < 0.0065
+    PB-pm_ext.1.4 [pruned] with_gap pb_pm_ext->eod n=333 mean=35.2bps t=1.98 t_day=1.33/190d hit=0.565 :: pre_pm_vol_ratio >= 0.0277
 PB-poc [pruned] with_gap pb_poc->eods n=817 mean=17.8bps t=3.63 t_day=0.92/202d hit=0.471 :: True
 PB-prev_ext [pruned] with_gap pb_prev_ext->eods n=1127 mean=8.0bps t=1.92 t_day=0.88/247d hit=0.437 :: True
 PB-va_edge [pruned] with_gap pb_va_edge->eods n=1074 mean=17.6bps t=4.27 t_day=1.31/230d hit=0.485 :: True
@@ -33,6 +34,7 @@ PB-vwap [pruned] with_gap pb_vwap->eods n=2719 mean=-20.6bps t=-6.33 t_day=-2.05
     PB-vwap.1.1 [pruned] with_gap pb_vwap->eod n=431 mean=11.4bps t=0.93 t_day=0.49/166d hit=0.52 :: or15_pb_pm_ext_dist < 0.0065
       PB-vwap.1.1.1 [pruned] with_gap pb_vwap->eod n=759 mean=-20.6bps t=-2.36 t_day=-1.91/227d hit=0.477 :: or15_ret_with_gap < 0.004
     PB-vwap.1.2 [pruned] with_gap pb_vwap->eod n=808 mean=11.2bps t=1.19 t_day=0.99/221d hit=0.493 :: pre_atr_pct < 0.027
+      PB-vwap.1.2.1 [promising] with_gap pb_vwap->eod n=420 mean=42.5bps t=2.75 t_day=2.55/158d hit=0.557 :: (pre_atr_pct < 0.027) and (pre_open_below_val == 1)
     PB-vwap.1.3 [pruned] against_gap pb_vwap->eod n=2719 mean=0.6bps t=0.11 t_day=0.03/325d hit=0.5 :: True
 R0 [pruned] with_gap open->eod n=5477 mean=-12.8bps t=-2.79 t_day=-0.81/364d hit=0.463 :: True
 R1 [pruned] with_gap close->d2 n=5477 mean=-36.4bps t=-6.43 t_day=-2.58/364d hit=0.455 :: True

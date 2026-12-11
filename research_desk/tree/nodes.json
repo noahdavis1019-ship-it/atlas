@@ -3118,7 +3118,153 @@
      "evaluated": "2026-12-11"
     }
    }
+  },
+  {
+   "id": "PB-vwap.1.2.1",
+   "parent": "PB-vwap.1.2",
+   "filter": "(pre_atr_pct < 0.027) and (pre_open_below_val == 1)",
+   "side": "with_gap",
+   "decision": "pb_vwap",
+   "hold": "eod",
+   "rationale": "Initiative selling in calm names: a low-ATR stock that opens below the prior day's value area has been repriced out of balance, and in large caps that is institutional distribution rather than a flush; responsive buyers are absent, so the first rally to session VWAP meets sellers working VWAP-benchmarked orders and the move resumes down into the close. Split: n=420/158d +42.5bps t_day 2.55, halves +53/+32; without 2025-03-01..04-30 +41.3bps t_day 2.1 n=340.",
+   "origin": "loop",
+   "created": "2026-12-11T08:50:30+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "7a803863dd6b",
+    "discovery": {
+     "node": {
+      "n": 420,
+      "mean_bps": 42.5,
+      "median_bps": 24.7,
+      "hit": 0.557,
+      "t": 2.75,
+      "days": 158,
+      "t_day": 2.55
+     },
+     "node_raw": {
+      "n": 420,
+      "mean_bps": 61.2,
+      "median_bps": 53.9,
+      "hit": 0.593,
+      "t": 3.79,
+      "days": 158,
+      "t_day": 2.44
+     },
+     "control": {
+      "n": 2719,
+      "mean_bps": -20.6,
+      "median_bps": -20.2,
+      "hit": 0.459,
+      "t": -3.93,
+      "days": 325,
+      "t_day": -0.99
+     },
+     "parent": {
+      "n": 808,
+      "mean_bps": 11.2,
+      "median_bps": -2.8,
+      "hit": 0.493,
+      "t": 1.19,
+      "days": 221,
+      "t_day": 0.99
+     },
+     "half1": {
+      "n": 251,
+      "mean_bps": 46.9,
+      "median_bps": 20.9,
+      "hit": 0.554,
+      "t": 2.03,
+      "days": 113,
+      "t_day": 1.93
+     },
+     "half2": {
+      "n": 169,
+      "mean_bps": 36.0,
+      "median_bps": 44.2,
+      "hit": 0.562,
+      "t": 2.06,
+      "days": 45,
+      "t_day": 1.68
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-11"
+    }
+   }
+  },
+  {
+   "id": "PB-pm_ext.1.4",
+   "parent": "PB-pm_ext.1",
+   "filter": "pre_pm_vol_ratio >= 0.0277",
+   "side": "with_gap",
+   "decision": "pb_pm_ext",
+   "hold": "eod",
+   "rationale": "Premarket participation: when premarket volume is at least ~2.8% of the prior day, many traders took positions around the premarket extreme, so it is a contested, widely watched level rather than a thin print; on the retest those holders defend it and late buyers (gap up) / sellers (gap down) use it as their entry, so the gap resumes into the close. Split: n=333/190d +35.2bps t_day 1.33, halves +44/+22; without 2025-03-01..04-30 +57.1bps t_day 2.33 n=272.",
+   "origin": "loop",
+   "created": "2026-12-11T08:50:31+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "c2133824cb58",
+    "discovery": {
+     "node": {
+      "n": 333,
+      "mean_bps": 35.2,
+      "median_bps": 42.1,
+      "hit": 0.565,
+      "t": 1.98,
+      "days": 190,
+      "t_day": 1.33
+     },
+     "node_raw": {
+      "n": 333,
+      "mean_bps": 37.1,
+      "median_bps": 35.0,
+      "hit": 0.556,
+      "t": 1.97,
+      "days": 190,
+      "t_day": 1.5
+     },
+     "control": {
+      "n": 1229,
+      "mean_bps": 0.8,
+      "median_bps": -3.3,
+      "hit": 0.496,
+      "t": 0.11,
+      "days": 263,
+      "t_day": 0.04
+     },
+     "parent": {
+      "n": 1229,
+      "mean_bps": 0.8,
+      "median_bps": -3.3,
+      "hit": 0.496,
+      "t": 0.11,
+      "days": 263,
+      "t_day": 0.04
+     },
+     "half1": {
+      "n": 199,
+      "mean_bps": 44.3,
+      "median_bps": 47.7,
+      "hit": 0.578,
+      "t": 2.04,
+      "days": 120,
+      "t_day": 1.89
+     },
+     "half2": {
+      "n": 134,
+      "mean_bps": 21.7,
+      "median_bps": 25.5,
+      "hit": 0.545,
+      "t": 0.72,
+      "days": 70,
+      "t_day": 0.39
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-11"
+    }
+   }
   }
  ],
- "scans": 2413
+ "scans": 2754
 }
