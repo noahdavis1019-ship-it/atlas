@@ -1,6 +1,7 @@
 """Read-only Alpaca market-data client for the research desk.
 
-Data API only (bars, news). No trading endpoint is referenced here.
+Data API (bars, news, option bars) plus one read-only reference GET on the paper
+trading host: the option contract list. No order or account endpoint is referenced.
 Credentials come from atlas.config.load_credentials (env vars in CI, the 600 key
 file locally) and are never printed: errors report status code and path only.
 """
@@ -16,6 +17,8 @@ import requests
 from research_desk import config
 
 DATA_URL = "https://data.alpaca.markets"
+# Contract lists live on the trading API. Atlas is paper-only, so the paper host.
+REF_URL = "https://paper-api.alpaca.markets"
 NY = "America/New_York"
 
 
@@ -50,12 +53,12 @@ class Client:
         self.requests = 0
         self._h: Optional[Dict[str, str]] = None
 
-    def _get(self, path: str, params: dict) -> dict:
+    def _get(self, path: str, params: dict, base: str = DATA_URL) -> dict:
         if self._h is None:
             self._h = _headers()
         for attempt in range(6):
             self.requests += 1
-            r = self.s.get(DATA_URL + path, params=params, headers=self._h, timeout=60)
+            r = self.s.get(base + path, params=params, headers=self._h, timeout=60)
             if r.status_code == 200:
                 return r.json()
             if r.status_code == 429 or r.status_code >= 500:
@@ -72,11 +75,11 @@ class Client:
             raise DataError(f"HTTP {r.status_code} on {path}")
         raise DataError(f"retries exhausted on {path}")
 
-    def _paged(self, path: str, params: dict, key: str) -> List:
+    def _paged(self, path: str, params: dict, key: str, base: str = DATA_URL) -> List:
         out: List = []
         params = dict(params)
         while True:
-            js = self._get(path, params)
+            js = self._get(path, params, base)
             items = js.get(key) or []
             if isinstance(items, dict):  # multi-symbol bars: {sym: [bars]}
                 for sym, rows in items.items():
@@ -101,6 +104,33 @@ class Client:
         df = pd.DataFrame(out, columns=["symbol", "date"]).dropna()
         df["date"] = pd.to_datetime(df["date"])
         return df.drop_duplicates().reset_index(drop=True)
+
+    def option_contracts(self, underlying: str, exp_gte, exp_lte, strike_gte: float, strike_lte: float,
+                         status: str) -> pd.DataFrame:
+        """Contracts on one underlying. status 'inactive' lists expired ones (history).
+        Columns: symbol, type (call/put), strike, expiration."""
+        params = {"underlying_symbols": underlying, "status": status,
+                  "expiration_date_gte": pd.Timestamp(exp_gte).strftime("%Y-%m-%d"),
+                  "expiration_date_lte": pd.Timestamp(exp_lte).strftime("%Y-%m-%d"),
+                  "strike_price_gte": strike_gte, "strike_price_lte": strike_lte, "limit": 10000}
+        rows = self._paged("/v2/options/contracts", params, "option_contracts", base=REF_URL)
+        df = pd.DataFrame([{"symbol": r["symbol"], "type": r["type"], "strike": float(r["strike_price"]),
+                            "expiration": r["expiration_date"]} for r in rows],
+                          columns=["symbol", "type", "strike", "expiration"])
+        return df
+
+    def option_bars(self, symbols: Iterable[str], timeframe: str, start, end) -> pd.DataFrame:
+        """Option bars. Columns: symbol, t (NY time), o, h, l, c, v (+ n, vw when sent)."""
+        params = {"symbols": ",".join(symbols), "timeframe": timeframe,
+                  "start": _utc(start), "end": _utc(min(_ts(end), pd.Timestamp.now(tz="UTC")
+                                                       - pd.Timedelta(minutes=16))),
+                  "limit": 10000}
+        rows = self._paged("/v1beta1/options/bars", params, "bars")
+        if not rows:
+            return pd.DataFrame(columns=["symbol", "t", "v"])
+        df = pd.DataFrame(rows).rename(columns={"S": "symbol"})
+        df["t"] = pd.to_datetime(df["t"], utc=True).dt.tz_convert(NY)
+        return df
 
     def bars(self, symbols: Iterable[str], timeframe: str, start: datetime, end: datetime) -> pd.DataFrame:
         """Split-adjusted bars. Columns: symbol, t (NY time), o, h, l, c, v, vw, n."""

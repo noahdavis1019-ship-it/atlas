@@ -51,6 +51,18 @@ class FakeClient:
                                      "v": 100.0, "vw": px, "n": 1}))
         return pd.concat(out, ignore_index=True) if out else pd.DataFrame()
 
+    def option_contracts(self, und, exp_gte, exp_lte, k_lo, k_hi, status):
+        self.requests += 1
+        if status == "active":
+            return pd.DataFrame(columns=["symbol", "type", "strike", "expiration"])
+        return pd.DataFrame({"symbol": [und + "C", und + "P"], "type": ["call", "put"],
+                             "strike": [k_lo, k_hi], "expiration": [str(pd.Timestamp(exp_lte).date())] * 2})
+
+    def option_bars(self, syms, timeframe, start, end):
+        self.requests += 1
+        return pd.DataFrame({"symbol": syms, "t": [pd.Timestamp(start)] * len(syms),
+                             "v": [30.0 if s.endswith("C") else 10.0 for s in syms]})
+
     def spin_offs(self, symbols, start, end):
         self.requests += 1
         return pd.DataFrame({"symbol": ["AAA"], "date": pd.to_datetime(["2024-03-12"])})

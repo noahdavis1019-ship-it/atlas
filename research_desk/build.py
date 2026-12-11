@@ -21,7 +21,7 @@ from typing import Dict, List, Optional
 import numpy as np
 import pandas as pd
 
-from research_desk import config, events as eventsmod, features as F, market
+from research_desk import config, events as eventsmod, features as F, market, options
 from research_desk.alpaca import Client, NY
 
 
@@ -243,6 +243,48 @@ def fetch_minutes(c: Client, ev: pd.DataFrame, home: Path, budget: int, today: d
     return counts
 
 
+def option_path(home: Path, sym: str, day) -> Path:
+    return home / "options" / sym / f"{pd.Timestamp(day):%Y-%m-%d}.json"
+
+
+def fetch_option_flow(c: Client, ev: pd.DataFrame, home: Path, budget: int, today: date) -> Dict:
+    """Call/put volume per event (options.flow), cached as one small JSON per event.
+    Same priority as minute files. A failed event is counted and retried next run."""
+    counts = {"needed": 0, "attempted": 0, "succeeded": 0, "failed": 0, "deferred_budget": 0,
+              "before_history": 0, "no_contracts": 0}
+    d = pd.to_datetime(ev["date"])
+    prio = np.select([d.dt.date == today, d <= pd.Timestamp(config.DISCOVERY[1]),
+                      d <= pd.Timestamp(config.VALIDATION[1])], [0, 1, 2], 3)
+    for _, e in ev.assign(_p=prio).sort_values(["_p", "date"]).iterrows():
+        if pd.Timestamp(e["date"]) < pd.Timestamp(config.OPTIONS_START):
+            counts["before_history"] += 1
+            continue
+        p = option_path(home, e["symbol"], e["date"])
+        if p.exists():
+            continue
+        counts["needed"] += 1
+        if counts["attempted"] >= budget:
+            counts["deferred_budget"] += 1
+            continue
+        counts["attempted"] += 1
+        try:
+            raw = options.flow(c, e["symbol"], e["date"], e["prev_date"], float(e["prev_c"]))
+        except Exception as ex:  # noqa: BLE001 - failure isolation: counted, retried next run
+            counts["failed"] += 1
+            print(f"[options] {e['symbol']} {pd.Timestamp(e['date']).date()}: {type(ex).__name__}")
+            continue
+        counts["no_contracts"] += raw.get("contracts", 0) == 0
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(raw))
+        counts["succeeded"] += 1
+    return counts
+
+
+def load_option_flow(home: Path, sym: str, day) -> Optional[Dict]:
+    p = option_path(home, sym, day)
+    return json.loads(p.read_text()) if p.exists() else None
+
+
 def load_minutes(home: Path, sym: str, day) -> Optional[pd.DataFrame]:
     p = minute_path(home, sym, day)
     if not p.exists():
@@ -278,6 +320,7 @@ def build_features(ev: pd.DataFrame, daily: pd.DataFrame, home: Path) -> (pd.Dat
         hf = F.hourly_trend_at(hourly_cache[e["symbol"]], cutoff)
         row = {**e.to_dict(), **mf, **hf}
         row.update(F.daily_outcomes(pd.Series(row)))
+        row.update(options.features(load_option_flow(home, e["symbol"], e["date"]), int(e["gap_dir"])))
         if len(spy_daily):
             x = market.excess(row, spy_min.day(e["date"]), spy_daily)
             row.update(x)
@@ -319,6 +362,7 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
     summary["abs_gap_quantiles"] = {q: round(float(gaps.quantile(q)), 4) for q in (0.5, 0.9, 0.95, 0.99)}
 
     summary["minute"] = fetch_minutes(c, ev, home, max_events, today)
+    summary["option_flow"] = fetch_option_flow(c, ev, home, config.OPTION_FLOW_BUDGET, today)
     feats, fc = build_features(ev, daily, home)
     summary["features"] = fc
     if not feats.empty:

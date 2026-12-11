@@ -83,6 +83,19 @@ MARKET_ADJUST = True
 # nodes likely, so trades on one session count as one piece of evidence.
 T_CLUSTER = True
 
+# Option flow (options.py). Alpaca's option history starts in February 2024; earlier
+# events get no flow file and NaN features rather than a fake zero.
+OPTIONS_START = date(2024, 2, 1)
+# Contracts expiring within 30 days and strikes within 15% of the prior close: where a
+# gap day's speculative call/put flow concentrates, without listing whole chains.
+OPTION_EXP_DAYS = 30
+OPTION_STRIKE_BAND = 0.15
+# Option bar requests take up to 100 symbols each.
+OPTION_SYMBOLS_PER_REQUEST = 100
+# Events whose flow is fetched per run: ~6-10 requests each, so 500 keeps the option step
+# near 30 minutes inside the 300-minute job; the backlog fills over the following nights.
+OPTION_FLOW_BUDGET = 500
+
 # RULES: name of the current scoring rules (SPY-adjusted returns, t_day gates, ex-crash
 # gate). When it changes, discovery re-grades nodes already past discovery, so the
 # watchlist never promotes an idea that only passed under older, looser rules.

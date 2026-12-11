@@ -99,6 +99,15 @@ validation / holdout move to `results.superseded`.
 Ex-crash gate (2026-12-11): a discovery node must also pass MIN_N, T_MIN and a
 positive mean with 2025-03-01..2025-04-30 removed (`config.CRASH`, `results.<w>.ex_crash`).
 
+## Option flow (call vs put volume)
+
+`options.py`: for each gap, contracts expiring within 30 days with strikes within 15% of
+the prior close (Alpaca contract list, `status=inactive` for history), then their bars:
+the prior session (`pre_opt_cp_prev`) and 09:30–09:44 of the gap day (`or15_opt_cp`,
+`or15_opt_cp_with_gap` (> 0 = options lean the gap's way), `or15_opt_vol_rel`). 500 events
+per run (`OPTION_FLOW_BUDGET`), cached in `$RD_HOME/options/`. Alpaca's option history starts
+February 2024; earlier events get NaN.
+
 ## Spin-off gaps are dropped
 
 Bars are split-adjusted only, so a parent's spin-off ex-date (GE 2024-04-02, FLEX
