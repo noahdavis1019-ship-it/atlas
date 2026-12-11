@@ -99,6 +99,13 @@ validation / holdout move to `results.superseded`.
 Ex-crash gate (2026-12-11): a discovery node must also pass MIN_N, T_MIN and a
 positive mean with 2025-03-01..2025-04-30 removed (`config.CRASH`, `results.<w>.ex_crash`).
 
+## Bad opening prints are repaired
+
+If the session's first print is more than 3% from the first minute's VWAP
+(`config.OPEN_PRINT_TOL`), the VWAP is used as the open: for the gap, every `open` entry
+and the open-based features. A gap that falls under 3% after the repair is dropped
+(`skipped.gap_was_bad_print`). Found by the catalyst lane: TER 2025-01-30, VRSK 2025-02-26.
+
 ## Option flow (call vs put volume)
 
 `options.py`: for each gap, contracts expiring within 30 days with strikes within 15% of

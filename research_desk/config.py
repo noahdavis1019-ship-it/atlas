@@ -83,6 +83,11 @@ MARKET_ADJUST = True
 # nodes likely, so trades on one session count as one piece of evidence.
 T_CLUSTER = True
 
+# OPEN_PRINT_TOL = 3%: a first print further than this from the first minute's VWAP is a
+# bad print (TER 2025-01-30 printed 102 then traded ~115; VRSK 2025-02-26 264 then ~288);
+# real opening auctions sit within a percent or two of the first minute's average.
+OPEN_PRINT_TOL = 0.03
+
 # Option flow (options.py). Alpaca's option history starts in February 2024; earlier
 # events get no flow file and NaN features rather than a fake zero.
 OPTIONS_START = date(2024, 2, 1)

@@ -264,6 +264,25 @@ def _resample(x: pd.DataFrame, rule: str) -> pd.DataFrame:
                          "c": r["c"].last(), "v": r["v"].sum()}).dropna()
 
 
+def robust_open(reg: pd.DataFrame) -> float:
+    """The session's first print, unless it sits more than config.OPEN_PRINT_TOL from the
+    first minute's VWAP; then that VWAP (a bad print, not a price anyone could trade)."""
+    o0 = float(reg["o"].iloc[0])
+    vw0 = float(reg["vw"].iloc[0]) if "vw" in reg.columns and reg["vw"].iloc[0] == reg["vw"].iloc[0] else np.nan
+    if np.isnan(vw0) or vw0 <= 0 or abs(o0 / vw0 - 1) <= config.OPEN_PRINT_TOL:
+        return o0
+    return vw0
+
+
+def repair_open(ev: pd.Series, reg: pd.DataFrame) -> Dict:
+    """Open, gap_pct and gap_dir from robust_open; still_gap says whether it is still a
+    config.GAP_MIN gap (a gap made only by a bad print is not an event)."""
+    o = robust_open(reg)
+    g = o / float(ev["prev_c"]) - 1
+    return {"open": o, "gap_pct": g, "gap_dir": int(np.sign(g)) or 1,
+            "repaired": o != float(reg["o"].iloc[0]), "still_gap": abs(g) >= config.GAP_MIN}
+
+
 def minute_features(m: pd.DataFrame, ev: pd.Series) -> Optional[Dict[str, float]]:
     """m: 1m bars (tz NY) covering prev session + event session, extended hours included."""
     day, prev_day = ev["date"].date(), ev["prev_date"].date()
@@ -275,7 +294,7 @@ def minute_features(m: pd.DataFrame, ev: pd.Series) -> Optional[Dict[str, float]
 
     # ---- pre-open
     vp = volume_profile(prev_reg)
-    entry_open = float(reg["o"].iloc[0])
+    entry_open = robust_open(reg)
     if vp:
         width = max(vp["vah"] - vp["val"], 1e-9)
         # In percent of price, not value-area widths: a quiet prior day has a tiny

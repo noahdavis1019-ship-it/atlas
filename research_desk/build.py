@@ -298,7 +298,7 @@ def load_minutes(home: Path, sym: str, day) -> Optional[pd.DataFrame]:
 
 # ---------------------------------------------------------------- features
 def build_features(ev: pd.DataFrame, daily: pd.DataFrame, home: Path) -> (pd.DataFrame, Dict):
-    counts = {"events": int(len(ev)), "built": 0, "skipped": {}, "market_adjusted": 0}
+    counts = {"events": int(len(ev)), "built": 0, "skipped": {}, "market_adjusted": 0, "open_repaired": 0}
     spy_daily = load_spy_daily(home)
     spy_min = SpyMinutes(home)
     ctx = F.daily_context(daily, spy_close=spy_daily if len(spy_daily) else None)
@@ -310,6 +310,18 @@ def build_features(ev: pd.DataFrame, daily: pd.DataFrame, home: Path) -> (pd.Dat
         if m is None:
             counts["skipped"]["no_minute_file"] = counts["skipped"].get("no_minute_file", 0) + 1
             continue
+        if not m.empty:
+            reg = m[(m["t"].dt.date == pd.Timestamp(e["date"]).date())
+                    & (m["t"].dt.hour * 60 + m["t"].dt.minute >= 570) & (m["t"].dt.hour * 60 + m["t"].dt.minute < 960)]
+            if len(reg):
+                fix = F.repair_open(e, reg)
+                if fix["repaired"]:
+                    counts["open_repaired"] += 1
+                    if not fix["still_gap"]:
+                        counts["skipped"]["gap_was_bad_print"] = counts["skipped"].get("gap_was_bad_print", 0) + 1
+                        continue
+                    e = e.copy()
+                    e["open"], e["gap_pct"], e["gap_dir"] = fix["open"], fix["gap_pct"], fix["gap_dir"]
         mf = F.minute_features(m, e) if not m.empty else None
         if mf is None:
             counts["skipped"]["thin_minute_data"] = counts["skipped"].get("thin_minute_data", 0) + 1
