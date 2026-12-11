@@ -4255,7 +4255,256 @@
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
+  },
+  {
+   "id": "PB-pm_ext.1.4.1",
+   "parent": "PB-pm_ext.1.4",
+   "filter": "(pre_pm_vol_ratio >= 0.0277) and (pre_prev_close_pos >= 0.7129)",
+   "side": "with_gap",
+   "decision": "pb_pm_ext",
+   "hold": "eod",
+   "rationale": "Who is trapped: the prior day closed in the top 30% of its range, so late buyers bought strength into the close. On a gap up they are in profit and add on the premarket-extreme retest (momentum continuation); on a gap down those late longs are trapped above, and they sell the rally back to the premarket extreme, so the gap resumes either way. Heavy premarket volume (parent) means the level is well defined. Split: n=109/81d +85.5bps t_day 3.78, halves +96/+78; without 2025-03-01..04-30 +86.3bps t_day 3.46 n=92 (gap up n=66 +87bps, gap down n=43 +84bps).",
+   "origin": "loop",
+   "created": "2026-12-11T20:51:12+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "af0a7d2b0ec2",
+    "discovery": {
+     "node": {
+      "n": 109,
+      "mean_bps": 85.5,
+      "median_bps": 67.6,
+      "hit": 0.624,
+      "t": 3.36,
+      "days": 81,
+      "t_day": 3.78
+     },
+     "node_raw": {
+      "n": 109,
+      "mean_bps": 76.0,
+      "median_bps": 61.6,
+      "hit": 0.606,
+      "t": 2.49,
+      "days": 81,
+      "t_day": 2.43
+     },
+     "control": {
+      "n": 1229,
+      "mean_bps": 0.8,
+      "median_bps": -3.3,
+      "hit": 0.496,
+      "t": 0.11,
+      "days": 263,
+      "t_day": 0.04
+     },
+     "parent": {
+      "n": 333,
+      "mean_bps": 35.2,
+      "median_bps": 42.1,
+      "hit": 0.565,
+      "t": 1.98,
+      "days": 190,
+      "t_day": 1.33
+     },
+     "half1": {
+      "n": 64,
+      "mean_bps": 103.8,
+      "median_bps": 83.8,
+      "hit": 0.641,
+      "t": 3.0,
+      "days": 49,
+      "t_day": 3.68
+     },
+     "half2": {
+      "n": 45,
+      "mean_bps": 59.5,
+      "median_bps": 42.5,
+      "hit": 0.6,
+      "t": 1.6,
+      "days": 32,
+      "t_day": 1.63
+     },
+     "ex_crash": {
+      "n": 92,
+      "mean_bps": 86.3,
+      "median_bps": 69.7,
+      "hit": 0.63,
+      "t": 3.05,
+      "days": 69,
+      "t_day": 3.46
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-11"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "PB-pm_ext.1.4.2",
+   "parent": "PB-pm_ext.1.4",
+   "filter": "(pre_pm_vol_ratio >= 0.0277) and (or15_higher_highs_3m >= 2.0)",
+   "side": "with_gap",
+   "decision": "pb_pm_ext",
+   "hold": "eod",
+   "rationale": "Opening drive: at least 2 of the first 3-minute bars made higher highs, so the first 15 minutes pushed up instead of breaking down. Gap up: buyers absorbed the open and the later retest of the premarket high is bought as continuation. Gap down: an early relief bounce carries price back toward the premarket extreme, where it is sold. Split: n=205/140d +68.8bps t_day 3.1, halves +65/+73; without 2025-03-01..04-30 +75.7bps t_day 3.0 n=175 (gap up n=159 +64bps; gap down n=46 +86bps, t_day 1.66).",
+   "origin": "loop",
+   "created": "2026-12-11T20:51:13+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "20592368b747",
+    "discovery": {
+     "node": {
+      "n": 205,
+      "mean_bps": 68.8,
+      "median_bps": 42.5,
+      "hit": 0.576,
+      "t": 3.32,
+      "days": 140,
+      "t_day": 3.1
+     },
+     "node_raw": {
+      "n": 205,
+      "mean_bps": 62.5,
+      "median_bps": 35.0,
+      "hit": 0.561,
+      "t": 2.67,
+      "days": 140,
+      "t_day": 2.17
+     },
+     "control": {
+      "n": 1229,
+      "mean_bps": 0.8,
+      "median_bps": -3.3,
+      "hit": 0.496,
+      "t": 0.11,
+      "days": 263,
+      "t_day": 0.04
+     },
+     "parent": {
+      "n": 333,
+      "mean_bps": 35.2,
+      "median_bps": 42.1,
+      "hit": 0.565,
+      "t": 1.98,
+      "days": 190,
+      "t_day": 1.33
+     },
+     "half1": {
+      "n": 129,
+      "mean_bps": 77.6,
+      "median_bps": 53.8,
+      "hit": 0.597,
+      "t": 2.86,
+      "days": 89,
+      "t_day": 2.68
+     },
+     "half2": {
+      "n": 76,
+      "mean_bps": 54.0,
+      "median_bps": 16.3,
+      "hit": 0.539,
+      "t": 1.69,
+      "days": 51,
+      "t_day": 1.61
+     },
+     "ex_crash": {
+      "n": 175,
+      "mean_bps": 75.7,
+      "median_bps": 47.7,
+      "hit": 0.583,
+      "t": 3.21,
+      "days": 124,
+      "t_day": 3.0
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-11"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "PB-gap50.1",
+   "parent": "PB-gap50",
+   "filter": "or15_pb_ema9_5m_dist >= 0.0083",
+   "side": "with_gap",
+   "decision": "pb_gap50",
+   "hold": "eods",
+   "rationale": "Drive strength: at 09:45 price is at least 0.83% beyond the 5m EMA9 in the gap direction, so the opening drive is strong and one-sided. A later return to the half-gap is a full flush of that drive, and on strong-drive days the gap midpoint is where the morning's initiators re-enter, so it holds (stop 0.25 ATR). Split: n=259/87d +43.7bps t_day 2.53, halves +49/+41; without 2025-03-01..04-30 +38.1bps t_day 2.05 n=104 (most trades fall in the crash weeks).",
+   "origin": "loop",
+   "created": "2026-12-11T20:51:14+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "8e2ca8e4ba0c",
+    "discovery": {
+     "node": {
+      "n": 259,
+      "mean_bps": 43.7,
+      "median_bps": 12.0,
+      "hit": 0.544,
+      "t": 3.82,
+      "days": 87,
+      "t_day": 2.53
+     },
+     "node_raw": {
+      "n": 259,
+      "mean_bps": -37.0,
+      "median_bps": -94.4,
+      "hit": 0.259,
+      "t": -2.94,
+      "days": 87,
+      "t_day": -0.98
+     },
+     "control": {
+      "n": 1770,
+      "mean_bps": 8.5,
+      "median_bps": -21.7,
+      "hit": 0.432,
+      "t": 2.59,
+      "days": 303,
+      "t_day": 1.11
+     },
+     "parent": {
+      "n": 1770,
+      "mean_bps": 8.5,
+      "median_bps": -21.7,
+      "hit": 0.432,
+      "t": 2.59,
+      "days": 303,
+      "t_day": 1.11
+     },
+     "half1": {
+      "n": 77,
+      "mean_bps": 49.4,
+      "median_bps": -1.9,
+      "hit": 0.494,
+      "t": 2.4,
+      "days": 53,
+      "t_day": 2.39
+     },
+     "half2": {
+      "n": 182,
+      "mean_bps": 41.3,
+      "median_bps": 12.1,
+      "hit": 0.566,
+      "t": 3.0,
+      "days": 34,
+      "t_day": 1.72
+     },
+     "ex_crash": {
+      "n": 104,
+      "mean_bps": 38.1,
+      "median_bps": -25.3,
+      "hit": 0.442,
+      "t": 2.04,
+      "days": 70,
+      "t_day": 2.05
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-11"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ],
- "scans": 2933
+ "scans": 3226
 }
