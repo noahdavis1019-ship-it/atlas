@@ -58,3 +58,21 @@ def test_split_reports_ex_crash_numbers():
     hi = [r for r in rows if r["feature"] == "or15_x" and r["mean_bps"] > 100][0]
     # the top tercile also holds the 0.3 rows (outside the crash, return 0): only those remain
     assert hi["ex_crash_n"] == 30 and hi["ex_crash_bps"] <= 0 < hi["mean_bps"]
+
+
+def _res(ex):
+    return {"node": {"n": 60, "mean_bps": 50.0, "t": 6.0, "t_day": 2.5}, "control": {"n": 600, "mean_bps": 1.0},
+            "half1": {"mean_bps": 10.0}, "half2": {"mean_bps": 10.0}, "ex_crash": ex}
+
+
+def test_gate_requires_edge_outside_the_crash():
+    assert T.discovery_status(_res({"n": 50, "mean_bps": 5.0, "t": 0.8, "t_day": 0.6})) == "pruned"
+    assert T.discovery_status(_res({"n": 50, "mean_bps": -3.0, "t": 2.5, "t_day": 2.1})) == "pruned"
+    assert T.discovery_status(_res({"n": 50, "mean_bps": 40.0, "t": 4.0, "t_day": 2.1})) == "promising"
+
+
+def test_measure_reports_ex_crash():
+    dates = pd.to_datetime(["2024-05-01", "2025-04-08"] * 3)
+    df = pd.DataFrame({"date": dates, "gap_dir": 1, "out_open_eod": [0.01, 0.05] * 3})
+    r = T.measure({"filter": "True", "side": "with_gap", "decision": "open", "hold": "eod"}, df, None)
+    assert r["ex_crash"]["n"] == 3

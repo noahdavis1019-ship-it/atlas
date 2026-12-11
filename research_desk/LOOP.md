@@ -90,7 +90,8 @@ came from the market moving the same way (e.g. a long set-up that "worked" in a 
 `config.MARKET_ADJUST = False`. Results measured before 2026-12-10 were raw: re-measure a
 node before comparing it with a newer one.
 
-`split` also prints each slice without 2025-03/04 (`ex-crash=`). Weigh it before adding a node.
+`split` also prints each slice without 2025-03/04 (`ex-crash=`). Discovery now GATES on it
+(MIN_N, T_MIN, positive mean without the crash): only add slices whose ex-crash numbers pass.
 Count scans you run by script too: add them to `scans` in nodes.json in the same commit.
 
 Gates now use `t_day` (date-clustered, see README). A node with few distinct days

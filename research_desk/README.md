@@ -92,6 +92,9 @@ of evidence than to 20. `stats` reports `t_day`, the t with standard errors clus
 session, and `days`, the number of distinct sessions. The gates (T_MIN, VAL_T_MIN) and
 `split`'s ranking use `t_day` (`config.T_CLUSTER`). The report shows `t_day=…/<days>d`.
 
+Ex-crash gate (2026-12-11): a discovery node must also pass MIN_N, T_MIN and a
+positive mean with 2025-03-01..2025-04-30 removed (`config.CRASH`, `results.<w>.ex_crash`).
+
 ## Spin-off gaps are dropped
 
 Bars are split-adjusted only, so a parent's spin-off ex-date (GE 2024-04-02, FLEX

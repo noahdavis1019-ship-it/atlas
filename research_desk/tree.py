@@ -181,11 +181,23 @@ def measure(node: Dict, df: pd.DataFrame, parent: Optional[Dict]) -> Dict:
         mid = df["date"].sort_values().iloc[len(df) // 2]
         res["half1"] = rstats(sel[sel["date"] < mid], side, decision, hold_)
         res["half2"] = rstats(sel[sel["date"] >= mid], side, decision, hold_)
+        res["ex_crash"] = rstats(ex_crash(sel), side, decision, hold_)
     return res
 
 
 def _mean(r: Dict, k: str) -> float:
     return r.get(k, {}).get("mean_bps", float("nan"))
+
+
+def ex_crash_ok(res: Dict) -> bool:
+    """The idea must pass T_MIN on its own without config.CRASH (Noah, 2026-12-11): most
+    2026-12-10 winners came from the 2025-03/04 sell-off. The crash is ~2 of 18 discovery
+    months, so dropping it costs a real edge only ~6% of its t. Results measured before
+    this gate have no ex_crash entry and are judged when next measured."""
+    ex = res.get("ex_crash")
+    if ex is None:
+        return True
+    return ex.get("n", 0) >= config.MIN_N and ex.get("mean_bps", 0) > 0 and gate_t(ex) >= config.T_MIN
 
 
 def discovery_status(res: Dict) -> str:
@@ -197,7 +209,8 @@ def discovery_status(res: Dict) -> str:
     ok = (s["mean_bps"] > 0 and gate_t(s) >= config.T_MIN
           and (is_control or s["mean_bps"] > _mean(res, "control"))
           and ("parent" not in res or s["mean_bps"] > _mean(res, "parent"))
-          and _mean(res, "half1") > 0 and _mean(res, "half2") > 0)
+          and _mean(res, "half1") > 0 and _mean(res, "half2") > 0
+          and ex_crash_ok(res))
     return "promising" if ok else "pruned"
 
 

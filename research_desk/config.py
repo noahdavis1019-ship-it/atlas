@@ -83,8 +83,9 @@ MARKET_ADJUST = True
 # nodes likely, so trades on one session count as one piece of evidence.
 T_CLUSTER = True
 
-# CRASH: the 2025 tariff sell-off and rebound. split shows each slice's numbers without
-# it (display only, not a gate): on 2026-12-11 most top slices came from these weeks.
+# CRASH: the 2025 tariff sell-off and rebound. A discovery node must also pass MIN_N,
+# T_MIN and a positive mean without these weeks (tree.ex_crash_ok; Noah 2026-12-11):
+# on 2026-12-11 most top slices came from them. split prints the same numbers.
 CRASH = (date(2025, 3, 1), date(2025, 4, 30))
 
 # MIN_N = 30 trades in discovery. Below this, a mean is mostly noise.
