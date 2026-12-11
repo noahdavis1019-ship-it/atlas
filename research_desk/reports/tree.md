@@ -2,7 +2,7 @@
 
 Nodes: 54 · tested in discovery: 54 · slices scanned by `split`: 3395 · expected false 'promising' by chance at t>=2.0: ~79.3 (validation and holdout exist to catch these)
 
-Status counts: failed_validation 6, promising 5, pruned 40, too_few 3
+Status counts: failed_validation 10, promising 1, pruned 40, too_few 3
 
 ```
 F1 [pruned] against_gap or15->eod n=2593 mean=1.6bps t=0.34 t_day=0.18/336d hit=0.504 :: or15_ret_with_gap < 0
@@ -16,8 +16,8 @@ F2 [pruned] long close->d5 n=2707 mean=34.6bps t=2.73 t_day=1.1/306d hit=0.496 :
     F2.2.1 [failed_validation] long close->d1 n=902 mean=42.6bps t=4.07 t_day=2.63/217d hit=0.563 | val n=99 22.1bps :: ((gap_dir < 0) and (True)) and (day_delta_ratio < -0.0383)
     F2.2.2 [failed_validation] long close->d1 n=891 mean=49.9bps t=4.93 t_day=3.63/205d hit=0.559 | val n=62 7.3bps :: ((gap_dir < 0) and (True)) and (or15_relvol_prev >= 1.6247 and or15_relvol_prev < 3.9017)
 F3 [pruned] against_gap or15->d1 n=2730 mean=21.7bps t=3.02 t_day=1.5/327d hit=0.557 :: gap_dir > 0
-  F3.1 [promising] against_gap or15->d1 n=913 mean=40.5bps t=4.37 t_day=3.08/228d hit=0.584 :: (gap_dir > 0) and (pre_prev_range_pct < 0.0232)
-  F3.2 [promising] against_gap or15->d1 n=810 mean=52.8bps t=3.71 t_day=2.82/232d hit=0.607 :: (gap_dir > 0) and (or15_pb_gap50_dist >= 0.0327)
+  F3.1 [failed_validation] against_gap or15->d1 n=913 mean=40.5bps t=4.37 t_day=3.08/228d hit=0.584 | val n=107 18.5bps :: (gap_dir > 0) and (pre_prev_range_pct < 0.0232)
+  F3.2 [failed_validation] against_gap or15->d1 n=810 mean=52.8bps t=3.71 t_day=2.82/232d hit=0.607 | val n=110 6.9bps :: (gap_dir > 0) and (or15_pb_gap50_dist >= 0.0327)
 PB-delta_or15 [pruned] with_gap pb_delta_or15->eods n=2270 mean=-18.2bps t=-5.43 t_day=-2.28/324d hit=0.283 :: True
 PB-delta_prev [pruned] with_gap pb_delta_prev->eods n=825 mean=17.5bps t=3.61 t_day=1.01/217d hit=0.457 :: True
 PB-ema9_5m [pruned] with_gap pb_ema9_5m->eods n=3064 mean=-19.7bps t=-6.68 t_day=-2.21/335d hit=0.275 :: True
@@ -33,8 +33,8 @@ PB-pm_ext [pruned] with_gap pb_pm_ext->eods n=1228 mean=-7.8bps t=-1.51 t_day=-0
     PB-pm_ext.1.2 [pruned] with_gap pb_pm_ext->eod n=461 mean=36.8bps t=3.0 t_day=1.91/203d hit=0.529 :: pre_above_ema50 == 1
     PB-pm_ext.1.3 [pruned] with_gap pb_pm_ext->eod n=520 mean=6.5bps t=0.56 t_day=0.3/185d hit=0.512 :: or15_pb_pm_ext_dist < 0.0065
     PB-pm_ext.1.4 [pruned] with_gap pb_pm_ext->eod n=333 mean=35.2bps t=1.98 t_day=1.33/190d hit=0.565 :: pre_pm_vol_ratio >= 0.0277
-      PB-pm_ext.1.4.1 [promising] with_gap pb_pm_ext->eod n=109 mean=85.5bps t=3.36 t_day=3.78/81d hit=0.624 :: (pre_pm_vol_ratio >= 0.0277) and (pre_prev_close_pos >= 0.7129)
-      PB-pm_ext.1.4.2 [promising] with_gap pb_pm_ext->eod n=205 mean=68.8bps t=3.32 t_day=3.1/140d hit=0.576 :: (pre_pm_vol_ratio >= 0.0277) and (or15_higher_highs_3m >= 2.0)
+      PB-pm_ext.1.4.1 [failed_validation] with_gap pb_pm_ext->eod n=109 mean=85.5bps t=3.36 t_day=3.78/81d hit=0.624 | val n=21 -4.0bps :: (pre_pm_vol_ratio >= 0.0277) and (pre_prev_close_pos >= 0.7129)
+      PB-pm_ext.1.4.2 [failed_validation] with_gap pb_pm_ext->eod n=205 mean=68.8bps t=3.32 t_day=3.1/140d hit=0.576 | val n=27 -22.7bps :: (pre_pm_vol_ratio >= 0.0277) and (or15_higher_highs_3m >= 2.0)
 PB-poc [pruned] with_gap pb_poc->eods n=817 mean=17.8bps t=3.63 t_day=0.92/202d hit=0.471 :: True
 PB-prev_ext [pruned] with_gap pb_prev_ext->eods n=1127 mean=8.0bps t=1.92 t_day=0.88/247d hit=0.437 :: True
 PB-va_edge [pruned] with_gap pb_va_edge->eods n=1074 mean=17.6bps t=4.27 t_day=1.31/230d hit=0.485 :: True
