@@ -27,7 +27,7 @@ jobs:
     env:
       ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
       ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
-      RD_HOME: ${{ github.workspace }}/../rd-home
+      RD_HOME: /home/runner/rd-home
     steps:
       - uses: actions/checkout@v4
 
@@ -46,7 +46,7 @@ jobs:
       - name: Restore data cache
         uses: actions/cache/restore@v4
         with:
-          path: ${{ github.workspace }}/../rd-home
+          path: /home/runner/rd-home
           key: rd-home-${{ github.run_id }}
           restore-keys: rd-home-
 
@@ -65,7 +65,7 @@ jobs:
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: ${{ github.workspace }}/../rd-home
+          path: /home/runner/rd-home
           key: rd-home-${{ github.run_id }}
 
       - name: Commit research outputs
