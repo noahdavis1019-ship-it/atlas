@@ -52,6 +52,7 @@ jobs:
 
       - name: Build
         run: |
+          set -o pipefail  # a crashed build must turn the step red; `| tee` alone hides it
           source venv/bin/activate
           python -m research_desk build --max-events "${{ github.event.inputs.max_events || '6000' }}" | tee build_summary.log
 

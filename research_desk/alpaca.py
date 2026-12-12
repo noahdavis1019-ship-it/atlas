@@ -58,7 +58,13 @@ class Client:
             self._h = _headers()
         for attempt in range(6):
             self.requests += 1
-            r = self.s.get(base + path, params=params, headers=self._h, timeout=60)
+            try:
+                r = self.s.get(base + path, params=params, headers=self._h, timeout=60)
+            except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
+                # Retry: the host stopped answering for ~20 min on 2026-12-12 (run 49001240572).
+                # Same backoff as 429/5xx (1,2,4,...s, cap 60s); then DataError like any exhaustion.
+                time.sleep(min(2 ** attempt, 60))
+                continue
             if r.status_code == 200:
                 return r.json()
             if r.status_code == 429 or r.status_code >= 500:

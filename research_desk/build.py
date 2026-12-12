@@ -100,9 +100,14 @@ def update_hourly(c: Client, syms: List[str], home: Path, today: date) -> Dict[s
 def update_spy(c: Client, home: Path, today: date) -> Dict[str, int]:
     """SPY daily closes (WARMUP_START on) and 1m bars per month (DISCOVERY start on).
     A month file is final once fetched after the month ended (as for news)."""
-    counts = {"months_attempted": 0, "months_succeeded": 0, "months_failed": 0}
-    b = c.bars(["SPY"], "1Day", datetime.combine(config.WARMUP_START, datetime.min.time()),
-               datetime.combine(today, datetime.min.time()) + timedelta(hours=23))
+    counts = {"months_attempted": 0, "months_succeeded": 0, "months_failed": 0, "daily_failed": 0}
+    try:
+        b = c.bars(["SPY"], "1Day", datetime.combine(config.WARMUP_START, datetime.min.time()),
+                   datetime.combine(today, datetime.min.time()) + timedelta(hours=23))
+    except Exception as e:  # rule 7: keep the cached daily file; features use what is there
+        print(f"[spy] daily: {e}")
+        counts["daily_failed"] = 1
+        b = pd.DataFrame()
     if not b.empty:
         b["date"] = pd.to_datetime(b["t"].dt.date)
         b[["date", "c"]].to_csv(home / SPY_DAILY_FILE, index=False, compression="gzip")

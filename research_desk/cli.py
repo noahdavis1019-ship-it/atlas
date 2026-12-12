@@ -120,6 +120,9 @@ def main(argv=None) -> int:
             print("validation / holdout need --full (the CI cache); refusing", file=sys.stderr)
             return 2
         df = _table(args.full)
+        if df.empty or "date" not in df.columns:
+            print("no feature table to evaluate (did the build finish?); refusing", file=sys.stderr)
+            return 2
         tree = T.load()
         counts = T.evaluate(tree, df, args.window)
         T.save(tree)
