@@ -414,11 +414,21 @@ def update_spin_offs(c: Client, syms: List[str], start: date, today: date) -> (p
 
 def drop_spin_offs(ev: pd.DataFrame, so: pd.DataFrame) -> (pd.DataFrame, int):
     """Drop events on a spin-off ex-date: the parent opens lower by the child's value, which
-    split-only bars show as a gap (GE 2024-04-02 -19.9%, FLEX 2024-01-03 -24.6%)."""
+    split-only bars show as a gap (GE 2024-04-02 -19.9%, FLEX 2024-01-03 -24.6%), and
+    events of the child's ticker before it listed."""
     if so.empty:
         return ev, 0
-    key = set(zip(so["symbol"], pd.to_datetime(so["date"]).dt.normalize()))
-    hit = [(s, d) in key for s, d in zip(ev["symbol"], pd.to_datetime(ev["date"]).dt.normalize())]
+    so_d = pd.to_datetime(so["date"]).dt.normalize()
+    key = set(zip(so["symbol"], so_d))
+    # The child's ticker: anything before the ex-date is when-issued trading or another
+    # security that used the ticker (SNDK 2025-02-18/20 before Sandisk listed 02-24).
+    listed = {}
+    if "new_symbol" in so.columns:
+        for ns, d in zip(so["new_symbol"], so_d):
+            if isinstance(ns, str) and ns:
+                listed[ns] = max(listed.get(ns, d), d)
+    ev_d = pd.to_datetime(ev["date"]).dt.normalize()
+    hit = [(s, d) in key or (s in listed and d < listed[s]) for s, d in zip(ev["symbol"], ev_d)]
     hit = pd.Series(hit, index=ev.index)
     return ev[~hit], int(hit.sum())
 

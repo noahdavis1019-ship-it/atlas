@@ -62,3 +62,22 @@ def test_drop_spin_off_events_with_no_actions():
     ev = pd.DataFrame({"symbol": ["GE"], "date": pd.to_datetime(["2024-04-02"]), "gap_pct": [-0.2]})
     kept, n = build.drop_spin_offs(ev, pd.DataFrame(columns=["symbol", "date"]))
     assert n == 0 and len(kept) == 1
+
+
+def test_spin_off_child_ticker_has_no_events_before_it_listed():
+    # SNDK (from WDC, ex-date 2025-02-24): rows on 02-18/02-20 were when-issued or another
+    # security under the ticker, not Sandisk's regular-way trading.
+    ev = pd.DataFrame({"symbol": ["SNDK", "SNDK", "SNDK", "WDC"],
+                       "date": pd.to_datetime(["2025-02-18", "2025-02-20", "2025-03-03", "2025-02-24"]),
+                       "gap_pct": [0.106, 0.065, 0.035, -0.234]})
+    so = pd.DataFrame({"symbol": ["WDC"], "new_symbol": ["SNDK"], "date": pd.to_datetime(["2025-02-24"])})
+    kept, n = build.drop_spin_offs(ev, so)
+    assert n == 3
+    assert list(zip(kept["symbol"], kept["date"].astype(str))) == [("SNDK", "2025-03-03")]
+
+
+def test_spin_offs_return_new_symbol():
+    s = FakeSession([{"corporate_actions": {"spin_offs": [
+        {"source_symbol": "WDC", "new_symbol": "SNDK", "ex_date": "2025-02-24"}]}, "next_page_token": None}])
+    df = alpaca.Client(session=s).spin_offs(["WDC"], datetime(2025, 1, 1), datetime(2025, 12, 31))
+    assert list(df["new_symbol"]) == ["SNDK"]
