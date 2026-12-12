@@ -2,7 +2,7 @@
 
 Nodes: 54 · tested in discovery: 54 · slices scanned by `split`: 3411 · expected false 'promising' by chance at t>=2.0: ~79.7 (validation and holdout exist to catch these)
 
-Status counts: failed_validation 10, promising 1, pruned 40, too_few 3
+Status counts: failed_validation 11, pruned 40, too_few 3
 
 ```
 F1 [pruned] against_gap or15->eod n=2593 mean=1.5bps t=0.31 t_day=0.16/336d hit=0.504 :: or15_ret_with_gap < 0
@@ -23,7 +23,7 @@ PB-delta_prev [pruned] with_gap pb_delta_prev->eods n=824 mean=17.6bps t=3.62 t_
 PB-ema9_5m [pruned] with_gap pb_ema9_5m->eods n=3063 mean=-19.7bps t=-6.69 t_day=-2.22/335d hit=0.275 :: True
   PB-ema9_5m.1 [pruned] with_gap pb_ema9_5m->eod n=3063 mean=-17.8bps t=-3.77 t_day=-0.93/335d hit=0.471 :: True
 PB-gap50 [pruned] with_gap pb_gap50->eods n=1771 mean=8.4bps t=2.58 t_day=1.1/303d hit=0.432 :: True
-  PB-gap50.1 [promising] with_gap pb_gap50->eods n=259 mean=43.7bps t=3.82 t_day=2.53/87d hit=0.544 :: or15_pb_ema9_5m_dist >= 0.0083
+  PB-gap50.1 [failed_validation] with_gap pb_gap50->eods n=259 mean=43.7bps t=3.82 t_day=2.53/87d hit=0.544 | val n=17 -74.7bps :: or15_pb_ema9_5m_dist >= 0.0083
 PB-or15 [pruned] with_gap pb_or15->eods n=3117 mean=-9.0bps t=-3.57 t_day=-1.89/341d hit=0.341 :: True
 PB-pm_ext [pruned] with_gap pb_pm_ext->eods n=1228 mean=-7.8bps t=-1.51 t_day=-0.72/263d hit=0.31 :: True
   PB-pm_ext.1 [pruned] with_gap pb_pm_ext->eod n=1229 mean=0.8bps t=0.11 t_day=0.04/263d hit=0.496 :: True
