@@ -146,5 +146,8 @@ def test_stale_last_date_rejected_and_retried(tmp_path, monkeypatch):
     
     # Result must have fresh data (from retry)
     assert "AAPL" in result, "AAPL should be in results after retry"
-    assert result["AAPL"].index[-1].date() == today, \
-        f"Last bar must be from today after retry, got {result['AAPL'].index[-1].date()}"
+    # The fresh frame ends on the last business day <= today (Friday on a weekend);
+    # comparing with date.today() failed every Saturday and Sunday.
+    last_session = pd.date_range(end=today, periods=1, freq='B')[0].date()
+    assert result["AAPL"].index[-1].date() == last_session, \
+        f"Last bar must be the latest session after retry, got {result['AAPL'].index[-1].date()}"
