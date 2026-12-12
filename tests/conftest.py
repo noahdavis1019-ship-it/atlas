@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import socket
+from datetime import date
 
 import pytest
 
@@ -52,3 +53,25 @@ def store() -> Store:
 @pytest.fixture
 def broker() -> FakeBroker:
     return FakeBroker(cash=2000.0, prices={"SPY": 500.0, "AAPL": 200.0})
+
+
+# A fixed weekday for tests whose fake bars are built with freq='B' up to "today".
+# On a weekend, date_range(end=today, freq='B') ends on Friday, so a test that
+# asserts "last bar == today", or that feeds a Friday bar into bars.py's
+# calendar-day freshness check, fails on Saturdays and Sundays only.
+# Thursday 2026-12-10: a business day, so the fake frames end on "today".
+FROZEN_TODAY = date(2026, 12, 10)
+
+
+class _FrozenDate(date):
+    @classmethod
+    def today(cls):
+        return FROZEN_TODAY
+
+
+@pytest.fixture
+def frozen_today(monkeypatch) -> date:
+    """Pin date.today() inside atlas.data.bars to FROZEN_TODAY and return it."""
+    from atlas.data import bars
+    monkeypatch.setattr(bars, "date", _FrozenDate)
+    return FROZEN_TODAY

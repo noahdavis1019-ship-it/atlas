@@ -146,13 +146,13 @@ def test_clear_cache(tmp_path: Path, monkeypatch):
 
 
 @patch("atlas.data.bars.fetch_daily_bars")
-def test_get_daily_bars_uses_fresh_cache(mock_fetch, tmp_path: Path, monkeypatch):
+def test_get_daily_bars_uses_fresh_cache(mock_fetch, tmp_path: Path, monkeypatch, frozen_today):
     """get_daily_bars uses cache if latest bar is recent."""
     monkeypatch.setenv("ATLAS_HOME", str(tmp_path))
 
     # Create cache with today's data and sufficient lookback for 365-day default
     # Y-2: Cache must have approximately 365 days of bars to pass validation
-    today = date.today()
+    today = frozen_today
     dates = pd.date_range(end=today, periods=251, freq='B')  # ~365 calendar days of business days
     df = pd.DataFrame({
         "Date": dates,

@@ -63,7 +63,7 @@ def test_paginated_response_yields_all_symbols(tmp_path, monkeypatch):
     assert len(result["GOOGL"]) > 0
 
 
-def test_empty_frame_counted_as_fetch_failed(tmp_path, monkeypatch):
+def test_empty_frame_counted_as_fetch_failed(tmp_path, monkeypatch, frozen_today):
     """Empty frame is counted as fetch_failed, not evaluated-and-not-crossed.
 
     Single failure reason: Empty frames are included in results dict, causing
@@ -74,7 +74,7 @@ def test_empty_frame_counted_as_fetch_failed(tmp_path, monkeypatch):
     monkeypatch.setenv("ALPACA_API_SECRET_KEY", "SECRET")
     
     # Create cache with valid data for AAPL
-    today = date.today()
+    today = frozen_today
     dates = pd.date_range(end=today, periods=260, freq='B')
     df_valid = pd.DataFrame({
         "Date": dates,
@@ -105,7 +105,7 @@ def test_empty_frame_counted_as_fetch_failed(tmp_path, monkeypatch):
         "MSFT with empty frame should be omitted from results (fetch_failed, not no_signal)"
 
 
-def test_stale_last_date_rejected_and_retried(tmp_path, monkeypatch):
+def test_stale_last_date_rejected_and_retried(tmp_path, monkeypatch, frozen_today):
     """Symbol whose last bar is 2+ days old is rejected and retried.
 
     Single failure reason: Validation does not check last bar date, accepting
@@ -115,7 +115,7 @@ def test_stale_last_date_rejected_and_retried(tmp_path, monkeypatch):
     monkeypatch.setenv("ALPACA_API_KEY_ID", "PKTEST")
     monkeypatch.setenv("ALPACA_API_SECRET_KEY", "SECRET")
     
-    today = date.today()
+    today = frozen_today
     stale_date = today - timedelta(days=3)  # 3 days old
     
     # Mock batch fetch returning stale frame
