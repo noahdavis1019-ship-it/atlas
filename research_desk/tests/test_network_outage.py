@@ -73,3 +73,9 @@ def test_build_step_fails_when_build_crashes():
     wf = yaml.safe_load((Path(__file__).resolve().parents[2] / ".github/workflows/research_desk.yml").read_text())
     step = next(s for s in next(iter(wf["jobs"].values()))["steps"] if s.get("name") == "Build")
     assert "set -o pipefail" in step["run"]
+
+
+def test_exhaustion_names_the_last_cause():
+    # Run 49022218074 said only "retries exhausted": outage, rate limit or 5xx could not be told apart.
+    with pytest.raises(alpaca.DataError, match="ConnectTimeout"):
+        alpaca.Client(session=FlakySession(99))._get("/x", {})

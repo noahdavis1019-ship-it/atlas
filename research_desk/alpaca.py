@@ -56,11 +56,13 @@ class Client:
     def _get(self, path: str, params: dict, base: str = DATA_URL) -> dict:
         if self._h is None:
             self._h = _headers()
+        last = "no attempt"
         for attempt in range(6):
             self.requests += 1
             try:
                 r = self.s.get(base + path, params=params, headers=self._h, timeout=60)
-            except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
+            except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as e:
+                last = type(e).__name__
                 # Retry: the host stopped answering for ~20 min on 2026-12-12 (run 49001240572).
                 # Same backoff as 429/5xx (1,2,4,...s, cap 60s); then DataError like any exhaustion.
                 time.sleep(min(2 ** attempt, 60))
@@ -69,6 +71,7 @@ class Client:
                 return r.json()
             if r.status_code == 429 or r.status_code >= 500:
                 # Retry: honour X-RateLimit-Reset when present, else exponential, cap 60s.
+                last = f"HTTP {r.status_code}"
                 reset = r.headers.get("X-RateLimit-Reset")
                 wait = 2 ** attempt
                 if reset:
@@ -79,7 +82,7 @@ class Client:
                 time.sleep(min(wait, 60))
                 continue
             raise DataError(f"HTTP {r.status_code} on {path}")
-        raise DataError(f"retries exhausted on {path}")
+        raise DataError(f"retries exhausted on {path} (last: {last})")
 
     def _paged(self, path: str, params: dict, key: str, base: str = DATA_URL) -> List:
         out: List = []
