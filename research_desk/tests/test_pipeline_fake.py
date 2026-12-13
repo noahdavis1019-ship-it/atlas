@@ -78,6 +78,8 @@ def test_pipeline(tmp_path, monkeypatch):
     monkeypatch.setenv("RD_HOME", str(tmp_path / "home"))
     monkeypatch.setattr(config, "TREE_FILE", tmp_path / "nodes.json")
     monkeypatch.setattr(config, "DISCOVERY_FEATURES", tmp_path / "disc.csv.gz")
+    monkeypatch.setattr(config, "DAILY_DISCOVERY", tmp_path / "daily.csv.gz")
+    monkeypatch.setattr(config, "BIAS_TREE_FILE", tmp_path / "bias_nodes.json")
     monkeypatch.setattr(config, "REPORTS_DIR", tmp_path / "reports")
     monkeypatch.setattr(build, "Client", FakeClient)
     monkeypatch.setattr(build, "universe", lambda: SYMS)
@@ -99,12 +101,21 @@ def test_pipeline(tmp_path, monkeypatch):
     assert [p.name for p in wl] == ["2024-04-30.md"]  # last session, even with no event on it
     assert "No rule has passed validation yet" in wl[0].read_text()
 
+    # Stage 1: the daily bias table covers every event, minute file or not.
+    assert s["daily_table"]["rows"] == s["events"], s["daily_table"]
+    bt = build.load_table(full=False, stage="bias")
+    assert {"out_dopen_eod", "out_dclose_d20", "d0_close_pos"} <= set(bt.columns)
+    assert cli.main(["seed", "--stage", "bias"]) == 0
+    assert cli.main(["evaluate", "--window", "discovery", "--stage", "bias"]) == 0
+    assert all(n["status"] != "proposed" for n in T.load(tmp_path / "bias_nodes.json")["nodes"])
+
 
 def test_pipeline_leaves_repo_outputs_alone(tmp_path, monkeypatch):
     """The pipeline test must write only under tmp_path (Atlas rule 4)."""
     import research_desk
     root = __import__("pathlib").Path(research_desk.__file__).parent
-    watched = [root / "tree" / "nodes.json", root / "data" / "features_discovery.csv.gz"]
+    watched = [root / "tree" / "nodes.json", root / "data" / "features_discovery.csv.gz",
+               root / "tree" / "bias_nodes.json", root / "data" / "daily_discovery.csv.gz"]
     before = {p: (p.stat().st_mtime_ns if p.exists() else None) for p in watched}
     test_pipeline(tmp_path, monkeypatch)
     after = {p: (p.stat().st_mtime_ns if p.exists() else None) for p in watched}

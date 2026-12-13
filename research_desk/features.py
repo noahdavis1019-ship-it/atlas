@@ -54,11 +54,17 @@ FEATURE_PREFIX_ALLOWED = {
     "or15": ("pre_", "or15_"),
     "close": ("pre_", "or15_", "day_"),
     **{f"pb_{lv}": ("pre_", "or15_") for lv in LEVELS},
+    # Stage 1 (bias.py), daily bars: at the gap day's open only pre_*; at its close d0_*.
+    "dopen": ("pre_",),
+    "dclose": ("pre_", "d0_"),
 }
 HOLDS = {"open": ("1030", "eod", "d1", "d2", "d5"),
          "or15": ("1030", "eod", "d1", "d2", "d5"),
          "close": ("d1", "d2", "d5"),
-         **{f"pb_{lv}": ("eod", "eods", "d1", "d2", "d5") for lv in LEVELS}}
+         **{f"pb_{lv}": ("eod", "eods", "d1", "d2", "d5") for lv in LEVELS},
+         # d10 / d20: option swings (Noah 2026-12-13), measured on the stock.
+         "dopen": ("eod", "d1", "d2", "d5", "d10", "d20"),
+         "dclose": ("d1", "d2", "d5", "d10", "d20")}
 # Event-table columns known at the open, usable by every node.
 # web_cat: catalyst checked on the web by the research loop (published before the open).
 BASE_COLUMNS = {"gap_pct", "gap_dir", "news_cat", "news_n", "web_cat", "symbol", "date"}

@@ -64,7 +64,7 @@ def test_spy_daily_failure_does_not_crash_build(tmp_path, monkeypatch):
 
 
 def test_evaluate_on_empty_table_exits_cleanly(monkeypatch, capsys):
-    monkeypatch.setattr(cli, "_table", lambda full: pd.DataFrame())
+    monkeypatch.setattr(cli, "_table", lambda full, stage="entry": pd.DataFrame())
     assert cli.main(["evaluate", "--window", "discovery"]) == 2
     assert "no feature table" in capsys.readouterr().err
 

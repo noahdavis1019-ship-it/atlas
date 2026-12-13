@@ -99,6 +99,17 @@ validation / holdout move to `results.superseded`.
 Ex-crash gate (2026-12-11): a discovery node must also pass MIN_N, T_MIN and a
 positive mean with 2025-03-01..2025-04-30 removed (`config.CRASH`, `results.<w>.ex_crash`).
 
+## Bias stage: daily bars before entries (2026-12-13)
+
+Noah: find a consistent bias first, then entries; swings may be option trades. Every gap
+gets a daily-bar row (`bias.py`, `data/daily_discovery.csv.gz`) whether or not its minute
+file exists, with outcomes from the gap day's open (`dopen`) or close (`dclose`) to the
+close 1, 2, 5, 10 and 20 sessions later, SPY-adjusted with beta. Bias nodes live in
+`tree/bias_nodes.json` and use `--stage bias` on seed / add / split / evaluate / report;
+they face the same gates, validation and holdout as entry nodes. Overlapping holds share
+their market path, so 5-day holds cluster by week and 10/20-day holds by month in t_day.
+The plan, lane split and order of cuts are in `GAMEPLAN.md`.
+
 ## Bad opening prints are repaired
 
 If the session's first print is more than 3% from the first minute's VWAP

@@ -88,14 +88,22 @@ jobs:
           for i in 1 2 3 4 5; do
             git fetch -q origin main
             cp research_desk/data/features_discovery.csv.gz /tmp/fd.csv.gz 2>/dev/null || true
+            cp research_desk/data/daily_discovery.csv.gz /tmp/dd.csv.gz 2>/dev/null || true
             git reset -q --hard origin/main
             mkdir -p research_desk/data
             cp /tmp/fd.csv.gz research_desk/data/features_discovery.csv.gz 2>/dev/null || true
+            cp /tmp/dd.csv.gz research_desk/data/daily_discovery.csv.gz 2>/dev/null || true
             python -m research_desk seed
             python -m research_desk evaluate --window discovery --full
             python -m research_desk evaluate --window validation --full
             python -m research_desk evaluate --window holdout --full
             python -m research_desk report
+            # Stage 1 (bias.py): daily-bar bias tree, same gates, its own tree file
+            python -m research_desk seed --stage bias
+            python -m research_desk evaluate --window discovery --full --stage bias
+            python -m research_desk evaluate --window validation --full --stage bias
+            python -m research_desk evaluate --window holdout --full --stage bias
+            python -m research_desk report --stage bias
             python -m research_desk watchlist
             cp /tmp/run.log "research_desk/reports/runs/$(date -u +%Y-%m-%d)-${{ github.run_id }}.log"
             git add research_desk/

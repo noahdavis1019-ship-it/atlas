@@ -154,6 +154,10 @@ def rd_home() -> Path:
 
 # Committed outputs
 TREE_FILE = PKG_DIR / "tree" / "nodes.json"
+# Stage 1 (bias.py): daily-bar bias nodes, judged by the same gates as TREE_FILE.
+BIAS_TREE_FILE = PKG_DIR / "tree" / "bias_nodes.json"
+DAILY_DISCOVERY = PKG_DIR / "data" / "daily_discovery.csv.gz"
+DAILY_ALL = "daily_all.csv.gz"  # in rd_home(): every window, never committed
 DISCOVERY_FEATURES = PKG_DIR / "data" / "features_discovery.csv.gz"
 REPORTS_DIR = PKG_DIR / "reports"
 # Catalysts the research loop checked on the web (symbol, date, web_cat, source).

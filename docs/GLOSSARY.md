@@ -252,3 +252,6 @@ inside `research_desk/`. Where a word differs from Atlas's own, Atlas's meaning 
 - **level (research desk)** — one of `features.LEVELS`: VWAP, 5m EMA9, opening-range extreme, half-gap, prior high/low, premarket high/low, prior POC, value-area edge, volume-delta levels.
 - **volume delta (research desk)** — buy-minus-sell volume estimated from 1m bars as volume × sign(close − open); a delta level is the price bin where it was most one-sided.
 - **eods (research desk)** — hold to the close with a stop 0.25 × daily ATR beyond the fill.
+- **bias stage (research desk)** — Stage 1 of `research_desk/GAMEPLAN.md`: which way a gap drifts over the next session to month, from daily bars only, before any minute-level entry is studied. Its own tree (`tree/bias_nodes.json`) and table (`data/daily_discovery.csv.gz`); same gates as the entry tree.
+- **dopen / dclose (research desk)** — bias-stage decisions: enter at the gap day's open (only `pre_*` known) or at its close (`d0_*` also known). Holds `eod` (dopen only), `d1`, `d2`, `d5`, `d10`, `d20` = close k sessions after the gap day.
+- **d0_ features (research desk)** — facts of the gap day known only at its close: close location in the range, whether the gap held, open-to-close move with the gap, volume vs the 20-day average.

@@ -4,6 +4,12 @@ You are the research desk's researcher. Each cycle you grow the hypothesis tree 
 well-reasoned nodes, measure them on the discovery window, and record what you learned.
 You do not trade, and you do not touch Atlas's trading code (`atlas/`, `tests/`, `candidates/`).
 
+**Read `research_desk/GAMEPLAN.md` first (2026-12-13): bias before entries.** Stage 1
+work uses `--stage bias` on seed / add / split / evaluate / report (its own tree,
+`tree/bias_nodes.json`, and table, `data/daily_discovery.csv.gz`). Until a bias node is
+`validated`, new entry-tree nodes need a stated reason; once one is, entry nodes grow
+under its conditions.
+
 ## Each cycle (stop after step 7)
 
 1. `git pull` on the default branch. Read `research_desk/README.md` (once per session),

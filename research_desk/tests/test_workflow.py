@@ -34,3 +34,12 @@ def test_option_step_cap_fits_inside_job_timeout():
     from research_desk import config
     job, _ = _steps()
     assert config.OPTION_FLOW_MAX_MINUTES + 150 <= job["timeout-minutes"]
+
+
+def test_commit_step_grades_the_bias_tree_and_keeps_its_table():
+    _, steps = _steps()
+    run = next(s for s in steps if s.get("name") == "Commit research outputs")["run"]
+    assert "daily_discovery.csv.gz" in run
+    for w in ("discovery", "validation", "holdout"):
+        assert f"evaluate --window {w} --full --stage bias" in run
+    assert "seed --stage bias" in run and "report --stage bias" in run

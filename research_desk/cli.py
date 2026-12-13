@@ -69,15 +69,23 @@ SEEDS = [
 ]
 
 
-def _table(full: bool) -> pd.DataFrame:
+def _table(full: bool, stage: str = "entry") -> pd.DataFrame:
     from research_desk.build import load_table
-    return load_table(full)
+    return load_table(full, stage)
+
+
+STAGES = ("entry", "bias")
+
+
+def _tree_path(stage: str):
+    # read at call time so tests can redirect the files
+    return config.BIAS_TREE_FILE if stage == "bias" else config.TREE_FILE
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="research_desk")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("seed")
+    sd = sub.add_parser("seed")
     a = sub.add_parser("add")
     for k in ("id", "filter", "side", "decision", "hold", "rationale"):
         a.add_argument(f"--{k}", required=True)
@@ -88,7 +96,7 @@ def main(argv=None) -> int:
     e.add_argument("--window", choices=list(config.WINDOWS), required=True)
     e.add_argument("--full", action="store_true")
     sub.add_parser("watchlist")
-    sub.add_parser("report")
+    rp = sub.add_parser("report")
     sub.add_parser("probe-options")
     io = sub.add_parser("inspect-open")
     io.add_argument("--file", default=str(Path(__file__).resolve().parent / "inspect_open.txt"))
@@ -96,27 +104,34 @@ def main(argv=None) -> int:
     sp = sub.add_parser("split")
     sp.add_argument("id")
     sp.add_argument("--top", type=int, default=15)
+    # --stage bias: the daily-bar bias tree (bias.py); entry (default): the minute-level tree
+    for p in (sd, a, e, rp, sp):
+        p.add_argument("--stage", choices=STAGES, default="entry")
     u = sub.add_parser("untagged")
     u.add_argument("--n", type=int, default=40)
     args = ap.parse_args(argv)
 
     if args.cmd == "seed":
-        tree = T.load()
+        from research_desk import bias
+        path = _tree_path(args.stage)
+        seeds = bias.seeds() if args.stage == "bias" else SEEDS
+        tree = T.load(path)
         have = {n["id"] for n in tree["nodes"]}
-        added = [s["id"] for s in SEEDS if s["id"] not in have]
-        for s in SEEDS:
+        added = [s["id"] for s in seeds if s["id"] not in have]
+        for s in seeds:
             if s["id"] in added:
                 T.add_node(tree, origin="seed", **s)
-        T.save(tree)
-        print(f"seed: added {len(added)} {added}, kept {len(SEEDS) - len(added)}")
+        T.save(tree, path)
+        print(f"seed ({args.stage}): added {len(added)} {added}, kept {len(seeds) - len(added)}")
     elif args.cmd == "add":
-        tree = T.load()
+        path = _tree_path(args.stage)
+        tree = T.load(path)
         n = T.add_node(tree, id=args.id, filter=args.filter, side=args.side, decision=args.decision,
                        hold=args.hold, rationale=args.rationale, parent=args.parent)
-        df = _table(False)
+        df = _table(False, args.stage)
         if not df.empty:
             T.validate_spec(n, df.columns)  # refuse look-ahead columns before saving
-        T.save(tree)
+        T.save(tree, path)
         print(f"added {n['id']}")
     elif args.cmd == "build":
         from research_desk import build
@@ -125,14 +140,15 @@ def main(argv=None) -> int:
         if args.window != "discovery" and not args.full:
             print("validation / holdout need --full (the CI cache); refusing", file=sys.stderr)
             return 2
-        df = _table(args.full)
+        df = _table(args.full, args.stage)
         if df.empty or "date" not in df.columns:
-            print("no feature table to evaluate (did the build finish?); refusing", file=sys.stderr)
+            print(f"no feature table ({args.stage}) to evaluate (did the build finish?); refusing", file=sys.stderr)
             return 2
-        tree = T.load()
+        path = _tree_path(args.stage)
+        tree = T.load(path)
         counts = T.evaluate(tree, df, args.window)
-        T.save(tree)
-        print(json.dumps({"window": args.window, **counts}))
+        T.save(tree, path)
+        print(json.dumps({"stage": args.stage, "window": args.window, **counts}))
     elif args.cmd == "watchlist":
         from research_desk import build, watchlist
         from research_desk.alpaca import NY
@@ -151,10 +167,11 @@ def main(argv=None) -> int:
             nd["t"] = pd.to_datetime(nd["t"], utc=True).dt.tz_convert(NY)
         print(watchlist.write(T.load(), df, nd, session))
     elif args.cmd == "split":
-        df = _table(False)
-        tree = T.load()
+        df = _table(False, args.stage)
+        path = _tree_path(args.stage)
+        tree = T.load(path)
         rows = T.split(tree, df, args.id)
-        T.save(tree)  # records the scan count
+        T.save(tree, path)  # records the scan count
         print(f"{args.id}: {len(rows)} slices scanned (total scans {tree['scans']})")
         for r in rows[:args.top]:
             print(f"t={r['t']:>5} t_day={r.get('t_day', '-')!s:>5}/{r.get('days', '-')}d n={r['n']:>4} mean={r['mean_bps']:>6}bps hit={r['hit']} "
@@ -229,9 +246,9 @@ def main(argv=None) -> int:
                 news[name] = {"ok": False, "error": str(ex)}
         print(json.dumps({"probe_news": news}))
     elif args.cmd == "report":
-        out = config.REPORTS_DIR / "tree.md"
+        out = config.REPORTS_DIR / ("bias_tree.md" if args.stage == "bias" else "tree.md")
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(T.report(T.load()))
+        out.write_text(T.report(T.load(_tree_path(args.stage))))
         print(out)
     return 0
 

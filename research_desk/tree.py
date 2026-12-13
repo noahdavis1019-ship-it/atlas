@@ -147,10 +147,24 @@ def stats(x: pd.Series, dates: Optional[pd.Series] = None) -> Dict:
     return out
 
 
+# Stage 1 (daily) holds overlap: 5-day holds entered on neighbouring days share most of their
+# path, so they cluster by week, and 10 / 20-day holds by month; shorter holds by session.
+# (Entry-stage d5 holds still cluster by session; changing that would re-grade every node.)
+CLUSTER_FREQ = {("dopen", "d5"): "W", ("dclose", "d5"): "W", ("dopen", "d10"): "M",
+                ("dclose", "d10"): "M", ("dopen", "d20"): "M", ("dclose", "d20"): "M"}
+
+
 def rstats(df: pd.DataFrame, side: str, decision: str, hold: str, adjusted: bool = True) -> Dict:
-    """stats of net_returns, clustered by the rows' session dates."""
+    """stats of net_returns, clustered by session date (or week / month, CLUSTER_FREQ)."""
     x = net_returns(df, side, decision, hold, adjusted)
-    return stats(x, df.loc[x.index, "date"] if "date" in df.columns else None)
+    if "date" not in df.columns:
+        return stats(x, None)
+    d = pd.to_datetime(df.loc[x.index, "date"])
+    f = CLUSTER_FREQ.get((decision, hold))
+    if f:
+        d = d.dt.to_period(f).dt.start_time
+    out = stats(x, d)
+    return out
 
 
 def gate_t(s: Dict) -> float:

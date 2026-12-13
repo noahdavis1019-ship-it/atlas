@@ -22,7 +22,7 @@ from typing import Dict, List, Optional
 import numpy as np
 import pandas as pd
 
-from research_desk import config, events as eventsmod, features as F, market, options
+from research_desk import bias, config, events as eventsmod, features as F, market, options
 from research_desk.alpaca import Client, NY
 
 
@@ -110,7 +110,8 @@ def update_spy(c: Client, home: Path, today: date) -> Dict[str, int]:
         b = pd.DataFrame()
     if not b.empty:
         b["date"] = pd.to_datetime(b["t"].dt.date)
-        b[["date", "c"]].to_csv(home / SPY_DAILY_FILE, index=False, compression="gzip")
+        # o: SPY's open prices the market part of a gap-day-open entry (bias.py)
+        b[["date", "o", "c"]].to_csv(home / SPY_DAILY_FILE, index=False, compression="gzip")
     d = home / SPY_MIN_DIR
     d.mkdir(exist_ok=True)
     month = date(config.DISCOVERY[0].year, config.DISCOVERY[0].month, 1)
@@ -140,6 +141,28 @@ def load_spy_daily(home: Path) -> pd.Series:
         return pd.Series(dtype=float)
     x = pd.read_csv(p, parse_dates=["date"])
     return x.set_index("date")["c"].sort_index()
+
+
+def load_spy_open(home: Path) -> pd.Series:
+    """SPY daily opens; empty for a cache file written before opens were kept."""
+    p = home / SPY_DAILY_FILE
+    if not p.exists():
+        return pd.Series(dtype=float)
+    x = pd.read_csv(p, parse_dates=["date"])
+    return x.set_index("date")["o"].sort_index() if "o" in x.columns else pd.Series(dtype=float)
+
+
+def write_daily_table(ev: pd.DataFrame, daily: pd.DataFrame, home: Path) -> Dict[str, int]:
+    """Stage 1 table (bias.py) for every event, minute file or not. Written before the
+    minute step so a later failure still leaves the bias table for the night."""
+    tab = bias.build_daily_table(ev, daily, load_spy_daily(home), load_spy_open(home))
+    if tab.empty:
+        return {"rows": 0}
+    tab.to_csv(home / config.DAILY_ALL, index=False, compression="gzip")
+    disc = tab[pd.to_datetime(tab["date"]) <= pd.Timestamp(config.DISCOVERY[1])]
+    config.DAILY_DISCOVERY.parent.mkdir(parents=True, exist_ok=True)
+    disc.to_csv(config.DAILY_DISCOVERY, index=False, compression="gzip")
+    return {"rows": int(len(tab)), "discovery_rows_committed": int(len(disc))}
 
 
 class SpyMinutes:
@@ -385,6 +408,10 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
     gaps = (dd["o"] / dd.groupby("symbol")["c"].shift(1) - 1).abs().dropna()
     summary["abs_gap_quantiles"] = {q: round(float(gaps.quantile(q)), 4) for q in (0.5, 0.9, 0.95, 0.99)}
 
+    try:
+        summary["daily_table"] = write_daily_table(ev, daily, home)
+    except Exception as e:  # noqa: BLE001 - rule 7: the entry stage still runs
+        summary["daily_table"] = {"error": f"{type(e).__name__}: {e}"}
     summary["minute"] = fetch_minutes(c, ev, home, max_events, today)
     summary["option_flow"] = fetch_option_flow(c, ev, home, config.OPTION_FLOW_BUDGET, today)
     feats, fc = build_features(ev, daily, home)
@@ -454,9 +481,13 @@ def apply_web_tags(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def load_table(full: bool) -> pd.DataFrame:
-    """full=True: every window (CI cache). full=False: committed discovery rows only."""
-    p = config.rd_home() / "features_all.csv.gz" if full else config.DISCOVERY_FEATURES
+def load_table(full: bool, stage: str = "entry") -> pd.DataFrame:
+    """full=True: every window (CI cache). full=False: committed discovery rows only.
+    stage: "entry" (minute features) or "bias" (daily table, bias.py)."""
+    if stage == "bias":
+        p = config.rd_home() / config.DAILY_ALL if full else config.DAILY_DISCOVERY
+    else:
+        p = config.rd_home() / "features_all.csv.gz" if full else config.DISCOVERY_FEATURES
     if not p.exists():
         return pd.DataFrame()
     df = pd.read_csv(p, parse_dates=["date", "prev_date"])
