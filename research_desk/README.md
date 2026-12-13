@@ -99,6 +99,17 @@ validation / holdout move to `results.superseded`.
 Ex-crash gate (2026-12-11): a discovery node must also pass MIN_N, T_MIN and a
 positive mean with 2025-03-01..2025-04-30 removed (`config.CRASH`, `results.<w>.ex_crash`).
 
+## Universe: liquid US stocks (2026-12-13)
+
+Noah: "it doesn't just have to be SPY it can be any liquid stocks". `build.universe` takes
+Alpaca's asset list (active and delisted, so the sample is not only today's survivors),
+drops OTC venues, warrants/units and leveraged or inverse ETFs, and keeps names that
+averaged config.LIQ_MIN_DOLLAR_VOL ($20M/day) in any month since WARMUP_START, plus
+today's S&P 500. Cached ~monthly; any failure falls back to the S&P list
+(`summary["universe_info"]["source"]`). Each event must also clear $20M/day over the 20
+sessions before it and a $5 prior close (`summary["liquidity"]`). Hourly bars and news
+stay S&P-only (entry features; news history is empty anyway).
+
 ## Bias stage: daily bars before entries (2026-12-13)
 
 Noah: find a consistent bias first, then entries; swings may be option trades. Every gap

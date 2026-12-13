@@ -9,6 +9,11 @@ and holdout (once). Nothing below loosens those gates.
 
 ## Stage 1: find a consistent bias (daily bars, every gap)
 
+**Universe (2026-12-13):** any liquid US stock, not just today's S&P 500. That means every
+listed stock or ETF, active or delisted, that averaged $20M a day in some month since 2023.
+Each gap must also pass that bar on the 20 sessions before it, so no look-ahead. SPY is
+only the yardstick that market moves are subtracted with.
+
 Question: after a ±3% gap, which way does the stock drift, over what horizon, and under
 what conditions? There are no entries yet: enter at the gap day's open (`dopen`) or close
 (`dclose`).

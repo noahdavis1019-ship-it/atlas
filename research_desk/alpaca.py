@@ -1,7 +1,7 @@
 """Read-only Alpaca market-data client for the research desk.
 
-Data API (bars, news, option bars) plus one read-only reference GET on the paper
-trading host: the option contract list. No order or account endpoint is referenced.
+Data API (bars, news, option bars) plus read-only reference GETs on the paper
+trading host: the option contract list and the asset list. No order or account endpoint is referenced.
 Credentials come from atlas.config.load_credentials (env vars in CI, the 600 key
 file locally) and are never printed: errors report status code and path only.
 """
@@ -113,6 +113,14 @@ class Client:
         df = pd.DataFrame(out, columns=["symbol", "new_symbol", "date"]).dropna(subset=["symbol", "date"])
         df["date"] = pd.to_datetime(df["date"])
         return df.drop_duplicates().reset_index(drop=True)
+
+    def assets(self, status: str) -> pd.DataFrame:
+        """US equity asset list (reference GET on the paper host). status: active | inactive
+        (delisted). Columns: symbol, name, exchange, status."""
+        rows = self._get("/v2/assets", {"status": status, "asset_class": "us_equity"}, base=REF_URL)
+        return pd.DataFrame([{"symbol": r.get("symbol"), "name": r.get("name") or "",
+                              "exchange": r.get("exchange"), "status": r.get("status")} for r in rows],
+                            columns=["symbol", "name", "exchange", "status"])
 
     def option_contracts(self, underlying: str, exp_gte, exp_lte, strike_gte: float, strike_lte: float,
                          status: str) -> pd.DataFrame:

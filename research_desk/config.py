@@ -136,6 +136,21 @@ VAL_T_MIN = 1.0
 # mixing in IEX (run 1 showed mixed feeds put catalyst-day relvol at ~35x).
 FEED = os.environ.get("RD_FEED", "sip")
 
+# Universe (Noah 2026-12-13: "any liquid stocks", not only today's S&P 500).
+# LIQ_MIN_DOLLAR_VOL = $20M a day: below it a name's options are thin (wide spreads eat a
+# swing) and a 3% gap is often spread plus noise; the smallest S&P 500 names trade
+# ~$30-50M a day, so they all pass. Screened twice: a symbol enters the universe if any
+# month since WARMUP_START averaged this much (delisted names included: survivorship),
+# and an event counts only if the 20 sessions BEFORE it averaged this much.
+LIQ_MIN_DOLLAR_VOL = 20e6
+# PRICE_MIN = $5: under it ticks are large vs price, many names are not optionable, and
+# exchanges / brokers treat them as penny stocks. Checked on the prior close.
+PRICE_MIN = 5.0
+# The asset list changes slowly (listings, delistings): refetch about monthly.
+UNIVERSE_REFRESH_DAYS = 28
+# Listing venues; OTC names are excluded (no reliable SIP coverage, rarely optionable).
+UNIVERSE_EXCHANGES = ("NYSE", "NASDAQ", "ARCA", "AMEX", "BATS")
+
 # Minute-bar fetch budget per build run. ~1 request per event at <=200 req/min
 # means 6000 events ~ 30-60 min of a GitHub Actions run. Backfill completes over
 # several nightly runs; each run reports attempted / succeeded / skipped.

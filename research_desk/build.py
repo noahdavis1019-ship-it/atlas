@@ -12,6 +12,7 @@ Steps (each reports attempted / succeeded / skipped, Atlas rule 6):
 from __future__ import annotations
 
 import logging
+import re
 import time
 import gzip
 import json
@@ -37,9 +38,66 @@ SPY_MIN_DIR = "spy_1m"  # one file per month, regular + extended hours
 log = logging.getLogger(__name__)
 
 
-def universe() -> List[str]:
+def sp500() -> List[str]:
     from atlas.picker.universe import PANEL_FREE_V1_TICKERS  # current S&P 500 (survivorship: see that file)
     return list(PANEL_FREE_V1_TICKERS)
+
+
+# Plain tickers (BRK.B style class shares allowed); excludes warrants / units / rights
+# suffixes like ABCDW or XYZ.U and odd symbols. Leveraged / inverse ETFs move ~2-3x the
+# index, so their "gaps" are the market's, counted several times over.
+_TICKER = re.compile(r"^[A-Z]{1,4}(?:\.[A-Z])?$|^[A-Z]{5}$")
+_LEVERED = re.compile(r"\b(?:2x|3x|ultra|ultrapro|leveraged|inverse|bull|bear|short)\b", re.I)
+
+
+def universe(c, home: Path, today: date):
+    """Liquid US stocks (config.LIQ_MIN_DOLLAR_VOL in any month since WARMUP_START), active
+    or delisted, plus today's S&P 500. Cached in home for UNIVERSE_REFRESH_DAYS. Any failure
+    falls back to the S&P 500 list and says so in the run summary."""
+    p = home / "universe.json"
+    if p.exists():
+        cached = json.loads(p.read_text())
+        if (today - date.fromisoformat(cached["date"])).days < config.UNIVERSE_REFRESH_DAYS:
+            return cached["symbols"], {**cached["info"], "cached": True}
+    base = sp500()
+    try:
+        a = pd.concat([c.assets("active"), c.assets("inactive")], ignore_index=True)
+        a = a[a["exchange"].isin(config.UNIVERSE_EXCHANGES)]
+        a = a[a["symbol"].astype(str).str.match(_TICKER) & ~a["name"].astype(str).str.contains(_LEVERED)]
+        a = a[~(a["symbol"].str.len().eq(5) & a["symbol"].str[-1].isin(list("WURQ")))]
+        cands = sorted(set(a["symbol"]) - set(base))
+        liquid = []
+        for batch in _chunks(cands, 100):
+            m = c.bars(batch, "1Month", datetime.combine(config.WARMUP_START, datetime.min.time()),
+                       datetime.combine(today, datetime.min.time()))
+            if m is None or len(m) == 0:
+                continue
+            vw = m["vw"].fillna(m["c"])
+            m = m.assign(dv=vw * m["v"] / 21.0, px=m["c"])  # ~21 sessions a month
+            ok = m[(m["dv"] >= config.LIQ_MIN_DOLLAR_VOL) & (m["px"] >= config.PRICE_MIN)]
+            liquid += sorted(ok["symbol"].unique())
+        syms = sorted(set(base) | set(liquid))
+        info = {"source": "alpaca_assets", "symbols": len(syms), "sp500": len(base),
+                "candidates": len(cands), "added_liquid": len(liquid)}
+    except Exception as e:  # noqa: BLE001 - rule 7: research continues on the S&P list
+        log.warning("universe: %s; using the S&P 500 list", type(e).__name__)
+        return base, {"source": "sp500_fallback", "symbols": len(base), "error": type(e).__name__}
+    p.write_text(json.dumps({"date": today.isoformat(), "symbols": syms, "info": info}))
+    return syms, info
+
+
+def liquid_events(ev: pd.DataFrame, daily: pd.DataFrame):
+    """Keep events whose 20 sessions BEFORE the gap averaged config.LIQ_MIN_DOLLAR_VOL and
+    whose prior close was at least config.PRICE_MIN. Returns (kept, dropped count)."""
+    if ev.empty:
+        return ev, 0
+    d = daily.sort_values(["symbol", "date"])
+    dv = (d["c"] * d["v"]).groupby(d["symbol"]).transform(lambda x: x.rolling(20).mean().shift())
+    look = d[["symbol", "date"]].assign(_dv20=dv.values)
+    x = ev.merge(look, on=["symbol", "date"], how="left")
+    ok = (x["_dv20"] >= config.LIQ_MIN_DOLLAR_VOL) & (x["prev_c"] >= config.PRICE_MIN)
+    kept = ev[ok.to_numpy()]
+    return kept, int((~ok).sum())
 
 
 def _chunks(xs, n):
@@ -384,14 +442,17 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
     today = today or datetime.now().date()
     home = config.rd_home()
     c = Client()
-    syms = universe()
-    summary: Dict = {"run_date": today.isoformat(), "universe": len(syms)}
+    syms, uinfo = universe(c, home, today)
+    sp = sorted(set(sp500()) & set(syms)) or syms
+    summary: Dict = {"run_date": today.isoformat(), "universe": len(syms), "universe_info": uinfo}
 
     daily = update_daily(c, syms, home, today)
     summary["daily_rows"] = int(len(daily))
-    summary["hourly"] = update_hourly(c, syms, home, today)
+    # Hourly bars feed only entry-stage pre_h1/h4 features: S&P names only (the full
+    # liquid universe would be ~20M hourly rows); other events get NaN there.
+    summary["hourly"] = update_hourly(c, sp, home, today)
     summary["spy"] = update_spy(c, home, today)
-    news = update_news(c, syms, home, today)
+    news = update_news(c, sp, home, today)  # Alpaca news before 2026-04 is empty anyway
     summary["news_rows"] = int(len(news))
     summary["news_articles_by_month"] = getattr(update_news, "last_counts", {})
     empty = [m for m, n in summary["news_articles_by_month"].items() if n == 0]
@@ -399,6 +460,9 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
 
     ev = eventsmod.detect(daily, news)
     ev = ev[pd.to_datetime(ev["date"]) >= pd.Timestamp(config.DISCOVERY[0])]
+    n0 = len(ev)
+    ev, dropped = liquid_events(ev, daily)
+    summary["liquidity"] = {"events_before": int(n0), "dropped_illiquid": dropped}
     so, summary["spin_offs"] = update_spin_offs(c, list(ev["symbol"].unique()), config.DISCOVERY[0], today)
     ev, summary["spin_offs"]["events_dropped"] = drop_spin_offs(ev, so)
     ev.to_csv(home / "events.csv.gz", index=False, compression="gzip")

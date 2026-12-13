@@ -82,7 +82,8 @@ def test_pipeline(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "BIAS_TREE_FILE", tmp_path / "bias_nodes.json")
     monkeypatch.setattr(config, "REPORTS_DIR", tmp_path / "reports")
     monkeypatch.setattr(build, "Client", FakeClient)
-    monkeypatch.setattr(build, "universe", lambda: SYMS)
+    monkeypatch.setattr(build, "universe", lambda c, home, today: (SYMS, {"source": "test"}))
+    monkeypatch.setattr(build, "sp500", lambda: SYMS)
 
     s = build.run(max_events=10_000, today=date(2024, 4, 30))
     assert s["events"] > 0 and s["features"]["built"] > 0, s
