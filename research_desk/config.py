@@ -97,12 +97,13 @@ OPTION_EXP_DAYS = 30
 OPTION_STRIKE_BAND = 0.15
 # Option bar requests take up to 100 symbols each.
 OPTION_SYMBOLS_PER_REQUEST = 100
-# Events whose flow is fetched per run: ~6-10 requests each, so 500 keeps the option step
-# near 30 minutes inside the 300-minute job; the backlog fills over the following nights.
-OPTION_FLOW_BUDGET = 500
-# A hard cap on the option step: the job stops at 300 minutes and the minute-bar step
-# already takes ~150; a cancelled job loses its commit. Unfetched events wait a night.
-OPTION_FLOW_MAX_MINUTES = 45
+# Events whose flow is fetched per run: ~6-10 requests each, ~30 min per 500 (2026-12-12).
+# 500 left an 11k backlog = 22 nights; 3000 lets the time cap below be the real limit.
+OPTION_FLOW_BUDGET = 3000
+# A hard cap on the option step: the job stops at 300 minutes and a cancelled job loses its
+# commit. Run 49041371907 took 109 min end to end with a 500-event option step (~30 of it),
+# so ~80 min for everything else + 120 here leaves ~100 min of margin. Unfetched events wait.
+OPTION_FLOW_MAX_MINUTES = 120
 
 # RULES: name of the current scoring rules (SPY-adjusted returns, t_day gates, ex-crash
 # gate). When it changes, discovery re-grades nodes already past discovery, so the

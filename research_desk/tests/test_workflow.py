@@ -27,3 +27,10 @@ def test_cache_paths_are_absolute_and_match_rd_home():
         assert p == rd_home
     assert ".." not in rd_home and rd_home.startswith("/")
     assert "${{" not in rd_home  # job-level env cannot use the runner context
+
+
+def test_option_step_cap_fits_inside_job_timeout():
+    # Worst case seen: ~150 min for the rest of the build (6000 minute files). A cancelled job loses its commit.
+    from research_desk import config
+    job, _ = _steps()
+    assert config.OPTION_FLOW_MAX_MINUTES + 150 <= job["timeout-minutes"]
