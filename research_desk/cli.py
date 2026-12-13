@@ -11,6 +11,8 @@
   split <id> [--top 15]     cut a node's events by every known feature, best slices first
   untagged [--n 40]         discovery gaps without a web catalyst tag, largest gaps first
   probe-options             check whether this Alpaca account serves historical option bars
+  inspect-open [--file F] [--minutes N]
+                            print the first regular minutes of SYMBOL,DATE lines (CI cache)
 """
 from __future__ import annotations
 
@@ -19,6 +21,7 @@ import gzip
 import json
 import sys
 from datetime import date
+from pathlib import Path
 
 import pandas as pd
 
@@ -87,6 +90,9 @@ def main(argv=None) -> int:
     sub.add_parser("watchlist")
     sub.add_parser("report")
     sub.add_parser("probe-options")
+    io = sub.add_parser("inspect-open")
+    io.add_argument("--file", default=str(Path(__file__).resolve().parent / "inspect_open.txt"))
+    io.add_argument("--minutes", type=int, default=10)  # 10: the bad-print cases settle within minutes
     sp = sub.add_parser("split")
     sp.add_argument("id")
     sp.add_argument("--top", type=int, default=15)
@@ -164,6 +170,27 @@ def main(argv=None) -> int:
         print(f"{int((df['web_cat'] == 'unchecked').sum())} untagged of {len(df)} discovery events")
         for _, r in x.iterrows():
             print(f"{r['symbol']},{r['date']:%Y-%m-%d},{r['gap_pct']:+.1%}")
+    elif args.cmd == "inspect-open":
+        from research_desk import build
+        from research_desk.features import _regular
+        home = config.rd_home()
+        f = Path(args.file)
+        lines = [x.strip() for x in f.read_text().splitlines()] if f.exists() else []
+        for line in (x for x in lines if x and not x.startswith("#")):
+            sym, day = [x.strip() for x in line.split(",")[:2]]
+            m = build.load_minutes(home, sym, day)
+            if m is None or m.empty:
+                print(f"{sym} {day}: no minute file")
+                continue
+            d = pd.Timestamp(day).date()
+            reg = _regular(m, d)
+            pre = m[(m["t"].dt.date == d) & (m["t"] < reg["t"].iloc[0])] if len(reg) else m.iloc[0:0]
+            print(f"{sym} {day}")
+            if len(pre):
+                r = pre.iloc[-1]
+                print(f"  last premarket {r['t']:%H:%M} c={r['c']} v={int(r['v'])}")
+            for _, r in reg.head(args.minutes).iterrows():
+                print(f"  {r['t']:%H:%M} o={r['o']} h={r['h']} l={r['l']} c={r['c']} v={int(r['v'])} vw={r.get('vw')}")
     elif args.cmd == "probe-options":
         # Call vs put volume needs historical option bars. One small request per contract;
         # prints status and bar counts only (never credentials).

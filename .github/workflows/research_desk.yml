@@ -62,6 +62,12 @@ jobs:
           source venv/bin/activate
           python -m research_desk probe-options | tee -a build_summary.log
 
+      - name: Inspect flagged opening prints
+        continue-on-error: true
+        run: |
+          source venv/bin/activate
+          python -m research_desk inspect-open | tee -a build_summary.log
+
       - name: Save data cache
         if: always()
         uses: actions/cache/save@v4

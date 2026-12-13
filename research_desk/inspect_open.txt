@@ -1,0 +1,6 @@
+# SYMBOL,DATE lines; CI prints their first regular minutes (python -m research_desk inspect-open).
+# Lanes: add suspected bad opening prints here; remove once settled.
+ECL,2024-07-30
+RF,2025-04-17
+ELV,2025-04-17
+HUM,2025-04-17
