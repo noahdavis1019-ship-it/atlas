@@ -109,6 +109,8 @@ def main(argv=None) -> int:
         p.add_argument("--stage", choices=STAGES, default="entry")
     u = sub.add_parser("untagged")
     u.add_argument("--n", type=int, default=40)
+    u.add_argument("--min-gap", type=float, default=0.0)  # e.g. 0.05: only |gap| >= 5%
+    u.add_argument("--per-month", type=int, default=0)  # cap per calendar month; listed by month
     args = ap.parse_args(argv)
 
     if args.cmd == "seed":
@@ -183,7 +185,12 @@ def main(argv=None) -> int:
             print("no discovery table yet", file=sys.stderr)
             return 1
         x = df[df["web_cat"] == "unchecked"].assign(_a=df["gap_pct"].abs())
-        x = x.sort_values(["_a", "date"], ascending=[False, True]).head(args.n)
+        x = x[x["_a"] >= args.min_gap].sort_values(["_a", "date"], ascending=[False, True])
+        if args.per_month > 0:
+            x = x.assign(_m=pd.to_datetime(x["date"]).dt.to_period("M"))
+            x = x.groupby("_m", group_keys=False).head(args.per_month)
+            x = x.sort_values(["_m", "_a"], ascending=[True, False])
+        x = x.head(args.n)
         print(f"{int((df['web_cat'] == 'unchecked').sum())} untagged of {len(df)} discovery events")
         for _, r in x.iterrows():
             print(f"{r['symbol']},{r['date']:%Y-%m-%d},{r['gap_pct']:+.1%}")
