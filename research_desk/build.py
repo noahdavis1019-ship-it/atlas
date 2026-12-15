@@ -109,14 +109,20 @@ def _chunks(xs, n):
 def update_daily(c: Client, syms: List[str], home: Path, today: date) -> pd.DataFrame:
     path = home / DAILY_FILE
     old = pd.read_csv(path, parse_dates=["date"]) if path.exists() else pd.DataFrame()
-    start = config.WARMUP_START if old.empty else (old["date"].max() - pd.Timedelta(days=10)).date()
+    tail = None if old.empty else (old["date"].max() - pd.Timedelta(days=10)).date()
+    known = set(old["symbol"]) if not old.empty else set()
+    # Symbols new to the universe need the full history from WARMUP_START; known ones only
+    # the last 10 days (run 49450156100 gave 3524 new names a 10-day history).
+    groups = [([s for s in syms if s not in known], config.WARMUP_START),
+              ([s for s in syms if s in known], tail)]
     parts = []
-    for batch in _chunks(syms, 100):
-        b = c.bars(batch, "1Day", datetime.combine(start, datetime.min.time()),
-                   datetime.combine(today, datetime.min.time()) + timedelta(hours=23))
-        if not b.empty:
-            b["date"] = pd.to_datetime(b["t"].dt.date)
-            parts.append(b.drop(columns=["t"]))
+    for group, start in groups:
+        for batch in _chunks(group, 100):
+            b = c.bars(batch, "1Day", datetime.combine(start, datetime.min.time()),
+                       datetime.combine(today, datetime.min.time()) + timedelta(hours=23))
+            if not b.empty:
+                b["date"] = pd.to_datetime(b["t"].dt.date)
+                parts.append(b.drop(columns=["t"]))
     new = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
     df = pd.concat([old, new], ignore_index=True)
     if df.empty:
