@@ -283,6 +283,66 @@ def load_spy_open(home: Path) -> pd.Series:
     return x.set_index("date")["o"].sort_index() if "o" in x.columns else pd.Series(dtype=float)
 
 
+# Control days: |gap| under 1%, a third of GAP_MIN, so no control day is a near-gap; and not
+# within 5 sessions after one of the name's events, so a control hold never overlaps the d5
+# fade it is meant to be compared with.
+CONTROL_MAX_GAP = 0.01
+CONTROL_GAP_SKIP = 5
+
+
+def control_events(ev: pd.DataFrame, daily: pd.DataFrame, seed: int = 0) -> pd.DataFrame:
+    """One random quiet day of the same name per gap-up event (gap_dir +1, so with_gap is long
+    and against_gap short, as for the fade). Answers: is the gap-up fade a gap effect, or
+    just these (high-beta) names lagging SPY on any day? Same columns as events."""
+    up = ev[ev["gap_dir"] > 0]
+    if up.empty:
+        return ev.iloc[0:0].copy()
+    d = daily.sort_values(["symbol", "date"]).reset_index(drop=True)
+    g = d.groupby("symbol", sort=False)
+    d["prev_c"] = g["c"].shift()
+    d["prev_date"] = g["date"].shift()
+    d["gap_pct"] = d["o"] / d["prev_c"] - 1
+    d["_i"] = g.cumcount()
+    evi = up[["symbol", "date"]].merge(d[["symbol", "date", "_i"]], on=["symbol", "date"])
+    rng = np.random.default_rng(seed)
+    out = []
+    want = up["symbol"].value_counts()
+    by_sym = dict(tuple(d[d["symbol"].isin(want.index)].groupby("symbol", sort=False)))
+    ev_i = evi.groupby("symbol")["_i"].apply(list).to_dict()
+    for sym, n in want.sort_index().items():
+        x = by_sym.get(sym)
+        if x is None:
+            continue
+        bad = set()
+        for i in ev_i.get(sym, []):
+            bad.update(range(i, i + CONTROL_GAP_SKIP + 1))
+        pool = x[(x["gap_pct"].abs() < CONTROL_MAX_GAP) & ~x["_i"].isin(bad)
+                 & (x["date"] >= pd.Timestamp(config.DISCOVERY[0]))]
+        if pool.empty:
+            continue
+        out.append(pool.iloc[np.sort(rng.choice(len(pool), size=min(int(n), len(pool)), replace=False))])
+    if not out:
+        return ev.iloc[0:0].copy()
+    c = pd.concat(out).rename(columns={"o": "open"})
+    c = c.assign(gap_dir=1, news_cat="control", news_n=0, intraday_news_n=0)
+    return c[["symbol", "date", "prev_date", "prev_c", "open", "gap_pct", "gap_dir",
+              "news_cat", "news_n", "intraday_news_n"]].reset_index(drop=True)
+
+
+def write_control_table(ev: pd.DataFrame, daily: pd.DataFrame, home: Path,
+                        splits: Optional[pd.DataFrame] = None) -> Dict[str, int]:
+    """Discovery-window control table (config.DAILY_CONTROL), built like the bias table."""
+    ctl = control_events(ev, daily)
+    ctl, dropped = liquid_events(ctl, daily, splits)
+    tab = bias.build_daily_table(ctl, daily, load_spy_daily(home), load_spy_open(home))
+    if tab.empty:
+        return {"rows": 0, "dropped_illiquid": dropped}
+    disc = tab[pd.to_datetime(tab["date"]) <= pd.Timestamp(config.DISCOVERY[1])]
+    config.DAILY_CONTROL.parent.mkdir(parents=True, exist_ok=True)
+    _write_gz(disc, config.DAILY_CONTROL)
+    return {"rows": int(len(disc)), "dropped_illiquid": dropped}
+
+
 def write_daily_table(ev: pd.DataFrame, daily: pd.DataFrame, home: Path) -> Dict[str, int]:
     """Stage 1 table (bias.py) for every event, minute file or not. Written before the
     minute step so a later failure still leaves the bias table for the night."""
@@ -555,6 +615,10 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
         summary["daily_table"] = write_daily_table(ev, daily, home)
     except Exception as e:  # noqa: BLE001 - rule 7: the entry stage still runs
         summary["daily_table"] = {"error": f"{type(e).__name__}: {e}"}
+    try:
+        summary["control_table"] = write_control_table(ev, daily, home, splits)
+    except Exception as e:  # noqa: BLE001 - rule 7: the control is a check, not the build
+        summary["control_table"] = {"error": f"{type(e).__name__}: {e}"}
     summary["minute"] = fetch_minutes(c, ev, home, max_events, today)
     summary["option_flow"] = fetch_option_flow(c, ev, home, config.OPTION_FLOW_BUDGET, today)
     feats, fc = build_features(ev, daily, home)

@@ -79,6 +79,7 @@ def test_pipeline(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "TREE_FILE", tmp_path / "nodes.json")
     monkeypatch.setattr(config, "DISCOVERY_FEATURES", tmp_path / "disc.csv.gz")
     monkeypatch.setattr(config, "DAILY_DISCOVERY", tmp_path / "daily.csv.gz")
+    monkeypatch.setattr(config, "DAILY_CONTROL", tmp_path / "control.csv.gz")
     monkeypatch.setattr(config, "BIAS_TREE_FILE", tmp_path / "bias_nodes.json")
     monkeypatch.setattr(config, "REPORTS_DIR", tmp_path / "reports")
     monkeypatch.setattr(build, "Client", FakeClient)
@@ -116,7 +117,8 @@ def test_pipeline_leaves_repo_outputs_alone(tmp_path, monkeypatch):
     import research_desk
     root = __import__("pathlib").Path(research_desk.__file__).parent
     watched = [root / "tree" / "nodes.json", root / "data" / "features_discovery.csv.gz",
-               root / "tree" / "bias_nodes.json", root / "data" / "daily_discovery.csv.gz"]
+               root / "tree" / "bias_nodes.json", root / "data" / "daily_discovery.csv.gz",
+               root / "data" / "daily_control_discovery.csv.gz"]
     before = {p: (p.stat().st_mtime_ns if p.exists() else None) for p in watched}
     test_pipeline(tmp_path, monkeypatch)
     after = {p: (p.stat().st_mtime_ns if p.exists() else None) for p in watched}

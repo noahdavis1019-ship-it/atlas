@@ -89,10 +89,12 @@ jobs:
             git fetch -q origin main
             cp research_desk/data/features_discovery.csv.gz /tmp/fd.csv.gz 2>/dev/null || true
             cp research_desk/data/daily_discovery.csv.gz /tmp/dd.csv.gz 2>/dev/null || true
+            cp research_desk/data/daily_control_discovery.csv.gz /tmp/dc.csv.gz 2>/dev/null || true
             git reset -q --hard origin/main
             mkdir -p research_desk/data
             cp /tmp/fd.csv.gz research_desk/data/features_discovery.csv.gz 2>/dev/null || true
             cp /tmp/dd.csv.gz research_desk/data/daily_discovery.csv.gz 2>/dev/null || true
+            cp /tmp/dc.csv.gz research_desk/data/daily_control_discovery.csv.gz 2>/dev/null || true
             python -m research_desk seed
             python -m research_desk evaluate --window discovery --full
             python -m research_desk evaluate --window validation --full
