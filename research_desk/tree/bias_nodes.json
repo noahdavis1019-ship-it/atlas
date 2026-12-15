@@ -813,6 +813,256 @@
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
+  },
+  {
+   "id": "B-dclose-d5.F",
+   "parent": "B-dclose-d5",
+   "filter": "True",
+   "side": "against_gap",
+   "decision": "dclose",
+   "hold": "d5",
+   "rationale": "Swing lane bias (2026-12-15). One change vs the parent: side against_gap. Every with_gap bias root is negative (gap continuation loses on SPY-adjusted daily returns), so the consistent daily direction is to fade the gap: day-0 gap flow (attention buying on gap-ups, forced selling on gap-downs) overshoots and partly reverses over the following sessions. Discovery check (S&P table, 5445 gaps): +22.6bps t_day 1.8/79 weeks; without 2025-03/04 +19.6bps t_day 1.22. By direction: gap-downs +35.7 (ex-crash +45.9, t_day 1.87), gap-ups +9.8 (ex-crash -0.4), so most of it is buying gap-downs. Expected to be re-measured on the wider liquid universe next build.",
+   "origin": "loop",
+   "created": "2026-12-15T05:56:21+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "92ed194b4f47",
+    "discovery": {
+     "node": {
+      "n": 5445,
+      "mean_bps": 22.6,
+      "median_bps": 13.4,
+      "hit": 0.512,
+      "t": 2.67,
+      "days": 79,
+      "t_day": 1.8
+     },
+     "node_raw": {
+      "n": 5445,
+      "mean_bps": 3.3,
+      "median_bps": -14.3,
+      "hit": 0.482,
+      "t": 0.32,
+      "days": 79,
+      "t_day": 0.12
+     },
+     "control": {
+      "n": 5445,
+      "mean_bps": 22.6,
+      "median_bps": 13.4,
+      "hit": 0.512,
+      "t": 2.67,
+      "days": 79,
+      "t_day": 1.8
+     },
+     "parent": {
+      "n": 5445,
+      "mean_bps": -42.6,
+      "median_bps": -33.4,
+      "hit": 0.469,
+      "t": -5.02,
+      "days": 79,
+      "t_day": -3.39
+     },
+     "half1": {
+      "n": 2714,
+      "mean_bps": -2.3,
+      "median_bps": -8.7,
+      "hit": 0.493,
+      "t": -0.19,
+      "days": 55,
+      "t_day": -0.15
+     },
+     "half2": {
+      "n": 2731,
+      "mean_bps": 47.4,
+      "median_bps": 31.6,
+      "hit": 0.531,
+      "t": 4.07,
+      "days": 25,
+      "t_day": 2.17
+     },
+     "ex_crash": {
+      "n": 3768,
+      "mean_bps": 19.6,
+      "median_bps": 8.8,
+      "hit": 0.507,
+      "t": 1.84,
+      "days": 71,
+      "t_day": 1.22
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-15"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "B-dclose-d10.F",
+   "parent": "B-dclose-d10",
+   "filter": "True",
+   "side": "against_gap",
+   "decision": "dclose",
+   "hold": "d10",
+   "rationale": "Swing lane bias (2026-12-15). One change vs the parent: side against_gap. Every with_gap bias root is negative (gap continuation loses on SPY-adjusted daily returns), so the consistent daily direction is to fade the gap: day-0 gap flow (attention buying on gap-ups, forced selling on gap-downs) overshoots and partly reverses over the following sessions. Option-swing horizon (30-60 DTE). Discovery check: +39.0bps t_day 2.11/18 months; without 2025-03/04 only +16.2bps t_day 0.79, and gap-downs carry it (+120 all, +62.8 ex-crash) while gap-ups lose (-40.3). Likely crash-driven on this table; kept broad so the bigger universe can confirm or kill it.",
+   "origin": "loop",
+   "created": "2026-12-15T05:56:22+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "191144b11a98",
+    "discovery": {
+     "node": {
+      "n": 5445,
+      "mean_bps": 39.0,
+      "median_bps": 27.3,
+      "hit": 0.523,
+      "t": 3.33,
+      "days": 18,
+      "t_day": 2.11
+     },
+     "node_raw": {
+      "n": 5445,
+      "mean_bps": 49.0,
+      "median_bps": 27.6,
+      "hit": 0.517,
+      "t": 3.41,
+      "days": 18,
+      "t_day": 1.34
+     },
+     "control": {
+      "n": 5445,
+      "mean_bps": 39.0,
+      "median_bps": 27.3,
+      "hit": 0.523,
+      "t": 3.33,
+      "days": 18,
+      "t_day": 2.11
+     },
+     "parent": {
+      "n": 5445,
+      "mean_bps": -59.0,
+      "median_bps": -47.3,
+      "hit": 0.461,
+      "t": -5.03,
+      "days": 18,
+      "t_day": -3.19
+     },
+     "half1": {
+      "n": 2714,
+      "mean_bps": -18.9,
+      "median_bps": -1.7,
+      "hit": 0.498,
+      "t": -1.07,
+      "days": 13,
+      "t_day": -0.84
+     },
+     "half2": {
+      "n": 2731,
+      "mean_bps": 96.6,
+      "median_bps": 58.1,
+      "hit": 0.547,
+      "t": 6.32,
+      "days": 6,
+      "t_day": 3.38
+     },
+     "ex_crash": {
+      "n": 3768,
+      "mean_bps": 16.2,
+      "median_bps": 16.5,
+      "hit": 0.512,
+      "t": 1.07,
+      "days": 16,
+      "t_day": 0.79
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-15"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "B-dopen-d20.F",
+   "parent": "B-dopen-d20",
+   "filter": "True",
+   "side": "against_gap",
+   "decision": "dopen",
+   "hold": "d20",
+   "rationale": "Swing lane bias (2026-12-15). One change vs the parent: side against_gap. Every with_gap bias root is negative (gap continuation loses on SPY-adjusted daily returns), so the consistent daily direction is to fade the gap: day-0 gap flow (attention buying on gap-ups, forced selling on gap-downs) overshoots and partly reverses over the following sessions. Longest option-swing horizon. Discovery check: +49.7bps t_day 2.18/18 months; without 2025-03/04 +36.3bps t_day 1.14; gap-downs +130 (ex-crash +44.7), gap-ups -29 (ex-crash +30). 18 monthly clusters only, so it needs both halves and ex-crash to pass.",
+   "origin": "loop",
+   "created": "2026-12-15T05:56:22+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "078b667d2c1f",
+    "discovery": {
+     "node": {
+      "n": 5445,
+      "mean_bps": 49.7,
+      "median_bps": 41.7,
+      "hit": 0.522,
+      "t": 2.99,
+      "days": 18,
+      "t_day": 2.18
+     },
+     "node_raw": {
+      "n": 5445,
+      "mean_bps": 98.0,
+      "median_bps": 45.8,
+      "hit": 0.518,
+      "t": 4.6,
+      "days": 18,
+      "t_day": 1.08
+     },
+     "control": {
+      "n": 5445,
+      "mean_bps": 49.7,
+      "median_bps": 41.7,
+      "hit": 0.522,
+      "t": 2.99,
+      "days": 18,
+      "t_day": 2.18
+     },
+     "parent": {
+      "n": 5445,
+      "mean_bps": -69.7,
+      "median_bps": -61.7,
+      "hit": 0.467,
+      "t": -4.2,
+      "days": 18,
+      "t_day": -3.06
+     },
+     "half1": {
+      "n": 2714,
+      "mean_bps": 17.3,
+      "median_bps": 14.5,
+      "hit": 0.507,
+      "t": 0.67,
+      "days": 13,
+      "t_day": 0.41
+     },
+     "half2": {
+      "n": 2731,
+      "mean_bps": 82.0,
+      "median_bps": 77.6,
+      "hit": 0.536,
+      "t": 3.91,
+      "days": 6,
+      "t_day": 5.41
+     },
+     "ex_crash": {
+      "n": 3768,
+      "mean_bps": 36.3,
+      "median_bps": 36.2,
+      "hit": 0.518,
+      "t": 1.74,
+      "days": 16,
+      "t_day": 1.14
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-15"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
- ]
+ ],
+ "scans": 18
 }
