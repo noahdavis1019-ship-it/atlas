@@ -130,7 +130,15 @@ def reconcile(store: Store, broker: Broker) -> Report:
         # 1. positions
         rep.attempted += 1
         local = store.derived_positions()
-        broker_pos = {p.symbol: p.qty for p in broker.positions()}
+        broker_all = {p.symbol: p.qty for p in broker.positions()}
+        # Dust: Alpaca kept COIN and SRE at qty 1e-09 after full sells (fractional rounding);
+        # every Atlas Nightly from 2026-12-08 failed on them. Within QTY_TOL of zero is zero:
+        # reported under facts, not drift. Local positions are already zero-filtered.
+        broker_pos = {s: q for s, q in broker_all.items() if abs(q) > QTY_TOL}
+        dust = {s: q for s, q in broker_all.items() if abs(q) <= QTY_TOL}
+        if dust:
+            rep.facts["dust_broker"] = dust
+            rep.reasons.append(f"dust: {len(dust)} broker position(s) within {QTY_TOL} of zero, treated as zero")
         for sym, q in broker_pos.items():
             if sym not in local:
                 rep.drift.append(Drift("position_missing_locally", sym, None, q))
