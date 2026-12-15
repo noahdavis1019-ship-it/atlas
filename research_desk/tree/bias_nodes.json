@@ -1828,6 +1828,255 @@
      "evaluated": "2026-12-15"
     }
    }
+  },
+  {
+   "id": "B-dopen-d1.F.1",
+   "parent": "B-dopen-d1.F",
+   "filter": "gap_dir > 0",
+   "side": "against_gap",
+   "decision": "dopen",
+   "hold": "d1",
+   "rationale": "GAMEPLAN cut 1 (gap direction). Gap-ups: buy-side overnight demand and opening auctions overshoot, late chasers are long at the open, and with no follow-through the price lags over the next session. Same mechanism as the swing lane's holdout_pass B-dopen-d5.F.1 at a 1-day hold. Caveat from that draft: part of a beta-hedged short in a rising market is the stock lagging SPY rather than falling, so read this with the control table (daily_control_discovery).",
+   "origin": "loop",
+   "created": "2026-12-15T20:50:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "c3b9f39d1fd8",
+    "discovery": {
+     "node": {
+      "n": 16504,
+      "mean_bps": 40.6,
+      "median_bps": 52.2,
+      "hit": 0.557,
+      "t": 6.33,
+      "days": 374,
+      "t_day": 1.99
+     },
+     "node_raw": {
+      "n": 16504,
+      "mean_bps": -32.4,
+      "median_bps": -29.7,
+      "hit": 0.473,
+      "t": -4.92,
+      "days": 374,
+      "t_day": -1.0
+     },
+     "control": {
+      "n": 33677,
+      "mean_bps": 27.3,
+      "median_bps": 32.8,
+      "hit": 0.536,
+      "t": 6.31,
+      "days": 374,
+      "t_day": 1.62
+     },
+     "parent": {
+      "n": 33677,
+      "mean_bps": 27.3,
+      "median_bps": 32.8,
+      "hit": 0.536,
+      "t": 6.31,
+      "days": 374,
+      "t_day": 1.62
+     },
+     "half1": {
+      "n": 8643,
+      "mean_bps": 30.8,
+      "median_bps": 51.4,
+      "hit": 0.553,
+      "t": 3.16,
+      "days": 260,
+      "t_day": 1.8
+     },
+     "half2": {
+      "n": 7861,
+      "mean_bps": 51.3,
+      "median_bps": 53.4,
+      "hit": 0.561,
+      "t": 6.31,
+      "days": 114,
+      "t_day": 1.36
+     },
+     "ex_crash": {
+      "n": 12969,
+      "mean_bps": 27.2,
+      "median_bps": 43.6,
+      "hit": 0.546,
+      "t": 3.57,
+      "days": 332,
+      "t_day": 1.84
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-15"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "B-dopen-d1.F.2",
+   "parent": "B-dopen-d1.F",
+   "filter": "gap_dir < 0",
+   "side": "against_gap",
+   "decision": "dopen",
+   "hold": "d1",
+   "rationale": "GAMEPLAN cut 1 (gap direction). Gap-downs: forced and stop-loss selling at the open overshoots, and once that supply is done, bargain buyers and short covering lift the stock over the next session (a long held to the next close). The beta hedge here is short SPY, so it works against the position in a rising market: the opposite bias from the gap-up side.",
+   "origin": "loop",
+   "created": "2026-12-15T20:50:21+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "96aae82f4a44",
+    "discovery": {
+     "node": {
+      "n": 17173,
+      "mean_bps": 14.5,
+      "median_bps": 14.3,
+      "hit": 0.515,
+      "t": 2.49,
+      "days": 374,
+      "t_day": 0.53
+     },
+     "node_raw": {
+      "n": 17173,
+      "mean_bps": -33.4,
+      "median_bps": -4.1,
+      "hit": 0.498,
+      "t": -5.39,
+      "days": 374,
+      "t_day": -0.44
+     },
+     "control": {
+      "n": 33677,
+      "mean_bps": 27.3,
+      "median_bps": 32.8,
+      "hit": 0.536,
+      "t": 6.31,
+      "days": 374,
+      "t_day": 1.62
+     },
+     "parent": {
+      "n": 33677,
+      "mean_bps": 27.3,
+      "median_bps": 32.8,
+      "hit": 0.536,
+      "t": 6.31,
+      "days": 374,
+      "t_day": 1.62
+     },
+     "half1": {
+      "n": 7983,
+      "mean_bps": 10.0,
+      "median_bps": 18.7,
+      "hit": 0.523,
+      "t": 1.11,
+      "days": 260,
+      "t_day": 0.3
+     },
+     "half2": {
+      "n": 9190,
+      "mean_bps": 18.4,
+      "median_bps": 7.9,
+      "hit": 0.508,
+      "t": 2.44,
+      "days": 114,
+      "t_day": 0.43
+     },
+     "ex_crash": {
+      "n": 10919,
+      "mean_bps": -4.0,
+      "median_bps": 12.1,
+      "hit": 0.512,
+      "t": -0.51,
+      "days": 332,
+      "t_day": -0.14
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-15"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "B-dopen-d2.F.1",
+   "parent": "B-dopen-d2.F",
+   "filter": "gap_dir > 0",
+   "side": "against_gap",
+   "decision": "dopen",
+   "hold": "d2",
+   "rationale": "GAMEPLAN cut 1 (gap direction), 2-session hold. Tests whether the gap-up lag that holds at d5 (swing lane) also builds steadily over 2 sessions, or whether d2 adds nothing over d1 as it did for all gaps (d1.F +27.3 vs d2.F +20.3bps).",
+   "origin": "loop",
+   "created": "2026-12-15T20:50:22+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "7ac3cb245ea1",
+    "discovery": {
+     "node": {
+      "n": 16504,
+      "mean_bps": 53.4,
+      "median_bps": 59.2,
+      "hit": 0.557,
+      "t": 7.08,
+      "days": 374,
+      "t_day": 3.23
+     },
+     "node_raw": {
+      "n": 16504,
+      "mean_bps": 3.4,
+      "median_bps": 3.5,
+      "hit": 0.504,
+      "t": 0.44,
+      "days": 374,
+      "t_day": 0.13
+     },
+     "control": {
+      "n": 33677,
+      "mean_bps": 20.3,
+      "median_bps": 25.1,
+      "hit": 0.524,
+      "t": 3.98,
+      "days": 374,
+      "t_day": 1.14
+     },
+     "parent": {
+      "n": 33677,
+      "mean_bps": 20.3,
+      "median_bps": 25.1,
+      "hit": 0.524,
+      "t": 3.98,
+      "days": 374,
+      "t_day": 1.14
+     },
+     "half1": {
+      "n": 8643,
+      "mean_bps": 52.5,
+      "median_bps": 64.4,
+      "hit": 0.555,
+      "t": 4.61,
+      "days": 260,
+      "t_day": 2.48
+     },
+     "half2": {
+      "n": 7861,
+      "mean_bps": 54.4,
+      "median_bps": 54.2,
+      "hit": 0.559,
+      "t": 5.61,
+      "days": 114,
+      "t_day": 2.11
+     },
+     "ex_crash": {
+      "n": 12969,
+      "mean_bps": 52.0,
+      "median_bps": 67.8,
+      "hit": 0.561,
+      "t": 5.81,
+      "days": 332,
+      "t_day": 3.04
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-15"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ],
  "scans": 106
