@@ -2005,7 +2005,7 @@
    "rationale": "GAMEPLAN cut 1 (gap direction), 2-session hold. Tests whether the gap-up lag that holds at d5 (swing lane) also builds steadily over 2 sessions, or whether d2 adds nothing over d1 as it did for all gaps (d1.F +27.3 vs d2.F +20.3bps).",
    "origin": "loop",
    "created": "2026-12-15T20:50:22+00:00",
-   "status": "promising",
+   "status": "holdout_pass",
    "results": {
     "spec_hash": "7ac3cb245ea1",
     "discovery": {
@@ -2075,7 +2075,141 @@
      "window": "discovery",
      "evaluated": "2026-12-15"
     },
-    "rules": "2026-12-11 xret+t_day+ex_crash"
+    "rules": "2026-12-11 xret+t_day+ex_crash",
+    "validation": {
+     "node": {
+      "n": 6029,
+      "mean_bps": 55.7,
+      "median_bps": 87.6,
+      "hit": 0.558,
+      "t": 3.43,
+      "days": 128,
+      "t_day": 1.12
+     },
+     "node_raw": {
+      "n": 6029,
+      "mean_bps": 18.0,
+      "median_bps": 50.3,
+      "hit": 0.531,
+      "t": 1.09,
+      "days": 128,
+      "t_day": 0.33
+     },
+     "control": {
+      "n": 10831,
+      "mean_bps": 9.1,
+      "median_bps": 31.3,
+      "hit": 0.521,
+      "t": 0.76,
+      "days": 128,
+      "t_day": 0.28
+     },
+     "parent": {
+      "n": 10831,
+      "mean_bps": 9.1,
+      "median_bps": 31.3,
+      "hit": 0.521,
+      "t": 0.76,
+      "days": 128,
+      "t_day": 0.28
+     },
+     "half1": {
+      "n": 3075,
+      "mean_bps": -47.8,
+      "median_bps": 5.0,
+      "hit": 0.504,
+      "t": -2.24,
+      "days": 74,
+      "t_day": -1.01
+     },
+     "half2": {
+      "n": 2954,
+      "mean_bps": 163.4,
+      "median_bps": 182.0,
+      "hit": 0.614,
+      "t": 6.67,
+      "days": 54,
+      "t_day": 2.15
+     },
+     "ex_crash": {
+      "n": 6029,
+      "mean_bps": 55.7,
+      "median_bps": 87.6,
+      "hit": 0.558,
+      "t": 3.43,
+      "days": 128,
+      "t_day": 1.12
+     },
+     "window": "validation",
+     "evaluated": "2026-12-15"
+    },
+    "holdout": {
+     "node": {
+      "n": 19375,
+      "mean_bps": 26.2,
+      "median_bps": 46.3,
+      "hit": 0.532,
+      "t": 3.78,
+      "days": 238,
+      "t_day": 1.02
+     },
+     "node_raw": {
+      "n": 19375,
+      "mean_bps": 19.6,
+      "median_bps": 44.2,
+      "hit": 0.532,
+      "t": 2.69,
+      "days": 238,
+      "t_day": 0.51
+     },
+     "control": {
+      "n": 37613,
+      "mean_bps": 18.0,
+      "median_bps": 22.1,
+      "hit": 0.516,
+      "t": 3.41,
+      "days": 238,
+      "t_day": 0.88
+     },
+     "parent": {
+      "n": 37613,
+      "mean_bps": 18.0,
+      "median_bps": 22.1,
+      "hit": 0.516,
+      "t": 3.41,
+      "days": 238,
+      "t_day": 0.88
+     },
+     "half1": {
+      "n": 9841,
+      "mean_bps": 19.8,
+      "median_bps": 43.3,
+      "hit": 0.531,
+      "t": 1.99,
+      "days": 120,
+      "t_day": 0.64
+     },
+     "half2": {
+      "n": 9534,
+      "mean_bps": 32.9,
+      "median_bps": 50.7,
+      "hit": 0.533,
+      "t": 3.39,
+      "days": 118,
+      "t_day": 0.79
+     },
+     "ex_crash": {
+      "n": 19375,
+      "mean_bps": 26.2,
+      "median_bps": 46.3,
+      "hit": 0.532,
+      "t": 3.78,
+      "days": 238,
+      "t_day": 1.02
+     },
+     "window": "holdout",
+     "evaluated": "2026-12-15"
+    }
    }
   }
  ],

@@ -2,7 +2,7 @@
 
 Nodes: 23 · tested in discovery: 23 · slices scanned by `split`: 106 · expected false 'promising' by chance at t>=2.0: ~3.0 (validation and holdout exist to catch these)
 
-Status counts: holdout_pass 2, promising 1, pruned 20
+Status counts: holdout_pass 3, pruned 20
 
 ```
 B-dclose-d1 [pruned] with_gap dclose->d1 n=33677 mean=-33.8bps t=-10.56 t_day=-2.67/374d hit=0.455 :: True
@@ -20,7 +20,7 @@ B-dopen-d1 [pruned] with_gap dopen->d1 n=33677 mean=-47.3bps t=-10.94 t_day=-2.8
 B-dopen-d10 [pruned] with_gap dopen->d10 n=33677 mean=-46.3bps t=-5.36 t_day=-2.07/18d hit=0.466 :: True
 B-dopen-d2 [pruned] with_gap dopen->d2 n=33677 mean=-40.3bps t=-7.91 t_day=-2.27/374d hit=0.456 :: True
   B-dopen-d2.F [pruned] against_gap dopen->d2 n=33677 mean=20.3bps t=3.98 t_day=1.14/374d hit=0.524 :: True
-    B-dopen-d2.F.1 [promising] against_gap dopen->d2 n=16504 mean=53.4bps t=7.08 t_day=3.23/374d hit=0.557 :: gap_dir > 0
+    B-dopen-d2.F.1 [holdout_pass] against_gap dopen->d2 n=16504 mean=53.4bps t=7.08 t_day=3.23/374d hit=0.557 | val n=6029 55.7bps :: gap_dir > 0
 B-dopen-d20 [pruned] with_gap dopen->d20 n=33676 mean=-26.8bps t=-2.28 t_day=-1.36/18d hit=0.477 :: True
   B-dopen-d20.F [pruned] against_gap dopen->d20 n=33676 mean=6.8bps t=0.58 t_day=0.34/18d hit=0.513 :: True
 B-dopen-d5 [pruned] with_gap dopen->d5 n=33677 mean=-45.1bps t=-6.69 t_day=-3.31/79d hit=0.469 :: True
