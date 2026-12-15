@@ -15,6 +15,8 @@ import logging
 import re
 import time
 import gzip
+import os
+import zlib
 import json
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -88,6 +90,26 @@ def universe(c, home: Path, today: date):
     return syms, info
 
 
+def _read_gz(p: Path, **kw) -> Optional[pd.DataFrame]:
+    """A cache file, or None if missing or unreadable. An unreadable one (run 49598250336:
+    truncated gzip left by a cancelled run) is deleted so the next fetch rebuilds it."""
+    if not p.exists():
+        return None
+    try:
+        return pd.read_csv(p, **kw)
+    except (EOFError, OSError, zlib.error, pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeDecodeError) as e:
+        log.warning("unreadable cache file %s (%s): dropped", p.name, type(e).__name__)
+        p.unlink(missing_ok=True)
+        return None
+
+
+def _write_gz(df: pd.DataFrame, p: Path) -> None:
+    """Write via a temp file and rename, so a run stopped mid-write leaves the old file."""
+    tmp = p.with_name(p.name + ".tmp")
+    df.to_csv(tmp, index=False, compression="gzip")
+    os.replace(tmp, p)
+
+
 def raw_prev_close(ev: pd.DataFrame, splits: Optional[pd.DataFrame]) -> pd.Series:
     """prev_c as it traded that day. Bars are split-adjusted to today, so a close before a
     split ex-date is shown divided by the split ratio: RSLS traded under $1 before its
@@ -128,7 +150,12 @@ def _chunks(xs, n):
 def update_daily(c: Client, syms: List[str], home: Path, today: date,
                  splits: Optional[pd.DataFrame] = None) -> pd.DataFrame:
     path = home / DAILY_FILE
-    old = pd.read_csv(path, parse_dates=["date"]) if path.exists() else pd.DataFrame()
+    old = _read_gz(path, parse_dates=["date"])
+    if old is None:
+        old = pd.DataFrame()
+        # no readable history: nothing is complete, whatever the marker says
+        (home / DAILY_COMPLETE).unlink(missing_ok=True)
+        (home / SPLITS_APPLIED).unlink(missing_ok=True)
     tail = None if old.empty else (old["date"].max() - pd.Timedelta(days=10)).date()
     # "known" = fetched from WARMUP_START at least once (DAILY_COMPLETE). Being in the file
     # is not enough: run 49450156100 stored 3524 new names with only a 10-day tail.
@@ -167,7 +194,7 @@ def update_daily(c: Client, syms: List[str], home: Path, today: date,
     if df.empty:
         return df
     df = df.drop_duplicates(["symbol", "date"], keep="last").sort_values(["symbol", "date"])
-    df.to_csv(path, index=False, compression="gzip")
+    _write_gz(df, path)
     mark.write_text(json.dumps(sorted(known | set(groups[0][0]))))
     amark.write_text(json.dumps(sorted(applied | sp_keys)))
     return df
@@ -179,8 +206,7 @@ def update_hourly(c: Client, syms: List[str], home: Path, today: date) -> Dict[s
     counts = {"attempted": 0, "succeeded": 0, "failed": 0}
     for batch in _chunks(syms, 25):
         counts["attempted"] += len(batch)
-        olds = {s: (pd.read_csv(d / f"{s}.csv.gz", parse_dates=["t"]) if (d / f"{s}.csv.gz").exists() else None)
-                for s in batch}
+        olds = {s: _read_gz(d / f"{s}.csv.gz", parse_dates=["t"]) for s in batch}
         starts = [config.WARMUP_START if o is None or o.empty
                   else (pd.to_datetime(o["t"], utc=True).max().date() - timedelta(days=3)) for o in olds.values()]
         try:
@@ -196,7 +222,7 @@ def update_hourly(c: Client, syms: List[str], home: Path, today: date) -> Dict[s
             if o is not None and not o.empty:
                 o["t"] = pd.to_datetime(o["t"], utc=True).dt.tz_convert(NY)
                 new = pd.concat([o, new], ignore_index=True).drop_duplicates("t", keep="last")
-            new.sort_values("t").to_csv(d / f"{s}.csv.gz", index=False, compression="gzip")
+            _write_gz(new.sort_values("t"), d / f"{s}.csv.gz")
             counts["succeeded"] += 1
     return counts
 
@@ -216,7 +242,7 @@ def update_spy(c: Client, home: Path, today: date) -> Dict[str, int]:
     if not b.empty:
         b["date"] = pd.to_datetime(b["t"].dt.date)
         # o: SPY's open prices the market part of a gap-day-open entry (bias.py)
-        b[["date", "o", "c"]].to_csv(home / SPY_DAILY_FILE, index=False, compression="gzip")
+        _write_gz(b[["date", "o", "c"]], home / SPY_DAILY_FILE)
     d = home / SPY_MIN_DIR
     d.mkdir(exist_ok=True)
     month = date(config.DISCOVERY[0].year, config.DISCOVERY[0].month, 1)
@@ -229,7 +255,7 @@ def update_spy(c: Client, home: Path, today: date) -> Dict[str, int]:
             try:
                 m = c.bars(["SPY"], "1Min", datetime.combine(month, datetime.min.time()),
                            datetime.combine(min(nxt, today + timedelta(days=1)), datetime.min.time()))
-                m.drop(columns="symbol").to_csv(p, index=False, compression="gzip")
+                _write_gz(m.drop(columns="symbol"), p)
                 if today >= nxt:
                     done.touch()
                 counts["months_succeeded"] += 1
@@ -263,10 +289,10 @@ def write_daily_table(ev: pd.DataFrame, daily: pd.DataFrame, home: Path) -> Dict
     tab = bias.build_daily_table(ev, daily, load_spy_daily(home), load_spy_open(home))
     if tab.empty:
         return {"rows": 0}
-    tab.to_csv(home / config.DAILY_ALL, index=False, compression="gzip")
+    _write_gz(tab, home / config.DAILY_ALL)
     disc = tab[pd.to_datetime(tab["date"]) <= pd.Timestamp(config.DISCOVERY[1])]
     config.DAILY_DISCOVERY.parent.mkdir(parents=True, exist_ok=True)
-    disc.to_csv(config.DAILY_DISCOVERY, index=False, compression="gzip")
+    _write_gz(disc, config.DAILY_DISCOVERY)
     return {"rows": int(len(tab)), "discovery_rows_committed": int(len(disc))}
 
 
@@ -282,8 +308,8 @@ class SpyMinutes:
         if key not in self.months:
             self.months.add(key)
             p = self.home / SPY_MIN_DIR / f"{key}.csv.gz"
-            if p.exists():
-                m = pd.read_csv(p)
+            m = _read_gz(p)
+            if m is not None:
                 m["t"] = pd.to_datetime(m["t"], utc=True).dt.tz_convert(NY)
                 mins = m["t"].dt.hour * 60 + m["t"].dt.minute
                 m = m[(mins >= 570) & (mins < 960)]
@@ -293,10 +319,10 @@ class SpyMinutes:
 
 def load_hourly(home: Path, sym: str) -> pd.DataFrame:
     p = home / HOURLY_DIR / f"{sym}.csv.gz"
-    if not p.exists():
+    h = _read_gz(p)
+    if h is None:
         # Hourly is S&P-only (run()): other names get an empty, correctly typed frame.
         return pd.DataFrame({"t": pd.Series(dtype=f"datetime64[ns, {NY}]"), "c": pd.Series(dtype=float)})
-    h = pd.read_csv(p)
     h["t"] = pd.to_datetime(h["t"], utc=True).dt.tz_convert(NY)
     return h
 
@@ -373,7 +399,7 @@ def fetch_minutes(c: Client, ev: pd.DataFrame, home: Path, budget: int, today: d
             print(f"[minute] {e['symbol']} {pd.Timestamp(e['date']).date()}: {ex}")
             continue
         p.parent.mkdir(parents=True, exist_ok=True)
-        m.drop(columns="symbol").to_csv(p, index=False, compression="gzip")
+        _write_gz(m.drop(columns="symbol"), p)
         counts["succeeded"] += 1
     return counts
 
@@ -427,10 +453,9 @@ def load_option_flow(home: Path, sym: str, day) -> Optional[Dict]:
 
 
 def load_minutes(home: Path, sym: str, day) -> Optional[pd.DataFrame]:
-    p = minute_path(home, sym, day)
-    if not p.exists():
+    m = _read_gz(minute_path(home, sym, day))
+    if m is None:
         return None
-    m = pd.read_csv(p)
     if m.empty:
         return m
     m["t"] = pd.to_datetime(m["t"], utc=True).dt.tz_convert(NY)
@@ -519,7 +544,7 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
     summary["liquidity"] = {"events_before": int(n0), "dropped_illiquid": dropped}
     so, summary["spin_offs"] = update_spin_offs(c, list(ev["symbol"].unique()), config.DISCOVERY[0], today)
     ev, summary["spin_offs"]["events_dropped"] = drop_spin_offs(ev, so)
-    ev.to_csv(home / "events.csv.gz", index=False, compression="gzip")
+    _write_gz(ev, home / "events.csv.gz")
     summary["events"] = int(len(ev))
     summary["events_by_cat"] = ev["news_cat"].value_counts().to_dict()
     dd = daily.sort_values(["symbol", "date"])
@@ -535,10 +560,10 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
     feats, fc = build_features(ev, daily, home)
     summary["features"] = fc
     if not feats.empty:
-        feats.to_csv(home / "features_all.csv.gz", index=False, compression="gzip")
+        _write_gz(feats, home / "features_all.csv.gz")
         disc = feats[pd.to_datetime(feats["date"]) <= pd.Timestamp(config.DISCOVERY[1])]
         config.DISCOVERY_FEATURES.parent.mkdir(parents=True, exist_ok=True)
-        disc.to_csv(config.DISCOVERY_FEATURES, index=False, compression="gzip")
+        _write_gz(disc, config.DISCOVERY_FEATURES)
         summary["discovery_rows_committed"] = int(len(disc))
     summary["http_requests"] = c.requests
     summary["feed"] = c.feed
