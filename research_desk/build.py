@@ -30,6 +30,7 @@ from research_desk.alpaca import Client, NY
 # Cache names carry a version. v1 (first run, 2026-12-10) held IEX daily/hourly bars
 # and empty 2024 news months; renaming forces a clean refetch instead of trusting them.
 DAILY_FILE = "daily_sip_v2.csv.gz"
+DAILY_COMPLETE = "daily_complete.json"  # symbols whose daily history was fetched from WARMUP_START
 HOURLY_DIR = "hourly_sip_v2"
 NEWS_DIR = "news_v2"
 SPY_DAILY_FILE = "spy_daily_sip.csv.gz"
@@ -110,7 +111,14 @@ def update_daily(c: Client, syms: List[str], home: Path, today: date) -> pd.Data
     path = home / DAILY_FILE
     old = pd.read_csv(path, parse_dates=["date"]) if path.exists() else pd.DataFrame()
     tail = None if old.empty else (old["date"].max() - pd.Timedelta(days=10)).date()
-    known = set(old["symbol"]) if not old.empty else set()
+    # "known" = fetched from WARMUP_START at least once (DAILY_COMPLETE). Being in the file
+    # is not enough: run 49450156100 stored 3524 new names with only a 10-day tail.
+    mark = home / DAILY_COMPLETE
+    known = set(json.loads(mark.read_text())) if mark.exists() else set()
+    if not old.empty and not mark.exists():
+        # first run with the marker: a symbol whose history starts by WARMUP_START + 10 days is complete
+        first = old.groupby("symbol")["date"].min()
+        known = set(first[first <= pd.Timestamp(config.WARMUP_START) + pd.Timedelta(days=10)].index)
     # Symbols new to the universe need the full history from WARMUP_START; known ones only
     # the last 10 days (run 49450156100 gave 3524 new names a 10-day history).
     groups = [([s for s in syms if s not in known], config.WARMUP_START),
@@ -129,6 +137,7 @@ def update_daily(c: Client, syms: List[str], home: Path, today: date) -> pd.Data
         return df
     df = df.drop_duplicates(["symbol", "date"], keep="last").sort_values(["symbol", "date"])
     df.to_csv(path, index=False, compression="gzip")
+    mark.write_text(json.dumps(sorted(known | set(groups[0][0]))))
     return df
 
 
