@@ -1311,7 +1311,256 @@
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
+  },
+  {
+   "id": "B-dopen-d5.F",
+   "parent": "B-dopen-d5",
+   "filter": "True",
+   "side": "against_gap",
+   "decision": "dopen",
+   "hold": "d5",
+   "rationale": "Swing lane bias (2026-12-15, wider liquid universe, 35,165 discovery gaps). One change vs B-dopen-d5: side against_gap. B-dopen-d5 with_gap loses -38.2bps (t_day -2.71/79wk), so the gap's own direction does not persist over a week. All directions together the fade is weak (+18.2bps t_day 1.29, ex-crash +13.9 t_day 0.83) because it mixes two opposite effects (see children). Kept as the parent for the gap_dir cut.",
+   "origin": "loop",
+   "created": "2026-12-15T17:03:35+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "f40a620ae50e",
+    "discovery": {
+     "node": {
+      "n": 35165,
+      "mean_bps": 18.2,
+      "median_bps": 26.1,
+      "hit": 0.516,
+      "t": 2.41,
+      "days": 79,
+      "t_day": 1.29
+     },
+     "node_raw": {
+      "n": 35165,
+      "mean_bps": 30.5,
+      "median_bps": 17.2,
+      "hit": 0.508,
+      "t": 3.91,
+      "days": 79,
+      "t_day": 0.72
+     },
+     "control": {
+      "n": 35165,
+      "mean_bps": 18.2,
+      "median_bps": 26.1,
+      "hit": 0.516,
+      "t": 2.41,
+      "days": 79,
+      "t_day": 1.29
+     },
+     "parent": {
+      "n": 35165,
+      "mean_bps": -38.2,
+      "median_bps": -46.1,
+      "hit": 0.47,
+      "t": -5.06,
+      "days": 79,
+      "t_day": -2.71
+     },
+     "half1": {
+      "n": 17560,
+      "mean_bps": 1.0,
+      "median_bps": 13.1,
+      "hit": 0.508,
+      "t": 0.08,
+      "days": 55,
+      "t_day": 0.05
+     },
+     "half2": {
+      "n": 17605,
+      "mean_bps": 35.3,
+      "median_bps": 35.8,
+      "hit": 0.524,
+      "t": 3.54,
+      "days": 25,
+      "t_day": 1.63
+     },
+     "ex_crash": {
+      "n": 25238,
+      "mean_bps": 13.9,
+      "median_bps": 28.8,
+      "hit": 0.517,
+      "t": 1.48,
+      "days": 71,
+      "t_day": 0.83
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-15"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "B-dopen-d5.F.1",
+   "parent": "B-dopen-d5.F",
+   "filter": "gap_dir > 0",
+   "side": "against_gap",
+   "decision": "dopen",
+   "hold": "d5",
+   "rationale": "Swing lane bias (2026-12-15). One added condition vs B-dopen-d5.F: gap-ups only (the GAMEPLAN's first cut). Fade a >=3% gap-up from the open, out after 5 sessions. Mechanism: the gap-up open is set by attention-driven and retail buying (Barber-Odean) plus short covering; once that one-sided demand is met, liquidity providers who sold into it are paid back as the stock drifts toward its pre-gap value over the week, strongest in less liquid names. Discovery (SPY-adjusted): n=17,178 +136.1bps t_day 4.95/79wk, median +133.5bps, hit 0.582, 1%-winsorised +156.6; without 2025-03/04 +143.0bps t_day 4.26. Both liquidity halves positive (below-median avg volume +221.8 median +151.9; above-median +56.3 median +108.6). Not modelled: short borrow cost / hard-to-borrow names; the vehicle would be puts.",
+   "origin": "loop",
+   "created": "2026-12-15T17:03:35+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "be586034387e",
+    "discovery": {
+     "node": {
+      "n": 17178,
+      "mean_bps": 136.1,
+      "median_bps": 133.5,
+      "hit": 0.582,
+      "t": 12.29,
+      "days": 79,
+      "t_day": 4.95
+     },
+     "node_raw": {
+      "n": 17178,
+      "mean_bps": 30.3,
+      "median_bps": -11.3,
+      "hit": 0.494,
+      "t": 2.68,
+      "days": 79,
+      "t_day": 0.63
+     },
+     "control": {
+      "n": 35165,
+      "mean_bps": 18.2,
+      "median_bps": 26.1,
+      "hit": 0.516,
+      "t": 2.41,
+      "days": 79,
+      "t_day": 1.29
+     },
+     "parent": {
+      "n": 35165,
+      "mean_bps": 18.2,
+      "median_bps": 26.1,
+      "hit": 0.516,
+      "t": 2.41,
+      "days": 79,
+      "t_day": 1.29
+     },
+     "half1": {
+      "n": 9094,
+      "mean_bps": 126.5,
+      "median_bps": 133.6,
+      "hit": 0.574,
+      "t": 7.96,
+      "days": 55,
+      "t_day": 2.81
+     },
+     "half2": {
+      "n": 8084,
+      "mean_bps": 146.9,
+      "median_bps": 133.2,
+      "hit": 0.592,
+      "t": 9.6,
+      "days": 25,
+      "t_day": 4.96
+     },
+     "ex_crash": {
+      "n": 13598,
+      "mean_bps": 143.0,
+      "median_bps": 146.1,
+      "hit": 0.586,
+      "t": 11.21,
+      "days": 71,
+      "t_day": 4.26
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-15"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "B-dclose-d5.F.1",
+   "parent": "B-dclose-d5.F",
+   "filter": "gap_dir > 0",
+   "side": "against_gap",
+   "decision": "dclose",
+   "hold": "d5",
+   "rationale": "Swing lane bias (2026-12-15). One added condition vs B-dclose-d5.F: gap-ups only. Same fade as B-dopen-d5.F.1 but entered at the day-0 close, i.e. after the first day of the gap has played out: tests whether the decay continues after day 0 rather than being a day-0 effect. Discovery: n=17,178 +110.9bps t_day 4.46/79wk; without 2025-03/04 +119.9 t_day 4.09; above the 50-day EMA +142.8 t_day 3.48. Gap-downs at the same hold go the other way (long gap-downs -95.5bps), so the directions must not be mixed.",
+   "origin": "loop",
+   "created": "2026-12-15T17:03:36+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "985c5a5f1c0e",
+    "discovery": {
+     "node": {
+      "n": 17178,
+      "mean_bps": 110.9,
+      "median_bps": 105.8,
+      "hit": 0.577,
+      "t": 11.51,
+      "days": 79,
+      "t_day": 4.46
+     },
+     "node_raw": {
+      "n": 17178,
+      "mean_bps": -43.9,
+      "median_bps": -61.8,
+      "hit": 0.464,
+      "t": -4.38,
+      "days": 79,
+      "t_day": -0.59
+     },
+     "control": {
+      "n": 35165,
+      "mean_bps": 5.3,
+      "median_bps": 6.8,
+      "hit": 0.504,
+      "t": 0.77,
+      "days": 79,
+      "t_day": 0.33
+     },
+     "parent": {
+      "n": 35165,
+      "mean_bps": 5.3,
+      "median_bps": 6.8,
+      "hit": 0.504,
+      "t": 0.77,
+      "days": 79,
+      "t_day": 0.33
+     },
+     "half1": {
+      "n": 9094,
+      "mean_bps": 108.2,
+      "median_bps": 110.8,
+      "hit": 0.576,
+      "t": 7.52,
+      "days": 55,
+      "t_day": 2.7
+     },
+     "half2": {
+      "n": 8084,
+      "mean_bps": 114.0,
+      "median_bps": 101.3,
+      "hit": 0.577,
+      "t": 9.07,
+      "days": 25,
+      "t_day": 3.99
+     },
+     "ex_crash": {
+      "n": 13598,
+      "mean_bps": 119.9,
+      "median_bps": 119.1,
+      "hit": 0.582,
+      "t": 10.45,
+      "days": 71,
+      "t_day": 4.09
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-15"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ],
- "scans": 18
+ "scans": 40
 }
