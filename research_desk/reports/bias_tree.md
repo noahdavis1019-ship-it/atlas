@@ -1,0 +1,19 @@
+# Hypothesis tree
+
+Nodes: 11 · tested in discovery: 11 · slices scanned by `split`: 0 · expected false 'promising' by chance at t>=2.0: ~0.3 (validation and holdout exist to catch these)
+
+Status counts: pruned 11
+
+```
+B-dclose-d1 [pruned] with_gap dclose->d1 n=5445 mean=-36.1bps t=-8.4 t_day=-2.9/364d hit=0.438 :: True
+B-dclose-d10 [pruned] with_gap dclose->d10 n=5445 mean=-59.0bps t=-5.03 t_day=-3.19/18d hit=0.461 :: True
+B-dclose-d2 [pruned] with_gap dclose->d2 n=5445 mean=-36.3bps t=-6.38 t_day=-2.56/364d hit=0.455 :: True
+B-dclose-d20 [pruned] with_gap dclose->d20 n=5445 mean=-61.6bps t=-3.84 t_day=-2.54/18d hit=0.468 :: True
+B-dclose-d5 [pruned] with_gap dclose->d5 n=5445 mean=-42.6bps t=-5.02 t_day=-3.39/79d hit=0.469 :: True
+B-dopen-d1 [pruned] with_gap dopen->d1 n=5445 mean=-42.3bps t=-6.89 t_day=-2.31/364d hit=0.437 :: True
+B-dopen-d10 [pruned] with_gap dopen->d10 n=5445 mean=-65.2bps t=-5.24 t_day=-3.15/18d hit=0.463 :: True
+B-dopen-d2 [pruned] with_gap dopen->d2 n=5445 mean=-42.4bps t=-5.93 t_day=-2.53/364d hit=0.451 :: True
+B-dopen-d20 [pruned] with_gap dopen->d20 n=5445 mean=-69.7bps t=-4.2 t_day=-3.06/18d hit=0.467 :: True
+B-dopen-d5 [pruned] with_gap dopen->d5 n=5445 mean=-48.6bps t=-5.16 t_day=-3.43/79d hit=0.47 :: True
+B-dopen-eod [pruned] with_gap dopen->eod n=5445 mean=-15.1bps t=-3.31 t_day=-0.97/364d hit=0.463 :: True
+```
