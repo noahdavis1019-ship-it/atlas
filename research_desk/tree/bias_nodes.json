@@ -1062,6 +1062,255 @@
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
+  },
+  {
+   "id": "B-dopen-eod.F",
+   "parent": "B-dopen-eod",
+   "filter": "True",
+   "side": "against_gap",
+   "decision": "dopen",
+   "hold": "eod",
+   "rationale": "Overreaction: a 3%+ open gap in a liquid name is set by overnight orders and opening auctions that overshoot fair value; with no follow-through buyers (gap up) or sellers (gap down), the move partly reverts. The with-gap root is negative (B-dopen-eod -15.1bps, t_day -0.97), so fading from the open to the close is the sibling GAMEPLAN calls for; intraday reversion is expected to be small next to costs.",
+   "origin": "loop",
+   "created": "2026-12-15T08:50:34+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "13fba8a2270c",
+    "discovery": {
+     "node": {
+      "n": 5445,
+      "mean_bps": -4.9,
+      "median_bps": 1.4,
+      "hit": 0.502,
+      "t": -1.06,
+      "days": 364,
+      "t_day": -0.31
+     },
+     "node_raw": {
+      "n": 5445,
+      "mean_bps": 13.6,
+      "median_bps": 23.0,
+      "hit": 0.527,
+      "t": 2.53,
+      "days": 364,
+      "t_day": 0.36
+     },
+     "control": {
+      "n": 5445,
+      "mean_bps": -4.9,
+      "median_bps": 1.4,
+      "hit": 0.502,
+      "t": -1.06,
+      "days": 364,
+      "t_day": -0.31
+     },
+     "parent": {
+      "n": 5445,
+      "mean_bps": -15.1,
+      "median_bps": -21.4,
+      "hit": 0.463,
+      "t": -3.31,
+      "days": 364,
+      "t_day": -0.97
+     },
+     "half1": {
+      "n": 2714,
+      "mean_bps": 1.2,
+      "median_bps": 6.5,
+      "hit": 0.512,
+      "t": 0.18,
+      "days": 252,
+      "t_day": 0.08
+     },
+     "half2": {
+      "n": 2731,
+      "mean_bps": -10.9,
+      "median_bps": -4.2,
+      "hit": 0.492,
+      "t": -1.74,
+      "days": 112,
+      "t_day": -0.4
+     },
+     "ex_crash": {
+      "n": 3768,
+      "mean_bps": -6.9,
+      "median_bps": 3.6,
+      "hit": 0.506,
+      "t": -1.21,
+      "days": 322,
+      "t_day": -0.51
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-15"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "B-dopen-d1.F",
+   "parent": "B-dopen-d1",
+   "filter": "True",
+   "side": "against_gap",
+   "decision": "dopen",
+   "hold": "d1",
+   "rationale": "Overreaction: a 3%+ open gap in a liquid name is set by overnight orders and opening auctions that overshoot fair value; with no follow-through buyers (gap up) or sellers (gap down), the move partly reverts. The with-gap root is negative (B-dopen-d1 -42.3bps, t_day -2.31). Over one extra session the gap's late buyers/sellers unwind and overnight risk premia fade, so the reversion should be larger than intraday.",
+   "origin": "loop",
+   "created": "2026-12-15T08:50:35+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "7113962d8fd3",
+    "discovery": {
+     "node": {
+      "n": 5445,
+      "mean_bps": 22.3,
+      "median_bps": 30.2,
+      "hit": 0.54,
+      "t": 3.63,
+      "days": 364,
+      "t_day": 1.22
+     },
+     "node_raw": {
+      "n": 5445,
+      "mean_bps": -55.2,
+      "median_bps": -36.3,
+      "hit": 0.469,
+      "t": -7.55,
+      "days": 364,
+      "t_day": -1.02
+     },
+     "control": {
+      "n": 5445,
+      "mean_bps": 22.3,
+      "median_bps": 30.2,
+      "hit": 0.54,
+      "t": 3.63,
+      "days": 364,
+      "t_day": 1.22
+     },
+     "parent": {
+      "n": 5445,
+      "mean_bps": -42.3,
+      "median_bps": -50.2,
+      "hit": 0.437,
+      "t": -6.89,
+      "days": 364,
+      "t_day": -2.31
+     },
+     "half1": {
+      "n": 2714,
+      "mean_bps": 30.4,
+      "median_bps": 40.4,
+      "hit": 0.558,
+      "t": 3.47,
+      "days": 252,
+      "t_day": 1.86
+     },
+     "half2": {
+      "n": 2731,
+      "mean_bps": 14.2,
+      "median_bps": 18.2,
+      "hit": 0.521,
+      "t": 1.65,
+      "days": 112,
+      "t_day": 0.44
+     },
+     "ex_crash": {
+      "n": 3768,
+      "mean_bps": 12.9,
+      "median_bps": 24.1,
+      "hit": 0.534,
+      "t": 1.74,
+      "days": 322,
+      "t_day": 0.78
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-15"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "B-dopen-d2.F",
+   "parent": "B-dopen-d2",
+   "filter": "True",
+   "side": "against_gap",
+   "decision": "dopen",
+   "hold": "d2",
+   "rationale": "Overreaction: a 3%+ open gap in a liquid name is set by overnight orders and opening auctions that overshoot fair value; with no follow-through buyers (gap up) or sellers (gap down), the move partly reverts. The with-gap root is negative (B-dopen-d2 -42.4bps, t_day -2.53). A two-session hold tests whether the reversion keeps going or is done after day 1 (d2 about equal to d1 says it is done).",
+   "origin": "loop",
+   "created": "2026-12-15T08:50:35+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "eeeb03b5e79a",
+    "discovery": {
+     "node": {
+      "n": 5445,
+      "mean_bps": 22.4,
+      "median_bps": 22.4,
+      "hit": 0.527,
+      "t": 3.14,
+      "days": 364,
+      "t_day": 1.34
+     },
+     "node_raw": {
+      "n": 5445,
+      "mean_bps": -5.6,
+      "median_bps": -17.5,
+      "hit": 0.487,
+      "t": -0.62,
+      "days": 364,
+      "t_day": -0.08
+     },
+     "control": {
+      "n": 5445,
+      "mean_bps": 22.4,
+      "median_bps": 22.4,
+      "hit": 0.527,
+      "t": 3.14,
+      "days": 364,
+      "t_day": 1.34
+     },
+     "parent": {
+      "n": 5445,
+      "mean_bps": -42.4,
+      "median_bps": -42.4,
+      "hit": 0.451,
+      "t": -5.93,
+      "days": 364,
+      "t_day": -2.53
+     },
+     "half1": {
+      "n": 2714,
+      "mean_bps": 29.0,
+      "median_bps": 31.1,
+      "hit": 0.536,
+      "t": 2.81,
+      "days": 252,
+      "t_day": 1.92
+     },
+     "half2": {
+      "n": 2731,
+      "mean_bps": 15.9,
+      "median_bps": 15.2,
+      "hit": 0.518,
+      "t": 1.61,
+      "days": 112,
+      "t_day": 0.53
+     },
+     "ex_crash": {
+      "n": 3768,
+      "mean_bps": 16.9,
+      "median_bps": 22.4,
+      "hit": 0.527,
+      "t": 1.95,
+      "days": 322,
+      "t_day": 1.18
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-15"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ],
  "scans": 18
