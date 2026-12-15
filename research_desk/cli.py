@@ -10,6 +10,7 @@
   report                    write reports/tree.md
   split <id> [--top 15]     cut a node's events by every known feature, best slices first
   untagged [--n 40]         discovery gaps without a web catalyst tag, largest gaps first
+                            [--stage bias] [--gap-dir up|down] [--sample N --seed S] random draw
   probe-options             check whether this Alpaca account serves historical option bars
   inspect-open [--file F] [--minutes N]
                             print the first regular minutes of SYMBOL,DATE lines (CI cache)
@@ -111,6 +112,12 @@ def main(argv=None) -> int:
     u.add_argument("--n", type=int, default=40)
     u.add_argument("--min-gap", type=float, default=0.0)  # e.g. 0.05: only |gap| >= 5%
     u.add_argument("--per-month", type=int, default=0)  # cap per calendar month; listed by month
+    u.add_argument("--stage", choices=STAGES, default="entry")  # bias: draw from the daily table
+    u.add_argument("--gap-dir", choices=("up", "down", "both"), default="both")
+    # --sample N: N drawn at random (seeded) instead of the largest gaps, so tags look like
+    # the node's events rather than its biggest ones
+    u.add_argument("--sample", type=int, default=0)
+    u.add_argument("--seed", type=int, default=0)
     args = ap.parse_args(argv)
 
     if args.cmd == "seed":
@@ -180,17 +187,21 @@ def main(argv=None) -> int:
                   f"halves={r['half1_bps']}/{r['half2_bps']} ex-crash={r['ex_crash_bps']}bps"
                   f" t_day={r['ex_crash_t_day']} n={r['ex_crash_n']} :: {r['filter']}")
     elif args.cmd == "untagged":
-        df = _table(False)
+        df = _table(False, args.stage)
         if df.empty:
             print("no discovery table yet", file=sys.stderr)
             return 1
         x = df[df["web_cat"] == "unchecked"].assign(_a=df["gap_pct"].abs())
-        x = x[x["_a"] >= args.min_gap].sort_values(["_a", "date"], ascending=[False, True])
+        if args.gap_dir != "both":
+            x = x[(x["gap_pct"] > 0) == (args.gap_dir == "up")]
+        x = x[x["_a"] >= args.min_gap].sort_values(["_a", "date", "symbol"], ascending=[False, True, True])
+        if args.sample > 0:
+            x = x.sample(n=min(args.sample, len(x)), random_state=args.seed).sort_values(["date", "symbol"])
         if args.per_month > 0:
             x = x.assign(_m=pd.to_datetime(x["date"]).dt.to_period("M"))
             x = x.groupby("_m", group_keys=False).head(args.per_month)
             x = x.sort_values(["_m", "_a"], ascending=[True, False])
-        x = x.head(args.n)
+        x = x.head(max(args.n, args.sample))
         print(f"{int((df['web_cat'] == 'unchecked').sum())} untagged of {len(df)} discovery events")
         for _, r in x.iterrows():
             print(f"{r['symbol']},{r['date']:%Y-%m-%d},{r['gap_pct']:+.1%}")
