@@ -253,7 +253,8 @@ class SpyMinutes:
 def load_hourly(home: Path, sym: str) -> pd.DataFrame:
     p = home / HOURLY_DIR / f"{sym}.csv.gz"
     if not p.exists():
-        return pd.DataFrame(columns=["t", "c"])
+        # Hourly is S&P-only (run()): other names get an empty, correctly typed frame.
+        return pd.DataFrame({"t": pd.Series(dtype=f"datetime64[ns, {NY}]"), "c": pd.Series(dtype=float)})
     h = pd.read_csv(p)
     h["t"] = pd.to_datetime(h["t"], utc=True).dt.tz_convert(NY)
     return h
@@ -405,39 +406,44 @@ def build_features(ev: pd.DataFrame, daily: pd.DataFrame, home: Path) -> (pd.Dat
     rows = []
     hourly_cache: Dict[str, pd.DataFrame] = {}
     for _, e in ev.iterrows():
-        m = load_minutes(home, e["symbol"], e["date"])
-        if m is None:
-            counts["skipped"]["no_minute_file"] = counts["skipped"].get("no_minute_file", 0) + 1
-            continue
-        if not m.empty:
-            reg = m[(m["t"].dt.date == pd.Timestamp(e["date"]).date())
-                    & (m["t"].dt.hour * 60 + m["t"].dt.minute >= 570) & (m["t"].dt.hour * 60 + m["t"].dt.minute < 960)]
-            if len(reg):
-                fix = F.repair_open(e, reg)
-                if fix["repaired"]:
-                    counts["open_repaired"] += 1
-                    if not fix["still_gap"]:
-                        counts["skipped"]["gap_was_bad_print"] = counts["skipped"].get("gap_was_bad_print", 0) + 1
-                        continue
-                    e = e.copy()
-                    e["open"], e["gap_pct"], e["gap_dir"] = fix["open"], fix["gap_pct"], fix["gap_dir"]
-        mf = F.minute_features(m, e) if not m.empty else None
-        if mf is None:
-            counts["skipped"]["thin_minute_data"] = counts["skipped"].get("thin_minute_data", 0) + 1
-            continue
-        if e["symbol"] not in hourly_cache:
-            hourly_cache = {e["symbol"]: load_hourly(home, e["symbol"])}  # one symbol in memory at a time
-        cutoff = pd.Timestamp(e["date"]).tz_localize(NY) + pd.Timedelta(hours=4)
-        hf = F.hourly_trend_at(hourly_cache[e["symbol"]], cutoff)
-        row = {**e.to_dict(), **mf, **hf}
-        row.update(F.daily_outcomes(pd.Series(row)))
-        row.update(options.features(load_option_flow(home, e["symbol"], e["date"]), int(e["gap_dir"])))
-        if len(spy_daily):
-            x = market.excess(row, spy_min.day(e["date"]), spy_daily)
-            row.update(x)
-            counts["market_adjusted"] += bool(x)
-        rows.append(row)
-        counts["built"] += 1
+        try:
+            m = load_minutes(home, e["symbol"], e["date"])
+            if m is None:
+                counts["skipped"]["no_minute_file"] = counts["skipped"].get("no_minute_file", 0) + 1
+                continue
+            if not m.empty:
+                reg = m[(m["t"].dt.date == pd.Timestamp(e["date"]).date())
+                        & (m["t"].dt.hour * 60 + m["t"].dt.minute >= 570) & (m["t"].dt.hour * 60 + m["t"].dt.minute < 960)]
+                if len(reg):
+                    fix = F.repair_open(e, reg)
+                    if fix["repaired"]:
+                        counts["open_repaired"] += 1
+                        if not fix["still_gap"]:
+                            counts["skipped"]["gap_was_bad_print"] = counts["skipped"].get("gap_was_bad_print", 0) + 1
+                            continue
+                        e = e.copy()
+                        e["open"], e["gap_pct"], e["gap_dir"] = fix["open"], fix["gap_pct"], fix["gap_dir"]
+            mf = F.minute_features(m, e) if not m.empty else None
+            if mf is None:
+                counts["skipped"]["thin_minute_data"] = counts["skipped"].get("thin_minute_data", 0) + 1
+                continue
+            if e["symbol"] not in hourly_cache:
+                hourly_cache = {e["symbol"]: load_hourly(home, e["symbol"])}  # one symbol in memory at a time
+            cutoff = pd.Timestamp(e["date"]).tz_localize(NY) + pd.Timedelta(hours=4)
+            hf = F.hourly_trend_at(hourly_cache[e["symbol"]], cutoff)
+            row = {**e.to_dict(), **mf, **hf}
+            row.update(F.daily_outcomes(pd.Series(row)))
+            row.update(options.features(load_option_flow(home, e["symbol"], e["date"]), int(e["gap_dir"])))
+            if len(spy_daily):
+                x = market.excess(row, spy_min.day(e["date"]), spy_daily)
+                row.update(x)
+                counts["market_adjusted"] += bool(x)
+            rows.append(row)
+            counts["built"] += 1
+        except Exception as ex:  # noqa: BLE001 - rule 7: one bad event never stops the build
+            counts["skipped"]["feature_error"] = counts["skipped"].get("feature_error", 0) + 1
+            if counts["skipped"]["feature_error"] <= 5:
+                log.warning("features %s %s: %s", e["symbol"], pd.Timestamp(e["date"]).date(), type(ex).__name__)
     df = pd.DataFrame(rows)
     if not df.empty:
         df = df[[c for c in df.columns if not c.startswith("_")]]

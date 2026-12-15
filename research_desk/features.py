@@ -126,8 +126,10 @@ def daily_context(daily: pd.DataFrame, spy_close: Optional[pd.Series] = None) ->
 # --------------------------------------------------------------- hourly context
 def hourly_trend_at(hourly_sym: pd.DataFrame, cutoff: pd.Timestamp) -> Dict[str, float]:
     """1h and 4h trend from bars that ENDED at or before cutoff (tz NY)."""
-    hb = hourly_sym[hourly_sym["t"] + pd.Timedelta(hours=1) <= cutoff]
     res = {"pre_h1_ema_spread": np.nan, "pre_h4_ema_spread": np.nan, "pre_h1_ret10": np.nan}
+    if hourly_sym is None or hourly_sym.empty:
+        return res  # no hourly file (non-S&P names): unknown, not zero
+    hb = hourly_sym[hourly_sym["t"] + pd.Timedelta(hours=1) <= cutoff]
     if len(hb) >= 50:
         c = hb["c"].reset_index(drop=True)
         res["pre_h1_ema_spread"] = float(_ema(c, 20).iloc[-1] / _ema(c, 50).iloc[-1] - 1)
