@@ -144,7 +144,8 @@ FEED = os.environ.get("RD_FEED", "sip")
 # and an event counts only if the 20 sessions BEFORE it averaged this much.
 LIQ_MIN_DOLLAR_VOL = 20e6
 # PRICE_MIN = $5: under it ticks are large vs price, many names are not optionable, and
-# exchanges / brokers treat them as penny stocks. Checked on the prior close.
+# exchanges / brokers treat them as penny stocks. Checked on the prior close as it traded
+# (unadjusted for later splits: RSLS was under $1 before a 1-for-25 reverse split).
 PRICE_MIN = 5.0
 # The asset list changes slowly (listings, delistings): refetch about monthly.
 UNIVERSE_REFRESH_DAYS = 28

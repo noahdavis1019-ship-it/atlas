@@ -114,6 +114,27 @@ class Client:
         df["date"] = pd.to_datetime(df["date"])
         return df.drop_duplicates().reset_index(drop=True)
 
+    def splits(self, symbols: Iterable[str], start: datetime, end: datetime) -> pd.DataFrame:
+        """Forward and reverse split ex-dates. Columns: symbol, date (naive), ratio = new_rate /
+        old_rate (shares after per share before: 10.0 for 10-for-1, 0.04 for 1-for-25).
+        A split-adjusted price before the ex-date equals the raw price / ratio."""
+        params = {"symbols": ",".join(symbols), "types": "forward_split,reverse_split",
+                  "start": pd.Timestamp(start).strftime("%Y-%m-%d"),
+                  "end": pd.Timestamp(end).strftime("%Y-%m-%d"), "limit": 1000}
+        rows = self._paged("/v1/corporate-actions", params, "corporate_actions")
+        out = []
+        for r in rows:
+            if r.get("S") not in ("forward_splits", "reverse_splits"):
+                continue
+            try:
+                ratio = float(r["new_rate"]) / float(r["old_rate"])
+            except (KeyError, TypeError, ValueError, ZeroDivisionError):
+                continue
+            out.append({"symbol": r.get("symbol"), "date": r.get("ex_date"), "ratio": ratio})
+        df = pd.DataFrame(out, columns=["symbol", "date", "ratio"]).dropna(subset=["symbol", "date"])
+        df["date"] = pd.to_datetime(df["date"])
+        return df.drop_duplicates().reset_index(drop=True)
+
     def assets(self, status: str) -> pd.DataFrame:
         """US equity asset list (reference GET on the paper host). status: active | inactive
         (delisted). Columns: symbol, name, exchange, status."""

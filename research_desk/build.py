@@ -31,6 +31,7 @@ from research_desk.alpaca import Client, NY
 # and empty 2024 news months; renaming forces a clean refetch instead of trusting them.
 DAILY_FILE = "daily_sip_v2.csv.gz"
 DAILY_COMPLETE = "daily_complete.json"  # symbols whose daily history was fetched from WARMUP_START
+SPLITS_APPLIED = "splits_applied.json"  # (symbol, ex_date) splits the cached daily history already reflects
 HOURLY_DIR = "hourly_sip_v2"
 NEWS_DIR = "news_v2"
 SPY_DAILY_FILE = "spy_daily_sip.csv.gz"
@@ -87,16 +88,33 @@ def universe(c, home: Path, today: date):
     return syms, info
 
 
-def liquid_events(ev: pd.DataFrame, daily: pd.DataFrame):
+def raw_prev_close(ev: pd.DataFrame, splits: Optional[pd.DataFrame]) -> pd.Series:
+    """prev_c as it traded that day. Bars are split-adjusted to today, so a close before a
+    split ex-date is shown divided by the split ratio: RSLS traded under $1 before its
+    1-for-25 reverse split (May 2025) but its bars show those closes x25."""
+    pc = ev["prev_c"].astype(float)
+    if splits is None or splits.empty:
+        return pc
+    d = pd.to_datetime(ev["date"]).dt.normalize()
+    fac = pd.Series(1.0, index=ev.index)
+    for sym, ex, ratio in zip(splits["symbol"], pd.to_datetime(splits["date"]).dt.normalize(), splits["ratio"]):
+        # ex-date on or after the event date: the prior close was before the split
+        fac[(ev["symbol"] == sym) & (d <= ex)] *= float(ratio)
+    return pc * fac
+
+
+def liquid_events(ev: pd.DataFrame, daily: pd.DataFrame, splits: Optional[pd.DataFrame] = None):
     """Keep events whose 20 sessions BEFORE the gap averaged config.LIQ_MIN_DOLLAR_VOL and
-    whose prior close was at least config.PRICE_MIN. Returns (kept, dropped count)."""
+    whose prior close, unadjusted for later splits, was at least config.PRICE_MIN.
+    Dollar volume needs no unadjusting: close x volume is the same either way.
+    Returns (kept, dropped count)."""
     if ev.empty:
         return ev, 0
     d = daily.sort_values(["symbol", "date"])
     dv = (d["c"] * d["v"]).groupby(d["symbol"]).transform(lambda x: x.rolling(20).mean().shift())
     look = d[["symbol", "date"]].assign(_dv20=dv.values)
     x = ev.merge(look, on=["symbol", "date"], how="left")
-    ok = (x["_dv20"] >= config.LIQ_MIN_DOLLAR_VOL) & (x["prev_c"] >= config.PRICE_MIN)
+    ok = (x["_dv20"] >= config.LIQ_MIN_DOLLAR_VOL) & (raw_prev_close(x, splits) >= config.PRICE_MIN)
     kept = ev[ok.to_numpy()]
     return kept, int((~ok).sum())
 
@@ -107,7 +125,8 @@ def _chunks(xs, n):
 
 
 # ---------------------------------------------------------------- daily / hourly
-def update_daily(c: Client, syms: List[str], home: Path, today: date) -> pd.DataFrame:
+def update_daily(c: Client, syms: List[str], home: Path, today: date,
+                 splits: Optional[pd.DataFrame] = None) -> pd.DataFrame:
     path = home / DAILY_FILE
     old = pd.read_csv(path, parse_dates=["date"]) if path.exists() else pd.DataFrame()
     tail = None if old.empty else (old["date"].max() - pd.Timedelta(days=10)).date()
@@ -119,6 +138,18 @@ def update_daily(c: Client, syms: List[str], home: Path, today: date) -> pd.Data
         # first run with the marker: a symbol whose history starts by WARMUP_START + 10 days is complete
         first = old.groupby("symbol")["date"].min()
         known = set(first[first <= pd.Timestamp(config.WARMUP_START) + pd.Timedelta(days=10)].index)
+    # Bars are split-adjusted as of the day they were fetched; a split after that leaves the
+    # cached rows on the old scale and the ex-date looks like a gap. A known symbol with a
+    # split not yet in SPLITS_APPLIED gets its whole history again (first run: every split).
+    amark = home / SPLITS_APPLIED
+    applied = set(map(tuple, json.loads(amark.read_text()))) if amark.exists() else set()
+    sp_keys = set()
+    if splits is not None and not splits.empty:
+        sp_keys = {(s, pd.Timestamp(d).strftime("%Y-%m-%d")) for s, d in zip(splits["symbol"], splits["date"])}
+    stale = {s for s, _ in sp_keys - applied} & known & set(syms)
+    if stale and not old.empty:
+        old = old[~old["symbol"].isin(stale)]
+    known -= stale
     # Symbols new to the universe need the full history from WARMUP_START; known ones only
     # the last 10 days (run 49450156100 gave 3524 new names a 10-day history).
     groups = [([s for s in syms if s not in known], config.WARMUP_START),
@@ -138,6 +169,7 @@ def update_daily(c: Client, syms: List[str], home: Path, today: date) -> pd.Data
     df = df.drop_duplicates(["symbol", "date"], keep="last").sort_values(["symbol", "date"])
     df.to_csv(path, index=False, compression="gzip")
     mark.write_text(json.dumps(sorted(known | set(groups[0][0]))))
+    amark.write_text(json.dumps(sorted(applied | sp_keys)))
     return df
 
 
@@ -467,7 +499,8 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
     sp = sorted(set(sp500()) & set(syms)) or syms
     summary: Dict = {"run_date": today.isoformat(), "universe": len(syms), "universe_info": uinfo}
 
-    daily = update_daily(c, syms, home, today)
+    splits, summary["splits"] = update_splits(c, syms, config.WARMUP_START, today)
+    daily = update_daily(c, syms, home, today, splits)
     summary["daily_rows"] = int(len(daily))
     # Hourly bars feed only entry-stage pre_h1/h4 features: S&P names only (the full
     # liquid universe would be ~20M hourly rows); other events get NaN there.
@@ -482,7 +515,7 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
     ev = eventsmod.detect(daily, news)
     ev = ev[pd.to_datetime(ev["date"]) >= pd.Timestamp(config.DISCOVERY[0])]
     n0 = len(ev)
-    ev, dropped = liquid_events(ev, daily)
+    ev, dropped = liquid_events(ev, daily, splits)
     summary["liquidity"] = {"events_before": int(n0), "dropped_illiquid": dropped}
     so, summary["spin_offs"] = update_spin_offs(c, list(ev["symbol"].unique()), config.DISCOVERY[0], today)
     ev, summary["spin_offs"]["events_dropped"] = drop_spin_offs(ev, so)
@@ -510,6 +543,24 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
     summary["http_requests"] = c.requests
     summary["feed"] = c.feed
     return summary
+
+
+def update_splits(c: Client, syms: List[str], start: date, today: date) -> (pd.DataFrame, Dict[str, int]):
+    """Split ex-dates for the universe. A failed batch is counted and skipped: its names keep
+    adjusted prices for the floor and are re-checked next run (not in SPLITS_APPLIED)."""
+    counts = {"attempted": 0, "succeeded": 0, "failed": 0}
+    parts = []
+    for batch in _chunks(sorted(set(syms)), 100):
+        counts["attempted"] += 1
+        try:
+            parts.append(c.splits(batch, start, today))
+            counts["succeeded"] += 1
+        except Exception as e:  # noqa: BLE001 - failure isolation, recorded below
+            counts["failed"] += 1
+            log.warning("split batch failed: %s", type(e).__name__)
+    sp = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=["symbol", "date", "ratio"])
+    counts["splits"] = int(len(sp))
+    return sp, counts
 
 
 def update_spin_offs(c: Client, syms: List[str], start: date, today: date) -> (pd.DataFrame, Dict[str, int]):
