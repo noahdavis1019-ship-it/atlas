@@ -150,7 +150,9 @@ def _chunks(xs, n):
 def update_daily(c: Client, syms: List[str], home: Path, today: date,
                  splits: Optional[pd.DataFrame] = None) -> pd.DataFrame:
     path = home / DAILY_FILE
-    old = _read_gz(path, parse_dates=["date"])
+    # keep_default_na=False: tickers such as "NA" must stay tickers, not missing values
+    # (run 49642572254: a symbol-less row made cumcount float); empty cells are still missing.
+    old = _read_gz(path, parse_dates=["date"], keep_default_na=False, na_values=[""])
     if old is None:
         old = pd.DataFrame()
         # no readable history: nothing is complete, whatever the marker says
@@ -297,7 +299,7 @@ def control_events(ev: pd.DataFrame, daily: pd.DataFrame, seed: int = 0) -> pd.D
     up = ev[ev["gap_dir"] > 0]
     if up.empty:
         return ev.iloc[0:0].copy()
-    d = daily.sort_values(["symbol", "date"]).reset_index(drop=True)
+    d = daily.dropna(subset=["symbol"]).sort_values(["symbol", "date"]).reset_index(drop=True)
     g = d.groupby("symbol", sort=False)
     d["prev_c"] = g["c"].shift()
     d["prev_date"] = g["date"].shift()

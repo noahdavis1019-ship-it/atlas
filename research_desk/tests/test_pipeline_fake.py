@@ -87,6 +87,7 @@ def test_pipeline(tmp_path, monkeypatch):
     monkeypatch.setattr(build, "sp500", lambda: SYMS)
 
     s = build.run(max_events=10_000, today=date(2024, 4, 30))
+    assert "error" not in s.get("control_table", {}), s.get("control_table")
     assert s["events"] > 0 and s["features"]["built"] > 0, s
     assert s["minute"]["failed"] == 0
     df = build.load_table(full=False)
