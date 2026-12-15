@@ -15,49 +15,49 @@
     "spec_hash": "d9bc342c6fb5",
     "discovery": {
      "node": {
-      "n": 23036,
-      "mean_bps": -16.4,
-      "median_bps": -29.7,
-      "hit": 0.46,
-      "t": -4.23,
+      "n": 29024,
+      "mean_bps": -22.6,
+      "median_bps": -29.6,
+      "hit": 0.457,
+      "t": -6.81,
       "days": 373,
-      "t_day": -1.15
+      "t_day": -1.38
      },
      "node_raw": {
-      "n": 23036,
-      "mean_bps": -30.8,
-      "median_bps": -42.0,
-      "hit": 0.448,
-      "t": -7.67,
+      "n": 29024,
+      "mean_bps": -46.9,
+      "median_bps": -48.0,
+      "hit": 0.444,
+      "t": -13.21,
       "days": 373,
-      "t_day": -1.4
+      "t_day": -1.23
      },
      "control": {
-      "n": 23036,
-      "mean_bps": -16.4,
-      "median_bps": -29.7,
-      "hit": 0.46,
-      "t": -4.23,
+      "n": 29024,
+      "mean_bps": -22.6,
+      "median_bps": -29.6,
+      "hit": 0.457,
+      "t": -6.81,
       "days": 373,
-      "t_day": -1.15
+      "t_day": -1.38
      },
      "half1": {
-      "n": 11469,
-      "mean_bps": -33.1,
-      "median_bps": -39.1,
-      "hit": 0.44,
-      "t": -6.29,
-      "days": 191,
-      "t_day": -1.66
+      "n": 14508,
+      "mean_bps": -18.6,
+      "median_bps": -31.5,
+      "hit": 0.454,
+      "t": -3.99,
+      "days": 226,
+      "t_day": -1.04
      },
      "half2": {
-      "n": 11567,
-      "mean_bps": 0.1,
-      "median_bps": -15.2,
-      "hit": 0.48,
-      "t": 0.01,
-      "days": 182,
-      "t_day": 0.0
+      "n": 14516,
+      "mean_bps": -26.7,
+      "median_bps": -27.2,
+      "hit": 0.46,
+      "t": -5.64,
+      "days": 147,
+      "t_day": -0.97
      },
      "ex_crash": {
       "n": 20468,
@@ -89,49 +89,49 @@
     "spec_hash": "81154f9b5a4a",
     "discovery": {
      "node": {
-      "n": 23036,
-      "mean_bps": -36.4,
-      "median_bps": -36.1,
-      "hit": 0.457,
-      "t": -7.15,
+      "n": 29024,
+      "mean_bps": -25.3,
+      "median_bps": -22.7,
+      "hit": 0.472,
+      "t": -5.7,
       "days": 373,
-      "t_day": -3.0
+      "t_day": -1.31
      },
      "node_raw": {
-      "n": 23036,
-      "mean_bps": -13.4,
-      "median_bps": -14.5,
-      "hit": 0.485,
-      "t": -2.51,
+      "n": 29024,
+      "mean_bps": 5.5,
+      "median_bps": 3.7,
+      "hit": 0.503,
+      "t": 1.15,
       "days": 373,
-      "t_day": -0.62
+      "t_day": 0.1
      },
      "control": {
-      "n": 23036,
-      "mean_bps": -36.4,
-      "median_bps": -36.1,
-      "hit": 0.457,
-      "t": -7.15,
+      "n": 29024,
+      "mean_bps": -25.3,
+      "median_bps": -22.7,
+      "hit": 0.472,
+      "t": -5.7,
       "days": 373,
-      "t_day": -3.0
+      "t_day": -1.31
      },
      "half1": {
-      "n": 11469,
-      "mean_bps": -28.4,
-      "median_bps": -25.2,
-      "hit": 0.465,
-      "t": -4.08,
-      "days": 191,
-      "t_day": -1.82
+      "n": 14508,
+      "mean_bps": -33.7,
+      "median_bps": -29.9,
+      "hit": 0.461,
+      "t": -5.36,
+      "days": 226,
+      "t_day": -2.44
      },
      "half2": {
-      "n": 11567,
-      "mean_bps": -44.3,
-      "median_bps": -47.7,
-      "hit": 0.449,
-      "t": -5.97,
-      "days": 182,
-      "t_day": -2.43
+      "n": 14516,
+      "mean_bps": -16.9,
+      "median_bps": -14.1,
+      "hit": 0.484,
+      "t": -2.7,
+      "days": 147,
+      "t_day": -0.47
      },
      "ex_crash": {
       "n": 20468,
@@ -169,13 +169,13 @@
       "n": 0
      },
      "control": {
-      "n": 23036,
-      "mean_bps": -16.4,
-      "median_bps": -29.7,
-      "hit": 0.46,
-      "t": -4.23,
+      "n": 29024,
+      "mean_bps": -22.6,
+      "median_bps": -29.6,
+      "hit": 0.457,
+      "t": -6.81,
       "days": 373,
-      "t_day": -1.15
+      "t_day": -1.38
      },
      "window": "discovery",
      "evaluated": "2026-12-15"
@@ -204,13 +204,13 @@
       "n": 0
      },
      "control": {
-      "n": 23036,
-      "mean_bps": -40.8,
-      "median_bps": -33.5,
-      "hit": 0.477,
-      "t": -5.28,
+      "n": 29024,
+      "mean_bps": -23.9,
+      "median_bps": -16.1,
+      "hit": 0.488,
+      "t": -3.59,
       "days": 373,
-      "t_day": -2.31
+      "t_day": -0.99
      },
      "window": "discovery",
      "evaluated": "2026-12-15"
@@ -233,49 +233,49 @@
     "spec_hash": "3332a42572a5",
     "discovery": {
      "node": {
-      "n": 23036,
-      "mean_bps": -3.6,
-      "median_bps": 9.7,
-      "hit": 0.512,
-      "t": -0.92,
+      "n": 29024,
+      "mean_bps": 2.6,
+      "median_bps": 9.6,
+      "hit": 0.513,
+      "t": 0.79,
       "days": 373,
-      "t_day": -0.25
+      "t_day": 0.16
      },
      "node_raw": {
-      "n": 23036,
-      "mean_bps": 10.8,
-      "median_bps": 22.0,
-      "hit": 0.527,
-      "t": 2.68,
+      "n": 29024,
+      "mean_bps": 26.9,
+      "median_bps": 28.0,
+      "hit": 0.532,
+      "t": 7.57,
       "days": 373,
-      "t_day": 0.49
+      "t_day": 0.7
      },
      "control": {
-      "n": 23036,
-      "mean_bps": -3.6,
-      "median_bps": 9.7,
-      "hit": 0.512,
-      "t": -0.92,
+      "n": 29024,
+      "mean_bps": 2.6,
+      "median_bps": 9.6,
+      "hit": 0.513,
+      "t": 0.79,
       "days": 373,
-      "t_day": -0.25
+      "t_day": 0.16
      },
      "half1": {
-      "n": 11469,
-      "mean_bps": 13.1,
-      "median_bps": 19.1,
-      "hit": 0.53,
-      "t": 2.48,
-      "days": 191,
-      "t_day": 0.66
+      "n": 14508,
+      "mean_bps": -1.4,
+      "median_bps": 11.5,
+      "hit": 0.515,
+      "t": -0.3,
+      "days": 226,
+      "t_day": -0.08
      },
      "half2": {
-      "n": 11567,
-      "mean_bps": -20.1,
-      "median_bps": -4.8,
-      "hit": 0.495,
-      "t": -3.53,
-      "days": 182,
-      "t_day": -1.11
+      "n": 14516,
+      "mean_bps": 6.7,
+      "median_bps": 7.2,
+      "hit": 0.51,
+      "t": 1.41,
+      "days": 147,
+      "t_day": 0.24
      },
      "ex_crash": {
       "n": 20468,
@@ -347,13 +347,13 @@
       "n": 0
      },
      "control": {
-      "n": 22179,
-      "mean_bps": -14.7,
-      "median_bps": -21.1,
-      "hit": 0.461,
-      "t": -4.62,
+      "n": 27577,
+      "mean_bps": -24.4,
+      "median_bps": -22.5,
+      "hit": 0.456,
+      "t": -8.74,
       "days": 373,
-      "t_day": -1.15
+      "t_day": -1.49
      },
      "window": "discovery",
      "evaluated": "2026-12-15"
@@ -376,49 +376,49 @@
     "spec_hash": "204f0f0ad2b0",
     "discovery": {
      "node": {
-      "n": 5290,
-      "mean_bps": -70.1,
-      "median_bps": -72.7,
-      "hit": 0.423,
-      "t": -5.28,
-      "days": 338,
-      "t_day": -3.59
+      "n": 5482,
+      "mean_bps": -67.1,
+      "median_bps": -71.1,
+      "hit": 0.426,
+      "t": -5.12,
+      "days": 356,
+      "t_day": -3.48
      },
      "node_raw": {
-      "n": 5290,
-      "mean_bps": -38.7,
-      "median_bps": -41.6,
-      "hit": 0.465,
-      "t": -2.88,
-      "days": 338,
-      "t_day": -1.54
+      "n": 5482,
+      "mean_bps": -36.7,
+      "median_bps": -40.7,
+      "hit": 0.466,
+      "t": -2.77,
+      "days": 356,
+      "t_day": -1.48
      },
      "control": {
-      "n": 23036,
-      "mean_bps": -31.2,
-      "median_bps": -36.3,
-      "hit": 0.456,
-      "t": -6.13,
+      "n": 29024,
+      "mean_bps": -39.2,
+      "median_bps": -44.5,
+      "hit": 0.447,
+      "t": -8.83,
       "days": 373,
-      "t_day": -2.35
+      "t_day": -2.06
      },
      "half1": {
-      "n": 2452,
-      "mean_bps": -76.1,
-      "median_bps": -53.1,
-      "hit": 0.438,
-      "t": -3.98,
-      "days": 190,
-      "t_day": -2.79
+      "n": 3623,
+      "mean_bps": -73.6,
+      "median_bps": -65.5,
+      "hit": 0.427,
+      "t": -4.93,
+      "days": 225,
+      "t_day": -3.54
      },
      "half2": {
-      "n": 2838,
-      "mean_bps": -65.0,
-      "median_bps": -94.9,
-      "hit": 0.411,
-      "t": -3.53,
-      "days": 148,
-      "t_day": -2.32
+      "n": 1859,
+      "mean_bps": -54.4,
+      "median_bps": -83.5,
+      "hit": 0.425,
+      "t": -2.14,
+      "days": 131,
+      "t_day": -1.35
      },
      "ex_crash": {
       "n": 5181,
@@ -450,49 +450,49 @@
     "spec_hash": "dae174211103",
     "discovery": {
      "node": {
-      "n": 10441,
+      "n": 12016,
       "mean_bps": -21.3,
-      "median_bps": -24.0,
-      "hit": 0.451,
-      "t": -5.06,
-      "days": 361,
-      "t_day": -1.92
+      "median_bps": -24.7,
+      "hit": 0.447,
+      "t": -5.43,
+      "days": 370,
+      "t_day": -2.18
      },
      "node_raw": {
-      "n": 10441,
-      "mean_bps": -34.3,
-      "median_bps": -24.7,
-      "hit": 0.458,
-      "t": -7.72,
-      "days": 361,
-      "t_day": -1.72
+      "n": 12016,
+      "mean_bps": -71.1,
+      "median_bps": -45.7,
+      "hit": 0.429,
+      "t": -16.38,
+      "days": 370,
+      "t_day": -1.43
      },
      "control": {
-      "n": 22179,
-      "mean_bps": -16.7,
-      "median_bps": -14.5,
-      "hit": 0.473,
-      "t": -5.26,
+      "n": 27577,
+      "mean_bps": -6.7,
+      "median_bps": -12.8,
+      "hit": 0.475,
+      "t": -2.4,
       "days": 373,
-      "t_day": -1.22
+      "t_day": -0.39
      },
      "half1": {
-      "n": 4971,
-      "mean_bps": -24.3,
-      "median_bps": -22.7,
-      "hit": 0.452,
-      "t": -3.91,
-      "days": 191,
-      "t_day": -1.81
+      "n": 6670,
+      "mean_bps": -8.6,
+      "median_bps": -14.4,
+      "hit": 0.471,
+      "t": -1.61,
+      "days": 226,
+      "t_day": -0.6
      },
      "half2": {
-      "n": 5470,
-      "mean_bps": -18.7,
-      "median_bps": -25.9,
-      "hit": 0.449,
-      "t": -3.26,
-      "days": 170,
-      "t_day": -1.08
+      "n": 5346,
+      "mean_bps": -37.2,
+      "median_bps": -40.2,
+      "hit": 0.416,
+      "t": -6.4,
+      "days": 144,
+      "t_day": -3.28
      },
      "ex_crash": {
       "n": 9530,
@@ -524,49 +524,49 @@
     "spec_hash": "ddd379162eb6",
     "discovery": {
      "node": {
-      "n": 9780,
-      "mean_bps": -15.1,
-      "median_bps": -66.9,
-      "hit": 0.283,
-      "t": -5.2,
-      "days": 366,
-      "t_day": -2.5
+      "n": 13178,
+      "mean_bps": -20.1,
+      "median_bps": -61.5,
+      "hit": 0.295,
+      "t": -8.14,
+      "days": 369,
+      "t_day": -2.06
      },
      "node_raw": {
-      "n": 9780,
-      "mean_bps": -21.5,
-      "median_bps": -86.7,
-      "hit": 0.271,
-      "t": -7.17,
-      "days": 366,
-      "t_day": -2.52
+      "n": 13178,
+      "mean_bps": -23.5,
+      "median_bps": -90.1,
+      "hit": 0.272,
+      "t": -9.15,
+      "days": 369,
+      "t_day": -1.66
      },
      "control": {
-      "n": 9780,
-      "mean_bps": -15.1,
-      "median_bps": -66.9,
-      "hit": 0.283,
-      "t": -5.2,
-      "days": 366,
-      "t_day": -2.5
+      "n": 13178,
+      "mean_bps": -20.1,
+      "median_bps": -61.5,
+      "hit": 0.295,
+      "t": -8.14,
+      "days": 369,
+      "t_day": -2.06
      },
      "half1": {
-      "n": 4596,
-      "mean_bps": -11.1,
-      "median_bps": -66.8,
-      "hit": 0.28,
-      "t": -2.68,
-      "days": 191,
-      "t_day": -1.52
+      "n": 5836,
+      "mean_bps": -11.0,
+      "median_bps": -66.0,
+      "hit": 0.277,
+      "t": -3.06,
+      "days": 226,
+      "t_day": -1.84
      },
      "half2": {
-      "n": 5184,
-      "mean_bps": -18.7,
-      "median_bps": -66.9,
-      "hit": 0.286,
-      "t": -4.59,
-      "days": 175,
-      "t_day": -1.95
+      "n": 7342,
+      "mean_bps": -27.4,
+      "median_bps": -56.8,
+      "hit": 0.31,
+      "t": -8.08,
+      "days": 143,
+      "t_day": -1.66
      },
      "ex_crash": {
       "n": 8372,
@@ -598,49 +598,49 @@
     "spec_hash": "bac698e716ea",
     "discovery": {
      "node": {
-      "n": 10987,
-      "mean_bps": -9.4,
-      "median_bps": -64.9,
-      "hit": 0.284,
-      "t": -3.07,
-      "days": 368,
-      "t_day": -1.7
+      "n": 14813,
+      "mean_bps": -17.5,
+      "median_bps": -61.1,
+      "hit": 0.287,
+      "t": -6.94,
+      "days": 370,
+      "t_day": -1.97
      },
      "node_raw": {
-      "n": 10987,
-      "mean_bps": -17.2,
-      "median_bps": -85.1,
-      "hit": 0.268,
-      "t": -5.41,
-      "days": 368,
-      "t_day": -2.21
+      "n": 14813,
+      "mean_bps": -23.9,
+      "median_bps": -89.7,
+      "hit": 0.261,
+      "t": -9.15,
+      "days": 370,
+      "t_day": -1.88
      },
      "control": {
-      "n": 10987,
-      "mean_bps": -9.4,
-      "median_bps": -64.9,
-      "hit": 0.284,
-      "t": -3.07,
-      "days": 368,
-      "t_day": -1.7
+      "n": 14813,
+      "mean_bps": -17.5,
+      "median_bps": -61.1,
+      "hit": 0.287,
+      "t": -6.94,
+      "days": 370,
+      "t_day": -1.97
      },
      "half1": {
-      "n": 5164,
-      "mean_bps": -4.4,
-      "median_bps": -65.0,
-      "hit": 0.276,
-      "t": -0.95,
-      "days": 191,
-      "t_day": -0.62
+      "n": 6571,
+      "mean_bps": -2.3,
+      "median_bps": -64.5,
+      "hit": 0.279,
+      "t": -0.54,
+      "days": 226,
+      "t_day": -0.38
      },
      "half2": {
-      "n": 5823,
-      "mean_bps": -14.0,
-      "median_bps": -64.7,
-      "hit": 0.292,
-      "t": -3.36,
-      "days": 177,
-      "t_day": -1.62
+      "n": 8242,
+      "mean_bps": -29.7,
+      "median_bps": -56.4,
+      "hit": 0.294,
+      "t": -9.6,
+      "days": 144,
+      "t_day": -2.06
      },
      "ex_crash": {
       "n": 9477,
@@ -672,49 +672,49 @@
     "spec_hash": "994210416723",
     "discovery": {
      "node": {
-      "n": 13479,
-      "mean_bps": -10.5,
-      "median_bps": -57.0,
-      "hit": 0.333,
-      "t": -4.42,
-      "days": 367,
-      "t_day": -2.38
+      "n": 16933,
+      "mean_bps": -13.7,
+      "median_bps": -50.9,
+      "hit": 0.343,
+      "t": -6.81,
+      "days": 371,
+      "t_day": -2.4
      },
      "node_raw": {
-      "n": 13479,
-      "mean_bps": -24.3,
-      "median_bps": -84.1,
-      "hit": 0.294,
-      "t": -9.69,
-      "days": 367,
-      "t_day": -2.76
+      "n": 16933,
+      "mean_bps": -35.4,
+      "median_bps": -90.2,
+      "hit": 0.273,
+      "t": -16.69,
+      "days": 371,
+      "t_day": -2.88
      },
      "control": {
-      "n": 13479,
-      "mean_bps": -10.5,
-      "median_bps": -57.0,
-      "hit": 0.333,
-      "t": -4.42,
-      "days": 367,
-      "t_day": -2.38
+      "n": 16933,
+      "mean_bps": -13.7,
+      "median_bps": -50.9,
+      "hit": 0.343,
+      "t": -6.81,
+      "days": 371,
+      "t_day": -2.4
      },
      "half1": {
-      "n": 6777,
-      "mean_bps": -16.2,
-      "median_bps": -61.0,
-      "hit": 0.314,
-      "t": -4.97,
-      "days": 191,
-      "t_day": -3.09
+      "n": 8381,
+      "mean_bps": -10.7,
+      "median_bps": -59.9,
+      "hit": 0.319,
+      "t": -3.52,
+      "days": 226,
+      "t_day": -1.98
      },
      "half2": {
-      "n": 6702,
-      "mean_bps": -4.8,
-      "median_bps": -52.4,
-      "hit": 0.353,
-      "t": -1.37,
-      "days": 176,
-      "t_day": -0.73
+      "n": 8552,
+      "mean_bps": -16.6,
+      "median_bps": -39.8,
+      "hit": 0.366,
+      "t": -6.3,
+      "days": 145,
+      "t_day": -1.64
      },
      "ex_crash": {
       "n": 11888,
@@ -746,49 +746,49 @@
     "spec_hash": "00446dad88a6",
     "discovery": {
      "node": {
-      "n": 7561,
-      "mean_bps": -3.3,
-      "median_bps": -48.1,
-      "hit": 0.377,
-      "t": -1.05,
-      "days": 357,
-      "t_day": -0.54
+      "n": 10132,
+      "mean_bps": -1.7,
+      "median_bps": -33.4,
+      "hit": 0.405,
+      "t": -0.69,
+      "days": 362,
+      "t_day": -0.18
      },
      "node_raw": {
-      "n": 7561,
-      "mean_bps": -21.8,
-      "median_bps": -85.6,
-      "hit": 0.328,
-      "t": -6.71,
-      "days": 357,
-      "t_day": -2.36
+      "n": 10132,
+      "mean_bps": -41.4,
+      "median_bps": -95.6,
+      "hit": 0.277,
+      "t": -15.95,
+      "days": 362,
+      "t_day": -2.67
      },
      "control": {
-      "n": 7561,
-      "mean_bps": -3.3,
-      "median_bps": -48.1,
-      "hit": 0.377,
-      "t": -1.05,
-      "days": 357,
-      "t_day": -0.54
+      "n": 10132,
+      "mean_bps": -1.7,
+      "median_bps": -33.4,
+      "hit": 0.405,
+      "t": -0.69,
+      "days": 362,
+      "t_day": -0.18
      },
      "half1": {
-      "n": 3820,
-      "mean_bps": -8.8,
-      "median_bps": -52.3,
-      "hit": 0.351,
-      "t": -2.1,
-      "days": 191,
-      "t_day": -1.33
+      "n": 4579,
+      "mean_bps": -7.5,
+      "median_bps": -54.3,
+      "hit": 0.352,
+      "t": -1.91,
+      "days": 226,
+      "t_day": -1.22
      },
      "half2": {
-      "n": 3741,
-      "mean_bps": 2.4,
-      "median_bps": -42.0,
-      "hit": 0.405,
-      "t": 0.52,
-      "days": 166,
-      "t_day": 0.25
+      "n": 5553,
+      "mean_bps": 3.1,
+      "median_bps": -14.3,
+      "hit": 0.448,
+      "t": 0.99,
+      "days": 136,
+      "t_day": 0.2
      },
      "ex_crash": {
       "n": 6435,
@@ -820,49 +820,49 @@
     "spec_hash": "6ad91535728f",
     "discovery": {
      "node": {
-      "n": 4923,
-      "mean_bps": -2.9,
-      "median_bps": -52.9,
-      "hit": 0.377,
-      "t": -0.79,
-      "days": 348,
-      "t_day": -0.43
+      "n": 6545,
+      "mean_bps": 0.4,
+      "median_bps": -35.8,
+      "hit": 0.412,
+      "t": 0.14,
+      "days": 354,
+      "t_day": 0.04
      },
      "node_raw": {
-      "n": 4923,
-      "mean_bps": -20.5,
-      "median_bps": -86.7,
-      "hit": 0.345,
-      "t": -5.25,
-      "days": 348,
-      "t_day": -2.56
+      "n": 6545,
+      "mean_bps": -36.1,
+      "median_bps": -94.0,
+      "hit": 0.303,
+      "t": -11.43,
+      "days": 354,
+      "t_day": -2.5
      },
      "control": {
-      "n": 4923,
-      "mean_bps": -2.9,
-      "median_bps": -52.9,
-      "hit": 0.377,
-      "t": -0.79,
-      "days": 348,
-      "t_day": -0.43
+      "n": 6545,
+      "mean_bps": 0.4,
+      "median_bps": -35.8,
+      "hit": 0.412,
+      "t": 0.14,
+      "days": 354,
+      "t_day": 0.04
      },
      "half1": {
-      "n": 2362,
-      "mean_bps": -11.9,
+      "n": 2861,
+      "mean_bps": -10.3,
       "median_bps": -60.4,
-      "hit": 0.349,
-      "t": -2.48,
-      "days": 189,
-      "t_day": -1.62
+      "hit": 0.35,
+      "t": -2.25,
+      "days": 224,
+      "t_day": -1.5
      },
      "half2": {
-      "n": 2561,
-      "mean_bps": 5.4,
-      "median_bps": -44.1,
-      "hit": 0.403,
-      "t": 0.96,
-      "days": 159,
-      "t_day": 0.53
+      "n": 3684,
+      "mean_bps": 8.8,
+      "median_bps": -14.3,
+      "hit": 0.46,
+      "t": 2.21,
+      "days": 130,
+      "t_day": 0.58
      },
      "ex_crash": {
       "n": 4124,
@@ -894,49 +894,49 @@
     "spec_hash": "313018d775f6",
     "discovery": {
      "node": {
-      "n": 4474,
-      "mean_bps": -5.5,
-      "median_bps": -61.7,
-      "hit": 0.307,
-      "t": -1.17,
-      "days": 351,
-      "t_day": -0.83
+      "n": 5686,
+      "mean_bps": -10.4,
+      "median_bps": -56.6,
+      "hit": 0.323,
+      "t": -2.63,
+      "days": 356,
+      "t_day": -1.14
      },
      "node_raw": {
-      "n": 4474,
-      "mean_bps": -13.2,
-      "median_bps": -84.9,
-      "hit": 0.297,
-      "t": -2.69,
-      "days": 351,
-      "t_day": -1.52
+      "n": 5686,
+      "mean_bps": -22.3,
+      "median_bps": -89.5,
+      "hit": 0.281,
+      "t": -5.44,
+      "days": 356,
+      "t_day": -1.79
      },
      "control": {
-      "n": 4474,
-      "mean_bps": -5.5,
-      "median_bps": -61.7,
-      "hit": 0.307,
-      "t": -1.17,
-      "days": 351,
-      "t_day": -0.83
+      "n": 5686,
+      "mean_bps": -10.4,
+      "median_bps": -56.6,
+      "hit": 0.323,
+      "t": -2.63,
+      "days": 356,
+      "t_day": -1.14
      },
      "half1": {
-      "n": 2131,
-      "mean_bps": -12.8,
-      "median_bps": -65.3,
-      "hit": 0.293,
-      "t": -2.04,
-      "days": 186,
-      "t_day": -1.62
+      "n": 2653,
+      "mean_bps": -5.1,
+      "median_bps": -63.6,
+      "hit": 0.3,
+      "t": -0.8,
+      "days": 221,
+      "t_day": -0.64
      },
      "half2": {
-      "n": 2343,
-      "mean_bps": 1.1,
-      "median_bps": -59.1,
-      "hit": 0.32,
-      "t": 0.16,
-      "days": 165,
-      "t_day": 0.11
+      "n": 3033,
+      "mean_bps": -14.9,
+      "median_bps": -46.6,
+      "hit": 0.343,
+      "t": -3.15,
+      "days": 135,
+      "t_day": -0.97
      },
      "ex_crash": {
       "n": 3806,
@@ -968,49 +968,49 @@
     "spec_hash": "025d9e3307dc",
     "discovery": {
      "node": {
-      "n": 3687,
-      "mean_bps": 3.6,
-      "median_bps": -54.5,
-      "hit": 0.389,
-      "t": 0.63,
-      "days": 343,
-      "t_day": 0.41
+      "n": 5743,
+      "mean_bps": 17.1,
+      "median_bps": -15.6,
+      "hit": 0.459,
+      "t": 4.32,
+      "days": 350,
+      "t_day": 1.13
      },
      "node_raw": {
-      "n": 3687,
-      "mean_bps": -19.1,
-      "median_bps": -95.2,
-      "hit": 0.328,
-      "t": -3.19,
-      "days": 343,
-      "t_day": -1.78
+      "n": 5743,
+      "mean_bps": -45.1,
+      "median_bps": -108.8,
+      "hit": 0.264,
+      "t": -10.86,
+      "days": 350,
+      "t_day": -2.4
      },
      "control": {
-      "n": 3687,
-      "mean_bps": 3.6,
-      "median_bps": -54.5,
-      "hit": 0.389,
-      "t": 0.63,
-      "days": 343,
-      "t_day": 0.41
+      "n": 5743,
+      "mean_bps": 17.1,
+      "median_bps": -15.6,
+      "hit": 0.459,
+      "t": 4.32,
+      "days": 350,
+      "t_day": 1.13
      },
      "half1": {
-      "n": 1711,
-      "mean_bps": -3.7,
-      "median_bps": -66.8,
-      "hit": 0.344,
-      "t": -0.39,
-      "days": 189,
-      "t_day": -0.33
+      "n": 2074,
+      "mean_bps": 0.8,
+      "median_bps": -65.4,
+      "hit": 0.349,
+      "t": 0.1,
+      "days": 224,
+      "t_day": 0.08
      },
      "half2": {
-      "n": 1976,
-      "mean_bps": 9.9,
-      "median_bps": -36.0,
-      "hit": 0.428,
-      "t": 1.41,
-      "days": 154,
-      "t_day": 0.79
+      "n": 3669,
+      "mean_bps": 26.3,
+      "median_bps": 6.7,
+      "hit": 0.521,
+      "t": 6.6,
+      "days": 126,
+      "t_day": 1.27
      },
      "ex_crash": {
       "n": 3029,
@@ -1042,49 +1042,49 @@
     "spec_hash": "a737d7a1a5ee",
     "discovery": {
      "node": {
-      "n": 4623,
-      "mean_bps": -1.9,
-      "median_bps": -51.1,
-      "hit": 0.39,
-      "t": -0.47,
-      "days": 342,
-      "t_day": -0.26
+      "n": 6945,
+      "mean_bps": 6.5,
+      "median_bps": -21.1,
+      "hit": 0.445,
+      "t": 2.17,
+      "days": 351,
+      "t_day": 0.52
      },
      "node_raw": {
-      "n": 4623,
-      "mean_bps": -23.2,
-      "median_bps": -92.4,
-      "hit": 0.336,
-      "t": -5.42,
-      "days": 342,
-      "t_day": -2.43
+      "n": 6945,
+      "mean_bps": -48.3,
+      "median_bps": -104.1,
+      "hit": 0.269,
+      "t": -15.47,
+      "days": 351,
+      "t_day": -2.67
      },
      "control": {
-      "n": 4623,
-      "mean_bps": -1.9,
-      "median_bps": -51.1,
-      "hit": 0.39,
-      "t": -0.47,
-      "days": 342,
-      "t_day": -0.26
+      "n": 6945,
+      "mean_bps": 6.5,
+      "median_bps": -21.1,
+      "hit": 0.445,
+      "t": 2.17,
+      "days": 351,
+      "t_day": 0.52
      },
      "half1": {
-      "n": 2190,
-      "mean_bps": -11.6,
-      "median_bps": -62.1,
-      "hit": 0.347,
-      "t": -2.0,
-      "days": 187,
-      "t_day": -1.53
+      "n": 2612,
+      "mean_bps": -10.8,
+      "median_bps": -62.8,
+      "hit": 0.348,
+      "t": -2.03,
+      "days": 222,
+      "t_day": -1.58
      },
      "half2": {
-      "n": 2433,
-      "mean_bps": 6.7,
-      "median_bps": -33.6,
-      "hit": 0.429,
-      "t": 1.18,
-      "days": 155,
-      "t_day": 0.59
+      "n": 4333,
+      "mean_bps": 16.9,
+      "median_bps": 1.4,
+      "hit": 0.504,
+      "t": 4.8,
+      "days": 129,
+      "t_day": 0.97
      },
      "ex_crash": {
       "n": 3750,
@@ -1116,49 +1116,49 @@
     "spec_hash": "bd028677989c",
     "discovery": {
      "node": {
-      "n": 3626,
-      "mean_bps": 2.4,
-      "median_bps": -53.4,
-      "hit": 0.387,
-      "t": 0.51,
-      "days": 343,
-      "t_day": 0.31
+      "n": 5550,
+      "mean_bps": 16.2,
+      "median_bps": -17.5,
+      "hit": 0.457,
+      "t": 4.7,
+      "days": 351,
+      "t_day": 1.04
      },
      "node_raw": {
-      "n": 3626,
-      "mean_bps": -18.2,
-      "median_bps": -89.5,
-      "hit": 0.338,
-      "t": -3.62,
-      "days": 343,
-      "t_day": -1.99
+      "n": 5550,
+      "mean_bps": -40.8,
+      "median_bps": -104.0,
+      "hit": 0.277,
+      "t": -11.17,
+      "days": 351,
+      "t_day": -2.43
      },
      "control": {
-      "n": 3626,
-      "mean_bps": 2.4,
-      "median_bps": -53.4,
-      "hit": 0.387,
-      "t": 0.51,
-      "days": 343,
-      "t_day": 0.31
+      "n": 5550,
+      "mean_bps": 16.2,
+      "median_bps": -17.5,
+      "hit": 0.457,
+      "t": 4.7,
+      "days": 351,
+      "t_day": 1.04
      },
      "half1": {
-      "n": 1680,
-      "mean_bps": -15.1,
-      "median_bps": -64.9,
-      "hit": 0.339,
-      "t": -2.34,
-      "days": 190,
-      "t_day": -1.87
+      "n": 2046,
+      "mean_bps": -10.6,
+      "median_bps": -64.3,
+      "hit": 0.34,
+      "t": -1.72,
+      "days": 225,
+      "t_day": -1.35
      },
      "half2": {
-      "n": 1946,
-      "mean_bps": 17.6,
-      "median_bps": -39.4,
-      "hit": 0.428,
-      "t": 2.53,
-      "days": 153,
-      "t_day": 1.6
+      "n": 3504,
+      "mean_bps": 31.8,
+      "median_bps": 10.3,
+      "hit": 0.526,
+      "t": 7.8,
+      "days": 126,
+      "t_day": 1.56
      },
      "ex_crash": {
       "n": 3024,
@@ -1190,49 +1190,49 @@
     "spec_hash": "7743f281b08d",
     "discovery": {
      "node": {
-      "n": 8560,
-      "mean_bps": -16.5,
-      "median_bps": -63.6,
-      "hit": 0.29,
-      "t": -5.62,
-      "days": 366,
-      "t_day": -3.12
+      "n": 11316,
+      "mean_bps": -20.5,
+      "median_bps": -58.5,
+      "hit": 0.303,
+      "t": -7.69,
+      "days": 368,
+      "t_day": -2.47
      },
      "node_raw": {
-      "n": 8560,
-      "mean_bps": -25.9,
-      "median_bps": -86.3,
-      "hit": 0.267,
-      "t": -8.49,
-      "days": 366,
-      "t_day": -3.03
+      "n": 11316,
+      "mean_bps": -31.2,
+      "median_bps": -91.0,
+      "hit": 0.26,
+      "t": -11.22,
+      "days": 368,
+      "t_day": -2.29
      },
      "control": {
-      "n": 8560,
-      "mean_bps": -16.5,
-      "median_bps": -63.6,
-      "hit": 0.29,
-      "t": -5.62,
-      "days": 366,
-      "t_day": -3.12
+      "n": 11316,
+      "mean_bps": -20.5,
+      "median_bps": -58.5,
+      "hit": 0.303,
+      "t": -7.69,
+      "days": 368,
+      "t_day": -2.47
      },
      "half1": {
-      "n": 4135,
-      "mean_bps": -16.6,
-      "median_bps": -65.3,
-      "hit": 0.27,
-      "t": -4.03,
-      "days": 191,
-      "t_day": -2.34
+      "n": 5217,
+      "mean_bps": -14.5,
+      "median_bps": -64.2,
+      "hit": 0.272,
+      "t": -3.97,
+      "days": 226,
+      "t_day": -2.29
      },
      "half2": {
-      "n": 4425,
-      "mean_bps": -16.3,
-      "median_bps": -62.2,
-      "hit": 0.308,
-      "t": -3.93,
-      "days": 175,
-      "t_day": -2.1
+      "n": 6099,
+      "mean_bps": -25.6,
+      "median_bps": -49.8,
+      "hit": 0.329,
+      "t": -6.7,
+      "days": 142,
+      "t_day": -1.79
      },
      "ex_crash": {
       "n": 7390,
@@ -1264,49 +1264,49 @@
     "spec_hash": "309313b11919",
     "discovery": {
      "node": {
-      "n": 11437,
-      "mean_bps": 1.7,
-      "median_bps": 1.2,
-      "hit": 0.502,
-      "t": 0.4,
-      "days": 363,
-      "t_day": 0.14
+      "n": 13648,
+      "mean_bps": 8.3,
+      "median_bps": 3.3,
+      "hit": 0.507,
+      "t": 2.17,
+      "days": 370,
+      "t_day": 0.74
      },
      "node_raw": {
-      "n": 11437,
-      "mean_bps": 14.4,
-      "median_bps": 8.1,
-      "hit": 0.512,
-      "t": 3.16,
-      "days": 363,
-      "t_day": 0.73
+      "n": 13648,
+      "mean_bps": 47.5,
+      "median_bps": 22.7,
+      "hit": 0.533,
+      "t": 11.22,
+      "days": 370,
+      "t_day": 1.27
      },
      "control": {
-      "n": 22179,
-      "mean_bps": -5.3,
-      "median_bps": 1.1,
-      "hit": 0.502,
-      "t": -1.66,
+      "n": 27577,
+      "mean_bps": 4.4,
+      "median_bps": 2.5,
+      "hit": 0.505,
+      "t": 1.58,
       "days": 373,
-      "t_day": -0.42
+      "t_day": 0.27
      },
      "half1": {
-      "n": 5886,
-      "mean_bps": 6.0,
-      "median_bps": 3.6,
-      "hit": 0.508,
-      "t": 1.1,
-      "days": 191,
-      "t_day": 0.29
+      "n": 7344,
+      "mean_bps": -6.0,
+      "median_bps": -1.3,
+      "hit": 0.497,
+      "t": -1.21,
+      "days": 226,
+      "t_day": -0.33
      },
      "half2": {
-      "n": 5551,
-      "mean_bps": -2.8,
-      "median_bps": -2.3,
-      "hit": 0.495,
-      "t": -0.42,
-      "days": 172,
-      "t_day": -0.2
+      "n": 6304,
+      "mean_bps": 25.0,
+      "median_bps": 9.8,
+      "hit": 0.52,
+      "t": 4.24,
+      "days": 144,
+      "t_day": 1.95
      },
      "ex_crash": {
       "n": 10379,
@@ -1338,49 +1338,49 @@
     "spec_hash": "f3867e4238bf",
     "discovery": {
      "node": {
-      "n": 6087,
-      "mean_bps": -28.2,
-      "median_bps": -43.7,
-      "hit": 0.448,
-      "t": -3.27,
-      "days": 354,
-      "t_day": -1.95
+      "n": 6853,
+      "mean_bps": -23.6,
+      "median_bps": -41.8,
+      "hit": 0.452,
+      "t": -2.89,
+      "days": 363,
+      "t_day": -1.64
      },
      "node_raw": {
-      "n": 6087,
-      "mean_bps": -20.6,
-      "median_bps": -28.6,
-      "hit": 0.466,
-      "t": -2.3,
-      "days": 354,
-      "t_day": -1.09
+      "n": 6853,
+      "mean_bps": -11.1,
+      "median_bps": -23.5,
+      "hit": 0.474,
+      "t": -1.3,
+      "days": 363,
+      "t_day": -0.48
      },
      "control": {
-      "n": 23036,
-      "mean_bps": -36.4,
-      "median_bps": -36.1,
-      "hit": 0.457,
-      "t": -7.15,
+      "n": 29024,
+      "mean_bps": -25.3,
+      "median_bps": -22.7,
+      "hit": 0.472,
+      "t": -5.7,
       "days": 373,
-      "t_day": -3.0
+      "t_day": -1.31
      },
      "half1": {
-      "n": 3287,
-      "mean_bps": -17.5,
-      "median_bps": -16.8,
-      "hit": 0.477,
-      "t": -1.69,
-      "days": 190,
-      "t_day": -0.94
+      "n": 4327,
+      "mean_bps": -29.5,
+      "median_bps": -33.9,
+      "hit": 0.457,
+      "t": -3.24,
+      "days": 225,
+      "t_day": -1.72
      },
      "half2": {
-      "n": 2800,
-      "mean_bps": -40.8,
-      "median_bps": -83.1,
-      "hit": 0.414,
-      "t": -2.85,
-      "days": 164,
-      "t_day": -1.98
+      "n": 2526,
+      "mean_bps": -13.4,
+      "median_bps": -55.8,
+      "hit": 0.444,
+      "t": -0.86,
+      "days": 138,
+      "t_day": -0.52
      },
      "ex_crash": {
       "n": 5723,
@@ -1412,58 +1412,58 @@
     "spec_hash": "a9b179035bc3",
     "discovery": {
      "node": {
-      "n": 4474,
-      "mean_bps": 8.0,
-      "median_bps": -11.8,
-      "hit": 0.479,
-      "t": 1.29,
-      "days": 351,
-      "t_day": 0.57
+      "n": 5686,
+      "mean_bps": -0.9,
+      "median_bps": -7.1,
+      "hit": 0.487,
+      "t": -0.17,
+      "days": 356,
+      "t_day": -0.04
      },
      "node_raw": {
-      "n": 4474,
-      "mean_bps": -2.7,
-      "median_bps": -18.0,
-      "hit": 0.47,
-      "t": -0.42,
-      "days": 351,
-      "t_day": -0.16
+      "n": 5686,
+      "mean_bps": -35.0,
+      "median_bps": -37.6,
+      "hit": 0.444,
+      "t": -6.18,
+      "days": 356,
+      "t_day": -1.14
      },
      "control": {
-      "n": 4474,
-      "mean_bps": 8.0,
-      "median_bps": -11.8,
-      "hit": 0.479,
-      "t": 1.29,
-      "days": 351,
-      "t_day": 0.57
+      "n": 5686,
+      "mean_bps": -0.9,
+      "median_bps": -7.1,
+      "hit": 0.487,
+      "t": -0.17,
+      "days": 356,
+      "t_day": -0.04
      },
      "parent": {
-      "n": 4474,
-      "mean_bps": -5.5,
-      "median_bps": -61.7,
-      "hit": 0.307,
-      "t": -1.17,
-      "days": 351,
-      "t_day": -0.83
+      "n": 5686,
+      "mean_bps": -10.4,
+      "median_bps": -56.6,
+      "hit": 0.323,
+      "t": -2.63,
+      "days": 356,
+      "t_day": -1.14
      },
      "half1": {
-      "n": 2131,
-      "mean_bps": -13.6,
-      "median_bps": -22.9,
-      "hit": 0.45,
-      "t": -1.61,
-      "days": 186,
-      "t_day": -0.74
+      "n": 2653,
+      "mean_bps": -5.0,
+      "median_bps": -17.0,
+      "hit": 0.466,
+      "t": -0.61,
+      "days": 221,
+      "t_day": -0.31
      },
      "half2": {
-      "n": 2343,
-      "mean_bps": 27.6,
-      "median_bps": 2.6,
+      "n": 3033,
+      "mean_bps": 2.7,
+      "median_bps": 2.5,
       "hit": 0.505,
-      "t": 3.1,
-      "days": 165,
-      "t_day": 1.47
+      "t": 0.39,
+      "days": 135,
+      "t_day": 0.07
      },
      "ex_crash": {
       "n": 3806,
@@ -1495,58 +1495,58 @@
     "spec_hash": "934c03c12a74",
     "discovery": {
      "node": {
-      "n": 9780,
-      "mean_bps": -12.0,
-      "median_bps": -16.4,
-      "hit": 0.472,
-      "t": -2.81,
-      "days": 366,
+      "n": 13178,
+      "mean_bps": -22.7,
+      "median_bps": -14.2,
+      "hit": 0.474,
+      "t": -6.25,
+      "days": 369,
       "t_day": -0.91
      },
      "node_raw": {
-      "n": 9780,
-      "mean_bps": -25.0,
-      "median_bps": -23.6,
-      "hit": 0.464,
-      "t": -5.59,
-      "days": 366,
-      "t_day": -1.38
+      "n": 13178,
+      "mean_bps": -52.2,
+      "median_bps": -35.8,
+      "hit": 0.45,
+      "t": -13.29,
+      "days": 369,
+      "t_day": -1.33
      },
      "control": {
-      "n": 9780,
-      "mean_bps": -12.0,
-      "median_bps": -16.4,
-      "hit": 0.472,
-      "t": -2.81,
-      "days": 366,
+      "n": 13178,
+      "mean_bps": -22.7,
+      "median_bps": -14.2,
+      "hit": 0.474,
+      "t": -6.25,
+      "days": 369,
       "t_day": -0.91
      },
      "parent": {
-      "n": 9780,
-      "mean_bps": -15.1,
-      "median_bps": -66.9,
-      "hit": 0.283,
-      "t": -5.2,
-      "days": 366,
-      "t_day": -2.5
+      "n": 13178,
+      "mean_bps": -20.1,
+      "median_bps": -61.5,
+      "hit": 0.295,
+      "t": -8.14,
+      "days": 369,
+      "t_day": -2.06
      },
      "half1": {
-      "n": 4596,
-      "mean_bps": -17.7,
-      "median_bps": -23.7,
-      "hit": 0.462,
-      "t": -2.75,
-      "days": 191,
-      "t_day": -0.89
+      "n": 5836,
+      "mean_bps": -11.6,
+      "median_bps": -16.5,
+      "hit": 0.473,
+      "t": -2.09,
+      "days": 226,
+      "t_day": -0.7
      },
      "half2": {
-      "n": 5184,
-      "mean_bps": -7.0,
-      "median_bps": -10.3,
-      "hit": 0.481,
-      "t": -1.23,
-      "days": 175,
-      "t_day": -0.41
+      "n": 7342,
+      "mean_bps": -31.5,
+      "median_bps": -12.6,
+      "hit": 0.476,
+      "t": -6.58,
+      "days": 143,
+      "t_day": -0.74
      },
      "ex_crash": {
       "n": 8372,
@@ -1578,58 +1578,58 @@
     "spec_hash": "c4683fa501b4",
     "discovery": {
      "node": {
-      "n": 10987,
-      "mean_bps": -7.8,
-      "median_bps": -12.4,
-      "hit": 0.479,
-      "t": -1.83,
-      "days": 368,
-      "t_day": -0.66
+      "n": 14813,
+      "mean_bps": -21.0,
+      "median_bps": -13.1,
+      "hit": 0.476,
+      "t": -5.92,
+      "days": 370,
+      "t_day": -0.88
      },
      "node_raw": {
-      "n": 10987,
-      "mean_bps": -22.3,
-      "median_bps": -19.7,
-      "hit": 0.468,
-      "t": -5.0,
-      "days": 368,
-      "t_day": -1.32
+      "n": 14813,
+      "mean_bps": -52.6,
+      "median_bps": -33.7,
+      "hit": 0.451,
+      "t": -13.8,
+      "days": 370,
+      "t_day": -1.41
      },
      "control": {
-      "n": 10987,
-      "mean_bps": -7.8,
-      "median_bps": -12.4,
-      "hit": 0.479,
-      "t": -1.83,
-      "days": 368,
-      "t_day": -0.66
+      "n": 14813,
+      "mean_bps": -21.0,
+      "median_bps": -13.1,
+      "hit": 0.476,
+      "t": -5.92,
+      "days": 370,
+      "t_day": -0.88
      },
      "parent": {
-      "n": 10987,
-      "mean_bps": -9.4,
-      "median_bps": -64.9,
-      "hit": 0.284,
-      "t": -3.07,
-      "days": 368,
-      "t_day": -1.7
+      "n": 14813,
+      "mean_bps": -17.5,
+      "median_bps": -61.1,
+      "hit": 0.287,
+      "t": -6.94,
+      "days": 370,
+      "t_day": -1.97
      },
      "half1": {
-      "n": 5164,
-      "mean_bps": -15.8,
-      "median_bps": -20.0,
-      "hit": 0.462,
-      "t": -2.45,
-      "days": 191,
-      "t_day": -0.95
+      "n": 6571,
+      "mean_bps": -6.9,
+      "median_bps": -12.5,
+      "hit": 0.476,
+      "t": -1.19,
+      "days": 226,
+      "t_day": -0.48
      },
      "half2": {
-      "n": 5823,
-      "mean_bps": -0.7,
-      "median_bps": -3.7,
-      "hit": 0.494,
-      "t": -0.13,
-      "days": 177,
-      "t_day": -0.04
+      "n": 8242,
+      "mean_bps": -32.3,
+      "median_bps": -13.7,
+      "hit": 0.477,
+      "t": -7.33,
+      "days": 144,
+      "t_day": -0.78
      },
      "ex_crash": {
       "n": 9477,
@@ -1783,58 +1783,58 @@
     "spec_hash": "1a1b73fb3d03",
     "discovery": {
      "node": {
-      "n": 2164,
-      "mean_bps": 32.8,
-      "median_bps": 1.4,
-      "hit": 0.501,
-      "t": 3.06,
-      "days": 326,
-      "t_day": 1.9
+      "n": 2296,
+      "mean_bps": 29.6,
+      "median_bps": -0.8,
+      "hit": 0.498,
+      "t": 2.83,
+      "days": 339,
+      "t_day": 1.8
      },
      "node_raw": {
-      "n": 2164,
-      "mean_bps": 29.8,
-      "median_bps": 7.5,
-      "hit": 0.515,
-      "t": 2.73,
-      "days": 326,
-      "t_day": 1.66
+      "n": 2296,
+      "mean_bps": 28.9,
+      "median_bps": 7.9,
+      "hit": 0.516,
+      "t": 2.72,
+      "days": 339,
+      "t_day": 1.67
      },
      "control": {
-      "n": 4474,
-      "mean_bps": 8.0,
-      "median_bps": -11.8,
-      "hit": 0.479,
-      "t": 1.29,
-      "days": 351,
-      "t_day": 0.57
+      "n": 5686,
+      "mean_bps": -0.9,
+      "median_bps": -7.1,
+      "hit": 0.487,
+      "t": -0.17,
+      "days": 356,
+      "t_day": -0.04
      },
      "parent": {
-      "n": 4474,
-      "mean_bps": 8.0,
-      "median_bps": -11.8,
-      "hit": 0.479,
-      "t": 1.29,
-      "days": 351,
-      "t_day": 0.57
+      "n": 5686,
+      "mean_bps": -0.9,
+      "median_bps": -7.1,
+      "hit": 0.487,
+      "t": -0.17,
+      "days": 356,
+      "t_day": -0.04
      },
      "half1": {
-      "n": 1097,
-      "mean_bps": 7.5,
-      "median_bps": -7.3,
-      "hit": 0.482,
-      "t": 0.54,
-      "days": 179,
-      "t_day": 0.34
+      "n": 1431,
+      "mean_bps": 15.5,
+      "median_bps": -2.5,
+      "hit": 0.494,
+      "t": 1.16,
+      "days": 214,
+      "t_day": 0.81
      },
      "half2": {
-      "n": 1067,
-      "mean_bps": 58.9,
-      "median_bps": 12.8,
-      "hit": 0.521,
-      "t": 3.6,
-      "days": 147,
-      "t_day": 2.32
+      "n": 865,
+      "mean_bps": 52.8,
+      "median_bps": 2.5,
+      "hit": 0.505,
+      "t": 3.15,
+      "days": 125,
+      "t_day": 1.81
      },
      "ex_crash": {
       "n": 2094,
@@ -1907,58 +1907,58 @@
     "spec_hash": "e307dc207e34",
     "discovery": {
      "node": {
-      "n": 1776,
-      "mean_bps": -7.4,
-      "median_bps": -12.4,
-      "hit": 0.476,
-      "t": -1.08,
-      "days": 313,
-      "t_day": -0.57
+      "n": 2143,
+      "mean_bps": -15.7,
+      "median_bps": -12.0,
+      "hit": 0.475,
+      "t": -2.48,
+      "days": 320,
+      "t_day": -0.98
      },
      "node_raw": {
-      "n": 1776,
-      "mean_bps": -17.3,
-      "median_bps": -14.8,
-      "hit": 0.477,
-      "t": -2.31,
-      "days": 313,
-      "t_day": -1.0
+      "n": 2143,
+      "mean_bps": -42.3,
+      "median_bps": -32.2,
+      "hit": 0.454,
+      "t": -5.82,
+      "days": 320,
+      "t_day": -1.4
      },
      "control": {
-      "n": 4474,
-      "mean_bps": 8.0,
-      "median_bps": -11.8,
-      "hit": 0.479,
-      "t": 1.29,
-      "days": 351,
-      "t_day": 0.57
+      "n": 5686,
+      "mean_bps": -0.9,
+      "median_bps": -7.1,
+      "hit": 0.487,
+      "t": -0.17,
+      "days": 356,
+      "t_day": -0.04
      },
      "parent": {
-      "n": 4474,
-      "mean_bps": 8.0,
-      "median_bps": -11.8,
-      "hit": 0.479,
-      "t": 1.29,
-      "days": 351,
-      "t_day": 0.57
+      "n": 5686,
+      "mean_bps": -0.9,
+      "median_bps": -7.1,
+      "hit": 0.487,
+      "t": -0.17,
+      "days": 356,
+      "t_day": -0.04
      },
      "half1": {
-      "n": 860,
-      "mean_bps": -22.2,
-      "median_bps": -17.1,
-      "hit": 0.462,
-      "t": -2.4,
-      "days": 166,
-      "t_day": -1.22
+      "n": 1083,
+      "mean_bps": -15.5,
+      "median_bps": -9.5,
+      "hit": 0.479,
+      "t": -1.91,
+      "days": 201,
+      "t_day": -1.0
      },
      "half2": {
-      "n": 916,
-      "mean_bps": 6.5,
-      "median_bps": -8.1,
-      "hit": 0.49,
-      "t": 0.64,
-      "days": 147,
-      "t_day": 0.38
+      "n": 1060,
+      "mean_bps": -15.8,
+      "median_bps": -14.4,
+      "hit": 0.47,
+      "t": -1.63,
+      "days": 119,
+      "t_day": -0.56
      },
      "ex_crash": {
       "n": 1541,
@@ -1990,58 +1990,58 @@
     "spec_hash": "645440b509d2",
     "discovery": {
      "node": {
-      "n": 1325,
-      "mean_bps": -4.0,
+      "n": 1657,
+      "mean_bps": -12.8,
       "median_bps": -1.1,
       "hit": 0.497,
-      "t": -0.51,
-      "days": 291,
-      "t_day": -0.29
+      "t": -1.82,
+      "days": 298,
+      "t_day": -0.65
      },
      "node_raw": {
-      "n": 1325,
-      "mean_bps": -17.1,
-      "median_bps": -2.8,
-      "hit": 0.491,
-      "t": -2.0,
-      "days": 291,
-      "t_day": -0.96
+      "n": 1657,
+      "mean_bps": -37.1,
+      "median_bps": -13.3,
+      "hit": 0.471,
+      "t": -4.61,
+      "days": 298,
+      "t_day": -1.19
      },
      "control": {
-      "n": 9780,
-      "mean_bps": -12.0,
-      "median_bps": -16.4,
-      "hit": 0.472,
-      "t": -2.81,
-      "days": 366,
+      "n": 13178,
+      "mean_bps": -22.7,
+      "median_bps": -14.2,
+      "hit": 0.474,
+      "t": -6.25,
+      "days": 369,
       "t_day": -0.91
      },
      "parent": {
-      "n": 9780,
-      "mean_bps": -12.0,
-      "median_bps": -16.4,
-      "hit": 0.472,
-      "t": -2.81,
-      "days": 366,
+      "n": 13178,
+      "mean_bps": -22.7,
+      "median_bps": -14.2,
+      "hit": 0.474,
+      "t": -6.25,
+      "days": 369,
       "t_day": -0.91
      },
      "half1": {
-      "n": 661,
-      "mean_bps": -8.2,
-      "median_bps": -0.8,
-      "hit": 0.498,
-      "t": -0.77,
-      "days": 161,
-      "t_day": -0.42
+      "n": 829,
+      "mean_bps": -4.5,
+      "median_bps": 3.4,
+      "hit": 0.508,
+      "t": -0.48,
+      "days": 194,
+      "t_day": -0.28
      },
      "half2": {
-      "n": 664,
-      "mean_bps": 0.3,
-      "median_bps": -5.2,
-      "hit": 0.497,
-      "t": 0.02,
-      "days": 130,
-      "t_day": 0.01
+      "n": 828,
+      "mean_bps": -21.2,
+      "median_bps": -9.7,
+      "hit": 0.486,
+      "t": -2.0,
+      "days": 104,
+      "t_day": -0.6
      },
      "ex_crash": {
       "n": 1137,
@@ -2073,58 +2073,58 @@
     "spec_hash": "564c29053279",
     "discovery": {
      "node": {
-      "n": 879,
-      "mean_bps": -0.6,
-      "median_bps": 0.9,
-      "hit": 0.504,
-      "t": -0.07,
-      "days": 254,
-      "t_day": -0.04
+      "n": 1053,
+      "mean_bps": 0.3,
+      "median_bps": 0.8,
+      "hit": 0.503,
+      "t": 0.04,
+      "days": 260,
+      "t_day": 0.02
      },
      "node_raw": {
-      "n": 879,
-      "mean_bps": -7.3,
-      "median_bps": -2.1,
-      "hit": 0.496,
-      "t": -0.79,
-      "days": 254,
-      "t_day": -0.38
+      "n": 1053,
+      "mean_bps": -25.2,
+      "median_bps": -12.9,
+      "hit": 0.474,
+      "t": -2.75,
+      "days": 260,
+      "t_day": -0.88
      },
      "control": {
-      "n": 4474,
-      "mean_bps": 8.0,
-      "median_bps": -11.8,
-      "hit": 0.479,
-      "t": 1.29,
-      "days": 351,
-      "t_day": 0.57
+      "n": 5686,
+      "mean_bps": -0.9,
+      "median_bps": -7.1,
+      "hit": 0.487,
+      "t": -0.17,
+      "days": 356,
+      "t_day": -0.04
      },
      "parent": {
-      "n": 656,
-      "mean_bps": 47.4,
-      "median_bps": 4.3,
-      "hit": 0.509,
+      "n": 687,
+      "mean_bps": 45.6,
+      "median_bps": 3.2,
+      "hit": 0.508,
       "t": 2.41,
-      "days": 207,
-      "t_day": 1.91
+      "days": 215,
+      "t_day": 1.92
      },
      "half1": {
-      "n": 462,
-      "mean_bps": -10.4,
-      "median_bps": -8.5,
-      "hit": 0.483,
-      "t": -0.96,
-      "days": 136,
-      "t_day": -0.54
+      "n": 566,
+      "mean_bps": -1.7,
+      "median_bps": 2.4,
+      "hit": 0.507,
+      "t": -0.17,
+      "days": 160,
+      "t_day": -0.09
      },
      "half2": {
-      "n": 417,
-      "mean_bps": 10.3,
-      "median_bps": 14.0,
-      "hit": 0.528,
-      "t": 0.81,
-      "days": 118,
-      "t_day": 0.51
+      "n": 487,
+      "mean_bps": 2.7,
+      "median_bps": -0.2,
+      "hit": 0.499,
+      "t": 0.23,
+      "days": 100,
+      "t_day": 0.12
      },
      "ex_crash": {
       "n": 764,
@@ -2174,40 +2174,40 @@
       "t_day": -1.15
      },
      "control": {
-      "n": 4474,
-      "mean_bps": 8.0,
-      "median_bps": -11.8,
-      "hit": 0.479,
-      "t": 1.29,
-      "days": 351,
-      "t_day": 0.57
+      "n": 5686,
+      "mean_bps": -0.9,
+      "median_bps": -7.1,
+      "hit": 0.487,
+      "t": -0.17,
+      "days": 356,
+      "t_day": -0.04
      },
      "parent": {
-      "n": 656,
-      "mean_bps": 47.4,
-      "median_bps": 4.3,
-      "hit": 0.509,
+      "n": 687,
+      "mean_bps": 45.6,
+      "median_bps": 3.2,
+      "hit": 0.508,
       "t": 2.41,
-      "days": 207,
-      "t_day": 1.91
+      "days": 215,
+      "t_day": 1.92
      },
      "half1": {
-      "n": 194,
-      "mean_bps": -5.5,
-      "median_bps": -19.3,
-      "hit": 0.438,
-      "t": -0.31,
-      "days": 82,
-      "t_day": -0.2
+      "n": 254,
+      "mean_bps": 7.1,
+      "median_bps": 6.8,
+      "hit": 0.508,
+      "t": 0.47,
+      "days": 100,
+      "t_day": 0.3
      },
      "half2": {
-      "n": 506,
-      "mean_bps": -8.9,
-      "median_bps": 14.6,
-      "hit": 0.542,
-      "t": -0.74,
-      "days": 96,
-      "t_day": -0.2
+      "n": 446,
+      "mean_bps": -16.6,
+      "median_bps": 8.4,
+      "hit": 0.516,
+      "t": -1.28,
+      "days": 78,
+      "t_day": -0.34
      },
      "ex_crash": {
       "n": 357,
@@ -2239,58 +2239,58 @@
     "spec_hash": "97f115839a04",
     "discovery": {
      "node": {
-      "n": 2760,
-      "mean_bps": -9.1,
-      "median_bps": -5.9,
-      "hit": 0.486,
-      "t": -1.31,
-      "days": 340,
-      "t_day": -0.74
+      "n": 3677,
+      "mean_bps": -13.3,
+      "median_bps": -6.9,
+      "hit": 0.482,
+      "t": -2.27,
+      "days": 350,
+      "t_day": -1.12
      },
      "node_raw": {
-      "n": 2760,
-      "mean_bps": -30.6,
-      "median_bps": -13.8,
-      "hit": 0.474,
-      "t": -4.12,
-      "days": 340,
-      "t_day": -1.51
+      "n": 3677,
+      "mean_bps": -74.5,
+      "median_bps": -29.6,
+      "hit": 0.453,
+      "t": -10.65,
+      "days": 350,
+      "t_day": -1.49
      },
      "control": {
-      "n": 9780,
-      "mean_bps": -12.0,
-      "median_bps": -16.4,
-      "hit": 0.472,
-      "t": -2.81,
-      "days": 366,
+      "n": 13178,
+      "mean_bps": -22.7,
+      "median_bps": -14.2,
+      "hit": 0.474,
+      "t": -6.25,
+      "days": 369,
       "t_day": -0.91
      },
      "parent": {
-      "n": 1325,
-      "mean_bps": -4.0,
+      "n": 1657,
+      "mean_bps": -12.8,
       "median_bps": -1.1,
       "hit": 0.497,
-      "t": -0.51,
-      "days": 291,
-      "t_day": -0.29
+      "t": -1.82,
+      "days": 298,
+      "t_day": -0.65
      },
      "half1": {
-      "n": 1391,
-      "mean_bps": -4.4,
-      "median_bps": -0.3,
-      "hit": 0.498,
-      "t": -0.48,
-      "days": 189,
-      "t_day": -0.21
+      "n": 1748,
+      "mean_bps": 2.1,
+      "median_bps": 1.6,
+      "hit": 0.503,
+      "t": 0.25,
+      "days": 223,
+      "t_day": 0.12
      },
      "half2": {
-      "n": 1369,
-      "mean_bps": -13.9,
-      "median_bps": -11.5,
-      "hit": 0.474,
-      "t": -1.33,
-      "days": 151,
-      "t_day": -1.03
+      "n": 1929,
+      "mean_bps": -27.2,
+      "median_bps": -15.3,
+      "hit": 0.463,
+      "t": -3.34,
+      "days": 127,
+      "t_day": -1.61
      },
      "ex_crash": {
       "n": 2427,
@@ -2322,49 +2322,49 @@
     "spec_hash": "642f582dc790",
     "discovery": {
      "node": {
-      "n": 11370,
-      "mean_bps": -48.9,
-      "median_bps": -60.5,
-      "hit": 0.451,
-      "t": -4.25,
-      "days": 366,
-      "t_day": -1.81
+      "n": 15582,
+      "mean_bps": -64.8,
+      "median_bps": -74.4,
+      "hit": 0.44,
+      "t": -6.98,
+      "days": 368,
+      "t_day": -1.86
      },
      "node_raw": {
-      "n": 11370,
-      "mean_bps": 33.3,
-      "median_bps": 23.1,
-      "hit": 0.514,
-      "t": 2.79,
-      "days": 366,
-      "t_day": 0.72
+      "n": 15582,
+      "mean_bps": 56.2,
+      "median_bps": 55.2,
+      "hit": 0.531,
+      "t": 5.84,
+      "days": 368,
+      "t_day": 0.8
      },
      "control": {
-      "n": 23036,
-      "mean_bps": -79.2,
-      "median_bps": -83.8,
-      "hit": 0.436,
-      "t": -10.26,
+      "n": 29024,
+      "mean_bps": -82.7,
+      "median_bps": -86.8,
+      "hit": 0.431,
+      "t": -12.45,
       "days": 373,
-      "t_day": -4.29
+      "t_day": -3.79
      },
      "half1": {
-      "n": 5928,
-      "mean_bps": -114.9,
-      "median_bps": -92.8,
-      "hit": 0.415,
-      "t": -8.35,
-      "days": 191,
-      "t_day": -5.54
+      "n": 7085,
+      "mean_bps": -112.0,
+      "median_bps": -96.6,
+      "hit": 0.414,
+      "t": -8.73,
+      "days": 226,
+      "t_day": -5.23
      },
      "half2": {
-      "n": 5442,
-      "mean_bps": 22.9,
-      "median_bps": -18.0,
-      "hit": 0.491,
-      "t": 1.22,
-      "days": 175,
-      "t_day": 0.5
+      "n": 8497,
+      "mean_bps": -25.4,
+      "median_bps": -50.7,
+      "hit": 0.461,
+      "t": -1.92,
+      "days": 142,
+      "t_day": -0.39
      },
      "ex_crash": {
       "n": 9751,
@@ -2452,49 +2452,49 @@
     "spec_hash": "20bb7a756fa9",
     "discovery": {
      "node": {
-      "n": 6087,
-      "mean_bps": 15.0,
-      "median_bps": 19.5,
-      "hit": 0.532,
-      "t": 2.39,
-      "days": 354,
-      "t_day": 1.13
+      "n": 6853,
+      "mean_bps": 13.0,
+      "median_bps": 17.5,
+      "hit": 0.528,
+      "t": 2.2,
+      "days": 363,
+      "t_day": 1.04
      },
      "node_raw": {
-      "n": 6087,
-      "mean_bps": 18.6,
-      "median_bps": 31.6,
-      "hit": 0.549,
-      "t": 2.85,
-      "days": 354,
-      "t_day": 1.09
+      "n": 6853,
+      "mean_bps": 8.4,
+      "median_bps": 23.5,
+      "hit": 0.535,
+      "t": 1.38,
+      "days": 363,
+      "t_day": 0.48
      },
      "control": {
-      "n": 23036,
-      "mean_bps": 14.9,
-      "median_bps": 12.6,
-      "hit": 0.52,
-      "t": 3.83,
+      "n": 29024,
+      "mean_bps": 17.2,
+      "median_bps": 11.9,
+      "hit": 0.519,
+      "t": 5.09,
       "days": 373,
-      "t_day": 1.62
+      "t_day": 1.24
      },
      "half1": {
-      "n": 3287,
-      "mean_bps": 7.2,
-      "median_bps": 3.2,
-      "hit": 0.506,
-      "t": 0.87,
-      "days": 190,
-      "t_day": 0.62
+      "n": 4327,
+      "mean_bps": 20.0,
+      "median_bps": 21.5,
+      "hit": 0.537,
+      "t": 2.81,
+      "days": 225,
+      "t_day": 1.18
      },
      "half2": {
-      "n": 2800,
-      "mean_bps": 24.3,
-      "median_bps": 40.1,
-      "hit": 0.563,
-      "t": 2.49,
-      "days": 164,
-      "t_day": 0.99
+      "n": 2526,
+      "mean_bps": 0.9,
+      "median_bps": 7.7,
+      "hit": 0.511,
+      "t": 0.08,
+      "days": 138,
+      "t_day": 0.06
      },
      "ex_crash": {
       "n": 5723,
@@ -2560,58 +2560,58 @@
     "spec_hash": "6bb1a97cad66",
     "discovery": {
      "node": {
-      "n": 5702,
-      "mean_bps": -19.5,
-      "median_bps": -36.5,
-      "hit": 0.471,
-      "t": -1.54,
-      "days": 342,
-      "t_day": -0.5
+      "n": 9143,
+      "mean_bps": -54.7,
+      "median_bps": -65.8,
+      "hit": 0.444,
+      "t": -5.71,
+      "days": 348,
+      "t_day": -0.97
      },
      "node_raw": {
-      "n": 5702,
-      "mean_bps": 97.4,
-      "median_bps": 113.6,
-      "hit": 0.563,
-      "t": 7.2,
-      "days": 342,
-      "t_day": 1.53
+      "n": 9143,
+      "mean_bps": 130.8,
+      "median_bps": 158.1,
+      "hit": 0.586,
+      "t": 12.9,
+      "days": 348,
+      "t_day": 1.45
      },
      "control": {
-      "n": 23036,
-      "mean_bps": -79.2,
-      "median_bps": -83.8,
-      "hit": 0.436,
-      "t": -10.26,
+      "n": 29024,
+      "mean_bps": -82.7,
+      "median_bps": -86.8,
+      "hit": 0.431,
+      "t": -12.45,
       "days": 373,
-      "t_day": -4.29
+      "t_day": -3.79
      },
      "parent": {
-      "n": 11370,
-      "mean_bps": -48.9,
-      "median_bps": -60.5,
-      "hit": 0.451,
-      "t": -4.25,
-      "days": 366,
-      "t_day": -1.81
+      "n": 15582,
+      "mean_bps": -64.8,
+      "median_bps": -74.4,
+      "hit": 0.44,
+      "t": -6.98,
+      "days": 368,
+      "t_day": -1.86
      },
      "half1": {
-      "n": 2960,
-      "mean_bps": -87.1,
-      "median_bps": -75.0,
-      "hit": 0.429,
-      "t": -5.43,
-      "days": 185,
-      "t_day": -3.61
+      "n": 3394,
+      "mean_bps": -86.8,
+      "median_bps": -71.8,
+      "hit": 0.432,
+      "t": -5.68,
+      "days": 220,
+      "t_day": -3.5
      },
      "half2": {
-      "n": 2742,
-      "mean_bps": 53.5,
-      "median_bps": 24.4,
-      "hit": 0.517,
-      "t": 2.72,
-      "days": 157,
-      "t_day": 0.84
+      "n": 5749,
+      "mean_bps": -35.8,
+      "median_bps": -60.9,
+      "hit": 0.452,
+      "t": -2.91,
+      "days": 128,
+      "t_day": -0.39
      },
      "ex_crash": {
       "n": 4427,
@@ -2709,58 +2709,58 @@
     "spec_hash": "b6a5c84c2937",
     "discovery": {
      "node": {
-      "n": 1918,
-      "mean_bps": 4.6,
-      "median_bps": -6.5,
-      "hit": 0.483,
-      "t": 0.87,
-      "days": 298,
-      "t_day": 0.49
+      "n": 2413,
+      "mean_bps": 2.9,
+      "median_bps": -1.1,
+      "hit": 0.497,
+      "t": 0.65,
+      "days": 304,
+      "t_day": 0.29
      },
      "node_raw": {
-      "n": 1918,
-      "mean_bps": 9.3,
-      "median_bps": -2.5,
-      "hit": 0.494,
-      "t": 1.68,
-      "days": 298,
-      "t_day": 0.7
+      "n": 2413,
+      "mean_bps": 8.5,
+      "median_bps": 4.4,
+      "hit": 0.509,
+      "t": 1.75,
+      "days": 304,
+      "t_day": 0.33
      },
      "control": {
-      "n": 9780,
-      "mean_bps": -12.0,
-      "median_bps": -16.4,
-      "hit": 0.472,
-      "t": -2.81,
-      "days": 366,
+      "n": 13178,
+      "mean_bps": -22.7,
+      "median_bps": -14.2,
+      "hit": 0.474,
+      "t": -6.25,
+      "days": 369,
       "t_day": -0.91
      },
      "parent": {
-      "n": 9780,
-      "mean_bps": -12.0,
-      "median_bps": -16.4,
-      "hit": 0.472,
-      "t": -2.81,
-      "days": 366,
+      "n": 13178,
+      "mean_bps": -22.7,
+      "median_bps": -14.2,
+      "hit": 0.474,
+      "t": -6.25,
+      "days": 369,
       "t_day": -0.91
      },
      "half1": {
-      "n": 1007,
-      "mean_bps": -2.7,
-      "median_bps": -15.0,
-      "hit": 0.472,
-      "t": -0.35,
-      "days": 170,
-      "t_day": -0.2
+      "n": 1389,
+      "mean_bps": 5.2,
+      "median_bps": -5.0,
+      "hit": 0.49,
+      "t": 0.8,
+      "days": 201,
+      "t_day": 0.44
      },
      "half2": {
-      "n": 911,
-      "mean_bps": 12.7,
-      "median_bps": -1.1,
-      "hit": 0.496,
-      "t": 1.82,
-      "days": 128,
-      "t_day": 1.16
+      "n": 1024,
+      "mean_bps": -0.4,
+      "median_bps": 2.0,
+      "hit": 0.508,
+      "t": -0.07,
+      "days": 103,
+      "t_day": -0.02
      },
      "ex_crash": {
       "n": 1811,
@@ -2792,58 +2792,58 @@
     "spec_hash": "06837191dd41",
     "discovery": {
      "node": {
-      "n": 9780,
-      "mean_bps": -8.0,
-      "median_bps": -3.6,
-      "hit": 0.493,
-      "t": -1.86,
-      "days": 366,
-      "t_day": -0.6
+      "n": 13178,
+      "mean_bps": 2.7,
+      "median_bps": -5.8,
+      "hit": 0.49,
+      "t": 0.75,
+      "days": 369,
+      "t_day": 0.11
      },
      "node_raw": {
-      "n": 9780,
-      "mean_bps": 5.0,
-      "median_bps": 3.6,
-      "hit": 0.506,
-      "t": 1.12,
-      "days": 366,
-      "t_day": 0.28
+      "n": 13178,
+      "mean_bps": 32.2,
+      "median_bps": 15.8,
+      "hit": 0.522,
+      "t": 8.2,
+      "days": 369,
+      "t_day": 0.82
      },
      "control": {
-      "n": 9780,
-      "mean_bps": -8.0,
-      "median_bps": -3.6,
-      "hit": 0.493,
-      "t": -1.86,
-      "days": 366,
-      "t_day": -0.6
+      "n": 13178,
+      "mean_bps": 2.7,
+      "median_bps": -5.8,
+      "hit": 0.49,
+      "t": 0.75,
+      "days": 369,
+      "t_day": 0.11
      },
      "parent": {
-      "n": 9780,
-      "mean_bps": -12.0,
-      "median_bps": -16.4,
-      "hit": 0.472,
-      "t": -2.81,
-      "days": 366,
+      "n": 13178,
+      "mean_bps": -22.7,
+      "median_bps": -14.2,
+      "hit": 0.474,
+      "t": -6.25,
+      "days": 369,
       "t_day": -0.91
      },
      "half1": {
-      "n": 4596,
-      "mean_bps": -2.3,
-      "median_bps": 3.7,
-      "hit": 0.505,
-      "t": -0.36,
-      "days": 191,
-      "t_day": -0.12
+      "n": 5836,
+      "mean_bps": -8.4,
+      "median_bps": -3.5,
+      "hit": 0.494,
+      "t": -1.5,
+      "days": 226,
+      "t_day": -0.5
      },
      "half2": {
-      "n": 5184,
-      "mean_bps": -13.0,
-      "median_bps": -9.7,
-      "hit": 0.483,
-      "t": -2.26,
-      "days": 175,
-      "t_day": -0.75
+      "n": 7342,
+      "mean_bps": 11.5,
+      "median_bps": -7.4,
+      "hit": 0.487,
+      "t": 2.41,
+      "days": 143,
+      "t_day": 0.27
      },
      "ex_crash": {
       "n": 8372,
@@ -2875,58 +2875,58 @@
     "spec_hash": "4bdeebea1c6c",
     "discovery": {
      "node": {
-      "n": 10441,
+      "n": 12016,
       "mean_bps": 1.3,
-      "median_bps": 4.0,
-      "hit": 0.508,
-      "t": 0.32,
-      "days": 361,
-      "t_day": 0.12
+      "median_bps": 4.7,
+      "hit": 0.51,
+      "t": 0.34,
+      "days": 370,
+      "t_day": 0.13
      },
      "node_raw": {
-      "n": 10441,
-      "mean_bps": 14.3,
-      "median_bps": 4.7,
-      "hit": 0.508,
-      "t": 3.21,
-      "days": 361,
-      "t_day": 0.71
+      "n": 12016,
+      "mean_bps": 51.1,
+      "median_bps": 25.7,
+      "hit": 0.54,
+      "t": 11.77,
+      "days": 370,
+      "t_day": 1.03
      },
      "control": {
-      "n": 22179,
-      "mean_bps": -3.3,
-      "median_bps": -5.5,
-      "hit": 0.49,
-      "t": -1.03,
+      "n": 27577,
+      "mean_bps": -13.3,
+      "median_bps": -7.2,
+      "hit": 0.485,
+      "t": -4.75,
       "days": 373,
-      "t_day": -0.24
+      "t_day": -0.78
      },
      "parent": {
-      "n": 10441,
+      "n": 12016,
       "mean_bps": -21.3,
-      "median_bps": -24.0,
-      "hit": 0.451,
-      "t": -5.06,
-      "days": 361,
-      "t_day": -1.92
+      "median_bps": -24.7,
+      "hit": 0.447,
+      "t": -5.43,
+      "days": 370,
+      "t_day": -2.18
      },
      "half1": {
-      "n": 4971,
-      "mean_bps": 4.3,
-      "median_bps": 2.7,
-      "hit": 0.506,
-      "t": 0.69,
-      "days": 191,
-      "t_day": 0.32
+      "n": 6670,
+      "mean_bps": -11.4,
+      "median_bps": -5.6,
+      "hit": 0.488,
+      "t": -2.15,
+      "days": 226,
+      "t_day": -0.81
      },
      "half2": {
-      "n": 5470,
-      "mean_bps": -1.3,
-      "median_bps": 5.9,
-      "hit": 0.51,
-      "t": -0.23,
-      "days": 170,
-      "t_day": -0.08
+      "n": 5346,
+      "mean_bps": 17.2,
+      "median_bps": 20.2,
+      "hit": 0.537,
+      "t": 2.97,
+      "days": 144,
+      "t_day": 1.52
      },
      "ex_crash": {
       "n": 9530,
@@ -2958,58 +2958,58 @@
     "spec_hash": "fd88db4f7f47",
     "discovery": {
      "node": {
-      "n": 4934,
-      "mean_bps": 15.7,
-      "median_bps": 9.0,
-      "hit": 0.519,
-      "t": 2.07,
-      "days": 341,
-      "t_day": 0.85
+      "n": 6447,
+      "mean_bps": 22.2,
+      "median_bps": 11.3,
+      "hit": 0.525,
+      "t": 3.59,
+      "days": 353,
+      "t_day": 1.48
      },
      "node_raw": {
-      "n": 4934,
-      "mean_bps": 43.7,
-      "median_bps": 33.5,
-      "hit": 0.546,
-      "t": 5.43,
-      "days": 341,
-      "t_day": 1.47
+      "n": 6447,
+      "mean_bps": 107.1,
+      "median_bps": 70.9,
+      "hit": 0.589,
+      "t": 15.25,
+      "days": 353,
+      "t_day": 1.74
      },
      "control": {
-      "n": 22179,
-      "mean_bps": -5.3,
-      "median_bps": 1.1,
-      "hit": 0.502,
-      "t": -1.66,
+      "n": 27577,
+      "mean_bps": 4.4,
+      "median_bps": 2.5,
+      "hit": 0.505,
+      "t": 1.58,
       "days": 373,
-      "t_day": -0.42
+      "t_day": 0.27
      },
      "parent": {
-      "n": 11437,
-      "mean_bps": 1.7,
-      "median_bps": 1.2,
-      "hit": 0.502,
-      "t": 0.4,
-      "days": 363,
-      "t_day": 0.14
+      "n": 13648,
+      "mean_bps": 8.3,
+      "median_bps": 3.3,
+      "hit": 0.507,
+      "t": 2.17,
+      "days": 370,
+      "t_day": 0.74
      },
      "half1": {
-      "n": 2380,
-      "mean_bps": 21.7,
-      "median_bps": 17.4,
-      "hit": 0.535,
-      "t": 2.46,
-      "days": 188,
-      "t_day": 0.7
+      "n": 2887,
+      "mean_bps": 5.8,
+      "median_bps": 11.6,
+      "hit": 0.525,
+      "t": 0.69,
+      "days": 223,
+      "t_day": 0.21
      },
      "half2": {
-      "n": 2554,
-      "mean_bps": 10.2,
-      "median_bps": 1.5,
-      "hit": 0.504,
-      "t": 0.84,
-      "days": 153,
-      "t_day": 0.51
+      "n": 3560,
+      "mean_bps": 35.6,
+      "median_bps": 10.8,
+      "hit": 0.525,
+      "t": 3.99,
+      "days": 130,
+      "t_day": 2.12
      },
      "ex_crash": {
       "n": 4272,
@@ -3041,58 +3041,58 @@
     "spec_hash": "99eb63b577f6",
     "discovery": {
      "node": {
-      "n": 4934,
-      "mean_bps": 56.0,
-      "median_bps": 59.2,
-      "hit": 0.531,
-      "t": 2.75,
-      "days": 341,
-      "t_day": 1.93
+      "n": 6447,
+      "mean_bps": 36.9,
+      "median_bps": 40.9,
+      "hit": 0.529,
+      "t": 2.21,
+      "days": 353,
+      "t_day": 1.17
      },
      "node_raw": {
-      "n": 4934,
-      "mean_bps": 76.6,
-      "median_bps": 47.7,
-      "hit": 0.523,
-      "t": 3.58,
-      "days": 341,
-      "t_day": 1.24
+      "n": 6447,
+      "mean_bps": 51.0,
+      "median_bps": -3.5,
+      "hit": 0.499,
+      "t": 2.89,
+      "days": 353,
+      "t_day": 0.68
      },
      "control": {
-      "n": 22179,
-      "mean_bps": 26.8,
-      "median_bps": 22.6,
-      "hit": 0.516,
-      "t": 3.24,
+      "n": 27577,
+      "mean_bps": 22.0,
+      "median_bps": 14.9,
+      "hit": 0.511,
+      "t": 3.06,
       "days": 373,
-      "t_day": 1.59
+      "t_day": 1.05
      },
      "parent": {
-      "n": 4934,
-      "mean_bps": 15.7,
-      "median_bps": 9.0,
-      "hit": 0.519,
-      "t": 2.07,
-      "days": 341,
-      "t_day": 0.85
+      "n": 6447,
+      "mean_bps": 22.2,
+      "median_bps": 11.3,
+      "hit": 0.525,
+      "t": 3.59,
+      "days": 353,
+      "t_day": 1.48
      },
      "half1": {
-      "n": 2380,
-      "mean_bps": 54.6,
-      "median_bps": 33.6,
-      "hit": 0.52,
-      "t": 1.93,
-      "days": 188,
-      "t_day": 1.55
+      "n": 2887,
+      "mean_bps": 23.1,
+      "median_bps": 17.8,
+      "hit": 0.51,
+      "t": 0.9,
+      "days": 223,
+      "t_day": 0.68
      },
      "half2": {
-      "n": 2554,
-      "mean_bps": 57.3,
-      "median_bps": 89.5,
-      "hit": 0.541,
-      "t": 1.96,
-      "days": 153,
-      "t_day": 1.25
+      "n": 3560,
+      "mean_bps": 48.1,
+      "median_bps": 58.4,
+      "hit": 0.544,
+      "t": 2.2,
+      "days": 130,
+      "t_day": 0.97
      },
      "ex_crash": {
       "n": 4272,
@@ -3124,58 +3124,58 @@
     "spec_hash": "120ce23b9147",
     "discovery": {
      "node": {
-      "n": 1654,
-      "mean_bps": 44.1,
-      "median_bps": 33.2,
-      "hit": 0.559,
-      "t": 3.44,
-      "days": 271,
-      "t_day": 1.18
+      "n": 2229,
+      "mean_bps": 42.7,
+      "median_bps": 26.2,
+      "hit": 0.55,
+      "t": 4.16,
+      "days": 285,
+      "t_day": 1.4
      },
      "node_raw": {
-      "n": 1654,
-      "mean_bps": 93.0,
-      "median_bps": 82.6,
-      "hit": 0.602,
-      "t": 6.74,
-      "days": 271,
-      "t_day": 1.87
+      "n": 2229,
+      "mean_bps": 164.9,
+      "median_bps": 128.3,
+      "hit": 0.638,
+      "t": 13.81,
+      "days": 285,
+      "t_day": 2.29
      },
      "control": {
-      "n": 22179,
-      "mean_bps": -5.3,
-      "median_bps": 1.1,
-      "hit": 0.502,
-      "t": -1.66,
+      "n": 27577,
+      "mean_bps": 4.4,
+      "median_bps": 2.5,
+      "hit": 0.505,
+      "t": 1.58,
       "days": 373,
-      "t_day": -0.42
+      "t_day": 0.27
      },
      "parent": {
-      "n": 4934,
-      "mean_bps": 15.7,
-      "median_bps": 9.0,
-      "hit": 0.519,
-      "t": 2.07,
-      "days": 341,
-      "t_day": 0.85
+      "n": 6447,
+      "mean_bps": 22.2,
+      "median_bps": 11.3,
+      "hit": 0.525,
+      "t": 3.59,
+      "days": 353,
+      "t_day": 1.48
      },
      "half1": {
-      "n": 782,
-      "mean_bps": 77.3,
-      "median_bps": 69.3,
-      "hit": 0.62,
-      "t": 4.82,
-      "days": 150,
-      "t_day": 1.37
+      "n": 948,
+      "mean_bps": 57.6,
+      "median_bps": 59.9,
+      "hit": 0.603,
+      "t": 3.79,
+      "days": 183,
+      "t_day": 1.08
      },
      "half2": {
-      "n": 872,
-      "mean_bps": 14.4,
-      "median_bps": 2.5,
-      "hit": 0.503,
-      "t": 0.73,
-      "days": 121,
-      "t_day": 0.39
+      "n": 1281,
+      "mean_bps": 31.6,
+      "median_bps": 3.9,
+      "hit": 0.511,
+      "t": 2.28,
+      "days": 102,
+      "t_day": 1.01
      },
      "ex_crash": {
       "n": 1381,
@@ -3207,58 +3207,58 @@
     "spec_hash": "4ebe09bbffea",
     "discovery": {
      "node": {
-      "n": 1473,
-      "mean_bps": 48.1,
-      "median_bps": 51.0,
-      "hit": 0.572,
-      "t": 2.36,
-      "days": 267,
-      "t_day": 1.09
+      "n": 1882,
+      "mean_bps": 49.3,
+      "median_bps": 43.6,
+      "hit": 0.563,
+      "t": 2.91,
+      "days": 280,
+      "t_day": 1.35
      },
      "node_raw": {
-      "n": 1473,
-      "mean_bps": 95.2,
-      "median_bps": 108.6,
-      "hit": 0.604,
-      "t": 4.56,
-      "days": 267,
-      "t_day": 1.64
+      "n": 1882,
+      "mean_bps": 168.2,
+      "median_bps": 148.1,
+      "hit": 0.633,
+      "t": 9.23,
+      "days": 280,
+      "t_day": 2.19
      },
      "control": {
-      "n": 22179,
-      "mean_bps": -5.3,
-      "median_bps": 1.1,
-      "hit": 0.502,
-      "t": -1.66,
+      "n": 27577,
+      "mean_bps": 4.4,
+      "median_bps": 2.5,
+      "hit": 0.505,
+      "t": 1.58,
       "days": 373,
-      "t_day": -0.42
+      "t_day": 0.27
      },
      "parent": {
-      "n": 4934,
-      "mean_bps": 15.7,
-      "median_bps": 9.0,
-      "hit": 0.519,
-      "t": 2.07,
-      "days": 341,
-      "t_day": 0.85
+      "n": 6447,
+      "mean_bps": 22.2,
+      "median_bps": 11.3,
+      "hit": 0.525,
+      "t": 3.59,
+      "days": 353,
+      "t_day": 1.48
      },
      "half1": {
-      "n": 725,
-      "mean_bps": 88.2,
-      "median_bps": 95.4,
-      "hit": 0.644,
-      "t": 4.4,
-      "days": 146,
-      "t_day": 1.42
+      "n": 889,
+      "mean_bps": 57.3,
+      "median_bps": 77.1,
+      "hit": 0.621,
+      "t": 2.9,
+      "days": 177,
+      "t_day": 0.93
      },
      "half2": {
-      "n": 748,
-      "mean_bps": 9.2,
-      "median_bps": 2.5,
-      "hit": 0.501,
-      "t": 0.26,
-      "days": 121,
-      "t_day": 0.21
+      "n": 993,
+      "mean_bps": 42.2,
+      "median_bps": 4.4,
+      "hit": 0.511,
+      "t": 1.57,
+      "days": 103,
+      "t_day": 1.1
      },
      "ex_crash": {
       "n": 1301,
@@ -3290,58 +3290,58 @@
     "spec_hash": "798db74be920",
     "discovery": {
      "node": {
-      "n": 23036,
-      "mean_bps": 16.4,
-      "median_bps": 16.1,
-      "hit": 0.518,
-      "t": 3.23,
+      "n": 29024,
+      "mean_bps": 5.3,
+      "median_bps": 2.7,
+      "hit": 0.503,
+      "t": 1.2,
       "days": 373,
-      "t_day": 1.35
+      "t_day": 0.27
      },
      "node_raw": {
-      "n": 23036,
-      "mean_bps": -6.6,
-      "median_bps": -5.5,
-      "hit": 0.495,
-      "t": -1.24,
+      "n": 29024,
+      "mean_bps": -25.5,
+      "median_bps": -23.7,
+      "hit": 0.479,
+      "t": -5.36,
       "days": 373,
-      "t_day": -0.31
+      "t_day": -0.48
      },
      "control": {
-      "n": 23036,
-      "mean_bps": 16.4,
-      "median_bps": 16.1,
-      "hit": 0.518,
-      "t": 3.23,
+      "n": 29024,
+      "mean_bps": 5.3,
+      "median_bps": 2.7,
+      "hit": 0.503,
+      "t": 1.2,
       "days": 373,
-      "t_day": 1.35
+      "t_day": 0.27
      },
      "parent": {
-      "n": 23036,
-      "mean_bps": -36.4,
-      "median_bps": -36.1,
-      "hit": 0.457,
-      "t": -7.15,
+      "n": 29024,
+      "mean_bps": -25.3,
+      "median_bps": -22.7,
+      "hit": 0.472,
+      "t": -5.7,
       "days": 373,
-      "t_day": -3.0
+      "t_day": -1.31
      },
      "half1": {
-      "n": 11469,
-      "mean_bps": 8.4,
-      "median_bps": 5.2,
-      "hit": 0.507,
-      "t": 1.21,
-      "days": 191,
-      "t_day": 0.54
+      "n": 14508,
+      "mean_bps": 13.7,
+      "median_bps": 9.9,
+      "hit": 0.513,
+      "t": 2.18,
+      "days": 226,
+      "t_day": 0.99
      },
      "half2": {
-      "n": 11567,
-      "mean_bps": 24.3,
-      "median_bps": 27.7,
-      "hit": 0.53,
-      "t": 3.28,
-      "days": 182,
-      "t_day": 1.34
+      "n": 14516,
+      "mean_bps": -3.1,
+      "median_bps": -5.9,
+      "hit": 0.494,
+      "t": -0.49,
+      "days": 147,
+      "t_day": -0.08
      },
      "ex_crash": {
       "n": 20468,
@@ -3955,58 +3955,58 @@
     "spec_hash": "f3eb67592660",
     "discovery": {
      "node": {
-      "n": 11370,
-      "mean_bps": 12.0,
-      "median_bps": -1.0,
-      "hit": 0.498,
-      "t": 2.2,
-      "days": 366,
-      "t_day": 0.92
+      "n": 15582,
+      "mean_bps": 6.3,
+      "median_bps": -6.2,
+      "hit": 0.489,
+      "t": 1.43,
+      "days": 368,
+      "t_day": 0.32
      },
      "node_raw": {
-      "n": 11370,
-      "mean_bps": 14.2,
-      "median_bps": 24.9,
-      "hit": 0.536,
-      "t": 2.51,
-      "days": 366,
-      "t_day": 0.49
+      "n": 15582,
+      "mean_bps": -54.2,
+      "median_bps": -30.0,
+      "hit": 0.463,
+      "t": -11.63,
+      "days": 368,
+      "t_day": -1.01
      },
      "control": {
-      "n": 23036,
-      "mean_bps": -13.2,
-      "median_bps": -22.0,
-      "hit": 0.463,
-      "t": -3.39,
+      "n": 29024,
+      "mean_bps": -19.7,
+      "median_bps": -27.3,
+      "hit": 0.456,
+      "t": -5.84,
       "days": 373,
-      "t_day": -1.34
+      "t_day": -1.31
      },
      "parent": {
-      "n": 11370,
-      "mean_bps": -48.9,
-      "median_bps": -60.5,
-      "hit": 0.451,
-      "t": -4.25,
-      "days": 366,
-      "t_day": -1.81
+      "n": 15582,
+      "mean_bps": -64.8,
+      "median_bps": -74.4,
+      "hit": 0.44,
+      "t": -6.98,
+      "days": 368,
+      "t_day": -1.86
      },
      "half1": {
-      "n": 5928,
-      "mean_bps": 10.4,
-      "median_bps": -3.1,
-      "hit": 0.493,
-      "t": 1.47,
-      "days": 191,
+      "n": 7085,
+      "mean_bps": 9.6,
+      "median_bps": -4.0,
+      "hit": 0.492,
+      "t": 1.44,
+      "days": 226,
       "t_day": 0.69
      },
      "half2": {
-      "n": 5442,
-      "mean_bps": 13.7,
-      "median_bps": 2.9,
-      "hit": 0.504,
-      "t": 1.63,
-      "days": 175,
-      "t_day": 0.63
+      "n": 8497,
+      "mean_bps": 3.5,
+      "median_bps": -8.1,
+      "hit": 0.487,
+      "t": 0.61,
+      "days": 142,
+      "t_day": 0.1
      },
      "ex_crash": {
       "n": 9751,
