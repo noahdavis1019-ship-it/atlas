@@ -52,3 +52,19 @@ Same as `B-dopen-d5.F.1`, and this variant is weaker on every count:
 - **Unstable first halves out of sample.**
 
 Prefer `B-dopen-d5.F.1` unless fills at the open prove too costly.
+
+## Gap effect or beta effect? (discovery only, added 2026-12-15)
+
+Same weaker control as `B-dopen-d5.F.1`: gap-downs with the same trade (short + beta x SPY,
+dclose to d5, net 10 bps), matched on beta decile x liquidity x week. Non-gap days are not
+in the committed table, so the proper control still has to be built on the CI side.
+
+- Gap-downs, short and hedged: **+39.3 bps** (n=17,173).
+- Matched gap-up minus gap-down: **+86.0 bps, t = 2.61 over 79 weeks**.
+- By beta decile (gap-up vs gap-down, bps): 0: 113/75 · 1: 23/32 · 2: 31/55 · 3: 11/120 ·
+  4: 53/61 · 5: 81/53 · 6: 119/81 · 7: 82/27 · 8: 122/-55 · 9: 216/-70.
+  As at the open, the gap-up-specific part is concentrated in the top two beta deciles.
+
+At the close entry the gap-up-specific part is larger and significant on this check. That
+makes it the stronger candidate for "a real gap effect", even though its total edge is
+smaller.

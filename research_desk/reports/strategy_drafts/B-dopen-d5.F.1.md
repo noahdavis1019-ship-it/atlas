@@ -65,3 +65,29 @@ Parent chain: `B-dopen-d5` (all gaps, with the gap: -45.1 bps, t_day -3.31) →
   sector gapping together is one bet.
 - **Regime.** Measure the edge in down markets separately: the decomposition says it lives
   in up markets.
+
+## Gap effect or beta effect? (discovery only, added 2026-12-15)
+
+The clean control the coordinator asked for is **non-gap days of the same or matched names**.
+I could not build it: the committed table holds only gap events (>= 3%), and this session
+has no Alpaca access to fetch non-gap bars. That control has to be built on the CI side.
+
+A weaker control the table does allow: the same trade (short the stock, long beta x SPY,
+dopen to d5, net 10 bps) on **gap-downs**, matched on beta decile and liquidity half in
+the same week.
+
+- Gap-downs, short and hedged: **+31.0 bps** (n=17,173). So shorting any gapper against
+  beta x SPY earns something. A part of the edge is generic to high-attention names lagging
+  the market, not specific to gap-ups.
+- Matched difference, gap-up minus gap-down (beta decile x liquidity x week, weighted by
+  count): **+59.5 bps, t = 1.61 over 79 weeks**. That is not significant on its own.
+- By beta decile (gap-up vs gap-down, bps): 0: 151/113 · 1: 56/71 · 2: 46/62 · 3: 38/107 ·
+  4: 82/43 · 5: 84/26 · 6: 124/45 · 7: 94/2 · 8: 137/-93 · 9: 226/-88.
+  The gap-up-specific part sits in the top beta deciles, where gap-downs bounce instead
+  of lagging. In deciles 1-3, shorting gap-downs did as well as or better than shorting
+  gap-ups.
+
+Reading: at the open entry, roughly half of the +104 bps is a gapper/beta effect that
+gap-downs share, and the gap-up-specific remainder (~60 bps) is not significant by itself.
+Gap-downs are not a neutral control (they have their own continuation/bounce dynamics),
+so this check is suggestive, not decisive. Run the non-gap control before QC.
