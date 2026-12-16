@@ -64,13 +64,13 @@ class GapFadePair(QCAlgorithm):
                 continue
             p = price_of(sym)
             if p and pc and p / pc - 1 >= GAP_MIN:
-                out.append(sym)
+                out.append((sym, pc, p))
         return out
 
     def short_pair(self, syms):
         room = MAX_NAMES - len(self.open_pos)
         gross = self.portfolio.total_portfolio_value / (2 * MAX_NAMES)
-        for sym in syms[:max(room, 0)]:
+        for sym, pc, sig in syms[:max(room, 0)]:
             px = self.securities[sym].price
             if px <= 0 or not self.securities[sym].is_tradable:
                 continue
@@ -79,9 +79,10 @@ class GapFadePair(QCAlgorithm):
                 continue
             b = self.beta(sym)
             sq = int(b * gross / self.securities[self.spy].price)
-            self.market_order(sym, q)
+            tag = f"entry prev_c={pc:.4f} signal={sig:.4f} beta={b:.2f}"
+            self.market_order(sym, q, tag=tag)
             if sq:
-                self.market_order(self.spy, sq)
+                self.market_order(self.spy, sq, tag=f"hedge {sym.value}")
             self.open_pos[sym] = (self.day_i + HOLD_DAYS, sq)
 
     def enter_open(self):
@@ -93,9 +94,9 @@ class GapFadePair(QCAlgorithm):
     def at_close(self):
         for sym, (exit_i, sq) in list(self.open_pos.items()):
             if self.day_i >= exit_i:
-                self.liquidate(sym)
+                self.liquidate(sym, tag="exit")
                 if sq:
-                    self.market_order(self.spy, -sq)
+                    self.market_order(self.spy, -sq, tag=f"unhedge {sym.value}")
                 del self.open_pos[sym]
         if ENTRY == "close":
             self.short_pair(self.candidates(lambda s: self.securities[s].open))

@@ -46,6 +46,21 @@ class QC:
         return js
 
 
+ORDER_PAGE = 100  # backtests/orders/read returns at most 100 orders per call
+
+
+def orders(qc: QC, pid, bid) -> list:
+    """Every order of a backtest (symbol, time, quantity, fill price, tag), paged by 100."""
+    out, start = [], 0
+    while True:
+        page = qc.post("backtests/orders/read", projectId=pid, backtestId=bid,
+                       start=start, end=start + ORDER_PAGE).get("orders") or []
+        out.extend(page)
+        if len(page) < ORDER_PAGE:
+            return out
+        start += ORDER_PAGE
+
+
 def run(algo: Path, qc: QC, sleep=time.sleep, project_name: str = None) -> dict:
     name = project_name or f"atlas-desk/{algo.stem}"
     pid = qc.post("projects/create", name=name, language="Py")["projects"][0]["projectId"]
@@ -76,7 +91,11 @@ def run(algo: Path, qc: QC, sleep=time.sleep, project_name: str = None) -> dict:
     # (first run 2026-12-16: 24.6% net with 56% annual compounding = ~6 months of 35).
     meta = {k: v for k, v in bt.items() if k not in ("charts", "rollingWindow", "orders", "statistics",
                                                       "runtimeStatistics", "totalPerformance")}
-    return {"algorithm": algo.name, "project_id": pid, "backtest_id": bid, "backtest": meta,
+    try:
+        ords = orders(qc, pid, bid)
+    except QCError as e:  # the statistics still stand without the order list
+        ords, meta["orders_error"] = [], str(e)
+    return {"algorithm": algo.name, "project_id": pid, "backtest_id": bid, "backtest": meta, "orders": ords,
             "statistics": bt.get("statistics", {}), "runtime_statistics": bt.get("runtimeStatistics", {})}
 
 
@@ -90,7 +109,15 @@ def main(argv=None) -> int:
     res = run(algo, QC(uid, tok))
     OUT.mkdir(parents=True, exist_ok=True)
     p = OUT / f"{time.strftime('%Y-%m-%d')}-{algo.stem}.json"
+    ords = res.pop("orders")
     p.write_text(json.dumps(res, indent=1, sort_keys=True))
+    if ords:
+        import pandas as pd
+        rows = [{"id": o.get("id"), "time": o.get("time"), "symbol": (o.get("symbol") or {}).get("value")
+                 if isinstance(o.get("symbol"), dict) else o.get("symbol"), "quantity": o.get("quantity"),
+                 "price": o.get("price"), "status": o.get("status"), "tag": o.get("tag")} for o in ords]
+        pd.DataFrame(rows).to_csv(p.with_suffix(".orders.csv.gz"), index=False, compression="gzip")
+        print(f"orders saved: {len(rows)}")
     print(json.dumps(res["statistics"], indent=1))
     b = res["backtest"]
     print(json.dumps({k: b.get(k) for k in ("error", "stacktrace", "progress", "backtestStart", "backtestEnd",

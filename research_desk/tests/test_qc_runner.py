@@ -37,6 +37,10 @@ class S:
             done = self.n_bt > 1
             return Resp({"success": True, "backtest": {"completed": done,
                          "statistics": {"Sharpe Ratio": "1.1"} if done else {}}})
+        if path == "backtests/orders/read":
+            n = 250
+            st, en = json["start"], min(json["end"], n)
+            return Resp({"success": True, "orders": [{"id": i, "symbol": {"value": "X"}} for i in range(st, en)]})
         raise AssertionError(path)
 
 
@@ -46,6 +50,7 @@ def test_run_hashes_token_per_request_and_returns_statistics(tmp_path):
     s = S()
     res = run_qc.run(algo, run_qc.QC("123", "tok", session=s), sleep=lambda _: None)
     assert res["statistics"] == {"Sharpe Ratio": "1.1"} and res["backtest_id"] == "b1"
+    assert [o["id"] for o in res["orders"]] == list(range(250))  # paged by 100
     for _, auth, headers in s.calls:
         assert auth[0] == "123" and auth[1] == hashlib.sha256(f"tok:{headers['Timestamp']}".encode()).hexdigest()
         assert "tok" not in auth[1]
