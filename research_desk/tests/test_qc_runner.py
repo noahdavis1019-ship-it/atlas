@@ -1,0 +1,58 @@
+"""QC runner: per-request hashed auth, compile -> backtest -> statistics; no keys -> skip.
+No network: a fake session answers the API."""
+from __future__ import annotations
+
+import hashlib
+
+from research_desk.qc import run_qc
+
+
+class Resp:
+    def __init__(self, js):
+        self._js = js
+
+    def json(self):
+        return self._js
+
+
+class S:
+    def __init__(self):
+        self.calls, self.n_bt = [], 0
+
+    def post(self, url, json=None, auth=None, headers=None, timeout=None):
+        path = url.split("/api/v2/")[1]
+        self.calls.append((path, auth, headers))
+        if path == "projects/create":
+            return Resp({"success": True, "projects": [{"projectId": 7}]})
+        if path == "files/update":
+            return Resp({"success": True})
+        if path == "compile/create":
+            return Resp({"success": True, "compileId": "c1"})
+        if path == "compile/read":
+            return Resp({"success": True, "state": "BuildSuccess"})
+        if path == "backtests/create":
+            return Resp({"success": True, "backtest": {"backtestId": "b1"}})
+        if path == "backtests/read":
+            self.n_bt += 1
+            done = self.n_bt > 1
+            return Resp({"success": True, "backtest": {"completed": done,
+                         "statistics": {"Sharpe Ratio": "1.1"} if done else {}}})
+        raise AssertionError(path)
+
+
+def test_run_hashes_token_per_request_and_returns_statistics(tmp_path):
+    algo = tmp_path / "a.py"
+    algo.write_text("# algo")
+    s = S()
+    res = run_qc.run(algo, run_qc.QC("123", "tok", session=s), sleep=lambda _: None)
+    assert res["statistics"] == {"Sharpe Ratio": "1.1"} and res["backtest_id"] == "b1"
+    for _, auth, headers in s.calls:
+        assert auth[0] == "123" and auth[1] == hashlib.sha256(f"tok:{headers['Timestamp']}".encode()).hexdigest()
+        assert "tok" not in auth[1]
+
+
+def test_no_keys_is_a_skip(monkeypatch, capsys):
+    monkeypatch.delenv("QC_USER_ID", raising=False)
+    monkeypatch.delenv("QC_API_TOKEN", raising=False)
+    assert run_qc.main(["x.py"]) == 0
+    assert "skipped" in capsys.readouterr().out

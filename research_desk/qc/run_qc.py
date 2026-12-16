@@ -1,0 +1,95 @@
+"""Run a QuantConnect cloud backtest of a desk algorithm and save its statistics.
+
+QC API v2 auth: basic user_id : sha256(f"{token}:{timestamp}") plus a Timestamp header,
+so the hash is made per request here. Keys come only from QC_USER_ID / QC_API_TOKEN
+(GitHub secrets); nothing here prints, logs or writes them.
+
+    python -m research_desk.qc.run_qc research_desk/qc/gap_fade_pair.py
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+import requests
+
+API = "https://www.quantconnect.com/api/v2"
+OUT = Path(__file__).resolve().parents[1] / "reports" / "qc"
+POLL_S = 15            # QC compiles in seconds and backtests in minutes; 15 s keeps calls low
+MAX_WAIT_S = 45 * 60   # a 3-year minute-resolution backtest of a small universe fits well inside
+
+
+class QCError(RuntimeError):
+    pass
+
+
+class QC:
+    def __init__(self, user_id: str, token: str, session=None):
+        self.user_id, self._token = user_id, token
+        self.s = session or requests.Session()
+
+    def _auth(self):
+        ts = str(int(time.time()))
+        h = hashlib.sha256(f"{self._token}:{ts}".encode()).hexdigest()
+        return (self.user_id, h), {"Timestamp": ts}
+
+    def post(self, path: str, **body):
+        auth, headers = self._auth()
+        r = self.s.post(f"{API}/{path}", json=body, auth=auth, headers=headers, timeout=60)
+        js = r.json()
+        if not js.get("success"):
+            raise QCError(f"{path}: {js.get('errors')}")
+        return js
+
+
+def run(algo: Path, qc: QC, sleep=time.sleep, project_name: str = None) -> dict:
+    name = project_name or f"atlas-desk/{algo.stem}"
+    pid = qc.post("projects/create", name=name, language="Py")["projects"][0]["projectId"]
+    qc.post("files/update", projectId=pid, name="main.py", content=algo.read_text())
+    cid = qc.post("compile/create", projectId=pid)["compileId"]
+    waited = 0
+    while True:
+        st = qc.post("compile/read", projectId=pid, compileId=cid)
+        if st.get("state") == "BuildSuccess":
+            break
+        if st.get("state") == "BuildError":
+            raise QCError(f"compile failed: {st.get('logs')}")
+        sleep(POLL_S); waited += POLL_S
+        if waited > MAX_WAIT_S:
+            raise QCError("compile timed out")
+    bid = qc.post("backtests/create", projectId=pid, compileId=cid,
+                  backtestName=f"{algo.stem} {time.strftime('%Y-%m-%d %H:%M')}")["backtest"]["backtestId"]
+    while True:
+        bt = qc.post("backtests/read", projectId=pid, backtestId=bid)["backtest"]
+        if bt.get("completed"):
+            break
+        if bt.get("error"):
+            raise QCError(f"backtest error: {bt.get('error')}")
+        sleep(POLL_S); waited += POLL_S
+        if waited > MAX_WAIT_S:
+            raise QCError("backtest timed out")
+    return {"algorithm": algo.name, "project_id": pid, "backtest_id": bid,
+            "statistics": bt.get("statistics", {}), "runtime_statistics": bt.get("runtimeStatistics", {})}
+
+
+def main(argv=None) -> int:
+    argv = argv if argv is not None else sys.argv[1:]
+    uid, tok = os.environ.get("QC_USER_ID"), os.environ.get("QC_API_TOKEN")
+    if not uid or not tok:
+        print("QC_USER_ID / QC_API_TOKEN not set: skipped (add them as repo secrets)")
+        return 0
+    algo = Path(argv[0])
+    res = run(algo, QC(uid, tok))
+    OUT.mkdir(parents=True, exist_ok=True)
+    p = OUT / f"{time.strftime('%Y-%m-%d')}-{algo.stem}.json"
+    p.write_text(json.dumps(res, indent=1, sort_keys=True))
+    print(json.dumps(res["statistics"], indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
