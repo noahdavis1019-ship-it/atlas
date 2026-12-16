@@ -1,8 +1,8 @@
 # Hypothesis tree
 
-Nodes: 25 · tested in discovery: 25 · slices scanned by `split`: 153 · expected false 'promising' by chance at t>=2.0: ~4.1 (validation and holdout exist to catch these)
+Nodes: 27 · tested in discovery: 27 · slices scanned by `split`: 157 · expected false 'promising' by chance at t>=2.0: ~4.2 (validation and holdout exist to catch these)
 
-Status counts: holdout_pass 3, pruned 22
+Status counts: holdout_pass 3, pruned 24
 
 ```
 B-dclose-d1 [pruned] with_gap dclose->d1 n=33677 mean=-33.8bps t=-10.56 t_day=-2.67/374d hit=0.455 :: True
@@ -30,4 +30,6 @@ B-dopen-d5 [pruned] with_gap dopen->d5 n=33677 mean=-45.1bps t=-6.69 t_day=-3.31
     B-dopen-d5.F.1 [holdout_pass] against_gap dopen->d5 n=16504 mean=104.3bps t=10.76 t_day=4.35/79d hit=0.575 | val n=6029 124.3bps :: gap_dir > 0
 B-dopen-eod [pruned] with_gap dopen->eod n=33677 mean=-24.0bps t=-7.74 t_day=-1.71/374d hit=0.45 :: True
   B-dopen-eod.F [pruned] against_gap dopen->eod n=33677 mean=4.0bps t=1.3 t_day=0.29/374d hit=0.518 :: True
+    B-dopen-eod.F.1 [pruned] against_gap dopen->eod n=16504 mean=8.1bps t=1.75 t_day=0.83/374d hit=0.528 :: gap_dir > 0
+    B-dopen-eod.F.2 [pruned] against_gap dopen->eod n=17173 mean=0.2bps t=0.04 t_day=0.01/374d hit=0.508 :: gap_dir < 0
 ```
