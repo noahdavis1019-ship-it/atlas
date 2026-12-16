@@ -2,7 +2,7 @@
 
 Nodes: 30 · tested in discovery: 30 · slices scanned by `split`: 220 · expected false 'promising' by chance at t>=2.0: ~5.8 (validation and holdout exist to catch these)
 
-Status counts: holdout_pass 3, promising 3, pruned 24
+Status counts: holdout_fail 1, holdout_pass 5, pruned 24
 
 ```
 B-dclose-d1 [pruned] with_gap dclose->d1 n=33677 mean=-33.8bps t=-10.56 t_day=-2.67/374d hit=0.455 :: True
@@ -12,9 +12,9 @@ B-dclose-d2 [pruned] with_gap dclose->d2 n=33677 mean=-27.3bps t=-6.52 t_day=-1.
 B-dclose-d20 [pruned] with_gap dclose->d20 n=33676 mean=-10.7bps t=-0.93 t_day=-0.58/18d hit=0.486 :: True
 B-dclose-d5 [pruned] with_gap dclose->d5 n=33677 mean=-31.8bps t=-5.03 t_day=-2.02/79d hit=0.48 :: True
   B-dclose-d5.1 [pruned] with_gap dclose->d5 n=17173 mean=39.3bps t=4.33 t_day=1.65/79d hit=0.541 :: gap_dir < 0
-    B-dclose-d5.1.1 [promising] with_gap dclose->d5 n=5723 mean=109.3bps t=7.7 t_day=3.03/79d hit=0.575 :: (gap_dir < 0) and (d0_ret_oc_with_gap < -0.0168)
-    B-dclose-d5.1.2 [promising] with_gap dclose->d5 n=5729 mean=91.6bps t=6.34 t_day=2.4/79d hit=0.583 :: (gap_dir < 0) and (pre_ret5 < -0.0503)
-    B-dclose-d5.1.3 [promising] with_gap dclose->d5 n=5724 mean=94.5bps t=5.82 t_day=4.34/79d hit=0.555 :: (gap_dir < 0) and (pre_avgvol20 < 1244979.4)
+    B-dclose-d5.1.1 [holdout_pass] with_gap dclose->d5 n=5723 mean=109.3bps t=7.7 t_day=3.03/79d hit=0.575 | val n=1717 235.9bps :: (gap_dir < 0) and (d0_ret_oc_with_gap < -0.0168)
+    B-dclose-d5.1.2 [holdout_fail] with_gap dclose->d5 n=5729 mean=91.6bps t=6.34 t_day=2.4/79d hit=0.583 | val n=1283 251.9bps :: (gap_dir < 0) and (pre_ret5 < -0.0503)
+    B-dclose-d5.1.3 [holdout_pass] with_gap dclose->d5 n=5724 mean=94.5bps t=5.82 t_day=4.34/79d hit=0.555 | val n=1113 251.3bps :: (gap_dir < 0) and (pre_avgvol20 < 1244979.4)
   B-dclose-d5.F [pruned] against_gap dclose->d5 n=33677 mean=11.8bps t=1.87 t_day=0.75/79d hit=0.505 :: True
     B-dclose-d5.F.1 [holdout_pass] against_gap dclose->d5 n=16504 mean=85.7bps t=9.82 t_day=3.95/79d hit=0.569 | val n=6029 103.9bps :: gap_dir > 0
 B-dopen-d1 [pruned] with_gap dopen->d1 n=33677 mean=-47.3bps t=-10.94 t_day=-2.81/374d hit=0.442 :: True

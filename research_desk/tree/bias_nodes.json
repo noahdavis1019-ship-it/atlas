@@ -2554,7 +2554,7 @@
    "rationale": "Gap-downs that keep falling from open to close (open-to-close with the gap below -1.7%) were not absorbed by dip buyers: the overnight seller is still distributing, and informed selling of that size usually takes several sessions (post-event drift). Short at the close for 5 days. Split: +109.3 t_day 3.03, halves 126.8/93.3; ex-crash +96.5 t_day 2.65.",
    "origin": "loop",
    "created": "2026-12-16T10:12:04+00:00",
-   "status": "promising",
+   "status": "holdout_pass",
    "results": {
     "spec_hash": "f24ff8fc401a",
     "discovery": {
@@ -2624,7 +2624,141 @@
      "window": "discovery",
      "evaluated": "2026-12-16"
     },
-    "rules": "2026-12-11 xret+t_day+ex_crash"
+    "rules": "2026-12-11 xret+t_day+ex_crash",
+    "validation": {
+     "node": {
+      "n": 1717,
+      "mean_bps": 235.9,
+      "median_bps": 174.5,
+      "hit": 0.594,
+      "t": 6.38,
+      "days": 27,
+      "t_day": 2.39
+     },
+     "node_raw": {
+      "n": 1717,
+      "mean_bps": 203.4,
+      "median_bps": 166.7,
+      "hit": 0.58,
+      "t": 5.42,
+      "days": 27,
+      "t_day": 1.77
+     },
+     "control": {
+      "n": 10831,
+      "mean_bps": 1.0,
+      "median_bps": -22.1,
+      "hit": 0.487,
+      "t": 0.07,
+      "days": 27,
+      "t_day": 0.03
+     },
+     "parent": {
+      "n": 4802,
+      "mean_bps": 157.8,
+      "median_bps": 129.2,
+      "hit": 0.571,
+      "t": 7.12,
+      "days": 27,
+      "t_day": 2.08
+     },
+     "half1": {
+      "n": 799,
+      "mean_bps": 107.4,
+      "median_bps": 53.9,
+      "hit": 0.528,
+      "t": 1.82,
+      "days": 16,
+      "t_day": 0.9
+     },
+     "half2": {
+      "n": 918,
+      "mean_bps": 347.6,
+      "median_bps": 313.8,
+      "hit": 0.651,
+      "t": 7.56,
+      "days": 12,
+      "t_day": 2.62
+     },
+     "ex_crash": {
+      "n": 1717,
+      "mean_bps": 235.9,
+      "median_bps": 174.5,
+      "hit": 0.594,
+      "t": 6.38,
+      "days": 27,
+      "t_day": 2.39
+     },
+     "window": "validation",
+     "evaluated": "2026-12-16"
+    },
+    "holdout": {
+     "node": {
+      "n": 5911,
+      "mean_bps": 15.7,
+      "median_bps": 24.1,
+      "hit": 0.511,
+      "t": 0.83,
+      "days": 50,
+      "t_day": 0.21
+     },
+     "node_raw": {
+      "n": 5911,
+      "mean_bps": -19.6,
+      "median_bps": 23.3,
+      "hit": 0.508,
+      "t": -0.96,
+      "days": 50,
+      "t_day": -0.14
+     },
+     "control": {
+      "n": 37336,
+      "mean_bps": -51.1,
+      "median_bps": -44.6,
+      "hit": 0.476,
+      "t": -7.23,
+      "days": 50,
+      "t_day": -2.85
+     },
+     "parent": {
+      "n": 18060,
+      "mean_bps": -21.1,
+      "median_bps": 9.8,
+      "hit": 0.504,
+      "t": -2.06,
+      "days": 50,
+      "t_day": -0.45
+     },
+     "half1": {
+      "n": 3084,
+      "mean_bps": 41.2,
+      "median_bps": 106.4,
+      "hit": 0.554,
+      "t": 1.33,
+      "days": 26,
+      "t_day": 0.95
+     },
+     "half2": {
+      "n": 2827,
+      "mean_bps": -12.1,
+      "median_bps": -68.5,
+      "hit": 0.463,
+      "t": -0.58,
+      "days": 25,
+      "t_day": -0.08
+     },
+     "ex_crash": {
+      "n": 5911,
+      "mean_bps": 15.7,
+      "median_bps": 24.1,
+      "hit": 0.511,
+      "t": 0.83,
+      "days": 50,
+      "t_day": 0.21
+     },
+     "window": "holdout",
+     "evaluated": "2026-12-16"
+    }
    }
   },
   {
@@ -2637,7 +2771,7 @@
    "rationale": "A gap-down in a name already down >5% over the prior week extends an existing downtrend: holders who bought higher capitulate in stages, and momentum sellers add, so the drift persists beyond day 0. Split: +91.6 t_day 2.40, halves 129.6/72.3; ex-crash +118.5 t_day 2.61.",
    "origin": "loop",
    "created": "2026-12-16T10:12:05+00:00",
-   "status": "promising",
+   "status": "holdout_fail",
    "results": {
     "spec_hash": "30850b315b08",
     "discovery": {
@@ -2707,7 +2841,141 @@
      "window": "discovery",
      "evaluated": "2026-12-16"
     },
-    "rules": "2026-12-11 xret+t_day+ex_crash"
+    "rules": "2026-12-11 xret+t_day+ex_crash",
+    "validation": {
+     "node": {
+      "n": 1283,
+      "mean_bps": 251.9,
+      "median_bps": 292.6,
+      "hit": 0.641,
+      "t": 5.36,
+      "days": 27,
+      "t_day": 2.63
+     },
+     "node_raw": {
+      "n": 1283,
+      "mean_bps": 166.4,
+      "median_bps": 203.9,
+      "hit": 0.597,
+      "t": 3.48,
+      "days": 27,
+      "t_day": 1.28
+     },
+     "control": {
+      "n": 10831,
+      "mean_bps": 1.0,
+      "median_bps": -22.1,
+      "hit": 0.487,
+      "t": 0.07,
+      "days": 27,
+      "t_day": 0.03
+     },
+     "parent": {
+      "n": 4802,
+      "mean_bps": 157.8,
+      "median_bps": 129.2,
+      "hit": 0.571,
+      "t": 7.12,
+      "days": 27,
+      "t_day": 2.08
+     },
+     "half1": {
+      "n": 467,
+      "mean_bps": 45.6,
+      "median_bps": 180.7,
+      "hit": 0.589,
+      "t": 0.57,
+      "days": 16,
+      "t_day": 0.3
+     },
+     "half2": {
+      "n": 816,
+      "mean_bps": 370.0,
+      "median_bps": 388.1,
+      "hit": 0.672,
+      "t": 6.44,
+      "days": 12,
+      "t_day": 3.95
+     },
+     "ex_crash": {
+      "n": 1283,
+      "mean_bps": 251.9,
+      "median_bps": 292.6,
+      "hit": 0.641,
+      "t": 5.36,
+      "days": 27,
+      "t_day": 2.63
+     },
+     "window": "validation",
+     "evaluated": "2026-12-16"
+    },
+    "holdout": {
+     "node": {
+      "n": 4779,
+      "mean_bps": -61.6,
+      "median_bps": -10.5,
+      "hit": 0.496,
+      "t": -3.09,
+      "days": 50,
+      "t_day": -0.62
+     },
+     "node_raw": {
+      "n": 4779,
+      "mean_bps": -180.2,
+      "median_bps": -42.7,
+      "hit": 0.481,
+      "t": -8.15,
+      "days": 50,
+      "t_day": -1.1
+     },
+     "control": {
+      "n": 37336,
+      "mean_bps": -51.1,
+      "median_bps": -44.6,
+      "hit": 0.476,
+      "t": -7.23,
+      "days": 50,
+      "t_day": -2.85
+     },
+     "parent": {
+      "n": 18060,
+      "mean_bps": -21.1,
+      "median_bps": 9.8,
+      "hit": 0.504,
+      "t": -2.06,
+      "days": 50,
+      "t_day": -0.45
+     },
+     "half1": {
+      "n": 2179,
+      "mean_bps": -28.5,
+      "median_bps": 37.9,
+      "hit": 0.515,
+      "t": -0.89,
+      "days": 26,
+      "t_day": -0.53
+     },
+     "half2": {
+      "n": 2600,
+      "mean_bps": -89.3,
+      "median_bps": -47.6,
+      "hit": 0.48,
+      "t": -3.6,
+      "days": 25,
+      "t_day": -0.5
+     },
+     "ex_crash": {
+      "n": 4779,
+      "mean_bps": -61.6,
+      "median_bps": -10.5,
+      "hit": 0.496,
+      "t": -3.09,
+      "days": 50,
+      "t_day": -0.62
+     },
+     "window": "holdout",
+     "evaluated": "2026-12-16"
+    }
    }
   },
   {
@@ -2720,7 +2988,7 @@
    "rationale": "In thinly traded names (20-day volume below the lowest tercile cut, 1.24M shares) bad news diffuses slowly and few arbitrageurs lean against it, so a gap-down keeps drifting; same illiquidity channel as the gap-up fade. Borrow will be the binding cost here. Split: +94.5 t_day 4.34, halves 123.1/63.5; ex-crash +132.1 t_day 4.38.",
    "origin": "loop",
    "created": "2026-12-16T10:12:05+00:00",
-   "status": "promising",
+   "status": "holdout_pass",
    "results": {
     "spec_hash": "2b99689cefbd",
     "discovery": {
@@ -2790,7 +3058,141 @@
      "window": "discovery",
      "evaluated": "2026-12-16"
     },
-    "rules": "2026-12-11 xret+t_day+ex_crash"
+    "rules": "2026-12-11 xret+t_day+ex_crash",
+    "validation": {
+     "node": {
+      "n": 1113,
+      "mean_bps": 251.3,
+      "median_bps": 103.3,
+      "hit": 0.563,
+      "t": 4.53,
+      "days": 27,
+      "t_day": 2.71
+     },
+     "node_raw": {
+      "n": 1113,
+      "mean_bps": 205.4,
+      "median_bps": 91.4,
+      "hit": 0.548,
+      "t": 3.66,
+      "days": 27,
+      "t_day": 2.13
+     },
+     "control": {
+      "n": 10831,
+      "mean_bps": 1.0,
+      "median_bps": -22.1,
+      "hit": 0.487,
+      "t": 0.07,
+      "days": 27,
+      "t_day": 0.03
+     },
+     "parent": {
+      "n": 4802,
+      "mean_bps": 157.8,
+      "median_bps": 129.2,
+      "hit": 0.571,
+      "t": 7.12,
+      "days": 27,
+      "t_day": 2.08
+     },
+     "half1": {
+      "n": 556,
+      "mean_bps": 291.9,
+      "median_bps": 96.9,
+      "hit": 0.559,
+      "t": 3.74,
+      "days": 16,
+      "t_day": 2.53
+     },
+     "half2": {
+      "n": 557,
+      "mean_bps": 210.8,
+      "median_bps": 129.3,
+      "hit": 0.567,
+      "t": 2.67,
+      "days": 12,
+      "t_day": 1.43
+     },
+     "ex_crash": {
+      "n": 1113,
+      "mean_bps": 251.3,
+      "median_bps": 103.3,
+      "hit": 0.563,
+      "t": 4.53,
+      "days": 27,
+      "t_day": 2.71
+     },
+     "window": "validation",
+     "evaluated": "2026-12-16"
+    },
+    "holdout": {
+     "node": {
+      "n": 4325,
+      "mean_bps": 3.3,
+      "median_bps": -13.5,
+      "hit": 0.492,
+      "t": 0.2,
+      "days": 49,
+      "t_day": 0.07
+     },
+     "node_raw": {
+      "n": 4325,
+      "mean_bps": -41.7,
+      "median_bps": -30.5,
+      "hit": 0.484,
+      "t": -2.36,
+      "days": 49,
+      "t_day": -0.5
+     },
+     "control": {
+      "n": 37336,
+      "mean_bps": -51.1,
+      "median_bps": -44.6,
+      "hit": 0.476,
+      "t": -7.23,
+      "days": 50,
+      "t_day": -2.85
+     },
+     "parent": {
+      "n": 18060,
+      "mean_bps": -21.1,
+      "median_bps": 9.8,
+      "hit": 0.504,
+      "t": -2.06,
+      "days": 50,
+      "t_day": -0.45
+     },
+     "half1": {
+      "n": 2023,
+      "mean_bps": 60.4,
+      "median_bps": 31.8,
+      "hit": 0.525,
+      "t": 2.21,
+      "days": 25,
+      "t_day": 1.17
+     },
+     "half2": {
+      "n": 2302,
+      "mean_bps": -46.9,
+      "median_bps": -75.8,
+      "hit": 0.463,
+      "t": -2.47,
+      "days": 25,
+      "t_day": -0.64
+     },
+     "ex_crash": {
+      "n": 4325,
+      "mean_bps": 3.3,
+      "median_bps": -13.5,
+      "hit": 0.492,
+      "t": 0.2,
+      "days": 49,
+      "t_day": 0.07
+     },
+     "window": "holdout",
+     "evaluated": "2026-12-16"
+    }
    }
   }
  ],
