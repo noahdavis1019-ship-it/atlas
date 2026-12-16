@@ -2211,7 +2211,173 @@
      "evaluated": "2026-12-15"
     }
    }
+  },
+  {
+   "id": "B-dopen-d5.1",
+   "parent": "B-dopen-d5",
+   "filter": "gap_dir < 0",
+   "side": "with_gap",
+   "decision": "dopen",
+   "hold": "d5",
+   "rationale": "Swing lane bias (2026-12-16). One added condition vs B-dopen-d5: gap-downs only, traded with the gap (short), the down-side half of the GAMEPLAN's gap_dir cut whose up-side (B-dopen-d5.F.1) passed holdout. Mechanism: gap-downs on bad news underreact and keep drifting (post-announcement drift), while gap-up attention premiums decay; both make the short side pay. Discovery (wider universe): n=17,173 +31.0bps median +35.6 t_day 1.35/79wk; without 2025-03/04 +56.5 t_day 1.84. Expected to fall short of T_MIN; recorded so the direction cut is complete.",
+   "origin": "loop",
+   "created": "2026-12-16T04:11:51+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "2642405127e4",
+    "discovery": {
+     "node": {
+      "n": 17173,
+      "mean_bps": 31.0,
+      "median_bps": 35.6,
+      "hit": 0.525,
+      "t": 3.31,
+      "days": 79,
+      "t_day": 1.35
+     },
+     "node_raw": {
+      "n": 17173,
+      "mean_bps": -97.9,
+      "median_bps": -82.8,
+      "hit": 0.458,
+      "t": -9.8,
+      "days": 79,
+      "t_day": -0.96
+     },
+     "control": {
+      "n": 33677,
+      "mean_bps": -45.1,
+      "median_bps": -47.0,
+      "hit": 0.469,
+      "t": -6.69,
+      "days": 79,
+      "t_day": -3.31
+     },
+     "parent": {
+      "n": 33677,
+      "mean_bps": -45.1,
+      "median_bps": -47.0,
+      "hit": 0.469,
+      "t": -6.69,
+      "days": 79,
+      "t_day": -3.31
+     },
+     "half1": {
+      "n": 7983,
+      "mean_bps": 62.1,
+      "median_bps": 59.7,
+      "hit": 0.538,
+      "t": 4.12,
+      "days": 55,
+      "t_day": 1.63
+     },
+     "half2": {
+      "n": 9190,
+      "mean_bps": 3.9,
+      "median_bps": 18.5,
+      "hit": 0.513,
+      "t": 0.33,
+      "days": 25,
+      "t_day": 0.12
+     },
+     "ex_crash": {
+      "n": 10919,
+      "mean_bps": 56.5,
+      "median_bps": 60.3,
+      "hit": 0.539,
+      "t": 4.39,
+      "days": 71,
+      "t_day": 1.84
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-16"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "B-dclose-d5.1",
+   "parent": "B-dclose-d5",
+   "filter": "gap_dir < 0",
+   "side": "with_gap",
+   "decision": "dclose",
+   "hold": "d5",
+   "rationale": "Swing lane bias (2026-12-16). One added condition vs B-dclose-d5: gap-downs only, short from the day-0 close for 5 sessions. Same post-gap-down drift mechanism as B-dopen-d5.1, entered after day 0. Discovery: n=17,173 +39.3bps median +51.1 t_day 1.65/79wk; without 2025-03/04 +46.9 t_day 1.63. Borderline; completes the gap_dir cut under the swing roots.",
+   "origin": "loop",
+   "created": "2026-12-16T04:11:52+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "17f0ad757c6c",
+    "discovery": {
+     "node": {
+      "n": 17173,
+      "mean_bps": 39.3,
+      "median_bps": 51.1,
+      "hit": 0.541,
+      "t": 4.33,
+      "days": 79,
+      "t_day": 1.65
+     },
+     "node_raw": {
+      "n": 17173,
+      "mean_bps": -90.1,
+      "median_bps": -82.3,
+      "hit": 0.451,
+      "t": -9.6,
+      "days": 79,
+      "t_day": -1.49
+     },
+     "control": {
+      "n": 33677,
+      "mean_bps": -31.8,
+      "median_bps": -27.5,
+      "hit": 0.48,
+      "t": -5.03,
+      "days": 79,
+      "t_day": -2.02
+     },
+     "parent": {
+      "n": 33677,
+      "mean_bps": -31.8,
+      "median_bps": -27.5,
+      "hit": 0.48,
+      "t": -5.03,
+      "days": 79,
+      "t_day": -2.02
+     },
+     "half1": {
+      "n": 7983,
+      "mean_bps": 62.6,
+      "median_bps": 72.2,
+      "hit": 0.564,
+      "t": 4.25,
+      "days": 55,
+      "t_day": 1.83
+     },
+     "half2": {
+      "n": 9190,
+      "mean_bps": 19.1,
+      "median_bps": 28.6,
+      "hit": 0.522,
+      "t": 1.72,
+      "days": 25,
+      "t_day": 0.52
+     },
+     "ex_crash": {
+      "n": 10919,
+      "mean_bps": 46.9,
+      "median_bps": 59.2,
+      "hit": 0.549,
+      "t": 3.76,
+      "days": 71,
+      "t_day": 1.63
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-16"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ],
- "scans": 115
+ "scans": 121
 }

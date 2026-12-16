@@ -1,8 +1,8 @@
 # Hypothesis tree
 
-Nodes: 23 · tested in discovery: 23 · slices scanned by `split`: 115 · expected false 'promising' by chance at t>=2.0: ~3.2 (validation and holdout exist to catch these)
+Nodes: 25 · tested in discovery: 25 · slices scanned by `split`: 121 · expected false 'promising' by chance at t>=2.0: ~3.4 (validation and holdout exist to catch these)
 
-Status counts: holdout_pass 3, pruned 20
+Status counts: holdout_pass 3, pruned 22
 
 ```
 B-dclose-d1 [pruned] with_gap dclose->d1 n=33677 mean=-33.8bps t=-10.56 t_day=-2.67/374d hit=0.455 :: True
@@ -11,6 +11,7 @@ B-dclose-d10 [pruned] with_gap dclose->d10 n=33677 mean=-32.1bps t=-3.88 t_day=-
 B-dclose-d2 [pruned] with_gap dclose->d2 n=33677 mean=-27.3bps t=-6.52 t_day=-1.62/374d hit=0.47 :: True
 B-dclose-d20 [pruned] with_gap dclose->d20 n=33676 mean=-10.7bps t=-0.93 t_day=-0.58/18d hit=0.486 :: True
 B-dclose-d5 [pruned] with_gap dclose->d5 n=33677 mean=-31.8bps t=-5.03 t_day=-2.02/79d hit=0.48 :: True
+  B-dclose-d5.1 [pruned] with_gap dclose->d5 n=17173 mean=39.3bps t=4.33 t_day=1.65/79d hit=0.541 :: gap_dir < 0
   B-dclose-d5.F [pruned] against_gap dclose->d5 n=33677 mean=11.8bps t=1.87 t_day=0.75/79d hit=0.505 :: True
     B-dclose-d5.F.1 [holdout_pass] against_gap dclose->d5 n=16504 mean=85.7bps t=9.82 t_day=3.95/79d hit=0.569 | val n=6029 103.9bps :: gap_dir > 0
 B-dopen-d1 [pruned] with_gap dopen->d1 n=33677 mean=-47.3bps t=-10.94 t_day=-2.81/374d hit=0.442 :: True
@@ -24,6 +25,7 @@ B-dopen-d2 [pruned] with_gap dopen->d2 n=33677 mean=-40.3bps t=-7.91 t_day=-2.27
 B-dopen-d20 [pruned] with_gap dopen->d20 n=33676 mean=-26.8bps t=-2.28 t_day=-1.36/18d hit=0.477 :: True
   B-dopen-d20.F [pruned] against_gap dopen->d20 n=33676 mean=6.8bps t=0.58 t_day=0.34/18d hit=0.513 :: True
 B-dopen-d5 [pruned] with_gap dopen->d5 n=33677 mean=-45.1bps t=-6.69 t_day=-3.31/79d hit=0.469 :: True
+  B-dopen-d5.1 [pruned] with_gap dopen->d5 n=17173 mean=31.0bps t=3.31 t_day=1.35/79d hit=0.525 :: gap_dir < 0
   B-dopen-d5.F [pruned] against_gap dopen->d5 n=33677 mean=25.1bps t=3.72 t_day=1.84/79d hit=0.517 :: True
     B-dopen-d5.F.1 [holdout_pass] against_gap dopen->d5 n=16504 mean=104.3bps t=10.76 t_day=4.35/79d hit=0.575 | val n=6029 124.3bps :: gap_dir > 0
 B-dopen-eod [pruned] with_gap dopen->eod n=33677 mean=-24.0bps t=-7.74 t_day=-1.71/374d hit=0.45 :: True
