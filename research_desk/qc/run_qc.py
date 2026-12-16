@@ -61,6 +61,23 @@ def orders(qc: QC, pid, bid) -> list:
         start += ORDER_PAGE
 
 
+def latest(algo: Path, qc: QC, sleep=time.sleep) -> dict:
+    """Wait for and collect the newest backtest of this algorithm's newest project, without
+    starting one. QC keeps running a backtest after the runner stops waiting, and the account
+    has one node (2026-12-16: 'no spare nodes' until the timed-out run finished)."""
+    name = f"atlas-desk/{algo.stem}"
+    projs = [p for p in qc.post("projects/read").get("projects", []) if p.get("name") == name]
+    if not projs:
+        raise QCError(f"no project named {name}")
+    pid = max(projs, key=lambda p: (p.get("created") or "", p["projectId"]))["projectId"]
+    bts = qc.post("backtests/list", projectId=pid).get("backtests", [])
+    if not bts:
+        raise QCError(f"project {pid} has no backtest")
+    bid = max(bts, key=lambda b: b.get("created") or "")["backtestId"]
+    print(f"project {pid} backtest {bid}", flush=True)
+    return _collect(qc, pid, bid, algo, sleep, 0)
+
+
 def run(algo: Path, qc: QC, sleep=time.sleep, project_name: str = None) -> dict:
     name = project_name or f"atlas-desk/{algo.stem}"
     pid = qc.post("projects/create", name=name, language="Py")["projects"][0]["projectId"]
@@ -79,6 +96,10 @@ def run(algo: Path, qc: QC, sleep=time.sleep, project_name: str = None) -> dict:
     bid = qc.post("backtests/create", projectId=pid, compileId=cid,
                   backtestName=f"{algo.stem} {time.strftime('%Y-%m-%d %H:%M')}")["backtest"]["backtestId"]
     print(f"project {pid} backtest {bid}", flush=True)  # to look it up if this run stops waiting
+    return _collect(qc, pid, bid, algo, sleep, waited)
+
+
+def _collect(qc: QC, pid, bid, algo: Path, sleep, waited: int) -> dict:
     while True:
         bt = qc.post("backtests/read", projectId=pid, backtestId=bid)["backtest"]
         if bt.get("completed"):
@@ -107,7 +128,8 @@ def main(argv=None) -> int:
         print("QC_USER_ID / QC_API_TOKEN not set: skipped (add them as repo secrets)")
         return 0
     algo = Path(argv[0])
-    res = run(algo, QC(uid, tok))
+    # --latest: collect the newest existing backtest of this algorithm instead of starting one
+    res = (latest if "--latest" in argv[1:] else run)(algo, QC(uid, tok))
     OUT.mkdir(parents=True, exist_ok=True)
     p = OUT / f"{time.strftime('%Y-%m-%d')}-{algo.stem}.json"
     ords = res.pop("orders")

@@ -37,6 +37,15 @@ class S:
             done = self.n_bt > 1
             return Resp({"success": True, "backtest": {"completed": done,
                          "statistics": {"Sharpe Ratio": "1.1"} if done else {}}})
+        if path == "projects/read":
+            return Resp({"success": True, "projects": [
+                {"projectId": 5, "name": "atlas-desk/a", "created": "2026-12-16 04:00:00"},
+                {"projectId": 7, "name": "atlas-desk/a", "created": "2026-12-16 05:00:00"},
+                {"projectId": 9, "name": "atlas-desk/other", "created": "2026-12-16 06:00:00"}]})
+        if path == "backtests/list":
+            assert json["projectId"] == 7
+            return Resp({"success": True, "backtests": [{"backtestId": "old", "created": "2026-12-16 05:01:00"},
+                                                        {"backtestId": "b1", "created": "2026-12-16 05:02:00"}]})
         if path == "backtests/orders/read":
             n = 250
             st, en = json["start"], min(json["end"], n)
@@ -77,3 +86,12 @@ def test_main_writes_orders_with_stdlib_only(tmp_path, monkeypatch):
     f = next(tmp_path.glob("*.orders.csv.gz"))
     rows = list(csv.DictReader(gzip.open(f, "rt")))
     assert rows[0]["symbol"] == "X" and rows[0]["tag"] == "entry"
+
+
+def test_latest_collects_newest_backtest_without_starting_one(tmp_path):
+    algo = tmp_path / "a.py"
+    algo.write_text("# algo")
+    s = S()
+    res = run_qc.latest(algo, run_qc.QC("123", "tok", session=s), sleep=lambda _: None)
+    assert res["project_id"] == 7 and res["backtest_id"] == "b1"
+    assert not any(p in ("projects/create", "backtests/create", "compile/create") for p, _, _ in s.calls)

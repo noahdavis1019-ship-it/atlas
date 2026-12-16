@@ -9,6 +9,10 @@ on:
         description: 'Algorithm file under research_desk/qc/'
         required: false
         default: 'gap_fade_pair.py'
+      latest:
+        description: 'Collect the newest existing backtest of this algorithm instead of starting one'
+        required: false
+        default: 'false'
 
 concurrency:
   group: qc-backtest
@@ -34,7 +38,8 @@ jobs:
       - name: Backtest
         run: |
           set -o pipefail
-          python -m research_desk.qc.run_qc "research_desk/qc/${{ inputs.algorithm }}" | tee /tmp/qc.log
+          extra=""; [ "${{ inputs.latest }}" = "true" ] && extra="--latest"
+          python -m research_desk.qc.run_qc "research_desk/qc/${{ inputs.algorithm }}" $extra | tee /tmp/qc.log
       - name: Commit results
         run: |
           git config user.name "Research Desk Bot"
