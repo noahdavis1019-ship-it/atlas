@@ -1,0 +1,53 @@
+{
+ "algorithm": "gap_fade_pair_moo_n40.py",
+ "backtest": {
+  "analysis": [],
+  "backtestEnd": "2026-11-30 23:59:59",
+  "backtestId": "91cb5e3b17e6581de42b71da82bf09d9",
+  "backtestStart": "2023-12-01 00:00:00",
+  "completed": true,
+  "created": "2026-12-16 06:05:39",
+  "error": null,
+  "hasInitializeError": false,
+  "name": "gap_fade_pair_moo_n40 2026-12-16 06:05",
+  "nodeName": "B2-8 node b41679b7",
+  "note": null,
+  "optimizationId": null,
+  "organizationId": "08b93ebf5572037ba73032bd9ac73412",
+  "outOfSampleDays": null,
+  "outOfSampleMaxEndDate": null,
+  "parameterSet": [],
+  "progress": 1,
+  "projectId": 41100690,
+  "researchGuide": {
+   "backtestCount": 1,
+   "minutes": 1,
+   "parameters": 0
+  },
+  "serverStatistics": {
+   "CPU Usage": "199.3%",
+   "Hostname": "BACKTESTING-com-91cb5e3b17e6581de42b71da82bf09d9",
+   "LEAN Version": "v2.5.0.0.18339",
+   "Total RAM (MB)": "8192",
+   "Up Time": "0d 00:43:54",
+   "Used RAM (MB)": "1144"
+  },
+  "snapshotId": 41100695,
+  "stacktrace": null,
+  "status": "Completed.",
+  "tradeableDates": 751
+ },
+ "backtest_id": "91cb5e3b17e6581de42b71da82bf09d9",
+ "project_id": 41100690,
+ "runtime_statistics": {
+  "Equity": "$115,055.67",
+  "Fees": "-$17,432.35",
+  "Holdings": "$143,199.19",
+  "Net Profit": "$17,468.63",
+  "Probabilistic Sharpe Ratio": "1.070%",
+  "Return": "15.06 %",
+  "Unrealized": "$-3,348.15",
+  "Volume": "$29,301,260.47"
+ },
+ "statistics": {}
+}
