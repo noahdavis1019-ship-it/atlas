@@ -273,3 +273,22 @@ This is the "not testable" caveat from the premarket-signal test above, now meas
 cover today's pairs whose opening print is below 3% over the prior close. It costs about
 one minute of drift and a spread on those. Freed slots are not refilled that day.
 N=20 stays the reference.
+
+### Correction: the confirm rule is dropped (2026-12-16)
+
+The confirm variant (project 41102203) did worse than plain MOO: +26.1%, Sharpe 0.15,
+gross ~$39.2k vs ~$58.1k. Check: `reports/qc/2026-12-16-gap_fade_pair_confirm-orders_diag.py`.
+
+**My error.** The -13.5 / -33.8 bps quoted above for "opened below 3%" are the **stock leg
+only**. The strategy is the pair. Held in plain MOO, with the SPY hedge, the 683 matched
+covered trades earned **+28.8 bps per pair over the full period**:
+- +39.0 bps through 2025-06 (n=409), with the stock leg at -17.5;
+- +13.7 bps after (n=274), with the stock leg at -9.7.
+
+These trades are weaker than the kept ones (+113.3 bps per pair) but still positive.
+
+**The cover itself cost a median 42.3 bps** (mean 49.7): the 09:31 cover filled above
+the open the rule saw.
+
+Rule applied: the group is positive, so the confirm rule is dropped. Plain MOO at N=20 is
+the reference.
