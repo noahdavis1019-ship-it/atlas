@@ -35,8 +35,9 @@ class S:
         if path == "backtests/read":
             self.n_bt += 1
             done = self.n_bt > 1
+            stats = self.n_bt > 2  # completed one read before the statistics appear
             return Resp({"success": True, "backtest": {"completed": done,
-                         "statistics": {"Sharpe Ratio": "1.1"} if done else {}}})
+                         "statistics": {"Sharpe Ratio": "1.1"} if stats else {}}})
         if path == "projects/read":
             return Resp({"success": True, "projects": [
                 {"projectId": 5, "name": "atlas-desk/a", "created": "2026-12-16 04:00:00"},

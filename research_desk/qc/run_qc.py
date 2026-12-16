@@ -102,7 +102,8 @@ def run(algo: Path, qc: QC, sleep=time.sleep, project_name: str = None) -> dict:
 def _collect(qc: QC, pid, bid, algo: Path, sleep, waited: int) -> dict:
     while True:
         bt = qc.post("backtests/read", projectId=pid, backtestId=bid)["backtest"]
-        if bt.get("completed"):
+        # completed can arrive before QC fills in the statistics (n40 run, 2026-12-16): wait for both
+        if bt.get("completed") and (bt.get("statistics") or bt.get("error")):
             break
         if bt.get("error"):
             raise QCError(f"backtest error: {bt.get('error')}")
