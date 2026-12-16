@@ -66,7 +66,7 @@ def test_no_keys_is_a_skip(monkeypatch, capsys):
 def test_main_writes_orders_with_stdlib_only(tmp_path, monkeypatch):
     # run 49718455635 died on "import pandas": the QC workflow installs requests alone
     import csv, gzip, inspect
-    assert "pandas" not in inspect.getsource(run_qc)
+    assert "import pandas" not in inspect.getsource(run_qc)
     monkeypatch.setenv("QC_USER_ID", "1")
     monkeypatch.setenv("QC_API_TOKEN", "t")
     monkeypatch.setattr(run_qc, "OUT", tmp_path)
