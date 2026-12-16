@@ -61,3 +61,19 @@ def test_no_keys_is_a_skip(monkeypatch, capsys):
     monkeypatch.delenv("QC_API_TOKEN", raising=False)
     assert run_qc.main(["x.py"]) == 0
     assert "skipped" in capsys.readouterr().out
+
+
+def test_main_writes_orders_with_stdlib_only(tmp_path, monkeypatch):
+    # run 49718455635 died on "import pandas": the QC workflow installs requests alone
+    import csv, gzip, inspect
+    assert "pandas" not in inspect.getsource(run_qc)
+    monkeypatch.setenv("QC_USER_ID", "1")
+    monkeypatch.setenv("QC_API_TOKEN", "t")
+    monkeypatch.setattr(run_qc, "OUT", tmp_path)
+    monkeypatch.setattr(run_qc, "run", lambda algo, qc: {
+        "statistics": {}, "backtest": {}, "orders": [{"id": 1, "symbol": {"value": "X"}, "quantity": -5,
+                                                      "price": 10.0, "tag": "entry"}]})
+    assert run_qc.main([str(tmp_path / "a.py")]) == 0
+    f = next(tmp_path.glob("*.orders.csv.gz"))
+    rows = list(csv.DictReader(gzip.open(f, "rt")))
+    assert rows[0]["symbol"] == "X" and rows[0]["tag"] == "entry"

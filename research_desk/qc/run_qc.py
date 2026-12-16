@@ -112,11 +112,16 @@ def main(argv=None) -> int:
     ords = res.pop("orders")
     p.write_text(json.dumps(res, indent=1, sort_keys=True))
     if ords:
-        import pandas as pd
+        import csv
+        import gzip
         rows = [{"id": o.get("id"), "time": o.get("time"), "symbol": (o.get("symbol") or {}).get("value")
                  if isinstance(o.get("symbol"), dict) else o.get("symbol"), "quantity": o.get("quantity"),
                  "price": o.get("price"), "status": o.get("status"), "tag": o.get("tag")} for o in ords]
-        pd.DataFrame(rows).to_csv(p.with_suffix(".orders.csv.gz"), index=False, compression="gzip")
+        # stdlib only: the QC workflow installs requests alone (run 49718455635 had no pandas)
+        with gzip.open(p.with_suffix(".orders.csv.gz"), "wt", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
         print(f"orders saved: {len(rows)}")
     print(json.dumps(res["statistics"], indent=1))
     b = res["backtest"]
