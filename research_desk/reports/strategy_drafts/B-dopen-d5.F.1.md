@@ -138,3 +138,35 @@ after a gap.
 
 **Next step (coordinator):** QuantConnect pair backtest. Short the stock, long beta x SPY,
 5-day hold, liquid half first, with real borrow and fills.
+
+## QC: not tradeable as built (2026-12-16)
+
+QC run `research_desk/reports/qc/2026-12-16-gap_fade_pair.json` (`qc/gap_fade_pair.py`,
+ENTRY=open, 20-day ADV >= $100M, raw prior close >= $5, 20 names max, 2023-12-01 to
+2026-11-30). Read this run: net profit $19,669.72, fees $9,398.54, 9,051 orders, Sharpe
+-0.009, drawdown 16.1%, beta -0.003.
+
+Where the edge goes. Measured in discovery only (2024-01 to 2025-06), script
+`reports/qc/2026-12-16-gap_fade_pair-discovery_diag.py` (run with `PYTHONPATH=.`). QC's window also covers validation and holdout, which the desk does not re-read.
+
+| Question | Discovery measurement | Verdict |
+|---|---|---|
+| Which "liquid half"? | The +58.1 above is the share-volume median split. QC's filter, $100M dollar ADV and $5, keeps 7,535 of 16,504 gap-ups at **+83.7 net** (t_day 3.04). Unhedged: -8.9. | QC's set is better than +58, not worse |
+| (1) Open print vs first minute | Daily open vs the minute table's first-minute open on 16,459 matched events: median 0.0 bps, mean +0.8, p5/p95 0.0/0.0. Entering 15 minutes later (or15) costs ~2 bps (104.8 to 102.5). | Not the leak |
+| (2) 20-name cap | 5-day slots take 1,460 of 7,535 events (19%). The taken subset is not worse: alphabetical order +116.0 (t_day 2.69), random +147.3, largest gap first +139.0. Only largest-ADV first is worse: +41.5 (t_day 0.77). The algorithm takes coarse order (by Symbol, not by ADV). | Not the leak, unless coarse order tracks liquidity |
+| (3) Fees | $9,398.54 / 9,051 orders = $1.04 per order, ~$4.15 per pair round trip (4 orders). On ~$2.5-3k per name (equity / 40), that is **~15 bps per trade**, against 10 bps assumed. | Real, and caused by size: $1 minimums on $2.5k tickets |
+
+From QC's own totals: gross P&L = net profit + fees = $29,068 over ~2,263 pairs (orders / 4),
+~$12.85 per pair, **~47 bps gross per trade**. Discovery gross on QC's set is +93.7 and
++126 on the capped subset. Fees therefore explain ~5 bps of the shortfall, entry ~1 bp,
+and the cap none. **The rest, ~45-80 bps per trade, is not explained by anything
+measurable in discovery.** Candidates that need QC's trade list, not a guess:
+- The edge was smaller after discovery (all-universe holdout +76 vs discovery +104).
+- LEAN fill prices at 09:31 and 15:58.
+- Exit timing in `at_close`, which counts `day_i` from the entry day.
+- Split and dividend handling under RAW normalization during holds.
+
+Scale: one name is 1/40 of equity, and margin use was under 50% on 502 days. Even at the
+full discovery edge, 984 trades a year x 84 bps / 40 is ~21%/yr on equity. At the measured
+~32 bps net it is ~6%/yr, which is what QC shows. Ask the coordinator: the trade-level CSV
+(entry/exit fill, symbol, date), to split the 45-80 bps by year and by fill vs signal price.
