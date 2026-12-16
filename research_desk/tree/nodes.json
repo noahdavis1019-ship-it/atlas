@@ -5204,7 +5204,247 @@
      "evaluated": "2026-12-11"
     }
    }
+  },
+  {
+   "id": "PB-G5",
+   "parent": null,
+   "filter": "gap_dir > 0",
+   "side": "against_gap",
+   "decision": "open",
+   "hold": "d5",
+   "rationale": "Stage 2 baseline (coordinator, 2026-12-16): the entry-table copy of bias B-dopen-d5.F.1 (holdout_pass): short gap-ups at the first regular print, long beta x SPY, cover at the 5th close. It is the bar every entry child must beat on the same events (minute-data universe, 33,608 rows). Not a new hypothesis: its discovery result should match the bias on the overlapping events.",
+   "origin": "loop",
+   "created": "2026-12-16T20:51:16+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "4bbc05a33034",
+    "discovery": {
+     "node": {
+      "n": 16471,
+      "mean_bps": 104.5,
+      "median_bps": 116.9,
+      "hit": 0.574,
+      "t": 10.86,
+      "days": 374,
+      "t_day": 4.77
+     },
+     "node_raw": {
+      "n": 16471,
+      "mean_bps": -3.0,
+      "median_bps": -30.0,
+      "hit": 0.483,
+      "t": -0.3,
+      "days": 374,
+      "t_day": -0.08
+     },
+     "control": {
+      "n": 33608,
+      "mean_bps": 24.7,
+      "median_bps": 26.3,
+      "hit": 0.517,
+      "t": 3.67,
+      "days": 374,
+      "t_day": 1.3
+     },
+     "half1": {
+      "n": 8633,
+      "mean_bps": 98.9,
+      "median_bps": 114.7,
+      "hit": 0.566,
+      "t": 7.06,
+      "days": 260,
+      "t_day": 3.12
+     },
+     "half2": {
+      "n": 7838,
+      "mean_bps": 110.7,
+      "median_bps": 118.5,
+      "hit": 0.584,
+      "t": 8.46,
+      "days": 114,
+      "t_day": 3.75
+     },
+     "ex_crash": {
+      "n": 12940,
+      "mean_bps": 105.9,
+      "median_bps": 128.3,
+      "hit": 0.577,
+      "t": 9.26,
+      "days": 332,
+      "t_day": 4.32
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-16"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "PB-G5.1",
+   "parent": "PB-G5",
+   "filter": "(gap_dir > 0) and (True)",
+   "side": "against_gap",
+   "decision": "or15",
+   "hold": "d5",
+   "rationale": "Entry timing: QC showed the open fill leaks ~33 bps (09:31 market order). Waiting until 09:45 avoids the opening auction's spread and lets the opening drive spend itself; gap-up buyers who chase the first minutes often push price above the open, so a 09:45 short can be at a better price than the open, with the same 5-day lag after it.",
+   "origin": "loop",
+   "created": "2026-12-16T20:51:17+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "d9b39a10d447",
+    "discovery": {
+     "node": {
+      "n": 15745,
+      "mean_bps": 102.6,
+      "median_bps": 113.0,
+      "hit": 0.573,
+      "t": 10.73,
+      "days": 374,
+      "t_day": 4.14
+     },
+     "node_raw": {
+      "n": 15745,
+      "mean_bps": -11.4,
+      "median_bps": -27.7,
+      "hit": 0.482,
+      "t": -1.15,
+      "days": 374,
+      "t_day": -0.31
+     },
+     "control": {
+      "n": 31876,
+      "mean_bps": 30.1,
+      "median_bps": 26.6,
+      "hit": 0.519,
+      "t": 4.41,
+      "days": 374,
+      "t_day": 1.48
+     },
+     "parent": {
+      "n": 16471,
+      "mean_bps": 104.5,
+      "median_bps": 116.9,
+      "hit": 0.574,
+      "t": 10.86,
+      "days": 374,
+      "t_day": 4.77
+     },
+     "half1": {
+      "n": 8330,
+      "mean_bps": 92.3,
+      "median_bps": 102.2,
+      "hit": 0.562,
+      "t": 6.7,
+      "days": 260,
+      "t_day": 2.86
+     },
+     "half2": {
+      "n": 7415,
+      "mean_bps": 114.1,
+      "median_bps": 120.2,
+      "hit": 0.586,
+      "t": 8.69,
+      "days": 114,
+      "t_day": 3.09
+     },
+     "ex_crash": {
+      "n": 12439,
+      "mean_bps": 102.2,
+      "median_bps": 120.0,
+      "hit": 0.571,
+      "t": 9.05,
+      "days": 332,
+      "t_day": 3.69
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-16"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "PB-G5.2",
+   "parent": "PB-G5",
+   "filter": "(gap_dir > 0) and (True)",
+   "side": "against_gap",
+   "decision": "pb_vwap",
+   "hold": "d5",
+   "rationale": "Entry on confirmation: short only when the gap-up trades back to session VWAP after 09:45. The buyers who pushed the gap are then at break-even, and a loss of VWAP shows the gap is not being defended; the fill only happens on names that are already weakening, which should select the gap-ups that lag most over 5 days. Costs: fills on about half the events and gives up the part of the fade before VWAP.",
+   "origin": "loop",
+   "created": "2026-12-16T20:51:18+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "0951dbb9cfc2",
+    "discovery": {
+     "node": {
+      "n": 6896,
+      "mean_bps": 117.6,
+      "median_bps": 125.9,
+      "hit": 0.58,
+      "t": 8.39,
+      "days": 372,
+      "t_day": 3.98
+     },
+     "node_raw": {
+      "n": 6896,
+      "mean_bps": -9.4,
+      "median_bps": -28.5,
+      "hit": 0.48,
+      "t": -0.65,
+      "days": 372,
+      "t_day": -0.23
+     },
+     "control": {
+      "n": 15226,
+      "mean_bps": 31.3,
+      "median_bps": 16.3,
+      "hit": 0.512,
+      "t": 3.2,
+      "days": 374,
+      "t_day": 1.0
+     },
+     "parent": {
+      "n": 16471,
+      "mean_bps": 104.5,
+      "median_bps": 116.9,
+      "hit": 0.574,
+      "t": 10.86,
+      "days": 374,
+      "t_day": 4.77
+     },
+     "half1": {
+      "n": 3566,
+      "mean_bps": 112.0,
+      "median_bps": 119.4,
+      "hit": 0.57,
+      "t": 5.26,
+      "days": 258,
+      "t_day": 2.45
+     },
+     "half2": {
+      "n": 3330,
+      "mean_bps": 123.7,
+      "median_bps": 134.1,
+      "hit": 0.592,
+      "t": 6.88,
+      "days": 114,
+      "t_day": 3.41
+     },
+     "ex_crash": {
+      "n": 5239,
+      "mean_bps": 124.7,
+      "median_bps": 139.8,
+      "hit": 0.582,
+      "t": 7.29,
+      "days": 330,
+      "t_day": 3.4
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-16"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ],
- "scans": 3718
+ "scans": 3722
 }
