@@ -72,7 +72,11 @@ def run(algo: Path, qc: QC, sleep=time.sleep, project_name: str = None) -> dict:
         sleep(POLL_S); waited += POLL_S
         if waited > MAX_WAIT_S:
             raise QCError("backtest timed out")
-    return {"algorithm": algo.name, "project_id": pid, "backtest_id": bid,
+    # Everything but the bulky series: error / stacktrace / period show a run that stopped early
+    # (first run 2026-12-16: 24.6% net with 56% annual compounding = ~6 months of 35).
+    meta = {k: v for k, v in bt.items() if k not in ("charts", "rollingWindow", "orders", "statistics",
+                                                      "runtimeStatistics", "totalPerformance")}
+    return {"algorithm": algo.name, "project_id": pid, "backtest_id": bid, "backtest": meta,
             "statistics": bt.get("statistics", {}), "runtime_statistics": bt.get("runtimeStatistics", {})}
 
 
@@ -88,6 +92,9 @@ def main(argv=None) -> int:
     p = OUT / f"{time.strftime('%Y-%m-%d')}-{algo.stem}.json"
     p.write_text(json.dumps(res, indent=1, sort_keys=True))
     print(json.dumps(res["statistics"], indent=1))
+    b = res["backtest"]
+    print(json.dumps({k: b.get(k) for k in ("error", "stacktrace", "progress", "backtestStart", "backtestEnd",
+                                             "periodStart", "periodFinish") if k in b}, indent=1, default=str))
     return 0
 
 

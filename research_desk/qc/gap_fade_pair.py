@@ -9,6 +9,8 @@ import numpy as np
 GAP_MIN = 0.03          # desk GAP_MIN: Noah's starting point, every node is conditioned on it
 PRICE_MIN = 5.0         # desk PRICE_MIN: unadjusted prior close (penny stocks excluded)
 ADV_MIN = 100e6         # liquid half: the desk floor is $20M; ~median ADV of the gap-up set
+ADV_DAYS = 20           # average dollar volume over 20 sessions, as the desk's liquidity floor
+                        # (one day's volume let NPA in on the first run)
 HOLD_DAYS = 5           # node hold d5
 BETA_DAYS = 60          # beta window; clipped to [0, 3] as in market.beta_used
 MAX_NAMES = 20          # concurrent shorts cap; equal gross per name
@@ -17,7 +19,7 @@ ENTRY = "open"          # "open" = B-dopen-d5.F.1 (first minute after the open),
 
 class GapFadePair(QCAlgorithm):
     def initialize(self):
-        self.set_start_date(2024, 1, 1)
+        self.set_start_date(2023, 12, 1)  # 20 sessions to fill the ADV window before 2024
         self.set_end_date(2026, 11, 30)
         self.set_cash(100_000)
         self.settings.minimum_order_margin_portfolio_percentage = 0
@@ -26,17 +28,25 @@ class GapFadePair(QCAlgorithm):
         self.universe_settings.data_normalization_mode = DataNormalizationMode.RAW
         self.add_universe(self.coarse)
         self.prev_close = {}
+        self.dv = {}         # symbol -> recent daily dollar volumes
         self.open_pos = {}   # symbol -> (exit date index, spy qty)
         self.day_i = 0
         self.schedule.on(self.date_rules.every_day(self.spy), self.time_rules.after_market_open(self.spy, 1), self.enter_open)
         self.schedule.on(self.date_rules.every_day(self.spy), self.time_rules.before_market_close(self.spy, 2), self.at_close)
 
     def coarse(self, coarse):
-        picks = [c for c in coarse if c.has_fundamental_data and c.price >= PRICE_MIN
-                 and c.dollar_volume >= ADV_MIN]
-        for c in picks:
-            self.prev_close[c.symbol] = c.price  # raw prior close (coarse runs before the open)
-        return [c.symbol for c in picks]
+        self.prev_close = {}
+        picks = []
+        for c in coarse:
+            if not c.has_fundamental_data:
+                continue
+            h = self.dv.setdefault(c.symbol, [])
+            h.append(c.dollar_volume)
+            del h[:-ADV_DAYS]
+            if len(h) == ADV_DAYS and sum(h) / ADV_DAYS >= ADV_MIN and c.price >= PRICE_MIN:
+                self.prev_close[c.symbol] = c.price  # raw prior close (coarse runs before the open)
+                picks.append(c.symbol)
+        return picks
 
     def beta(self, sym):
         h = self.history([sym, self.spy], BETA_DAYS + 1, Resolution.DAILY)
