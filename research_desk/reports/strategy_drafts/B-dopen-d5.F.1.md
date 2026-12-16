@@ -236,3 +236,40 @@ Discovery is a good period, so read the table across rows, not as a level.
   The edge is lumpy: two of six discovery quarters were negative even hedged. 2025H2 is
   validation, so this lane does not read it. The cause of QC's weak 2025 is open; the
   coordinator can split QC's orders by month.
+
+### QC N=40 run, and premarket gaps that fade before the open (2026-12-16)
+
+N=40 (coordinator, project 41100690): net +15.2%, Sharpe -0.10, gross $36.2k vs $63.0k at
+N=20. Diagnosed from QC's orders: `reports/qc/2026-12-16-gap_fade_pair_n40-orders_diag.py`.
+
+**Where the gross went**
+- Gross = stock notional x pair bps:
+  - N=20: $7.43M x 85.4 bps.
+  - N=40: $6.12M x 59.6 bps.
+  - About $11k of the drop is notional, mostly smaller tickets compounding from a lower
+    equity. About $16k is bps.
+- **Exits are not it.** Exits run at 15:58 (12:58 on half days), and the median hold is
+  5 sessions in both runs.
+- **The trades both runs share are identical per dollar.** On the 2,190 shared pairs the
+  stock leg earned 42.4 bps in both runs.
+- **The 20 extra slots took weaker trades.** Their stock leg earned 6.0 bps against 42.4,
+  and they made $6.01 per pair against $9.60. On discovery dates the desk table agrees
+  they are weaker events (desk net +85.9 vs +114.1 on the same events). The premarket gap
+  is the same size: median 4.4% vs 4.2%. Day crowding does not explain it either: in
+  discovery the edge by number of gap-ups that day is not monotone (+151.8, +55.5, +96.9,
+  +71.1).
+- **Hedge rounding is worse on small tickets.** Achieved hedge / wanted is median 0.90 at
+  N=40 vs 0.97 at N=20. 434 entries vs 98 got no SPY at all.
+
+**The larger finding, for both N.** On discovery dates, about 41% of MOO entries
+(977 of 2,398) had a premarket gap >= 3% but opened below 3% (92-96% of them):
+- Those are not this node's events, and they are missing from the desk table.
+- Their stock leg lost: -13.5 bps in the N=20-shared set, -33.8 in the extras.
+- Entries that opened >= 3% earned +85.4 and +52.4.
+
+This is the "not testable" caveat from the premarket-signal test above, now measured.
+
+**Revised algorithm:** `qc/gap_fade_pair_moo_confirm.py` (N=20). One change: at 09:31,
+cover today's pairs whose opening print is below 3% over the prior close. It costs about
+one minute of drift and a spread on those. Freed slots are not refilled that day.
+N=20 stays the reference.
