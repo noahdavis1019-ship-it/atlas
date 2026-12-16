@@ -79,6 +79,14 @@ filter starts with a validated bias's conditions and keeps its direction and hol
 A bias that passes holdout gets a QuantConnect backtest with real option prices
 (spreads, theta), then paper. Atlas stays paper-only and the desk never trades.
 
+What goes to QuantConnect (2026-12-16). The holdout gate is mean > 0 and stays as it was
+set before any holdout was read. Two things it does not show decide the QC queue:
+- **Holdout t_day >= 1.** B-dclose-d5.1.1 (+15.7, t_day 0.21) and B-dclose-d5.1.3 (+3.3,
+  t_day 0.07) passed the gate with an edge that had faded to zero; they do not go to QC.
+- **Vehicle from the outcome, not the horizon table.** Check the unhedged return first.
+  The gap-up fade earns relative to SPY (unhedged short about flat), so it is a
+  short-stock / long-beta-x-SPY pair; puts would not capture it.
+
 ## Lanes
 
 - **swing:** bias roots `B-dclose-*` and `B-dopen-d5/d10/d20`. Owns the option-swing horizons.
