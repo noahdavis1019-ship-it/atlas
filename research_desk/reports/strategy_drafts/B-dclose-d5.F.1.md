@@ -116,7 +116,7 @@ after a gap.
 **Next step (coordinator):** QuantConnect pair backtest. Short the stock, long beta x SPY,
 5-day hold, liquid half first, with real borrow and fills.
 
-## QC: not tradeable as built (2026-12-16)
+## QC: +14%/yr before borrow (MOO entry); first run "not tradeable as built" (2026-12-16)
 
 QC ran only the dopen variant (`qc/gap_fade_pair.py` ENTRY=open); this close-entry variant
 was not backtested. The diagnosis is in B-dopen-d5.F.1.md: the same sizing applies (1/40 of

@@ -139,7 +139,7 @@ after a gap.
 **Next step (coordinator):** QuantConnect pair backtest. Short the stock, long beta x SPY,
 5-day hold, liquid half first, with real borrow and fills.
 
-## QC: not tradeable as built (2026-12-16)
+## QC: +14%/yr before borrow (MOO entry); first run "not tradeable as built" (2026-12-16)
 
 QC run `research_desk/reports/qc/2026-12-16-gap_fade_pair.json` (`qc/gap_fade_pair.py`,
 ENTRY=open, 20-day ADV >= $100M, raw prior close >= $5, 20 names max, 2023-12-01 to
@@ -196,3 +196,43 @@ Discovery tests on QC's liquid set (n=7,535, base +83.7 net, p1 -3,585, min -17,
 Revised algorithm: `qc/gap_fade_pair_moo.py`. One change: signal at 09:28 from the
 premarket price, and both legs entered market-on-open, which fills at the opening print.
 No stop, no cap.
+
+### QC MOO run, sizing, borrow and the weak quarters (2026-12-16)
+
+**MOO run (coordinator, project 41098764, 2023-12 to 2026-11):**
+- Net +48.6% (14.1%/yr), Sharpe 0.56, maxDD 12.4%, beta 0.03, fees $9,546.
+- Short leg per trade: mean +51.3 bps, median +50.5.
+- The fill fix recovered ~50 bps per trade.
+
+Discovery follow-up: `reports/qc/2026-12-16-gap_fade_pair-sizing_diag.py`. All runs are at
+$100k, with QC's measured fee of 15 bps at N=20 scaled by N/20, because the $1 minimum
+binds on smaller tickets.
+
+| Sizing (N names, 1/(2N) of equity each) | %/yr on equity | Weekly Sharpe | maxDD | Worst trade, % of equity |
+|---|---|---|---|---|
+| N=20, equal (as run) | 27.3 | 2.10 | -9.1 | -2.97 |
+| N=20, vol-scaled (median ATR / ATR, clip 0.5-2) | 18.9 | 1.71 | -8.6 | -1.49 |
+| N=30, equal (1/60) | 26.1 | 2.00 | -11.7 | -1.98 |
+| N=30, vol-scaled | 17.1 | 1.57 | -10.3 | -0.99 |
+| N=40, equal (1/80) | 25.7 | 2.18 | -9.0 | -1.49 |
+
+Discovery is a good period, so read the table across rows, not as a level.
+- **Vol-scaling: no.** It halves the worst trade but costs ~8-9 points a year and Sharpe,
+  because the high-ATR names carry the edge, the same lesson as the gap cap.
+- **More names: yes.** N=30-40 equal weight keeps return and Sharpe and cuts a squeeze to
+  1.5-2% of equity. At $100k the fee rises with N. At larger equity it would not.
+- **Borrow:** general collateral at 0.5%/yr over a 7-calendar-day hold is 0.96 bps per
+  trade, which is immaterial. I found no historical hard-to-borrow list in our data, and
+  did not search outside it.
+- **Weak periods:** discovery by quarter (net, liquid set), with t_day and the unhedged
+  short in brackets:
+  - 2024Q1 +180.4 (1.55, +49.7)
+  - 2024Q2 +262.9 (3.67, +127.5)
+  - 2024Q3 **-73.7** (-0.75, -40.2)
+  - 2024Q4 **-29.0** (-0.61, -56.2)
+  - 2025Q1 +152.4 (2.08, +208.2)
+  - 2025Q2 +86.5 (2.75, -149.0)
+  
+  The edge is lumpy: two of six discovery quarters were negative even hedged. 2025H2 is
+  validation, so this lane does not read it. The cause of QC's weak 2025 is open; the
+  coordinator can split QC's orders by month.
