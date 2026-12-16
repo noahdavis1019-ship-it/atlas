@@ -68,3 +68,50 @@ in the committed table, so the proper control still has to be built on the CI si
 At the close entry the gap-up-specific part is larger and significant on this check. That
 makes it the stronger candidate for "a real gap effect", even though its total edge is
 smaller.
+
+## Non-gap control: gap effect confirmed (discovery only, added 2026-12-16)
+
+Control table: `data/daily_control_discovery.csv.gz` (build 49662883166, commit 25d12df).
+For each gap-up it holds one random quiet day of the same name: |gap| < 1%, not within 5
+sessions after that name's own event, same liquidity and split-aware $5 floor. Trade: short
+the stock, long beta x SPY, net 10 bps. I checked the coordinator's numbers independently.
+The differences match to the bp. The coordinator's levels are 10 bps higher because they
+are gross of cost.
+
+| Hold | Gap-ups (n=16,504) | Quiet days, same names (n=14,560) | Difference | Weekly-paired t (79 weeks) |
+|---|---|---|---|---|
+| dopen → d2 | +53.4 | -11.9 | +65.3 | 3.91 (coordinator, other method: 3.19) |
+| dopen → d5 | +104.3 | -16.4 | +120.7 | 5.91 |
+| dclose → d5 | +85.7 | -17.3 | +103.1 | 5.80 |
+| dopen → d5, unhedged | -3.1 | -55.4 | +52.3 | 6.33 |
+
+By beta quintile (dopen → d5, gap-up vs quiet day, bps): 101/-19 · 41/-15 · 87/-1 · 112/3 ·
+181/-58. The same names on quiet days earn nothing, or lose, with the same hedge, in every
+beta quintile. So this is a gap effect, not the low-beta anomaly and not a property of
+which names gap. It supersedes the weaker gap-down comparison above, which mixed in
+gap-downs' own dynamics.
+
+Note: even unhedged, gap-ups beat their own quiet days by +52 bps. In a rising market the
+plain short still loses money (-3.1 net), which is why the vehicle must be the hedged pair.
+
+## Costs (estimates; none measured from our data)
+
+| Item | Liquid half (above-median volume) | Less-liquid half |
+|---|---|---|
+| Edge, dopen → d5, net 10 bps | +58.1 bps (median +106.9) | +153.8 bps (median +128.3) |
+| Borrow, 5 days, general collateral (~0.3-1%/yr) | ~0.5-1.5 bps | rarely available at GC |
+| Borrow, 5 days, hard-to-borrow (20-100%/yr) | rare | ~40-200 bps |
+| Extra slippage at the open beyond the 10 bps assumed | ~5-15 bps | ~20-50 bps |
+| SPY hedge leg (round trip) | ~1 bp | ~1 bp |
+
+Reading: the liquid half most likely survives costs, with ~35-50 bps left, mostly at GC
+borrow. The less-liquid half is only worth trading where borrow is cheap and available,
+and that must come from real locate data.
+
+Put spreads do not fit this edge. The trade is a short against a long-SPY hedge, and
+gap-ups lose to their quiet days even unhedged by only ~52 bps over 5 days. That is
+smaller than a typical 2-4 week put spread's bid/ask plus theta on a high-IV name the day
+after a gap.
+
+**Next step (coordinator):** QuantConnect pair backtest. Short the stock, long beta x SPY,
+5-day hold, liquid half first, with real borrow and fills.
