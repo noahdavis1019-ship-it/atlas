@@ -53,13 +53,13 @@
    }
   ],
   "backtestEnd": "2026-11-30 23:59:59",
-  "backtestId": "eb7ebd50f9f3d41e08fe822299325d83",
+  "backtestId": "b02968c5021e59e4b98f1f23d235fad7",
   "backtestStart": "2023-12-01 00:00:00",
   "completed": true,
-  "created": "2026-12-16 04:01:56",
+  "created": "2026-12-16 04:49:49",
   "error": null,
   "hasInitializeError": false,
-  "name": "gap_fade_pair 2026-12-16 04:01",
+  "name": "gap_fade_pair 2026-12-16 04:49",
   "nodeName": "B2-8 node b41679b7",
   "note": null,
   "optimizationId": null,
@@ -68,27 +68,27 @@
   "outOfSampleMaxEndDate": null,
   "parameterSet": [],
   "progress": 1,
-  "projectId": 41096257,
+  "projectId": 41097890,
   "researchGuide": {
    "backtestCount": 1,
    "minutes": 1,
    "parameters": 0
   },
   "serverStatistics": {
-   "CPU Usage": "183.8%",
-   "Hostname": "BACKTESTING-com-eb7ebd50f9f3d41e08fe822299325d83",
+   "CPU Usage": "198.9%",
+   "Hostname": "BACKTESTING-com-b02968c5021e59e4b98f1f23d235fad7",
    "LEAN Version": "v2.5.0.0.18339",
    "Total RAM (MB)": "8192",
-   "Up Time": "0d 00:21:16",
-   "Used RAM (MB)": "1355"
+   "Up Time": "0d 00:20:18",
+   "Used RAM (MB)": "1270"
   },
-  "snapshotId": 41096259,
+  "snapshotId": 41097899,
   "stacktrace": null,
   "status": "Completed.",
   "tradeableDates": 751
  },
- "backtest_id": "eb7ebd50f9f3d41e08fe822299325d83",
- "project_id": 41096257,
+ "backtest_id": "b02968c5021e59e4b98f1f23d235fad7",
+ "project_id": 41097890,
  "runtime_statistics": {
   "Equity": "$118,389.45",
   "Fees": "-$9,398.54",
