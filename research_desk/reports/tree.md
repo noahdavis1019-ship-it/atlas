@@ -1,6 +1,6 @@
 # Hypothesis tree
 
-Nodes: 54 · tested in discovery: 54 · slices scanned by `split`: 3716 · expected false 'promising' by chance at t>=2.0: ~86.7 (validation and holdout exist to catch these)
+Nodes: 54 · tested in discovery: 54 · slices scanned by `split`: 3718 · expected false 'promising' by chance at t>=2.0: ~86.8 (validation and holdout exist to catch these)
 
 Status counts: failed_validation 13, pruned 38, too_few 3
 
