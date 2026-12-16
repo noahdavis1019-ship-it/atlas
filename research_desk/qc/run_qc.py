@@ -20,7 +20,7 @@ import requests
 API = "https://www.quantconnect.com/api/v2"
 OUT = Path(__file__).resolve().parents[1] / "reports" / "qc"
 POLL_S = 15            # QC compiles in seconds and backtests in minutes; 15 s keeps calls low
-MAX_WAIT_S = 45 * 60   # a 3-year minute-resolution backtest of a small universe fits well inside
+MAX_WAIT_S = 170 * 60  # the extended-hours variant (gap_fade_pair_moo) ran past 45 min on 2026-12-16
 
 
 class QCError(RuntimeError):
@@ -78,6 +78,7 @@ def run(algo: Path, qc: QC, sleep=time.sleep, project_name: str = None) -> dict:
             raise QCError("compile timed out")
     bid = qc.post("backtests/create", projectId=pid, compileId=cid,
                   backtestName=f"{algo.stem} {time.strftime('%Y-%m-%d %H:%M')}")["backtest"]["backtestId"]
+    print(f"project {pid} backtest {bid}", flush=True)  # to look it up if this run stops waiting
     while True:
         bt = qc.post("backtests/read", projectId=pid, backtestId=bid)["backtest"]
         if bt.get("completed"):
