@@ -170,3 +170,29 @@ Scale: one name is 1/40 of equity, and margin use was under 50% on 502 days. Eve
 full discovery edge, 984 trades a year x 84 bps / 40 is ~21%/yr on equity. At the measured
 ~32 bps net it is ~6%/yr, which is what QC shows. Ask the coordinator: the trade-level CSV
 (entry/exit fill, symbol, date), to split the 45-80 bps by year and by fill vs signal price.
+
+### QC follow-up: order list, tails and entry (2026-12-16)
+
+The coordinator read QC's order list (`reports/qc/2026-12-16-gap_fade_pair.orders.csv.gz`):
+- The entry fill was a median 33 bps below the signal (the first-minute open).
+- The short leg's mean was +1 bp.
+- Five squeezes cost 53-90% each (CRML, DELL, CLSK, CRWV, FCEL).
+
+Discovery tests on QC's liquid set (n=7,535, base +83.7 net, p1 -3,585, min -17,071):
+`reports/qc/2026-12-16-gap_fade_pair-tail_entry_diag.py`.
+- **Gap cap: no.** Edge rises with gap size: 3-5% +65.5, 5-10% +76.9, 10-15% +146.9,
+  15-25% +337.9, >25% +798.0 (n=55). Capping gaps below 15% gives +72.9, and the dropped
+  213 earned +456.7. A cap removes the best trades.
+- **Stop: no, in what this table can test.** The stop is checked only at the eod/d1/d2
+  closes; the table has no intraday highs and no d3/d4 closes. Stop at 10/15/20/30%
+  against gives +66.4/+69.0/+70.8/+70.0, all below +83.7. p1 improves only at 10-15%
+  (-2,832/-3,067), and the minimum gets worse. Tails are the price of this edge; manage
+  them with smaller size per name, not exits.
+- **Premarket signal: yes.** Last premarket price / prior close >= 3% keeps 6,679 of
+  7,530 open-gap events at +86.8 (t_day 2.98), against +83.3 for all. The 851 missed
+  earned +55.5. Not testable: names that gapped >= 3% premarket but opened below 3% are
+  not in the table.
+
+Revised algorithm: `qc/gap_fade_pair_moo.py`. One change: signal at 09:28 from the
+premarket price, and both legs entered market-on-open, which fills at the opening print.
+No stop, no cap.
