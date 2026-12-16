@@ -3194,7 +3194,173 @@
      "evaluated": "2026-12-16"
     }
    }
+  },
+  {
+   "id": "B-dclose-d2.F",
+   "parent": "B-dclose-d2",
+   "filter": "True",
+   "side": "against_gap",
+   "decision": "dclose",
+   "hold": "d2",
+   "rationale": "Flip of B-dclose-d2 (with_gap -27.3, t_day -1.62): if gaps keep drifting against their direction after day 0, fading them from the close should earn what riding them loses. Same overreaction-reversal mechanism as B-dclose-d5.F, at a 2-day hold. Measured before adding: +7.3 t_day 0.43; ex-crash +15.9 t_day 1.54.",
+   "origin": "loop",
+   "created": "2026-12-16T22:12:26+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "f164bcd86e86",
+    "discovery": {
+     "node": {
+      "n": 33677,
+      "mean_bps": 7.3,
+      "median_bps": 3.5,
+      "hit": 0.504,
+      "t": 1.74,
+      "days": 374,
+      "t_day": 0.43
+     },
+     "node_raw": {
+      "n": 33677,
+      "mean_bps": -28.2,
+      "median_bps": -29.1,
+      "hit": 0.473,
+      "t": -6.34,
+      "days": 374,
+      "t_day": -0.6
+     },
+     "control": {
+      "n": 33677,
+      "mean_bps": 7.3,
+      "median_bps": 3.5,
+      "hit": 0.504,
+      "t": 1.74,
+      "days": 374,
+      "t_day": 0.43
+     },
+     "parent": {
+      "n": 33677,
+      "mean_bps": -27.3,
+      "median_bps": -23.5,
+      "hit": 0.47,
+      "t": -6.52,
+      "days": 374,
+      "t_day": -1.62
+     },
+     "half1": {
+      "n": 16626,
+      "mean_bps": 15.6,
+      "median_bps": 12.4,
+      "hit": 0.515,
+      "t": 2.45,
+      "days": 260,
+      "t_day": 1.15
+     },
+     "half2": {
+      "n": 17051,
+      "mean_bps": -0.8,
+      "median_bps": -5.4,
+      "hit": 0.494,
+      "t": -0.15,
+      "days": 114,
+      "t_day": -0.03
+     },
+     "ex_crash": {
+      "n": 23888,
+      "mean_bps": 15.9,
+      "median_bps": 14.6,
+      "hit": 0.517,
+      "t": 3.05,
+      "days": 332,
+      "t_day": 1.54
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-16"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "B-dclose-d2.F.1",
+   "parent": "B-dclose-d2.F",
+   "filter": "gap_dir > 0",
+   "side": "against_gap",
+   "decision": "dclose",
+   "hold": "d2",
+   "rationale": "Gap-ups only: attention-driven buying on the gap day lifts the price above where it stays, and the giveback vs SPY starts in the first two sessions (d5 sibling B-dclose-d5.F.1). If most of the 5-day fade arrives by d2, the capital turns over 2.5x faster. Gap-downs at d2 are negative (-19.3), so the fade is a gap-up effect. Measured before adding: +34.9 t_day 2.44; ex-crash +39.1 t_day 2.87.",
+   "origin": "loop",
+   "created": "2026-12-16T22:12:27+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "e0dfef925ec7",
+    "discovery": {
+     "node": {
+      "n": 16504,
+      "mean_bps": 34.9,
+      "median_bps": 38.2,
+      "hit": 0.546,
+      "t": 5.83,
+      "days": 374,
+      "t_day": 2.44
+     },
+     "node_raw": {
+      "n": 16504,
+      "mean_bps": -64.6,
+      "median_bps": -53.5,
+      "hit": 0.449,
+      "t": -10.3,
+      "days": 374,
+      "t_day": -1.46
+     },
+     "control": {
+      "n": 33677,
+      "mean_bps": 7.3,
+      "median_bps": 3.5,
+      "hit": 0.504,
+      "t": 1.74,
+      "days": 374,
+      "t_day": 0.43
+     },
+     "parent": {
+      "n": 33677,
+      "mean_bps": 7.3,
+      "median_bps": 3.5,
+      "hit": 0.504,
+      "t": 1.74,
+      "days": 374,
+      "t_day": 0.43
+     },
+     "half1": {
+      "n": 8643,
+      "mean_bps": 46.8,
+      "median_bps": 57.4,
+      "hit": 0.558,
+      "t": 5.2,
+      "days": 260,
+      "t_day": 2.68
+     },
+     "half2": {
+      "n": 7861,
+      "mean_bps": 21.9,
+      "median_bps": 23.4,
+      "hit": 0.532,
+      "t": 2.81,
+      "days": 114,
+      "t_day": 0.93
+     },
+     "ex_crash": {
+      "n": 12969,
+      "mean_bps": 39.1,
+      "median_bps": 45.5,
+      "hit": 0.552,
+      "t": 5.55,
+      "days": 332,
+      "t_day": 2.87
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-16"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ],
- "scans": 220
+ "scans": 226
 }
