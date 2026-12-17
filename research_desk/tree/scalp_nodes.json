@@ -1,0 +1,1854 @@
+{
+ "nodes": [
+  {
+   "id": "S-t0945-m15",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t0945",
+   "hold": "m15",
+   "rationale": "Baseline scalp: every liquid name at 09:45, trade the day's move so far (with_gap = momentum), exit m15. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "131d433a0419",
+    "discovery": {
+     "node": {
+      "n": 6120,
+      "mean_bps": -2.8,
+      "median_bps": -3.0,
+      "hit": 0.462,
+      "t": -4.08,
+      "days": 374,
+      "t_day": -2.68
+     },
+     "node_raw": {
+      "n": 6120,
+      "mean_bps": -2.8,
+      "median_bps": -3.0,
+      "hit": 0.462,
+      "t": -4.08,
+      "days": 374,
+      "t_day": -2.68
+     },
+     "control": {
+      "n": 6120,
+      "mean_bps": -2.8,
+      "median_bps": -3.0,
+      "hit": 0.462,
+      "t": -4.08,
+      "days": 374,
+      "t_day": -2.68
+     },
+     "half1": {
+      "n": 3048,
+      "mean_bps": -2.0,
+      "median_bps": -3.0,
+      "hit": 0.458,
+      "t": -2.26,
+      "days": 182,
+      "t_day": -1.74
+     },
+     "half2": {
+      "n": 3072,
+      "mean_bps": -3.6,
+      "median_bps": -3.0,
+      "hit": 0.465,
+      "t": -3.44,
+      "days": 192,
+      "t_day": -2.06
+     },
+     "ex_crash": {
+      "n": 5448,
+      "mean_bps": -2.3,
+      "median_bps": -3.0,
+      "hit": 0.46,
+      "t": -3.44,
+      "days": 332,
+      "t_day": -2.58
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t0945-m30",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t0945",
+   "hold": "m30",
+   "rationale": "Baseline scalp: every liquid name at 09:45, trade the day's move so far (with_gap = momentum), exit m30. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "0f75a90cece8",
+    "discovery": {
+     "node": {
+      "n": 6120,
+      "mean_bps": -3.7,
+      "median_bps": -2.5,
+      "hit": 0.477,
+      "t": -3.57,
+      "days": 374,
+      "t_day": -1.98
+     },
+     "node_raw": {
+      "n": 6120,
+      "mean_bps": -3.7,
+      "median_bps": -2.5,
+      "hit": 0.477,
+      "t": -3.57,
+      "days": 374,
+      "t_day": -1.98
+     },
+     "control": {
+      "n": 6120,
+      "mean_bps": -3.7,
+      "median_bps": -2.5,
+      "hit": 0.477,
+      "t": -3.57,
+      "days": 374,
+      "t_day": -1.98
+     },
+     "half1": {
+      "n": 3048,
+      "mean_bps": -2.0,
+      "median_bps": -2.1,
+      "hit": 0.483,
+      "t": -1.58,
+      "days": 182,
+      "t_day": -1.17
+     },
+     "half2": {
+      "n": 3072,
+      "mean_bps": -5.4,
+      "median_bps": -3.0,
+      "hit": 0.472,
+      "t": -3.28,
+      "days": 192,
+      "t_day": -1.62
+     },
+     "ex_crash": {
+      "n": 5448,
+      "mean_bps": -1.9,
+      "median_bps": -2.3,
+      "hit": 0.479,
+      "t": -2.03,
+      "days": 332,
+      "t_day": -1.48
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t0945-m60",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t0945",
+   "hold": "m60",
+   "rationale": "Baseline scalp: every liquid name at 09:45, trade the day's move so far (with_gap = momentum), exit m60. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "a62cc92694e1",
+    "discovery": {
+     "node": {
+      "n": 6118,
+      "mean_bps": -2.4,
+      "median_bps": -2.5,
+      "hit": 0.482,
+      "t": -2.08,
+      "days": 374,
+      "t_day": -1.41
+     },
+     "node_raw": {
+      "n": 6118,
+      "mean_bps": -2.4,
+      "median_bps": -2.5,
+      "hit": 0.482,
+      "t": -2.08,
+      "days": 374,
+      "t_day": -1.41
+     },
+     "control": {
+      "n": 6118,
+      "mean_bps": -2.4,
+      "median_bps": -2.5,
+      "hit": 0.482,
+      "t": -2.08,
+      "days": 374,
+      "t_day": -1.41
+     },
+     "half1": {
+      "n": 3046,
+      "mean_bps": -2.5,
+      "median_bps": -3.0,
+      "hit": 0.478,
+      "t": -1.54,
+      "days": 182,
+      "t_day": -1.16
+     },
+     "half2": {
+      "n": 3072,
+      "mean_bps": -2.4,
+      "median_bps": -2.0,
+      "hit": 0.487,
+      "t": -1.41,
+      "days": 192,
+      "t_day": -0.88
+     },
+     "ex_crash": {
+      "n": 5446,
+      "mean_bps": -1.1,
+      "median_bps": -2.1,
+      "hit": 0.485,
+      "t": -0.91,
+      "days": 332,
+      "t_day": -0.71
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t0945-eod",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t0945",
+   "hold": "eod",
+   "rationale": "Baseline scalp: every liquid name at 09:45, trade the day's move so far (with_gap = momentum), exit eod. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "b3e7b3a0da69",
+    "discovery": {
+     "node": {
+      "n": 6120,
+      "mean_bps": 3.5,
+      "median_bps": 0.2,
+      "hit": 0.501,
+      "t": 1.67,
+      "days": 374,
+      "t_day": 0.95
+     },
+     "node_raw": {
+      "n": 6120,
+      "mean_bps": 3.5,
+      "median_bps": 0.2,
+      "hit": 0.501,
+      "t": 1.67,
+      "days": 374,
+      "t_day": 0.95
+     },
+     "control": {
+      "n": 6120,
+      "mean_bps": 3.5,
+      "median_bps": 0.2,
+      "hit": 0.501,
+      "t": 1.67,
+      "days": 374,
+      "t_day": 0.95
+     },
+     "half1": {
+      "n": 3048,
+      "mean_bps": -2.6,
+      "median_bps": -4.2,
+      "hit": 0.483,
+      "t": -1.02,
+      "days": 182,
+      "t_day": -0.78
+     },
+     "half2": {
+      "n": 3072,
+      "mean_bps": 9.5,
+      "median_bps": 5.0,
+      "hit": 0.519,
+      "t": 2.95,
+      "days": 192,
+      "t_day": 1.47
+     },
+     "ex_crash": {
+      "n": 5448,
+      "mean_bps": 0.4,
+      "median_bps": -1.1,
+      "hit": 0.496,
+      "t": 0.19,
+      "days": 332,
+      "t_day": 0.15
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1000-m15",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1000",
+   "hold": "m15",
+   "rationale": "Baseline scalp: every liquid name at 10:00, trade the day's move so far (with_gap = momentum), exit m15. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "13819c0528d0",
+    "discovery": {
+     "node": {
+      "n": 6119,
+      "mean_bps": -0.7,
+      "median_bps": -2.2,
+      "hit": 0.473,
+      "t": -1.03,
+      "days": 374,
+      "t_day": -0.46
+     },
+     "node_raw": {
+      "n": 6119,
+      "mean_bps": -0.7,
+      "median_bps": -2.2,
+      "hit": 0.473,
+      "t": -1.03,
+      "days": 374,
+      "t_day": -0.46
+     },
+     "control": {
+      "n": 6119,
+      "mean_bps": -0.7,
+      "median_bps": -2.2,
+      "hit": 0.473,
+      "t": -1.03,
+      "days": 374,
+      "t_day": -0.46
+     },
+     "half1": {
+      "n": 3047,
+      "mean_bps": -0.8,
+      "median_bps": -2.3,
+      "hit": 0.473,
+      "t": -0.96,
+      "days": 182,
+      "t_day": -0.69
+     },
+     "half2": {
+      "n": 3072,
+      "mean_bps": -0.5,
+      "median_bps": -2.1,
+      "hit": 0.473,
+      "t": -0.55,
+      "days": 192,
+      "t_day": -0.21
+     },
+     "ex_crash": {
+      "n": 5447,
+      "mean_bps": -1.2,
+      "median_bps": -2.1,
+      "hit": 0.474,
+      "t": -1.98,
+      "days": 332,
+      "t_day": -1.33
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1000-m30",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1000",
+   "hold": "m30",
+   "rationale": "Baseline scalp: every liquid name at 10:00, trade the day's move so far (with_gap = momentum), exit m30. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "d52372c23e97",
+    "discovery": {
+     "node": {
+      "n": 6118,
+      "mean_bps": -2.0,
+      "median_bps": -1.8,
+      "hit": 0.481,
+      "t": -2.52,
+      "days": 374,
+      "t_day": -1.65
+     },
+     "node_raw": {
+      "n": 6118,
+      "mean_bps": -2.0,
+      "median_bps": -1.8,
+      "hit": 0.481,
+      "t": -2.52,
+      "days": 374,
+      "t_day": -1.65
+     },
+     "control": {
+      "n": 6118,
+      "mean_bps": -2.0,
+      "median_bps": -1.8,
+      "hit": 0.481,
+      "t": -2.52,
+      "days": 374,
+      "t_day": -1.65
+     },
+     "half1": {
+      "n": 3047,
+      "mean_bps": -1.0,
+      "median_bps": -2.2,
+      "hit": 0.479,
+      "t": -0.94,
+      "days": 182,
+      "t_day": -0.72
+     },
+     "half2": {
+      "n": 3071,
+      "mean_bps": -3.0,
+      "median_bps": -1.7,
+      "hit": 0.483,
+      "t": -2.54,
+      "days": 192,
+      "t_day": -1.51
+     },
+     "ex_crash": {
+      "n": 5446,
+      "mean_bps": -1.4,
+      "median_bps": -1.9,
+      "hit": 0.48,
+      "t": -1.79,
+      "days": 332,
+      "t_day": -1.3
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1000-m60",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1000",
+   "hold": "m60",
+   "rationale": "Baseline scalp: every liquid name at 10:00, trade the day's move so far (with_gap = momentum), exit m60. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "86b55dca6971",
+    "discovery": {
+     "node": {
+      "n": 6119,
+      "mean_bps": -2.4,
+      "median_bps": -3.0,
+      "hit": 0.477,
+      "t": -2.37,
+      "days": 374,
+      "t_day": -1.53
+     },
+     "node_raw": {
+      "n": 6119,
+      "mean_bps": -2.4,
+      "median_bps": -3.0,
+      "hit": 0.477,
+      "t": -2.37,
+      "days": 374,
+      "t_day": -1.53
+     },
+     "control": {
+      "n": 6119,
+      "mean_bps": -2.4,
+      "median_bps": -3.0,
+      "hit": 0.477,
+      "t": -2.37,
+      "days": 374,
+      "t_day": -1.53
+     },
+     "half1": {
+      "n": 3047,
+      "mean_bps": -2.7,
+      "median_bps": -3.0,
+      "hit": 0.473,
+      "t": -1.88,
+      "days": 182,
+      "t_day": -1.33
+     },
+     "half2": {
+      "n": 3072,
+      "mean_bps": -2.2,
+      "median_bps": -2.8,
+      "hit": 0.48,
+      "t": -1.49,
+      "days": 192,
+      "t_day": -0.89
+     },
+     "ex_crash": {
+      "n": 5447,
+      "mean_bps": -2.8,
+      "median_bps": -3.0,
+      "hit": 0.475,
+      "t": -2.69,
+      "days": 332,
+      "t_day": -2.0
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1000-eod",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1000",
+   "hold": "eod",
+   "rationale": "Baseline scalp: every liquid name at 10:00, trade the day's move so far (with_gap = momentum), exit eod. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "b8da1d2a5257",
+    "discovery": {
+     "node": {
+      "n": 6119,
+      "mean_bps": 2.0,
+      "median_bps": -1.2,
+      "hit": 0.495,
+      "t": 1.02,
+      "days": 374,
+      "t_day": 0.57
+     },
+     "node_raw": {
+      "n": 6119,
+      "mean_bps": 2.0,
+      "median_bps": -1.2,
+      "hit": 0.495,
+      "t": 1.02,
+      "days": 374,
+      "t_day": 0.57
+     },
+     "control": {
+      "n": 6119,
+      "mean_bps": 2.0,
+      "median_bps": -1.2,
+      "hit": 0.495,
+      "t": 1.02,
+      "days": 374,
+      "t_day": 0.57
+     },
+     "half1": {
+      "n": 3047,
+      "mean_bps": -2.6,
+      "median_bps": -3.6,
+      "hit": 0.481,
+      "t": -1.06,
+      "days": 182,
+      "t_day": -0.77
+     },
+     "half2": {
+      "n": 3072,
+      "mean_bps": 6.4,
+      "median_bps": 2.0,
+      "hit": 0.509,
+      "t": 2.18,
+      "days": 192,
+      "t_day": 1.08
+     },
+     "ex_crash": {
+      "n": 5447,
+      "mean_bps": -0.8,
+      "median_bps": -3.0,
+      "hit": 0.486,
+      "t": -0.45,
+      "days": 332,
+      "t_day": -0.33
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1030-m15",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1030",
+   "hold": "m15",
+   "rationale": "Baseline scalp: every liquid name at 10:30, trade the day's move so far (with_gap = momentum), exit m15. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "c3598c7cf505",
+    "discovery": {
+     "node": {
+      "n": 6115,
+      "mean_bps": -2.1,
+      "median_bps": -2.5,
+      "hit": 0.457,
+      "t": -4.54,
+      "days": 374,
+      "t_day": -2.89
+     },
+     "node_raw": {
+      "n": 6115,
+      "mean_bps": -2.1,
+      "median_bps": -2.5,
+      "hit": 0.457,
+      "t": -4.54,
+      "days": 374,
+      "t_day": -2.89
+     },
+     "control": {
+      "n": 6115,
+      "mean_bps": -2.1,
+      "median_bps": -2.5,
+      "hit": 0.457,
+      "t": -4.54,
+      "days": 374,
+      "t_day": -2.89
+     },
+     "half1": {
+      "n": 3045,
+      "mean_bps": -1.5,
+      "median_bps": -2.2,
+      "hit": 0.464,
+      "t": -2.25,
+      "days": 182,
+      "t_day": -1.42
+     },
+     "half2": {
+      "n": 3070,
+      "mean_bps": -2.7,
+      "median_bps": -2.7,
+      "hit": 0.45,
+      "t": -4.15,
+      "days": 192,
+      "t_day": -2.65
+     },
+     "ex_crash": {
+      "n": 5443,
+      "mean_bps": -2.1,
+      "median_bps": -2.5,
+      "hit": 0.456,
+      "t": -4.38,
+      "days": 332,
+      "t_day": -2.72
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1030-m30",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1030",
+   "hold": "m30",
+   "rationale": "Baseline scalp: every liquid name at 10:30, trade the day's move so far (with_gap = momentum), exit m30. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "18d385dd76c5",
+    "discovery": {
+     "node": {
+      "n": 6117,
+      "mean_bps": -2.4,
+      "median_bps": -1.6,
+      "hit": 0.476,
+      "t": -3.8,
+      "days": 374,
+      "t_day": -2.14
+     },
+     "node_raw": {
+      "n": 6117,
+      "mean_bps": -2.4,
+      "median_bps": -1.6,
+      "hit": 0.476,
+      "t": -3.8,
+      "days": 374,
+      "t_day": -2.14
+     },
+     "control": {
+      "n": 6117,
+      "mean_bps": -2.4,
+      "median_bps": -1.6,
+      "hit": 0.476,
+      "t": -3.8,
+      "days": 374,
+      "t_day": -2.14
+     },
+     "half1": {
+      "n": 3047,
+      "mean_bps": -2.3,
+      "median_bps": -1.3,
+      "hit": 0.482,
+      "t": -2.69,
+      "days": 182,
+      "t_day": -1.68
+     },
+     "half2": {
+      "n": 3070,
+      "mean_bps": -2.5,
+      "median_bps": -2.0,
+      "hit": 0.47,
+      "t": -2.68,
+      "days": 192,
+      "t_day": -1.39
+     },
+     "ex_crash": {
+      "n": 5445,
+      "mean_bps": -2.9,
+      "median_bps": -1.9,
+      "hit": 0.47,
+      "t": -4.64,
+      "days": 332,
+      "t_day": -2.94
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1030-m60",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1030",
+   "hold": "m60",
+   "rationale": "Baseline scalp: every liquid name at 10:30, trade the day's move so far (with_gap = momentum), exit m60. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "c094b2bdf32b",
+    "discovery": {
+     "node": {
+      "n": 6111,
+      "mean_bps": -3.0,
+      "median_bps": -2.8,
+      "hit": 0.475,
+      "t": -3.6,
+      "days": 374,
+      "t_day": -2.18
+     },
+     "node_raw": {
+      "n": 6111,
+      "mean_bps": -3.0,
+      "median_bps": -2.8,
+      "hit": 0.475,
+      "t": -3.6,
+      "days": 374,
+      "t_day": -2.18
+     },
+     "control": {
+      "n": 6111,
+      "mean_bps": -3.0,
+      "median_bps": -2.8,
+      "hit": 0.475,
+      "t": -3.6,
+      "days": 374,
+      "t_day": -2.18
+     },
+     "half1": {
+      "n": 3042,
+      "mean_bps": -2.0,
+      "median_bps": -2.8,
+      "hit": 0.476,
+      "t": -1.7,
+      "days": 182,
+      "t_day": -1.01
+     },
+     "half2": {
+      "n": 3069,
+      "mean_bps": -4.0,
+      "median_bps": -3.0,
+      "hit": 0.473,
+      "t": -3.37,
+      "days": 192,
+      "t_day": -2.08
+     },
+     "ex_crash": {
+      "n": 5440,
+      "mean_bps": -3.1,
+      "median_bps": -3.0,
+      "hit": 0.471,
+      "t": -3.68,
+      "days": 332,
+      "t_day": -2.23
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1030-eod",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1030",
+   "hold": "eod",
+   "rationale": "Baseline scalp: every liquid name at 10:30, trade the day's move so far (with_gap = momentum), exit eod. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "80b9eb2723d2",
+    "discovery": {
+     "node": {
+      "n": 6117,
+      "mean_bps": 1.4,
+      "median_bps": -0.2,
+      "hit": 0.498,
+      "t": 0.79,
+      "days": 374,
+      "t_day": 0.41
+     },
+     "node_raw": {
+      "n": 6117,
+      "mean_bps": 1.4,
+      "median_bps": -0.2,
+      "hit": 0.498,
+      "t": 0.79,
+      "days": 374,
+      "t_day": 0.41
+     },
+     "control": {
+      "n": 6117,
+      "mean_bps": 1.4,
+      "median_bps": -0.2,
+      "hit": 0.498,
+      "t": 0.79,
+      "days": 374,
+      "t_day": 0.41
+     },
+     "half1": {
+      "n": 3047,
+      "mean_bps": 1.3,
+      "median_bps": -0.9,
+      "hit": 0.496,
+      "t": 0.59,
+      "days": 182,
+      "t_day": 0.35
+     },
+     "half2": {
+      "n": 3070,
+      "mean_bps": 1.5,
+      "median_bps": -0.0,
+      "hit": 0.5,
+      "t": 0.55,
+      "days": 192,
+      "t_day": 0.27
+     },
+     "ex_crash": {
+      "n": 5445,
+      "mean_bps": -0.2,
+      "median_bps": -1.3,
+      "hit": 0.492,
+      "t": -0.15,
+      "days": 332,
+      "t_day": -0.09
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1100-m15",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1100",
+   "hold": "m15",
+   "rationale": "Baseline scalp: every liquid name at 11:00, trade the day's move so far (with_gap = momentum), exit m15. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "28f3ed215809",
+    "discovery": {
+     "node": {
+      "n": 6114,
+      "mean_bps": -2.4,
+      "median_bps": -2.0,
+      "hit": 0.46,
+      "t": -5.37,
+      "days": 374,
+      "t_day": -2.4
+     },
+     "node_raw": {
+      "n": 6114,
+      "mean_bps": -2.4,
+      "median_bps": -2.0,
+      "hit": 0.46,
+      "t": -5.37,
+      "days": 374,
+      "t_day": -2.4
+     },
+     "control": {
+      "n": 6114,
+      "mean_bps": -2.4,
+      "median_bps": -2.0,
+      "hit": 0.46,
+      "t": -5.37,
+      "days": 374,
+      "t_day": -2.4
+     },
+     "half1": {
+      "n": 3045,
+      "mean_bps": -1.7,
+      "median_bps": -2.8,
+      "hit": 0.444,
+      "t": -2.85,
+      "days": 182,
+      "t_day": -1.47
+     },
+     "half2": {
+      "n": 3069,
+      "mean_bps": -3.2,
+      "median_bps": -1.3,
+      "hit": 0.475,
+      "t": -4.62,
+      "days": 192,
+      "t_day": -1.9
+     },
+     "ex_crash": {
+      "n": 5442,
+      "mean_bps": -1.3,
+      "median_bps": -2.0,
+      "hit": 0.46,
+      "t": -3.11,
+      "days": 332,
+      "t_day": -1.68
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1100-m30",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1100",
+   "hold": "m30",
+   "rationale": "Baseline scalp: every liquid name at 11:00, trade the day's move so far (with_gap = momentum), exit m30. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "d675d13dba37",
+    "discovery": {
+     "node": {
+      "n": 6112,
+      "mean_bps": -4.0,
+      "median_bps": -3.6,
+      "hit": 0.445,
+      "t": -6.9,
+      "days": 374,
+      "t_day": -3.36
+     },
+     "node_raw": {
+      "n": 6112,
+      "mean_bps": -4.0,
+      "median_bps": -3.6,
+      "hit": 0.445,
+      "t": -6.9,
+      "days": 374,
+      "t_day": -3.36
+     },
+     "control": {
+      "n": 6112,
+      "mean_bps": -4.0,
+      "median_bps": -3.6,
+      "hit": 0.445,
+      "t": -6.9,
+      "days": 374,
+      "t_day": -3.36
+     },
+     "half1": {
+      "n": 3044,
+      "mean_bps": -3.4,
+      "median_bps": -3.2,
+      "hit": 0.446,
+      "t": -4.39,
+      "days": 182,
+      "t_day": -2.54
+     },
+     "half2": {
+      "n": 3068,
+      "mean_bps": -4.7,
+      "median_bps": -4.3,
+      "hit": 0.444,
+      "t": -5.33,
+      "days": 192,
+      "t_day": -2.35
+     },
+     "ex_crash": {
+      "n": 5441,
+      "mean_bps": -3.5,
+      "median_bps": -3.5,
+      "hit": 0.444,
+      "t": -6.31,
+      "days": 332,
+      "t_day": -3.74
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1100-m60",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1100",
+   "hold": "m60",
+   "rationale": "Baseline scalp: every liquid name at 11:00, trade the day's move so far (with_gap = momentum), exit m60. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "f9b238ae108e",
+    "discovery": {
+     "node": {
+      "n": 6105,
+      "mean_bps": -3.1,
+      "median_bps": -3.0,
+      "hit": 0.468,
+      "t": -4.05,
+      "days": 374,
+      "t_day": -2.2
+     },
+     "node_raw": {
+      "n": 6105,
+      "mean_bps": -3.1,
+      "median_bps": -3.0,
+      "hit": 0.468,
+      "t": -4.05,
+      "days": 374,
+      "t_day": -2.2
+     },
+     "control": {
+      "n": 6105,
+      "mean_bps": -3.1,
+      "median_bps": -3.0,
+      "hit": 0.468,
+      "t": -4.05,
+      "days": 374,
+      "t_day": -2.2
+     },
+     "half1": {
+      "n": 3039,
+      "mean_bps": -3.1,
+      "median_bps": -3.5,
+      "hit": 0.46,
+      "t": -2.96,
+      "days": 182,
+      "t_day": -1.73
+     },
+     "half2": {
+      "n": 3066,
+      "mean_bps": -3.0,
+      "median_bps": -2.2,
+      "hit": 0.476,
+      "t": -2.78,
+      "days": 192,
+      "t_day": -1.42
+     },
+     "ex_crash": {
+      "n": 5434,
+      "mean_bps": -2.9,
+      "median_bps": -2.6,
+      "hit": 0.468,
+      "t": -3.94,
+      "days": 332,
+      "t_day": -2.36
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1100-eod",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1100",
+   "hold": "eod",
+   "rationale": "Baseline scalp: every liquid name at 11:00, trade the day's move so far (with_gap = momentum), exit eod. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "b0ebdd7cafe5",
+    "discovery": {
+     "node": {
+      "n": 6117,
+      "mean_bps": -2.7,
+      "median_bps": -3.5,
+      "hit": 0.482,
+      "t": -1.6,
+      "days": 374,
+      "t_day": -1.05
+     },
+     "node_raw": {
+      "n": 6117,
+      "mean_bps": -2.7,
+      "median_bps": -3.5,
+      "hit": 0.482,
+      "t": -1.6,
+      "days": 374,
+      "t_day": -1.05
+     },
+     "control": {
+      "n": 6117,
+      "mean_bps": -2.7,
+      "median_bps": -3.5,
+      "hit": 0.482,
+      "t": -1.6,
+      "days": 374,
+      "t_day": -1.05
+     },
+     "half1": {
+      "n": 3048,
+      "mean_bps": -4.3,
+      "median_bps": -5.1,
+      "hit": 0.472,
+      "t": -2.21,
+      "days": 182,
+      "t_day": -1.23
+     },
+     "half2": {
+      "n": 3069,
+      "mean_bps": -1.0,
+      "median_bps": -1.8,
+      "hit": 0.492,
+      "t": -0.39,
+      "days": 192,
+      "t_day": -0.28
+     },
+     "ex_crash": {
+      "n": 5445,
+      "mean_bps": -3.3,
+      "median_bps": -4.0,
+      "hit": 0.479,
+      "t": -2.28,
+      "days": 332,
+      "t_day": -1.34
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1400-m15",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1400",
+   "hold": "m15",
+   "rationale": "Baseline scalp: every liquid name at 14:00, trade the day's move so far (with_gap = momentum), exit m15. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "a9159b53bd10",
+    "discovery": {
+     "node": {
+      "n": 6048,
+      "mean_bps": -2.4,
+      "median_bps": -2.6,
+      "hit": 0.433,
+      "t": -7.23,
+      "days": 374,
+      "t_day": -3.47
+     },
+     "node_raw": {
+      "n": 6048,
+      "mean_bps": -2.4,
+      "median_bps": -2.6,
+      "hit": 0.433,
+      "t": -7.23,
+      "days": 374,
+      "t_day": -3.47
+     },
+     "control": {
+      "n": 6048,
+      "mean_bps": -2.4,
+      "median_bps": -2.6,
+      "hit": 0.433,
+      "t": -7.23,
+      "days": 374,
+      "t_day": -3.47
+     },
+     "half1": {
+      "n": 3012,
+      "mean_bps": -2.5,
+      "median_bps": -2.8,
+      "hit": 0.431,
+      "t": -6.15,
+      "days": 182,
+      "t_day": -3.45
+     },
+     "half2": {
+      "n": 3036,
+      "mean_bps": -2.3,
+      "median_bps": -2.4,
+      "hit": 0.434,
+      "t": -4.37,
+      "days": 192,
+      "t_day": -1.94
+     },
+     "ex_crash": {
+      "n": 5377,
+      "mean_bps": -2.6,
+      "median_bps": -2.5,
+      "hit": 0.428,
+      "t": -8.67,
+      "days": 332,
+      "t_day": -4.95
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1400-m30",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1400",
+   "hold": "m30",
+   "rationale": "Baseline scalp: every liquid name at 14:00, trade the day's move so far (with_gap = momentum), exit m30. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "a99a6823f5c9",
+    "discovery": {
+     "node": {
+      "n": 6045,
+      "mean_bps": -2.8,
+      "median_bps": -3.0,
+      "hit": 0.448,
+      "t": -6.22,
+      "days": 374,
+      "t_day": -2.92
+     },
+     "node_raw": {
+      "n": 6045,
+      "mean_bps": -2.8,
+      "median_bps": -3.0,
+      "hit": 0.448,
+      "t": -6.22,
+      "days": 374,
+      "t_day": -2.92
+     },
+     "control": {
+      "n": 6045,
+      "mean_bps": -2.8,
+      "median_bps": -3.0,
+      "hit": 0.448,
+      "t": -6.22,
+      "days": 374,
+      "t_day": -2.92
+     },
+     "half1": {
+      "n": 3010,
+      "mean_bps": -3.3,
+      "median_bps": -3.0,
+      "hit": 0.442,
+      "t": -5.81,
+      "days": 182,
+      "t_day": -3.26
+     },
+     "half2": {
+      "n": 3035,
+      "mean_bps": -2.4,
+      "median_bps": -2.8,
+      "hit": 0.454,
+      "t": -3.35,
+      "days": 192,
+      "t_day": -1.44
+     },
+     "ex_crash": {
+      "n": 5374,
+      "mean_bps": -2.7,
+      "median_bps": -3.0,
+      "hit": 0.447,
+      "t": -6.47,
+      "days": 332,
+      "t_day": -3.68
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1400-m60",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1400",
+   "hold": "m60",
+   "rationale": "Baseline scalp: every liquid name at 14:00, trade the day's move so far (with_gap = momentum), exit m60. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "5f1a45b9341f",
+    "discovery": {
+     "node": {
+      "n": 6052,
+      "mean_bps": -3.2,
+      "median_bps": -2.7,
+      "hit": 0.462,
+      "t": -5.23,
+      "days": 374,
+      "t_day": -2.58
+     },
+     "node_raw": {
+      "n": 6052,
+      "mean_bps": -3.2,
+      "median_bps": -2.7,
+      "hit": 0.462,
+      "t": -5.23,
+      "days": 374,
+      "t_day": -2.58
+     },
+     "control": {
+      "n": 6052,
+      "mean_bps": -3.2,
+      "median_bps": -2.7,
+      "hit": 0.462,
+      "t": -5.23,
+      "days": 374,
+      "t_day": -2.58
+     },
+     "half1": {
+      "n": 3017,
+      "mean_bps": -4.0,
+      "median_bps": -3.1,
+      "hit": 0.452,
+      "t": -4.96,
+      "days": 182,
+      "t_day": -2.65
+     },
+     "half2": {
+      "n": 3035,
+      "mean_bps": -2.4,
+      "median_bps": -2.1,
+      "hit": 0.472,
+      "t": -2.62,
+      "days": 192,
+      "t_day": -1.22
+     },
+     "ex_crash": {
+      "n": 5381,
+      "mean_bps": -3.7,
+      "median_bps": -2.9,
+      "hit": 0.457,
+      "t": -6.21,
+      "days": 332,
+      "t_day": -3.43
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1400-eod",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1400",
+   "hold": "eod",
+   "rationale": "Baseline scalp: every liquid name at 14:00, trade the day's move so far (with_gap = momentum), exit eod. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "0fc536d52ef2",
+    "discovery": {
+     "node": {
+      "n": 6060,
+      "mean_bps": -3.9,
+      "median_bps": -4.1,
+      "hit": 0.463,
+      "t": -4.16,
+      "days": 374,
+      "t_day": -2.09
+     },
+     "node_raw": {
+      "n": 6060,
+      "mean_bps": -3.9,
+      "median_bps": -4.1,
+      "hit": 0.463,
+      "t": -4.16,
+      "days": 374,
+      "t_day": -2.09
+     },
+     "control": {
+      "n": 6060,
+      "mean_bps": -3.9,
+      "median_bps": -4.1,
+      "hit": 0.463,
+      "t": -4.16,
+      "days": 374,
+      "t_day": -2.09
+     },
+     "half1": {
+      "n": 3017,
+      "mean_bps": -5.2,
+      "median_bps": -4.8,
+      "hit": 0.45,
+      "t": -4.44,
+      "days": 182,
+      "t_day": -2.8
+     },
+     "half2": {
+      "n": 3043,
+      "mean_bps": -2.6,
+      "median_bps": -3.0,
+      "hit": 0.476,
+      "t": -1.8,
+      "days": 192,
+      "t_day": -0.82
+     },
+     "ex_crash": {
+      "n": 5389,
+      "mean_bps": -5.6,
+      "median_bps": -4.3,
+      "hit": 0.458,
+      "t": -5.98,
+      "days": 332,
+      "t_day": -3.48
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1500-m15",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1500",
+   "hold": "m15",
+   "rationale": "Baseline scalp: every liquid name at 15:00, trade the day's move so far (with_gap = momentum), exit m15. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "e9cea7a92763",
+    "discovery": {
+     "node": {
+      "n": 6068,
+      "mean_bps": -2.2,
+      "median_bps": -2.8,
+      "hit": 0.421,
+      "t": -6.76,
+      "days": 374,
+      "t_day": -2.79
+     },
+     "node_raw": {
+      "n": 6068,
+      "mean_bps": -2.2,
+      "median_bps": -2.8,
+      "hit": 0.421,
+      "t": -6.76,
+      "days": 374,
+      "t_day": -2.79
+     },
+     "control": {
+      "n": 6068,
+      "mean_bps": -2.2,
+      "median_bps": -2.8,
+      "hit": 0.421,
+      "t": -6.76,
+      "days": 374,
+      "t_day": -2.79
+     },
+     "half1": {
+      "n": 3027,
+      "mean_bps": -4.0,
+      "median_bps": -3.7,
+      "hit": 0.389,
+      "t": -10.55,
+      "days": 182,
+      "t_day": -6.21
+     },
+     "half2": {
+      "n": 3041,
+      "mean_bps": -0.3,
+      "median_bps": -1.8,
+      "hit": 0.452,
+      "t": -0.66,
+      "days": 192,
+      "t_day": -0.24
+     },
+     "ex_crash": {
+      "n": 5396,
+      "mean_bps": -3.1,
+      "median_bps": -3.0,
+      "hit": 0.407,
+      "t": -10.64,
+      "days": 332,
+      "t_day": -6.0
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1500-m30",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1500",
+   "hold": "m30",
+   "rationale": "Baseline scalp: every liquid name at 15:00, trade the day's move so far (with_gap = momentum), exit m30. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "493eded6e929",
+    "discovery": {
+     "node": {
+      "n": 6072,
+      "mean_bps": -2.3,
+      "median_bps": -3.1,
+      "hit": 0.432,
+      "t": -5.04,
+      "days": 374,
+      "t_day": -2.13
+     },
+     "node_raw": {
+      "n": 6072,
+      "mean_bps": -2.3,
+      "median_bps": -3.1,
+      "hit": 0.432,
+      "t": -5.04,
+      "days": 374,
+      "t_day": -2.13
+     },
+     "control": {
+      "n": 6072,
+      "mean_bps": -2.3,
+      "median_bps": -3.1,
+      "hit": 0.432,
+      "t": -5.04,
+      "days": 374,
+      "t_day": -2.13
+     },
+     "half1": {
+      "n": 3030,
+      "mean_bps": -3.8,
+      "median_bps": -3.7,
+      "hit": 0.412,
+      "t": -7.41,
+      "days": 182,
+      "t_day": -4.18
+     },
+     "half2": {
+      "n": 3042,
+      "mean_bps": -0.7,
+      "median_bps": -2.5,
+      "hit": 0.452,
+      "t": -0.94,
+      "days": 192,
+      "t_day": -0.36
+     },
+     "ex_crash": {
+      "n": 5400,
+      "mean_bps": -3.2,
+      "median_bps": -3.3,
+      "hit": 0.424,
+      "t": -8.01,
+      "days": 332,
+      "t_day": -4.37
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1500-eod",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1500",
+   "hold": "eod",
+   "rationale": "Baseline scalp: every liquid name at 15:00, trade the day's move so far (with_gap = momentum), exit eod. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "d2edcc74b7da",
+    "discovery": {
+     "node": {
+      "n": 6075,
+      "mean_bps": -3.3,
+      "median_bps": -3.0,
+      "hit": 0.468,
+      "t": -4.4,
+      "days": 374,
+      "t_day": -1.97
+     },
+     "node_raw": {
+      "n": 6075,
+      "mean_bps": -3.3,
+      "median_bps": -3.0,
+      "hit": 0.468,
+      "t": -4.4,
+      "days": 374,
+      "t_day": -1.97
+     },
+     "control": {
+      "n": 6075,
+      "mean_bps": -3.3,
+      "median_bps": -3.0,
+      "hit": 0.468,
+      "t": -4.4,
+      "days": 374,
+      "t_day": -1.97
+     },
+     "half1": {
+      "n": 3031,
+      "mean_bps": -4.6,
+      "median_bps": -3.3,
+      "hit": 0.456,
+      "t": -5.05,
+      "days": 182,
+      "t_day": -2.59
+     },
+     "half2": {
+      "n": 3044,
+      "mean_bps": -1.9,
+      "median_bps": -2.4,
+      "hit": 0.481,
+      "t": -1.61,
+      "days": 192,
+      "t_day": -0.67
+     },
+     "ex_crash": {
+      "n": 5403,
+      "mean_bps": -4.1,
+      "median_bps": -3.5,
+      "hit": 0.457,
+      "t": -5.71,
+      "days": 332,
+      "t_day": -2.9
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1530-m15",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1530",
+   "hold": "m15",
+   "rationale": "Baseline scalp: every liquid name at 15:30, trade the day's move so far (with_gap = momentum), exit m15. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "a916fc919b32",
+    "discovery": {
+     "node": {
+      "n": 6076,
+      "mean_bps": -2.3,
+      "median_bps": -2.9,
+      "hit": 0.427,
+      "t": -6.48,
+      "days": 374,
+      "t_day": -2.9
+     },
+     "node_raw": {
+      "n": 6076,
+      "mean_bps": -2.3,
+      "median_bps": -2.9,
+      "hit": 0.427,
+      "t": -6.48,
+      "days": 374,
+      "t_day": -2.9
+     },
+     "control": {
+      "n": 6076,
+      "mean_bps": -2.3,
+      "median_bps": -2.9,
+      "hit": 0.427,
+      "t": -6.48,
+      "days": 374,
+      "t_day": -2.9
+     },
+     "half1": {
+      "n": 3030,
+      "mean_bps": -4.0,
+      "median_bps": -3.6,
+      "hit": 0.408,
+      "t": -9.18,
+      "days": 182,
+      "t_day": -5.18
+     },
+     "half2": {
+      "n": 3046,
+      "mean_bps": -0.7,
+      "median_bps": -1.9,
+      "hit": 0.446,
+      "t": -1.17,
+      "days": 192,
+      "t_day": -0.48
+     },
+     "ex_crash": {
+      "n": 5404,
+      "mean_bps": -3.2,
+      "median_bps": -3.0,
+      "hit": 0.414,
+      "t": -9.3,
+      "days": 332,
+      "t_day": -5.06
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1530-eod",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "t1530",
+   "hold": "eod",
+   "rationale": "Baseline scalp: every liquid name at 15:30, trade the day's move so far (with_gap = momentum), exit eod. Splits look for the conditions (VWAP distance, relative volume, range, gap, SPY) under which it continues or reverts.",
+   "origin": "seed",
+   "created": "2026-12-17T09:03:20+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "6607f35ecf01",
+    "discovery": {
+     "node": {
+      "n": 6078,
+      "mean_bps": -3.9,
+      "median_bps": -3.0,
+      "hit": 0.453,
+      "t": -6.66,
+      "days": 374,
+      "t_day": -3.22
+     },
+     "node_raw": {
+      "n": 6078,
+      "mean_bps": -3.9,
+      "median_bps": -3.0,
+      "hit": 0.453,
+      "t": -6.66,
+      "days": 374,
+      "t_day": -3.22
+     },
+     "control": {
+      "n": 6078,
+      "mean_bps": -3.9,
+      "median_bps": -3.0,
+      "hit": 0.453,
+      "t": -6.66,
+      "days": 374,
+      "t_day": -3.22
+     },
+     "half1": {
+      "n": 3031,
+      "mean_bps": -3.6,
+      "median_bps": -2.7,
+      "hit": 0.454,
+      "t": -4.83,
+      "days": 182,
+      "t_day": -2.76
+     },
+     "half2": {
+      "n": 3047,
+      "mean_bps": -4.2,
+      "median_bps": -3.2,
+      "hit": 0.452,
+      "t": -4.65,
+      "days": 192,
+      "t_day": -2.05
+     },
+     "ex_crash": {
+      "n": 5406,
+      "mean_bps": -3.6,
+      "median_bps": -3.0,
+      "hit": 0.45,
+      "t": -6.3,
+      "days": 332,
+      "t_day": -3.5
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  }
+ ]
+}

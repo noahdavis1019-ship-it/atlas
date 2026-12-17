@@ -3288,7 +3288,7 @@
    "rationale": "Gap-ups only: attention-driven buying on the gap day lifts the price above where it stays, and the giveback vs SPY starts in the first two sessions (d5 sibling B-dclose-d5.F.1). If most of the 5-day fade arrives by d2, the capital turns over 2.5x faster. Gap-downs at d2 are negative (-19.3), so the fade is a gap-up effect. Measured before adding: +34.9 t_day 2.44; ex-crash +39.1 t_day 2.87.",
    "origin": "loop",
    "created": "2026-12-16T22:12:27+00:00",
-   "status": "promising",
+   "status": "failed_validation",
    "results": {
     "spec_hash": "e0dfef925ec7",
     "discovery": {
@@ -3358,7 +3358,74 @@
      "window": "discovery",
      "evaluated": "2026-12-17"
     },
-    "rules": "2026-12-11 xret+t_day+ex_crash"
+    "rules": "2026-12-11 xret+t_day+ex_crash",
+    "validation": {
+     "node": {
+      "n": 6029,
+      "mean_bps": 27.5,
+      "median_bps": 49.8,
+      "hit": 0.543,
+      "t": 1.94,
+      "days": 128,
+      "t_day": 0.66
+     },
+     "node_raw": {
+      "n": 6029,
+      "mean_bps": -29.9,
+      "median_bps": -3.3,
+      "hit": 0.498,
+      "t": -2.06,
+      "days": 128,
+      "t_day": -0.56
+     },
+     "control": {
+      "n": 10831,
+      "mean_bps": -13.2,
+      "median_bps": 6.8,
+      "hit": 0.507,
+      "t": -1.32,
+      "days": 128,
+      "t_day": -0.5
+     },
+     "parent": {
+      "n": 10831,
+      "mean_bps": -13.2,
+      "median_bps": 6.8,
+      "hit": 0.507,
+      "t": -1.32,
+      "days": 128,
+      "t_day": -0.5
+     },
+     "half1": {
+      "n": 3075,
+      "mean_bps": -56.2,
+      "median_bps": -2.6,
+      "hit": 0.498,
+      "t": -3.06,
+      "days": 74,
+      "t_day": -1.58
+     },
+     "half2": {
+      "n": 2954,
+      "mean_bps": 114.6,
+      "median_bps": 122.3,
+      "hit": 0.59,
+      "t": 5.31,
+      "days": 54,
+      "t_day": 1.66
+     },
+     "ex_crash": {
+      "n": 6029,
+      "mean_bps": 27.5,
+      "median_bps": 49.8,
+      "hit": 0.543,
+      "t": 1.94,
+      "days": 128,
+      "t_day": 0.66
+     },
+     "window": "validation",
+     "evaluated": "2026-12-17"
+    }
    },
    "review": {
     "decision": "approved",
@@ -3464,7 +3531,7 @@
    "rationale": "Gap-up after a wide prior-day range (>= 6.25%): the name was already in play, so the gap is the late leg of a news or momentum run. Buyers are exhausted by day 0 and the giveback starts at once. Split: +77.7 t_day 2.85, halves 78.4/77.2; ex-crash +82.1 t_day 2.70.",
    "origin": "loop",
    "created": "2026-12-17T04:11:48+00:00",
-   "status": "promising",
+   "status": "failed_validation",
    "results": {
     "spec_hash": "9a901e4f3cfa",
     "discovery": {
@@ -3534,7 +3601,74 @@
      "window": "discovery",
      "evaluated": "2026-12-17"
     },
-    "rules": "2026-12-11 xret+t_day+ex_crash"
+    "rules": "2026-12-11 xret+t_day+ex_crash",
+    "validation": {
+     "node": {
+      "n": 2561,
+      "mean_bps": 48.0,
+      "median_bps": 117.6,
+      "hit": 0.558,
+      "t": 1.55,
+      "days": 127,
+      "t_day": 0.59
+     },
+     "node_raw": {
+      "n": 2561,
+      "mean_bps": -20.6,
+      "median_bps": 35.1,
+      "hit": 0.515,
+      "t": -0.65,
+      "days": 127,
+      "t_day": -0.21
+     },
+     "control": {
+      "n": 10831,
+      "mean_bps": -13.2,
+      "median_bps": 6.8,
+      "hit": 0.507,
+      "t": -1.32,
+      "days": 128,
+      "t_day": -0.5
+     },
+     "parent": {
+      "n": 6029,
+      "mean_bps": 27.5,
+      "median_bps": 49.8,
+      "hit": 0.543,
+      "t": 1.94,
+      "days": 128,
+      "t_day": 0.66
+     },
+     "half1": {
+      "n": 1276,
+      "mean_bps": -102.7,
+      "median_bps": -21.5,
+      "hit": 0.485,
+      "t": -2.54,
+      "days": 74,
+      "t_day": -1.53
+     },
+     "half2": {
+      "n": 1285,
+      "mean_bps": 197.7,
+      "median_bps": 269.5,
+      "hit": 0.63,
+      "t": 4.25,
+      "days": 53,
+      "t_day": 1.5
+     },
+     "ex_crash": {
+      "n": 2561,
+      "mean_bps": 48.0,
+      "median_bps": 117.6,
+      "hit": 0.558,
+      "t": 1.55,
+      "days": 127,
+      "t_day": 0.59
+     },
+     "window": "validation",
+     "evaluated": "2026-12-17"
+    }
    },
    "review": {
     "decision": "approved",
@@ -3552,7 +3686,7 @@
    "rationale": "Gap-up that failed on day 0 (traded back through the prior close): gap buyers are trapped, and their stop-out and the sellers who absorbed the gap keep pressing over the next two sessions. Split: +77.2 t_day 2.20, halves 48.4/93.7 (uneven); ex-crash +71.1 t_day 2.01.",
    "origin": "loop",
    "created": "2026-12-17T04:11:48+00:00",
-   "status": "promising",
+   "status": "failed_validation",
    "results": {
     "spec_hash": "c7b0ff91ac83",
     "discovery": {
@@ -3622,7 +3756,74 @@
      "window": "discovery",
      "evaluated": "2026-12-17"
     },
-    "rules": "2026-12-11 xret+t_day+ex_crash"
+    "rules": "2026-12-11 xret+t_day+ex_crash",
+    "validation": {
+     "node": {
+      "n": 1026,
+      "mean_bps": 73.0,
+      "median_bps": 48.2,
+      "hit": 0.547,
+      "t": 2.04,
+      "days": 116,
+      "t_day": 0.95
+     },
+     "node_raw": {
+      "n": 1026,
+      "mean_bps": -51.6,
+      "median_bps": -51.7,
+      "hit": 0.469,
+      "t": -1.37,
+      "days": 116,
+      "t_day": -0.37
+     },
+     "control": {
+      "n": 10831,
+      "mean_bps": -13.2,
+      "median_bps": 6.8,
+      "hit": 0.507,
+      "t": -1.32,
+      "days": 128,
+      "t_day": -0.5
+     },
+     "parent": {
+      "n": 6029,
+      "mean_bps": 27.5,
+      "median_bps": 49.8,
+      "hit": 0.543,
+      "t": 1.94,
+      "days": 128,
+      "t_day": 0.66
+     },
+     "half1": {
+      "n": 437,
+      "mean_bps": -57.9,
+      "median_bps": 8.3,
+      "hit": 0.515,
+      "t": -0.89,
+      "days": 71,
+      "t_day": -0.69
+     },
+     "half2": {
+      "n": 589,
+      "mean_bps": 170.1,
+      "median_bps": 88.2,
+      "hit": 0.57,
+      "t": 4.39,
+      "days": 45,
+      "t_day": 1.31
+     },
+     "ex_crash": {
+      "n": 1026,
+      "mean_bps": 73.0,
+      "median_bps": 48.2,
+      "hit": 0.547,
+      "t": 2.04,
+      "days": 116,
+      "t_day": 0.95
+     },
+     "window": "validation",
+     "evaluated": "2026-12-17"
+    }
    },
    "review": {
     "decision": "approved",
@@ -3645,22 +3846,22 @@
     "spec_hash": "ce09d82c5683",
     "discovery": {
      "node": {
-      "n": 9747,
-      "mean_bps": 141.6,
-      "median_bps": 162.4,
+      "n": 9783,
+      "mean_bps": 142.5,
+      "median_bps": 163.4,
       "hit": 0.605,
-      "t": 10.53,
+      "t": 10.63,
       "days": 79,
-      "t_day": 4.19
+      "t_day": 4.23
      },
      "node_raw": {
-      "n": 9747,
-      "mean_bps": 17.3,
+      "n": 9783,
+      "mean_bps": 18.2,
       "median_bps": -10.0,
-      "hit": 0.494,
-      "t": 1.25,
+      "hit": 0.495,
+      "t": 1.31,
       "days": 79,
-      "t_day": 0.32
+      "t_day": 0.34
      },
      "control": {
       "n": 33677,
@@ -3681,31 +3882,31 @@
       "t_day": 4.35
      },
      "half1": {
-      "n": 4869,
-      "mean_bps": 141.2,
-      "median_bps": 156.5,
+      "n": 4884,
+      "mean_bps": 142.6,
+      "median_bps": 158.2,
       "hit": 0.59,
-      "t": 6.88,
+      "t": 6.96,
       "days": 55,
-      "t_day": 2.77
+      "t_day": 2.8
      },
      "half2": {
-      "n": 4878,
-      "mean_bps": 141.9,
-      "median_bps": 168.0,
+      "n": 4899,
+      "mean_bps": 142.5,
+      "median_bps": 168.7,
       "hit": 0.62,
-      "t": 8.16,
+      "t": 8.23,
       "days": 25,
-      "t_day": 3.1
+      "t_day": 3.11
      },
      "ex_crash": {
-      "n": 7433,
-      "mean_bps": 142.6,
-      "median_bps": 175.7,
+      "n": 7461,
+      "mean_bps": 143.9,
+      "median_bps": 176.1,
       "hit": 0.606,
-      "t": 8.7,
+      "t": 8.81,
       "days": 71,
-      "t_day": 3.74
+      "t_day": 3.79
      },
      "window": "discovery",
      "evaluated": "2026-12-17"
