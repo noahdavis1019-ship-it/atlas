@@ -88,3 +88,42 @@ def test_opex_and_month_end_flags():
     me = scalp.month_end_flags(days)
     assert me[days.index(pd.Timestamp("2024-03-29"))] == 1 and me[days.index(pd.Timestamp("2024-03-28"))] == 1
     assert me[days.index(pd.Timestamp("2024-03-27"))] == 0
+
+
+def _three(days=70):
+    return {"SPY": _minutes(days=days, seed=1), "QQQ": _minutes(days=days, seed=3),
+            "IWM": _minutes(days=days, seed=4), "AAA": _minutes(days=days, seed=2)}
+
+
+def test_at_least_100_signals_with_sane_ranges():
+    tab = scalp.build_scalp_table(_three())
+    feats = [c for c in tab.columns if c.startswith("sc_")]
+    assert len(feats) >= 100, len(feats)
+    late = tab[tab["decision"] == "t1400"]
+    for col, lo, hi in (("sc_stoch14", 0, 100), ("sc_breadth", 0, 1), ("sc_time_above_vwap", 0, 1),
+                        ("sc_trend_r2", 0, 1), ("sc_xs_rank_ret_open", 0, 1), ("sc_hist_cont_prob", 0, 1)):
+        v = late[col].dropna()
+        assert len(v) and v.between(lo, hi).all(), col
+    # signals that need 50+ days exist by the end of 70 days
+    assert late.groupby("symbol")["sc_sma50d_atr"].last().notna().all()
+
+
+def test_cross_name_and_history_signals_use_only_the_past():
+    mins = _three()
+    tab = scalp.build_scalp_table(mins)
+    last = tab["date"].max()
+    key = (tab["symbol"] == "AAA") & (tab["date"] == last) & (tab["decision"] == "t1000")
+    before = tab.loc[key].iloc[0]
+    changed = {}
+    for s, m in mins.items():  # every name's bars from 10:00 on the last day go wild
+        m2 = m.copy()
+        tt = pd.to_datetime(m2["t"])
+        later = (tt.dt.normalize().dt.tz_localize(None) == last) & (tt.dt.hour * 60 + tt.dt.minute >= 600)
+        m2.loc[later, ["o", "h", "l", "c"]] *= 1.3
+        m2.loc[later, "v"] *= 7
+        changed[s] = m2
+    tab2 = scalp.build_scalp_table(changed)
+    after = tab2.loc[(tab2["symbol"] == "AAA") & (tab2["date"] == last) & (tab2["decision"] == "t1000")].iloc[0]
+    feats = [c for c in tab.columns if c.startswith("sc_")]
+    bad = [f for f in feats if not np.allclose(float(before[f]), float(after[f]), equal_nan=True)]
+    assert not bad, bad

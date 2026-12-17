@@ -91,6 +91,205 @@ def month_end_flags(days) -> List[int]:
     return out
 
 
+# ---------------------------------------------------------------- wider signal set
+# Every window below is a textbook default (named in the comment) rather than a tuned value,
+# so the tree, not the feature code, decides which matter.
+STOCH_LEN = 14   # Lane's %K
+CCI_LEN = 20     # Lambert's CCI
+AROON_LEN = 25   # Chande's Aroon
+ER_LEN = 30      # Kaufman efficiency over the last half hour
+VR_Q = 5         # variance ratio of 5-minute vs 1-minute returns (Lo-MacKinlay)
+POC_BINS = 20    # volume-profile bins for the point of control
+HIST_DAYS = 20   # own-history window: the desk's one-month window again
+GAP_Z_DAYS = 60  # gap z-score over about three months of gaps
+
+
+def _ewm(c: np.ndarray, n: int) -> np.ndarray:
+    """Causal EMA (adjust=False) along a 1-D array; NaN until the first value."""
+    return pd.Series(c).ewm(span=n, adjust=False, ignore_na=True).mean().to_numpy()
+
+
+def _rsi_n(c: np.ndarray, n: int) -> float:
+    c = c[~np.isnan(c)]
+    if len(c) < n + 1:
+        return np.nan
+    d = np.diff(c[-(n + 1):])
+    up, dn = d[d > 0].sum(), -d[d < 0].sum()
+    return 50.0 if up + dn == 0 else float(100 * up / (up + dn))
+
+
+def _five(a: dict, k: int):
+    """5-minute bars completed by T: o/h/l/c arrays of length k // 5."""
+    n = k // 5
+    if n == 0:
+        return None
+    sl = lambda x: x[:n * 5].reshape(n, 5)
+    return {"o": sl(a["o"])[:, 0], "h": np.nanmax(sl(a["h"]), axis=1),
+            "l": np.nanmin(sl(a["l"]), axis=1), "c": sl(a["c"])[:, -1]}
+
+
+def day_arrays(a: dict) -> dict:
+    """Whole-session running arrays that are causal at every index (value at j uses bars <= j)."""
+    typ = (a["h"] + a["l"] + a["c"]) / 3
+    v = np.nan_to_num(a["v"])
+    cv = np.cumsum(v)
+    vwap = np.where(cv > 0, np.cumsum(np.nan_to_num(typ) * v) / np.where(cv > 0, cv, 1), np.nan)
+    c = a["c"]
+    return {"vwap": vwap, "ema20": _ewm(c, 20), "ema50": _ewm(c, 50),
+            "sma20": pd.Series(c).rolling(20, min_periods=20).mean().to_numpy()}
+
+
+def minute_extras(a: dict, k: int, da: dict, op: float, atr: float) -> dict:
+    """Signals from bars that closed by T (indices < k)."""
+    f = {}
+    c, h, l, v = a["c"][:k], a["h"][:k], a["l"][:k], a["v"][:k]
+    c_now = c[-1]
+    A = atr if atr and atr == atr else np.nan
+    n_atr = lambda x: x / op / A
+    ret = lambda j: c_now / c[-1 - j] - 1 if k > j and c[-1 - j] == c[-1 - j] else np.nan
+    f["sc_ret_1"], f["sc_ret_60"] = ret(1), ret(60)
+    f["sc_rsi7"] = _rsi_n(c, 7)
+    fv = _five(a, k)
+    f["sc_rsi2_5m"] = _rsi_n(fv["c"], 2) if fv is not None else np.nan  # Connors RSI(2)
+    hh, ll = np.nanmax(h[-STOCH_LEN:]), np.nanmin(l[-STOCH_LEN:])
+    f["sc_stoch14"] = 100 * (c_now - ll) / (hh - ll) if hh > ll else np.nan
+    if fv is not None and len(fv["c"]) >= STOCH_LEN:
+        h5, l5 = np.nanmax(fv["h"][-STOCH_LEN:]), np.nanmin(fv["l"][-STOCH_LEN:])
+        f["sc_stoch14_5m"] = 100 * (fv["c"][-1] - l5) / (h5 - l5) if h5 > l5 else np.nan
+    else:
+        f["sc_stoch14_5m"] = np.nan
+    if fv is not None and len(fv["c"]) >= 26:  # MACD 12/26/9 on 5-minute closes
+        macd = _ewm(fv["c"], 12) - _ewm(fv["c"], 26)
+        f["sc_macd_5m_atr"] = n_atr(macd[-1])
+        f["sc_macd_hist_5m_atr"] = n_atr(macd[-1] - _ewm(macd, 9)[-1])
+    else:
+        f["sc_macd_5m_atr"] = f["sc_macd_hist_5m_atr"] = np.nan
+    f["sc_ema20_dist_atr"] = n_atr(c_now - da["ema20"][k - 1]) if k >= 20 else np.nan
+    f["sc_ema50_dist_atr"] = n_atr(c_now - da["ema50"][k - 1]) if k >= 50 else np.nan
+    f["sc_sma20_slope_atr"] = n_atr(da["sma20"][k - 1] - da["sma20"][k - 6]) if k >= 25 else np.nan
+    f["sc_roc10_5m"] = (fv["c"][-1] / fv["c"][-11] - 1) if fv is not None and len(fv["c"]) >= 11 else np.nan
+    tp = (h[-CCI_LEN:] + l[-CCI_LEN:] + c[-CCI_LEN:]) / 3
+    md = np.nanmean(np.abs(tp - np.nanmean(tp)))
+    f["sc_cci20"] = (tp[-1] - np.nanmean(tp)) / (0.015 * md) if k >= CCI_LEN and md > 0 else np.nan
+    if k >= AROON_LEN:
+        hw, lw = h[-AROON_LEN:], l[-AROON_LEN:]
+        up = 100 * (AROON_LEN - 1 - (AROON_LEN - 1 - np.nanargmax(hw))) / (AROON_LEN - 1)
+        dn = 100 * (AROON_LEN - 1 - (AROON_LEN - 1 - np.nanargmin(lw))) / (AROON_LEN - 1)
+        f["sc_aroon_osc25"] = up - dn
+    else:
+        f["sc_aroon_osc25"] = np.nan
+    w = c[-BB_LEN:]
+    f["sc_bb_width_atr"] = n_atr(4 * np.nanstd(w)) if k >= BB_LEN else np.nan
+    vw = da["vwap"]
+    f["sc_vwap_slope_atr"] = n_atr(vw[k - 1] - vw[k - 16]) if k >= 16 else np.nan
+    above = c > vw[:k]
+    f["sc_vwap_crosses"] = float(np.sum(above[1:] != above[:-1]))
+    f["sc_time_above_vwap"] = float(np.mean(above))
+    ih, il = int(np.nanargmax(h)), int(np.nanargmin(l))
+    f["sc_hod_age"], f["sc_lod_age"] = float(k - 1 - ih), float(k - 1 - il)
+    f["sc_new_hod_5"], f["sc_new_lod_5"] = float(k - 1 - ih < 5), float(k - 1 - il < 5)
+    f["sc_dist_hod_atr"] = n_atr(c_now - h[ih])
+    f["sc_dist_lod_atr"] = n_atr(c_now - l[il])
+    f["sc_open_drive_atr"] = n_atr(c[4] - op) if k >= 5 else np.nan
+    f["sc_first_bar_atr"] = n_atr(c[0] - op)
+    for n, nm in ((5, "or5"), (60, "or60")):
+        if k > n:
+            oh, ol = np.nanmax(h[:n]), np.nanmin(l[:n])
+            f[f"sc_{nm}_pos"] = (c_now - ol) / (oh - ol) if oh > ol else np.nan
+        else:
+            f[f"sc_{nm}_pos"] = np.nan
+    f["sc_drawup_atr"] = n_atr(h[ih] - op)
+    f["sc_drawdown_atr"] = n_atr(l[il] - op)
+    ok = ~np.isnan(c)
+    if ok.sum() >= 10:
+        x = np.arange(k)[ok]
+        b, a0 = np.polyfit(x, c[ok], 1)
+        fit = a0 + b * x
+        ss = np.sum((c[ok] - c[ok].mean()) ** 2)
+        f["sc_trend_r2"] = float(1 - np.sum((c[ok] - fit) ** 2) / ss) if ss > 0 else np.nan
+        f["sc_trend_slope_atr"] = n_atr(b * 30)  # per half hour
+    else:
+        f["sc_trend_r2"] = f["sc_trend_slope_atr"] = np.nan
+    if k > ER_LEN:
+        path = np.nansum(np.abs(np.diff(c[-ER_LEN - 1:])))
+        f["sc_eff_ratio30"] = abs(c_now - c[-ER_LEN - 1]) / path if path > 0 else np.nan
+    else:
+        f["sc_eff_ratio30"] = np.nan
+    r = np.diff(np.log(c))
+    r = r[~np.isnan(r)]
+    if len(r) >= 10 and np.std(r) > 0:
+        f["sc_autocorr_1m"] = float(np.corrcoef(r[:-1], r[1:])[0, 1]) if np.std(r[:-1]) > 0 and np.std(r[1:]) > 0 else np.nan
+        f["sc_skew_1m"] = float(pd.Series(r).skew())
+        f["sc_max_bar_atr"] = float(np.max(np.abs(r))) / A
+    else:
+        f["sc_autocorr_1m"] = f["sc_skew_1m"] = f["sc_max_bar_atr"] = np.nan
+    if len(r) >= 2 * VR_Q and np.var(r) > 0:
+        rq = np.diff(np.log(c[ok][::VR_Q]))
+        f["sc_variance_ratio5"] = float(np.var(rq) / (VR_Q * np.var(r))) if len(rq) >= 2 else np.nan
+    else:
+        f["sc_variance_ratio5"] = np.nan
+    sg = np.sign(np.diff(c))
+    run = 0
+    for x in sg[::-1]:
+        if x == 0 or np.isnan(x) or (run and np.sign(run) != x):
+            break
+        run += x
+    f["sc_consec"] = float(run)
+    if fv is not None:
+        o5, h5, l5, c5 = fv["o"][-1], fv["h"][-1], fv["l"][-1], fv["c"][-1]
+        rg = h5 - l5
+        f["sc_body_5m"] = (c5 - o5) / rg if rg > 0 else np.nan
+        f["sc_upper_wick_5m"] = (h5 - max(o5, c5)) / rg if rg > 0 else np.nan
+        f["sc_lower_wick_5m"] = (min(o5, c5) - l5) / rg if rg > 0 else np.nan
+    else:
+        f["sc_body_5m"] = f["sc_upper_wick_5m"] = f["sc_lower_wick_5m"] = np.nan
+    f["sc_vol_trend"] = (np.nansum(v[-15:]) / np.nansum(v[-30:-15])
+                         if k >= 30 and np.nansum(v[-30:-15]) > 0 else np.nan)
+    dc = np.diff(c, prepend=op)
+    tv = np.nansum(v)
+    f["sc_obv_frac"] = float(np.nansum(np.sign(dc) * v) / tv) if tv > 0 else np.nan
+    upv, dnv = np.nansum(v[dc > 0]), np.nansum(v[dc < 0])
+    f["sc_updown_vol"] = float(np.log((upv + 1) / (dnv + 1)))
+    if tv > 0 and np.nanmax(c) > np.nanmin(c):
+        hist, edges = np.histogram(c[ok], bins=POC_BINS, weights=np.nan_to_num(v[ok]))
+        poc = (edges[np.argmax(hist)] + edges[np.argmax(hist) + 1]) / 2
+        f["sc_poc_dist_atr"] = n_atr(c_now - poc)
+    else:
+        f["sc_poc_dist_atr"] = np.nan
+    rng = (np.nanmax(h) - np.nanmin(l)) / op
+    f["sc_range_exp_ratio"] = rng / (A * np.sqrt(k / SESSION_MIN))  # range so far vs a random walk's share
+    return f
+
+
+def calendar_flags(dates) -> List[dict]:
+    """Per session: month, quarter end, turn of month, holiday neighbours, day after opex,
+    triple witching. Uses the session list itself, so a holiday is a missing weekday."""
+    ds = [pd.Timestamp(d) for d in dates]
+    me = month_end_flags(ds)
+    out = []
+    for i, d in enumerate(ds):
+        prev_d = ds[i - 1] if i else None
+        next_d = ds[i + 1] if i + 1 < len(ds) else None
+        gap_after = len(pd.bdate_range(d, next_d)) - 2 if next_d is not None else 0
+        gap_before = len(pd.bdate_range(prev_d, d)) - 2 if prev_d is not None else 0
+        first = i == 0 or ds[i - 1].month != d.month
+        tom = 0
+        if first:
+            tom = 1
+        elif i >= 1:
+            j = i
+            while j > 0 and ds[j - 1].month == d.month:
+                j -= 1
+            tom = int(i - j < 3)  # first three sessions of the month
+        out.append({"sc_month": d.month,
+                    "sc_quarter_end": float(me[i] and d.month in (3, 6, 9, 12)),
+                    "sc_turn_of_month": float(tom or me[i]),
+                    "sc_pre_holiday": float(gap_after > 0), "sc_post_holiday": float(gap_before > 0),
+                    "sc_day_after_opex": float(prev_d is not None and is_opex(prev_d)),
+                    "sc_triple_witching": float(is_opex(d) and d.month in (3, 6, 9, 12))})
+    return out
+
+
 def regular(m: pd.DataFrame) -> pd.DataFrame:
     """Regular-session bars with minute index k (0 = 09:30 bar) and session date."""
     t = pd.to_datetime(m["t"], utc=True).dt.tz_convert("America/New_York")
@@ -129,6 +328,11 @@ def symbol_rows(sym: str, m: pd.DataFrame, spy_open_ret: Dict = None) -> pd.Data
     pm_vol = np.array([np.nansum(pm_by[d][1]) if d in pm_by else np.nan for d in dates])
     # 1-minute log-return std at each minute across recent days, for the realized-vol ratio
     lr = np.array([np.diff(np.log(a["c"]), prepend=np.nan) for _, a in days])
+    dopen = np.array([a["o"][0] for _, a in days])
+    dvol = np.array([np.nansum(a["v"]) for _, a in days])
+    ddv = np.array([np.nansum(a["c"] * a["v"]) for _, a in days])
+    dret = np.concatenate([[np.nan], dclose[1:] / dclose[:-1] - 1])
+    cal = calendar_flags(dates)
     out = []
     for i, (d, a) in enumerate(days):
         if i == 0 or np.isnan(a["o"][0]):
@@ -153,6 +357,48 @@ def symbol_rows(sym: str, m: pd.DataFrame, spy_open_ret: Dict = None) -> pd.Data
         hi20 = np.nanmax(dhigh[max(0, i - HI_DAYS):i])
         rv_base = np.nanstd(lr[max(0, i - RELVOL_DAYS):i, 1:], axis=0) if i >= 5 else None
         dts = pd.Timestamp(d)
+        da = day_arrays(a)
+        P = i - 1  # the prior session; everything below uses sessions <= P
+        lo_i = lambda n: max(0, i - n)
+        df_ = {}
+        df_["sc_log_adv"] = float(np.log(np.nanmean(ddv[lo_i(RELVOL_DAYS):i]) + 1))
+        atr5 = np.nanmean(drange[lo_i(5):i])
+        atr20 = np.nanmean(drange[lo_i(20):i])
+        df_["sc_atr5_atr20"] = atr5 / atr20 if i >= 20 and atr20 > 0 else np.nan
+        po, ph, pl, pc = dopen[P], dhigh[P], dlow[P], dclose[P]
+        gk = 0.5 * np.log(ph / pl) ** 2 - (2 * np.log(2) - 1) * np.log(pc / po) ** 2  # Garman-Klass
+        df_["sc_gk_prev_atr"] = np.sqrt(max(gk, 0)) / atr if atr else np.nan
+        df_["sc_prev_close_pos"] = (pc - pl) / (ph - pl) if ph > pl else np.nan
+        df_["sc_prev_body"] = (pc - po) / (ph - pl) if ph > pl else np.nan
+        df_["sc_prev_gap"] = po / dclose[P - 1] - 1 if P >= 1 else np.nan
+        df_["sc_ret_20d"] = pc / dclose[P - 20] - 1 if P >= 20 else np.nan
+        df_["sc_ret_60d"] = pc / dclose[P - 60] - 1 if P >= 60 else np.nan
+        sma20d = np.nanmean(dclose[i - 20:i]) if i >= 20 else np.nan
+        sma50d = np.nanmean(dclose[i - 50:i]) if i >= 50 else np.nan
+        df_["sc_sma20d_atr"] = (op / sma20d - 1) / atr if atr and sma20d == sma20d else np.nan
+        df_["sc_sma50d_atr"] = (op / sma50d - 1) / atr if atr and sma50d == sma50d else np.nan
+        df_["sc_lo20_atr"] = (op / np.nanmin(dlow[lo_i(HI_DAYS):i]) - 1) / atr if atr else np.nan
+        df_["sc_rsi14_d"] = _rsi_n(dclose[:i], 14)
+        df_["sc_prev_inside"] = float(P >= 1 and ph <= dhigh[P - 1] and pl >= dlow[P - 1])
+        st = 0
+        for x in np.sign(dret[1:i])[::-1]:
+            if x == 0 or np.isnan(x) or (st and np.sign(st) != x):
+                break
+            st += x
+        df_["sc_streak_d"] = float(st)
+        base_dv = np.nanmean(dvol[lo_i(RELVOL_DAYS + 1):P]) if P >= 5 else np.nan
+        df_["sc_prev_relvol_d"] = dvol[P] / base_dv if base_dv and base_dv == base_dv else np.nan
+        gap = op / prev_c - 1
+        df_["sc_gap_atr"] = gap / atr if atr else np.nan
+        df_["sc_gap_vs_prev_range"] = gap / prev_rng if prev_rng else np.nan
+        if d in pm_by and len(pm_by[d][0]):
+            pmc = pm_by[d][0]
+            df_["sc_pm_range_atr"] = (np.nanmax(pmc) - np.nanmin(pmc)) / prev_c / atr if atr else np.nan
+            df_["sc_pm_hi_atr"] = (op / np.nanmax(pmc) - 1) / atr if atr else np.nan
+            df_["sc_pm_lo_atr"] = (op / np.nanmin(pmc) - 1) / atr if atr else np.nan
+        else:
+            df_["sc_pm_range_atr"] = df_["sc_pm_hi_atr"] = df_["sc_pm_lo_atr"] = np.nan
+        df_.update(cal[i])
         for dec, k in DECISIONS.items():
             past = slice(0, k)  # bars that closed by T
             c_now = a["c"][k - 1]
@@ -208,6 +454,10 @@ def symbol_rows(sym: str, m: pd.DataFrame, spy_open_ret: Dict = None) -> pd.Data
             f["sc_dom"] = dts.day
             f["sc_month_end"] = mend[i]
             f["sc_opex"] = float(is_opex(dts))
+            f.update(df_)
+            f.update(minute_extras(a, k, da, op, atr))
+            f["sc_relvol_30"] = ((cumv[i][k - 1] - cumv[i][k - 31]) / (base_v[k - 1] - base_v[k - 31])
+                                 if base_v is not None and k >= 31 and base_v[k - 1] > base_v[k - 31] else np.nan)
             row = {"symbol": sym, "date": d, "decision": dec, "gap_dir": float(np.sign(r_open)),
                    "sc_gap": op / prev_c - 1, "sc_ret_open": r_open,
                    "sc_ret_open_atr": r_open / atr if atr else np.nan,
@@ -252,8 +502,66 @@ def build_scalp_table(minutes: Dict[str, pd.DataFrame], spy: str = "SPY", qqq: s
         df["sc_rs_spy"] = df["sc_ret_open"] - df["sc_spy_ret_open"]
     keys = list(zip(df["date"], df["decision"]))
     df["sc_qqq_ret_open"] = [qqq_ret.get(x, np.nan) for x in keys]
-    # one table, decisions side by side: each decision's rows carry only its out_ columns
-    return df
+    return add_cross_features(df, minutes, spy)
+
+
+MARKET_COLS = {"sc_ret_30": "sc_spy_ret_30", "sc_vwap_dist_atr": "sc_spy_vwap_dist_atr",
+               "sc_range_pos": "sc_spy_range_pos", "sc_gap": "sc_spy_gap", "sc_rsi14": "sc_spy_rsi14",
+               "sc_ret_5d": "sc_spy_ret_5d"}
+
+
+def add_cross_features(df: pd.DataFrame, minutes: Dict[str, pd.DataFrame], spy: str = "SPY") -> pd.DataFrame:
+    """Signals that need other names or the name's own earlier sessions. All are keyed on
+    (date, decision) values known at T, or on earlier sessions only (shift(1))."""
+    k = ["date", "decision"]
+    iwm = _open_ret(minutes, "IWM")
+    df["sc_iwm_ret_open"] = [iwm.get(x, np.nan) for x in zip(df["date"], df["decision"])]
+    sp = df[df["symbol"] == spy]
+    if len(sp):
+        m = sp[k + list(MARKET_COLS)].rename(columns=MARKET_COLS)
+        df = df.merge(m, on=k, how="left")
+        if "sc_ret_30" in df:
+            df["sc_rs_spy_30"] = df["sc_ret_30"] - df["sc_spy_ret_30"]
+    else:
+        for c in list(MARKET_COLS.values()) + ["sc_rs_spy_30"]:
+            df[c] = np.nan
+    df["sc_qqq_spy_spread"] = df["sc_qqq_ret_open"] - df.get("sc_spy_ret_open", np.nan)
+    # cross-section at T: share of names up since the open, own rank by move and by volume
+    g = df.groupby(k)
+    df["sc_breadth"] = g["sc_ret_open"].transform(lambda x: float((x > 0).mean()))
+    df["sc_xs_rank_ret_open"] = g["sc_ret_open"].rank(pct=True)
+    df["sc_xs_rank_relvol"] = g["sc_relvol"].rank(pct=True)
+    # 20-day beta to SPY from prior-day returns (sc_prev_ret is yesterday's, known at the open)
+    dd = df.drop_duplicates(["symbol", "date"])[["symbol", "date", "sc_prev_ret"]]
+    spr = dd[dd["symbol"] == spy].set_index("date")["sc_prev_ret"]
+    dd = dd.assign(m=dd["date"].map(spr)).sort_values(["symbol", "date"])
+
+    def beta(x):
+        cov = x["sc_prev_ret"].rolling(HIST_DAYS, min_periods=10).cov(x["m"])
+        var = x["m"].rolling(HIST_DAYS, min_periods=10).var()
+        return cov / var
+    dd["sc_beta_20d"] = dd.groupby("symbol", group_keys=False).apply(beta)
+    df = df.merge(dd[["symbol", "date", "sc_beta_20d"]], on=["symbol", "date"], how="left")
+    # own history at this decision: did the move so far keep going on earlier days?
+    df = df.sort_values(["symbol", "decision", "date"]).reset_index(drop=True)
+    y = np.full(len(df), np.nan)
+    for dec in DECISIONS:
+        col = f"out_{dec}_eod"
+        if col in df:
+            sel = (df["decision"] == dec).to_numpy()
+            y[sel] = (df.loc[sel, "gap_dir"] * df.loc[sel, col]).to_numpy()
+    df["_y"] = y
+    gs = df.groupby(["symbol", "decision"])
+    past = lambda s, f: s.shift(1).rolling(HIST_DAYS, min_periods=10).agg(f)
+    df["sc_hist_mom_eod"] = gs["_y"].transform(lambda s: past(s, "mean"))
+    df["sc_hist_cont_prob"] = gs["_y"].transform(lambda s: past((s > 0).astype(float).where(s.notna()), "mean"))
+    mu = gs["sc_ret_open"].transform(lambda s: past(s, "mean"))
+    sd = gs["sc_ret_open"].transform(lambda s: past(s, "std"))
+    df["sc_ret_open_z"] = (df["sc_ret_open"] - mu) / sd.where(sd > 0)
+    gmu = gs["sc_gap"].transform(lambda s: s.shift(1).rolling(GAP_Z_DAYS, min_periods=20).mean())
+    gsd = gs["sc_gap"].transform(lambda s: s.shift(1).rolling(GAP_Z_DAYS, min_periods=20).std())
+    df["sc_gap_z"] = (df["sc_gap"] - gmu) / gsd.where(gsd > 0)
+    return df.drop(columns="_y")
 
 
 def seeds() -> List[dict]:
