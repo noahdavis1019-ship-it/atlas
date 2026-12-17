@@ -1849,6 +1849,172 @@
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
+  },
+  {
+   "id": "S-t0945-eod.1",
+   "parent": "S-t0945-eod",
+   "filter": "sc_relvol >= 2.0",
+   "side": "with_gap",
+   "decision": "t0945",
+   "hold": "eod",
+   "rationale": "Stocks in play (opening-range momentum, cf. Zarattini & Aziz 2023): on a day when volume through 09:45 is at least double the usual for those minutes, the first 15 minutes' direction carries informed, news-driven flow that keeps working through the session, while on normal-volume days the opening move is noise. Trade with the open->09:45 move, hold to the close. Threshold 2.0 is the conventional in-play cutoff, set before looking (top ~7% of 09:45 rows).",
+   "origin": "loop",
+   "created": "2026-12-17T11:42:43+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "318d538bff37",
+    "discovery": {
+     "node": {
+      "n": 802,
+      "mean_bps": 17.4,
+      "median_bps": 13.1,
+      "hit": 0.534,
+      "t": 2.1,
+      "days": 272,
+      "t_day": 1.68
+     },
+     "node_raw": {
+      "n": 802,
+      "mean_bps": 17.4,
+      "median_bps": 13.1,
+      "hit": 0.534,
+      "t": 2.1,
+      "days": 272,
+      "t_day": 1.68
+     },
+     "control": {
+      "n": 11934,
+      "mean_bps": 2.8,
+      "median_bps": -1.2,
+      "hit": 0.496,
+      "t": 1.78,
+      "days": 374,
+      "t_day": 0.99
+     },
+     "parent": {
+      "n": 11934,
+      "mean_bps": 2.8,
+      "median_bps": -1.2,
+      "hit": 0.496,
+      "t": 1.78,
+      "days": 374,
+      "t_day": 0.99
+     },
+     "half1": {
+      "n": 371,
+      "mean_bps": 17.1,
+      "median_bps": 7.8,
+      "hit": 0.534,
+      "t": 1.62,
+      "days": 135,
+      "t_day": 1.45
+     },
+     "half2": {
+      "n": 431,
+      "mean_bps": 17.7,
+      "median_bps": 14.0,
+      "hit": 0.534,
+      "t": 1.41,
+      "days": 137,
+      "t_day": 1.07
+     },
+     "ex_crash": {
+      "n": 682,
+      "mean_bps": 14.0,
+      "median_bps": 10.0,
+      "hit": 0.531,
+      "t": 1.67,
+      "days": 246,
+      "t_day": 1.45
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1530-eod.1",
+   "parent": "S-t1530-eod",
+   "filter": "symbol in ['SPY','QQQ','IWM','DIA']",
+   "side": "with_gap",
+   "decision": "t1530",
+   "hold": "eod",
+   "rationale": "Market intraday momentum into the close (cf. Baltussen, Da, Lammers & Martens 2021): options dealers who are short gamma must hedge in the direction of the day's move, and much of that hedging lands in the last 30 minutes, so index products tend to continue the open->15:30 move into the close. The effect is documented for index futures and ETFs, not single stocks, so the cut is the 4 index ETFs.",
+   "origin": "loop",
+   "created": "2026-12-17T11:42:46+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "d0a8a708f9d4",
+    "discovery": {
+     "node": {
+      "n": 1486,
+      "mean_bps": -5.2,
+      "median_bps": -3.6,
+      "hit": 0.413,
+      "t": -7.49,
+      "days": 373,
+      "t_day": -4.35
+     },
+     "node_raw": {
+      "n": 1486,
+      "mean_bps": -5.2,
+      "median_bps": -3.6,
+      "hit": 0.413,
+      "t": -7.49,
+      "days": 373,
+      "t_day": -4.35
+     },
+     "control": {
+      "n": 11842,
+      "mean_bps": -3.8,
+      "median_bps": -3.2,
+      "hit": 0.445,
+      "t": -9.26,
+      "days": 374,
+      "t_day": -3.94
+     },
+     "parent": {
+      "n": 11842,
+      "mean_bps": -3.8,
+      "median_bps": -3.2,
+      "hit": 0.445,
+      "t": -9.26,
+      "days": 374,
+      "t_day": -3.94
+     },
+     "half1": {
+      "n": 744,
+      "mean_bps": -6.1,
+      "median_bps": -3.3,
+      "hit": 0.413,
+      "t": -6.86,
+      "days": 186,
+      "t_day": -4.17
+     },
+     "half2": {
+      "n": 742,
+      "mean_bps": -4.3,
+      "median_bps": -3.9,
+      "hit": 0.412,
+      "t": -4.03,
+      "days": 187,
+      "t_day": -2.27
+     },
+     "ex_crash": {
+      "n": 1318,
+      "mean_bps": -5.5,
+      "median_bps": -3.9,
+      "hit": 0.403,
+      "t": -8.3,
+      "days": 331,
+      "t_day": -4.96
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ]
 }
