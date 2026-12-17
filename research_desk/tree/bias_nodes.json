@@ -3629,6 +3629,94 @@
     "on": "2026-12-17T07:34:36+00:00",
     "note": "Gap not held at the close = failed gap, a direct reason to fade; known at the decision (close); ex-crash t_day 2.01; liquid."
    }
+  },
+  {
+   "id": "B-dopen-d5.F.1.E0",
+   "parent": "B-dopen-d5.F.1",
+   "filter": "(gap_dir > 0) and (earn_8k == 0)",
+   "side": "against_gap",
+   "decision": "dopen",
+   "hold": "d5",
+   "rationale": "Head of desk request (2026-12-17), pre-approved. Earnings gaps carry real news and keep drifting with the gap (post-earnings drift), so the fade should work on gaps with no results behind them: attention-driven buying with no new information gives back vs SPY. earn_8k from SEC 8-K Item 2.02 acceptance in [prior close, open); NaN (unknown issuer) is excluded. Coordinator's split on discovery: earnings +36.9 t_day 1.24, non-earnings +141.6 t_day 4.19, unknown +57.4. Caveat: the parent already used validation and holdout, so this child's validation is not independent.",
+   "origin": "loop",
+   "created": "2026-12-17T07:47:43+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "ce09d82c5683",
+    "discovery": {
+     "node": {
+      "n": 9747,
+      "mean_bps": 141.6,
+      "median_bps": 162.4,
+      "hit": 0.605,
+      "t": 10.53,
+      "days": 79,
+      "t_day": 4.19
+     },
+     "node_raw": {
+      "n": 9747,
+      "mean_bps": 17.3,
+      "median_bps": -10.0,
+      "hit": 0.494,
+      "t": 1.25,
+      "days": 79,
+      "t_day": 0.32
+     },
+     "control": {
+      "n": 33677,
+      "mean_bps": 25.1,
+      "median_bps": 27.0,
+      "hit": 0.517,
+      "t": 3.72,
+      "days": 79,
+      "t_day": 1.84
+     },
+     "parent": {
+      "n": 16504,
+      "mean_bps": 104.3,
+      "median_bps": 117.0,
+      "hit": 0.575,
+      "t": 10.76,
+      "days": 79,
+      "t_day": 4.35
+     },
+     "half1": {
+      "n": 4869,
+      "mean_bps": 141.2,
+      "median_bps": 156.5,
+      "hit": 0.59,
+      "t": 6.88,
+      "days": 55,
+      "t_day": 2.77
+     },
+     "half2": {
+      "n": 4878,
+      "mean_bps": 141.9,
+      "median_bps": 168.0,
+      "hit": 0.62,
+      "t": 8.16,
+      "days": 25,
+      "t_day": 3.1
+     },
+     "ex_crash": {
+      "n": 7433,
+      "mean_bps": 142.6,
+      "median_bps": 175.7,
+      "hit": 0.606,
+      "t": 8.7,
+      "days": 71,
+      "t_day": 3.74
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "approved",
+    "on": "2026-12-17T07:48:13+00:00",
+    "note": "Pre-approved by head of desk 2026-12-17 (earnings gaps drift; fade non-earnings gaps). Swing checks on discovery: halves +141.2/+141.9; ex-crash +142.6 t_day 3.74; unhedged +17.3 t_day 0.32, so the vehicle stays the pair; QC liquid set ($100M ADV, $5) +107.8 t_day 2.68 vs parent +83.7. Validation shares the parent's spent window, so it is not independent."
+   }
   }
  ],
  "scans": 288
