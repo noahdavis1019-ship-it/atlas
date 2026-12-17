@@ -1,0 +1,131 @@
+{
+ "algorithm": "gap_fade_pair_moo_volsize.py",
+ "backtest": {
+  "analysis": [
+   {
+    "issue": "The equity curve is flat for several days in a row.",
+    "name": "FlatEquityCurveAnalysis",
+    "sample": [
+     {
+      "end": "2023-12-29T05:00:00",
+      "start": "2023-12-01T05:00:00Z",
+      "trading_days": 20
+     }
+    ],
+    "solutions": [
+     "Log how often each entry condition passes individually: when several conditions must align (trend, volume, indicator thresholds), it is common that they are never all true at the same time. Relax the single most restrictive condition and re-run, changing one condition per backtest instead of redesigning the strategy.",
+     "Check if you need to warm-up some data structures, including indicators, RollingWindow objects, and training data. Log how many assets pass IsReady or warm-up gates: they can silently exclude most of the universe.",
+     "Check if the algorithm subscribes to any assets. Is the universe selection actually selecting anything? Log the selection count on each rebalance.",
+     "Check custom data sources actually deliver data by logging the first points received: a reader or date-format error can silently produce no data and therefore no signals.",
+     "Check minimum-history or training-window requirements against the history the data source actually provides: if a model requires more history than exists, the trading logic may never activate.",
+     "Check if there is enough cash to satisfy the minimum order sizes."
+    ]
+   },
+   {
+    "issue": "The algorithm sometimes only utilizes a small proportion of the margin available.",
+    "name": "PortfolioMarginUsageAnalysis",
+    "sample": "Number of days when the 3-day SMA of the margin usage drops below 50%: 810",
+    "solutions": [
+     "Adjust the strategy logic or position sizing to utilize more margin.",
+     "If the algorithm logic leads to periods of time when the portfolio sits in cash, consider holding a \"risk-free\" asset during these periods."
+    ]
+   },
+   {
+    "issue": "The strategy has a lower Sharpe ratio than the benchmark.",
+    "name": "PerformanceRelativeToBenchmarkAnalysis",
+    "sample": {
+     "backtestSharpe": -5.376444736924035,
+     "benchmarkSharpe": -2.284631097068689
+    },
+    "solutions": [
+     "Try adjusting the trading rules and/or the universe to get a strategy that outperforms the benchmark."
+    ]
+   },
+   {
+    "issue": "The distribution of the strategy's daily returns in excess of the benchmark's daily returns has a p-value above 0.05. Therefore, we fail to reject the null hypothesis that the mean of this distribution is above zero.",
+    "name": "StatisticalSignificanceOfDailyReturnsAnalysis",
+    "sample": {
+     "pValue": 0.10071353951535966
+    },
+    "solutions": [
+     "Try adjusting the trading rules and/or the universe to get a strategy that outperforms the benchmark."
+    ]
+   }
+  ],
+  "backtestEnd": "2026-11-30 23:59:59",
+  "backtestId": "b068852b9c2becf509d1efc6735cbe44",
+  "backtestStart": "2023-12-01 00:00:00",
+  "completed": true,
+  "created": "2026-12-17 22:15:35",
+  "error": null,
+  "hasInitializeError": false,
+  "name": "gap_fade_pair_moo_volsize 2026-12-17 22:15",
+  "nodeName": "B2-8 node b41679b7",
+  "note": null,
+  "optimizationId": null,
+  "organizationId": "08b93ebf5572037ba73032bd9ac73412",
+  "outOfSampleDays": null,
+  "outOfSampleMaxEndDate": null,
+  "parameterSet": [],
+  "progress": 1,
+  "projectId": 41204835,
+  "researchGuide": {
+   "backtestCount": 1,
+   "minutes": 1,
+   "parameters": 0
+  },
+  "serverStatistics": {
+   "CPU Usage": "199.3%",
+   "Hostname": "BACKTESTING-com-b068852b9c2becf509d1efc6735cbe44",
+   "LEAN Version": "v2.5.0.0.18349",
+   "Total RAM (MB)": "8192",
+   "Up Time": "0d 00:36:14",
+   "Used RAM (MB)": "1887"
+  },
+  "snapshotId": 41204837,
+  "stacktrace": null,
+  "status": "Completed.",
+  "tradeableDates": 751
+ },
+ "backtest_id": "b068852b9c2becf509d1efc6735cbe44",
+ "project_id": 41204835,
+ "runtime_statistics": {
+  "Equity": "$124,654.63",
+  "Fees": "-$9,304.34",
+  "Holdings": "$97,290.08",
+  "Net Profit": "$25,491.40",
+  "Probabilistic Sharpe Ratio": "3.323%",
+  "Return": "24.65 %",
+  "Unrealized": "$-1,076.68",
+  "Volume": "$28,871,187.93"
+ },
+ "statistics": {
+  "Alpha": "0.005",
+  "Annual Standard Deviation": "0.061",
+  "Annual Variance": "0.004",
+  "Average Loss": "-0.10%",
+  "Average Win": "0.08%",
+  "Beta": "0.041",
+  "Compounding Annual Return": "7.615%",
+  "Drawdown": "9.500%",
+  "Drawdown Recovery": "291",
+  "End Equity": "124654.63",
+  "Estimated Strategy Capacity": "$24000000.00",
+  "Expectancy": "0.053",
+  "Information Ratio": "-0.561",
+  "Loss Rate": "43%",
+  "Lowest Capacity Asset": "AGX TVC3VTS86A1X",
+  "Net Profit": "24.655%",
+  "Portfolio Turnover": "23.23%",
+  "Probabilistic Sharpe Ratio": "3.323%",
+  "Profit-Loss Ratio": "0.83",
+  "Sharpe Ratio": "0.142",
+  "Sortino Ratio": "0.17",
+  "Start Equity": "100000",
+  "Total Fees": "$9304.34",
+  "Total Orders": "9212",
+  "Tracking Error": "0.141",
+  "Treynor Ratio": "0.213",
+  "Win Rate": "57%"
+ }
+}
