@@ -185,6 +185,16 @@ SCALP_SYMBOLS = ("SPY", "QQQ", "IWM", "DIA", "AAPL", "MSFT", "NVDA", "AMZN", "ME
                  # confirms on the contract itself. SPY/QQQ/IWM/DIA above = ES/NQ/RTY/YM;
                  # GLD = GC, SLV = SI, USO = CL, UNG = NG, TLT = ZB.
                  "GLD", "SLV", "USO", "UNG", "TLT")
+# FUTURES_COST_BPS: round-trip cost of the mapped contract in bps of notional, as of
+# 2026-12 (swing/macro desk spec): one tick / price + ~$2.50 fees / contract notional, at
+# typical 2024-26 prices. ES 0.25/6000 + 2.5/300k; NQ 0.25/21000 + 2.5/420k; RTY 0.1/2300 +
+# 2.5/115k; YM 1/44000 + 2.5/220k; GC 0.1/2600 + 2.5/260k; SI 0.005/30 + 2.5/150k;
+# CL 0.01/70 + 2.5/70k; NG 0.001/3 + 2.5/30k; ZB (1/32)/115 + 2.5/115k. Rounded up.
+FUTURES_COST_BPS = {"SPY": 0.5, "QQQ": 0.2, "IWM": 0.7, "DIA": 0.4, "GLD": 0.5, "SLV": 1.9,
+                    "USO": 1.8, "UNG": 4.2, "TLT": 2.9}
+PROXY_TREE_FILE = PKG_DIR / "tree" / "proxy_nodes.json"
+PROXY_DISCOVERY = PKG_DIR / "data" / "daily_proxy_discovery.csv.gz"
+PROXY_ALL = "daily_proxy_all.csv.gz"
 # Index of each futures proxy's contract, for the QC step.
 FUTURES_PROXY = {"SPY": "ES", "QQQ": "NQ", "IWM": "RTY", "DIA": "YM", "GLD": "GC", "SLV": "SI",
                  "USO": "CL", "UNG": "NG", "TLT": "ZB"}

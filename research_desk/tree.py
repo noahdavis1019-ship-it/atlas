@@ -147,7 +147,10 @@ def net_returns(df: pd.DataFrame, side: str, decision: str, hold: str, adjusted:
     r = df[col]
     sign = {"long": 1, "short": -1}.get(side)
     s = df["gap_dir"].replace(0, 1) * (1 if side == "with_gap" else -1) if sign is None else sign
-    cost = config.SCALP_COST_BPS if decision in SCALP_DECISIONS else config.COST_BPS
+    if "cost_bps" in df.columns:  # proxy.py: each row's own contract cost
+        cost = df["cost_bps"].astype(float)
+    else:
+        cost = config.SCALP_COST_BPS if decision in SCALP_DECISIONS else config.COST_BPS
     return (r * s - cost / 1e4).dropna()
 
 

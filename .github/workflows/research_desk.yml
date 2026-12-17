@@ -94,6 +94,7 @@ jobs:
             cp research_desk/data/daily_control_discovery.csv.gz /tmp/dc.csv.gz 2>/dev/null || true
             cp research_desk/data/scalp_discovery.csv.gz /tmp/sc.csv.gz 2>/dev/null || true
             cp research_desk/catalysts/earnings_8k.csv /tmp/e8k.csv 2>/dev/null || true
+            cp research_desk/data/daily_proxy_discovery.csv.gz /tmp/px.csv.gz 2>/dev/null || true
             git reset -q --hard origin/main
             mkdir -p research_desk/data
             cp /tmp/fd.csv.gz research_desk/data/features_discovery.csv.gz 2>/dev/null || true
@@ -101,6 +102,7 @@ jobs:
             cp /tmp/dc.csv.gz research_desk/data/daily_control_discovery.csv.gz 2>/dev/null || true
             cp /tmp/sc.csv.gz research_desk/data/scalp_discovery.csv.gz 2>/dev/null || true
             cp /tmp/e8k.csv research_desk/catalysts/earnings_8k.csv 2>/dev/null || true
+            cp /tmp/px.csv.gz research_desk/data/daily_proxy_discovery.csv.gz 2>/dev/null || true
             python -m research_desk seed
             python -m research_desk evaluate --window discovery --full
             python -m research_desk evaluate --window validation --full
@@ -112,6 +114,14 @@ jobs:
             python -m research_desk evaluate --window validation --full --stage bias
             python -m research_desk evaluate --window holdout --full --stage bias
             python -m research_desk report --stage bias
+            # Futures-proxy stage (proxy.py): every session of the 9 tracking ETFs, own tree
+            if [ -f research_desk/data/daily_proxy_discovery.csv.gz ]; then
+              python -m research_desk seed --stage proxy
+              python -m research_desk evaluate --window discovery --full --stage proxy
+              python -m research_desk evaluate --window validation --full --stage proxy
+              python -m research_desk evaluate --window holdout --full --stage proxy
+              python -m research_desk report --stage proxy
+            fi
             # Scalp stage (scalp.py): intraday, every session of the liquid list, own tree file
             if [ -f research_desk/data/scalp_discovery.csv.gz ]; then
               python -m research_desk seed --stage scalp

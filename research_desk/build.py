@@ -405,6 +405,21 @@ def write_scalp_table(home: Path) -> Dict[str, int]:
             "symbols": len(mins), "symbols_waiting": waiting}
 
 
+def write_proxy_table(daily: pd.DataFrame, home: Path) -> Dict:
+    """Futures-proxy stage table (proxy.py) from the daily bars of the 9 tracking ETFs."""
+    from research_desk import proxy
+    have = sorted(set(daily["symbol"]) & set(proxy.GROUP))
+    tab = proxy.build_proxy_table(daily, load_spy_daily(home))
+    if tab.empty:
+        return {"rows": 0, "proxies_in_daily": have}
+    _write_gz(tab, home / config.PROXY_ALL)
+    disc = tab[pd.to_datetime(tab["date"]) <= pd.Timestamp(config.DISCOVERY[1])]
+    config.PROXY_DISCOVERY.parent.mkdir(parents=True, exist_ok=True)
+    _write_gz(disc, config.PROXY_DISCOVERY)
+    return {"rows": int(len(tab)), "discovery_rows_committed": int(len(disc)),
+            "proxies_missing": sorted(set(proxy.GROUP) - set(have))}
+
+
 def write_daily_table(ev: pd.DataFrame, daily: pd.DataFrame, home: Path) -> Dict[str, int]:
     """Stage 1 table (bias.py) for every event, minute file or not. Written before the
     minute step so a later failure still leaves the bias table for the night."""
@@ -677,6 +692,10 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
         summary["daily_table"] = write_daily_table(ev, daily, home)
     except Exception as e:  # noqa: BLE001 - rule 7: the entry stage still runs
         summary["daily_table"] = {"error": f"{type(e).__name__}: {e}"}
+    try:  # rule 7: the proxy stage never stops the gap stages
+        summary["proxy_table"] = write_proxy_table(daily, home)
+    except Exception as e:  # noqa: BLE001
+        summary["proxy_table"] = {"error": f"{type(e).__name__}: {e}"}
     try:  # rule 7: the earnings flag is a label, never the build
         summary["earnings"] = write_earnings(ev, home, today)
     except Exception as e:  # noqa: BLE001
@@ -814,6 +833,9 @@ def load_table(full: bool, stage: str = "entry") -> pd.DataFrame:
     if stage == "scalp":
         p = config.rd_home() / config.SCALP_ALL if full else config.SCALP_DISCOVERY
         return pd.read_csv(p, parse_dates=["date"]) if p.exists() else pd.DataFrame()
+    if stage == "proxy":
+        p = config.rd_home() / config.PROXY_ALL if full else config.PROXY_DISCOVERY
+        return pd.read_csv(p, parse_dates=["date", "prev_date"]) if p.exists() else pd.DataFrame()
     if stage == "bias":
         p = config.rd_home() / config.DAILY_ALL if full else config.DAILY_DISCOVERY
     else:

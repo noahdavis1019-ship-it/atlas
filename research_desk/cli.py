@@ -77,12 +77,13 @@ def _table(full: bool, stage: str = "entry") -> pd.DataFrame:
     return load_table(full, stage)
 
 
-STAGES = ("entry", "bias", "scalp")
+STAGES = ("entry", "bias", "scalp", "proxy")
 
 
 def _tree_path(stage: str):
     # read at call time so tests can redirect the files
-    return {"bias": config.BIAS_TREE_FILE, "scalp": config.SCALP_TREE_FILE}.get(stage, config.TREE_FILE)
+    return {"bias": config.BIAS_TREE_FILE, "scalp": config.SCALP_TREE_FILE,
+            "proxy": config.PROXY_TREE_FILE}.get(stage, config.TREE_FILE)
 
 
 def main(argv=None) -> int:
@@ -131,8 +132,8 @@ def main(argv=None) -> int:
     if args.cmd == "seed":
         from research_desk import bias
         path = _tree_path(args.stage)
-        from research_desk import scalp
-        seeds = {"bias": bias.seeds, "scalp": scalp.seeds}.get(args.stage, lambda: SEEDS)()
+        from research_desk import proxy, scalp
+        seeds = {"bias": bias.seeds, "scalp": scalp.seeds, "proxy": proxy.seeds}.get(args.stage, lambda: SEEDS)()
         tree = T.load(path)
         have = {n["id"] for n in tree["nodes"]}
         added = [s["id"] for s in seeds if s["id"] not in have]
@@ -282,7 +283,8 @@ def main(argv=None) -> int:
                 news[name] = {"ok": False, "error": str(ex)}
         print(json.dumps({"probe_news": news}))
     elif args.cmd == "report":
-        out = config.REPORTS_DIR / {"bias": "bias_tree.md", "scalp": "scalp_tree.md"}.get(args.stage, "tree.md")
+        out = config.REPORTS_DIR / {"bias": "bias_tree.md", "scalp": "scalp_tree.md",
+                                      "proxy": "proxy_tree.md"}.get(args.stage, "tree.md")
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(T.report(T.load(_tree_path(args.stage))))
         print(out)
