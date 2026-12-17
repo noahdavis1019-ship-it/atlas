@@ -815,5 +815,8 @@
    }
   }
  ],
- "scans": 50
+ "scans": 50,
+ "notes": [
+  "2026-12-17 event desk, discovery only (3092c78): penny longs parked by head of desk. 1,681 events (953 up, 728 down); cost_bps mean 279 median 253. No long cut clears its own cost: gap-up long dclose->d1 -272bps t_day -4.59 (gross ~+25 mean); gap-down long dclose->d1 -455bps t_day -7.95 (gross -184). The edge runs short only (gap-downs continue, gap-ups decay; consistent with dilution). Shorts parked: no dated borrow/locate/fee source (Alpaca ETB is current-only, survivorship). Puts rejected: option spreads on $1-5 names ~10-30% of premium."
+ ]
 }
