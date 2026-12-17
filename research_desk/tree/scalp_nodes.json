@@ -2015,6 +2015,255 @@
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
+  },
+  {
+   "id": "S-t1000-eod.1",
+   "parent": "S-t1000-eod",
+   "filter": "sc_relvol >= 2.0",
+   "side": "with_gap",
+   "decision": "t1000",
+   "hold": "eod",
+   "rationale": "Stocks in play at 10:00: same mechanism and fixed 2.0 cutoff as S-t0945-eod.1 (09:45: +13.7bps, t_day 1.41 with all 35 symbols), moved to 10:00, the first decision where the 15-minute opening range is complete and a breakout can be tested (child .1.1). Informed, news-driven flow on high-volume days keeps the day's direction working into the close.",
+   "origin": "loop",
+   "created": "2026-12-17T20:50:38+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "d059ae471308",
+    "discovery": {
+     "node": {
+      "n": 828,
+      "mean_bps": 18.2,
+      "median_bps": 11.8,
+      "hit": 0.543,
+      "t": 2.5,
+      "days": 290,
+      "t_day": 2.02
+     },
+     "node_raw": {
+      "n": 828,
+      "mean_bps": 18.2,
+      "median_bps": 11.8,
+      "hit": 0.543,
+      "t": 2.5,
+      "days": 290,
+      "t_day": 2.02
+     },
+     "control": {
+      "n": 13053,
+      "mean_bps": 2.4,
+      "median_bps": -1.8,
+      "hit": 0.493,
+      "t": 1.78,
+      "days": 374,
+      "t_day": 0.95
+     },
+     "parent": {
+      "n": 13053,
+      "mean_bps": 2.4,
+      "median_bps": -1.8,
+      "hit": 0.493,
+      "t": 1.78,
+      "days": 374,
+      "t_day": 0.95
+     },
+     "half1": {
+      "n": 391,
+      "mean_bps": 4.7,
+      "median_bps": 6.2,
+      "hit": 0.527,
+      "t": 0.55,
+      "days": 143,
+      "t_day": 0.5
+     },
+     "half2": {
+      "n": 437,
+      "mean_bps": 30.3,
+      "median_bps": 18.8,
+      "hit": 0.558,
+      "t": 2.64,
+      "days": 147,
+      "t_day": 2.07
+     },
+     "ex_crash": {
+      "n": 701,
+      "mean_bps": 5.1,
+      "median_bps": 5.2,
+      "hit": 0.519,
+      "t": 0.69,
+      "days": 261,
+      "t_day": 0.67
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1000-eod.1.1",
+   "parent": "S-t1000-eod.1",
+   "filter": "(sc_relvol >= 2.0) and (gap_dir * sc_or15_break_atr > 0)",
+   "side": "with_gap",
+   "decision": "t1000",
+   "hold": "eod",
+   "rationale": "Opening-range breakout confirmation (classic ORB, cf. Zarattini & Aziz 2023): an in-play name trading beyond its first-15-minute high (up day) or low (down day) at 10:00 has absorbed the opening two-way auction and found no sellers (buyers) at the extreme, so the side that broke out controls the day. Price still inside the range means the opening fight is unresolved and momentum is noise.",
+   "origin": "loop",
+   "created": "2026-12-17T20:50:41+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "3dcc4a9f8c7f",
+    "discovery": {
+     "node": {
+      "n": 322,
+      "mean_bps": 31.6,
+      "median_bps": 20.8,
+      "hit": 0.571,
+      "t": 2.65,
+      "days": 179,
+      "t_day": 1.69
+     },
+     "node_raw": {
+      "n": 322,
+      "mean_bps": 31.6,
+      "median_bps": 20.8,
+      "hit": 0.571,
+      "t": 2.65,
+      "days": 179,
+      "t_day": 1.69
+     },
+     "control": {
+      "n": 13053,
+      "mean_bps": 2.4,
+      "median_bps": -1.8,
+      "hit": 0.493,
+      "t": 1.78,
+      "days": 374,
+      "t_day": 0.95
+     },
+     "parent": {
+      "n": 828,
+      "mean_bps": 18.2,
+      "median_bps": 11.8,
+      "hit": 0.543,
+      "t": 2.5,
+      "days": 290,
+      "t_day": 2.02
+     },
+     "half1": {
+      "n": 149,
+      "mean_bps": 23.3,
+      "median_bps": 20.7,
+      "hit": 0.577,
+      "t": 1.49,
+      "days": 87,
+      "t_day": 1.39
+     },
+     "half2": {
+      "n": 173,
+      "mean_bps": 38.8,
+      "median_bps": 23.2,
+      "hit": 0.566,
+      "t": 2.2,
+      "days": 92,
+      "t_day": 1.25
+     },
+     "ex_crash": {
+      "n": 260,
+      "mean_bps": 12.0,
+      "median_bps": 8.7,
+      "hit": 0.531,
+      "t": 0.91,
+      "days": 158,
+      "t_day": 0.84
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "S-t1000-eod.2",
+   "parent": "S-t1000-eod",
+   "filter": "gap_dir * sc_or15_break_atr > 0",
+   "side": "with_gap",
+   "decision": "t1000",
+   "hold": "eod",
+   "rationale": "Control for .1.1: the opening-range breakout alone, on any volume. If the breakout carries the day by itself (stop-orders and trend-followers triggered at the range extreme), this passes without the in-play filter; if only in-play names follow through, this fails and .1.1 shows that volume is the active ingredient.",
+   "origin": "loop",
+   "created": "2026-12-17T20:50:44+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "6066038a7279",
+    "discovery": {
+     "node": {
+      "n": 4802,
+      "mean_bps": 4.2,
+      "median_bps": -0.5,
+      "hit": 0.498,
+      "t": 1.94,
+      "days": 374,
+      "t_day": 1.11
+     },
+     "node_raw": {
+      "n": 4802,
+      "mean_bps": 4.2,
+      "median_bps": -0.5,
+      "hit": 0.498,
+      "t": 1.94,
+      "days": 374,
+      "t_day": 1.11
+     },
+     "control": {
+      "n": 13053,
+      "mean_bps": 2.4,
+      "median_bps": -1.8,
+      "hit": 0.493,
+      "t": 1.78,
+      "days": 374,
+      "t_day": 0.95
+     },
+     "parent": {
+      "n": 13053,
+      "mean_bps": 2.4,
+      "median_bps": -1.8,
+      "hit": 0.493,
+      "t": 1.78,
+      "days": 374,
+      "t_day": 0.95
+     },
+     "half1": {
+      "n": 2385,
+      "mean_bps": 1.0,
+      "median_bps": -2.5,
+      "hit": 0.487,
+      "t": 0.36,
+      "days": 187,
+      "t_day": 0.27
+     },
+     "half2": {
+      "n": 2417,
+      "mean_bps": 7.3,
+      "median_bps": 2.2,
+      "hit": 0.508,
+      "t": 2.25,
+      "days": 187,
+      "t_day": 1.13
+     },
+     "ex_crash": {
+      "n": 4196,
+      "mean_bps": 0.6,
+      "median_bps": -3.0,
+      "hit": 0.485,
+      "t": 0.29,
+      "days": 332,
+      "t_day": 0.2
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ]
 }
