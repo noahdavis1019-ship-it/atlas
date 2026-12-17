@@ -4052,6 +4052,163 @@
     "on": "2026-12-17T07:48:13+00:00",
     "note": "Pre-approved by head of desk 2026-12-17 (earnings gaps drift; fade non-earnings gaps). Swing checks on discovery: halves +141.2/+141.9; ex-crash +142.6 t_day 3.74; unhedged +17.3 t_day 0.32, so the vehicle stays the pair; QC liquid set ($100M ADV, $5) +107.8 t_day 2.68 vs parent +83.7. Validation shares the parent's spent window, so it is not independent."
    }
+  },
+  {
+   "id": "B-dclose-d20.PEAD",
+   "parent": null,
+   "filter": "(earn_8k == 1) and (gap_dir > 0)",
+   "side": "with_gap",
+   "decision": "dclose",
+   "hold": "d20",
+   "rationale": "Event desk, head-of-desk request (2026-12-17), recorded negative. Long earnings gap-ups at the day-0 close for 20 sessions: post-earnings announcement drift (Bernard-Thomas) says prices under-react to earnings news, so a positive earnings gap should keep drifting up vs SPY. earn_8k from SEC 8-K Item 2.02 accepted in [prior close, open); NaN excluded. Measured before seeding (discovery, SPY-adjusted, net 10bps): n=2,249 -88.4bps median -107.1 hit 0.446 t_day -2.33/18d; d5 -50.9 t_day -2.24; d10 -71.5 t_day -2.14. Seeded so the negative result is on record; expect pruned.",
+   "origin": "loop",
+   "created": "2026-12-17T11:44:29+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "1bc4f9add0b1",
+    "discovery": {
+     "node": {
+      "n": 2249,
+      "mean_bps": -88.4,
+      "median_bps": -107.1,
+      "hit": 0.446,
+      "t": -3.45,
+      "days": 18,
+      "t_day": -2.33
+     },
+     "node_raw": {
+      "n": 2249,
+      "mean_bps": 177.1,
+      "median_bps": 163.2,
+      "hit": 0.572,
+      "t": 6.25,
+      "days": 18,
+      "t_day": 1.21
+     },
+     "control": {
+      "n": 33676,
+      "mean_bps": -10.7,
+      "median_bps": -30.9,
+      "hit": 0.486,
+      "t": -0.93,
+      "days": 18,
+      "t_day": -0.58
+     },
+     "half1": {
+      "n": 1479,
+      "mean_bps": -94.0,
+      "median_bps": -107.1,
+      "hit": 0.451,
+      "t": -2.91,
+      "days": 13,
+      "t_day": -1.86
+     },
+     "half2": {
+      "n": 770,
+      "mean_bps": -77.6,
+      "median_bps": -106.7,
+      "hit": 0.438,
+      "t": -1.86,
+      "days": 6,
+      "t_day": -1.36
+     },
+     "ex_crash": {
+      "n": 2090,
+      "mean_bps": -92.7,
+      "median_bps": -117.0,
+      "hit": 0.44,
+      "t": -3.43,
+      "days": 16,
+      "t_day": -2.29
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "B-dclose-d20.PEAD.1",
+   "parent": "B-dclose-d20.PEAD",
+   "filter": "((earn_8k == 1) and (gap_dir > 0)) and (d0_close_pos >= 0.8)",
+   "side": "with_gap",
+   "decision": "dclose",
+   "hold": "d20",
+   "rationale": "Event desk, pre-registered single child (head of desk 2026-12-17), written before evaluation. One added condition vs B-dclose-d20.PEAD: the earnings-day close is in the top 20% of the day's range. Mechanism: a strong close on the announcement day means buyers absorbed the open's profit-taking and kept bidding into the close, i.e. the market is still re-pricing the news rather than fading it; drift literature finds continuation concentrated where day-0 price action confirms the surprise. If this does not clear discovery, PEAD is closed on this universe.",
+   "origin": "loop",
+   "created": "2026-12-17T11:44:30+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "524798f64850",
+    "discovery": {
+     "node": {
+      "n": 494,
+      "mean_bps": -68.8,
+      "median_bps": -116.0,
+      "hit": 0.447,
+      "t": -1.1,
+      "days": 18,
+      "t_day": -1.37
+     },
+     "node_raw": {
+      "n": 494,
+      "mean_bps": 167.7,
+      "median_bps": 182.8,
+      "hit": 0.587,
+      "t": 2.37,
+      "days": 18,
+      "t_day": 1.04
+     },
+     "control": {
+      "n": 33676,
+      "mean_bps": -10.7,
+      "median_bps": -30.9,
+      "hit": 0.486,
+      "t": -0.93,
+      "days": 18,
+      "t_day": -0.58
+     },
+     "parent": {
+      "n": 2249,
+      "mean_bps": -88.4,
+      "median_bps": -107.1,
+      "hit": 0.446,
+      "t": -3.45,
+      "days": 18,
+      "t_day": -2.33
+     },
+     "half1": {
+      "n": 327,
+      "mean_bps": -84.1,
+      "median_bps": -131.6,
+      "hit": 0.446,
+      "t": -1.05,
+      "days": 13,
+      "t_day": -1.37
+     },
+     "half2": {
+      "n": 167,
+      "mean_bps": -38.9,
+      "median_bps": -85.9,
+      "hit": 0.449,
+      "t": -0.39,
+      "days": 6,
+      "t_day": -0.43
+     },
+     "ex_crash": {
+      "n": 452,
+      "mean_bps": -70.1,
+      "median_bps": -122.7,
+      "hit": 0.438,
+      "t": -1.05,
+      "days": 16,
+      "t_day": -1.28
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ],
  "scans": 288
