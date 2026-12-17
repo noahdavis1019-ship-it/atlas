@@ -69,7 +69,7 @@
       "t_day": -1.09
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -143,7 +143,7 @@
       "t_day": -2.25
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -217,7 +217,7 @@
       "t_day": -2.82
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -291,7 +291,7 @@
       "t_day": -2.61
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -365,7 +365,7 @@
       "t_day": -1.14
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -439,7 +439,7 @@
       "t_day": -0.27
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -513,7 +513,7 @@
       "t_day": -3.41
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -587,7 +587,7 @@
       "t_day": -3.46
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -661,7 +661,7 @@
       "t_day": -2.64
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -735,7 +735,7 @@
       "t_day": -0.78
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -809,7 +809,7 @@
       "t_day": -0.05
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -892,7 +892,7 @@
       "t_day": 1.29
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -975,7 +975,7 @@
       "t_day": -0.22
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -1058,7 +1058,7 @@
       "t_day": -0.76
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -1141,7 +1141,7 @@
       "t_day": -0.45
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -1224,7 +1224,7 @@
       "t_day": 0.88
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -1307,7 +1307,7 @@
       "t_day": 1.36
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -1390,7 +1390,7 @@
       "t_day": 1.37
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -1907,7 +1907,7 @@
       "t_day": 1.84
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -1990,7 +1990,7 @@
       "t_day": -0.14
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -2290,7 +2290,7 @@
       "t_day": 1.84
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -2373,7 +2373,7 @@
       "t_day": 1.63
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -2456,7 +2456,7 @@
       "t_day": 0.27
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -2539,7 +2539,7 @@
       "t_day": -0.61
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -3273,7 +3273,7 @@
       "t_day": 1.54
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -3356,7 +3356,7 @@
       "t_day": 2.87
      },
      "window": "discovery",
-     "evaluated": "2026-12-16"
+     "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
