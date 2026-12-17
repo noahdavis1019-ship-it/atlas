@@ -121,7 +121,8 @@ def net_returns(df: pd.DataFrame, side: str, decision: str, hold: str, adjusted:
     r = df[col]
     sign = {"long": 1, "short": -1}.get(side)
     s = df["gap_dir"].replace(0, 1) * (1 if side == "with_gap" else -1) if sign is None else sign
-    return (r * s - config.COST_BPS / 1e4).dropna()
+    cost = config.SCALP_COST_BPS if decision in SCALP_DECISIONS else config.COST_BPS
+    return (r * s - cost / 1e4).dropna()
 
 
 def stats(x: pd.Series, dates: Optional[pd.Series] = None) -> Dict:
@@ -150,6 +151,7 @@ def stats(x: pd.Series, dates: Optional[pd.Series] = None) -> Dict:
 # Stage 1 (daily) holds overlap: 5-day holds entered on neighbouring days share most of their
 # path, so they cluster by week, and 10 / 20-day holds by month; shorter holds by session.
 # (Entry-stage d5 holds still cluster by session; changing that would re-grade every node.)
+SCALP_DECISIONS = {"t0945", "t1000", "t1030", "t1100", "t1400", "t1500", "t1530"}
 CLUSTER_FREQ = {("dopen", "d5"): "W", ("dclose", "d5"): "W", ("dopen", "d10"): "M",
                 ("dclose", "d10"): "M", ("dopen", "d20"): "M", ("dclose", "d20"): "M"}
 

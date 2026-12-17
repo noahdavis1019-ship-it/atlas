@@ -56,6 +56,8 @@ FEATURE_PREFIX_ALLOWED = {
     **{f"pb_{lv}": ("pre_", "or15_") for lv in LEVELS},
     # Stage 1 (bias.py), daily bars: at the gap day's open only pre_*; at its close d0_*.
     "dopen": ("pre_",),
+    # Scalp stage (scalp.py): every decision time sees only sc_* (bars closed by T).
+    **{d: ("sc_",) for d in ("t0945", "t1000", "t1030", "t1100", "t1400", "t1500", "t1530")},
     "dclose": ("pre_", "d0_"),
 }
 HOLDS = {"open": ("1030", "eod", "d1", "d2", "d5"),
@@ -64,7 +66,12 @@ HOLDS = {"open": ("1030", "eod", "d1", "d2", "d5"),
          **{f"pb_{lv}": ("eod", "eods", "d1", "d2", "d5") for lv in LEVELS},
          # d10 / d20: option swings (Noah 2026-12-13), measured on the stock.
          "dopen": ("eod", "d1", "d2", "d5", "d10", "d20"),
-         "dclose": ("d1", "d2", "d5", "d10", "d20")}
+         "dclose": ("d1", "d2", "d5", "d10", "d20"),
+         # scalp.py: minutes after the decision, or the close; none runs past 16:00
+         "t0945": ("m15", "m30", "m60", "eod"), "t1000": ("m15", "m30", "m60", "eod"),
+         "t1030": ("m15", "m30", "m60", "eod"), "t1100": ("m15", "m30", "m60", "eod"),
+         "t1400": ("m15", "m30", "m60", "eod"), "t1500": ("m15", "m30", "eod"),
+         "t1530": ("m15", "eod")}
 # Event-table columns known at the open, usable by every node.
 # web_cat: catalyst checked on the web by the research loop (published before the open).
 BASE_COLUMNS = {"gap_pct", "gap_dir", "news_cat", "news_n", "web_cat", "symbol", "date"}

@@ -81,6 +81,9 @@ def test_pipeline(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DAILY_DISCOVERY", tmp_path / "daily.csv.gz")
     monkeypatch.setattr(config, "DAILY_CONTROL", tmp_path / "control.csv.gz")
     monkeypatch.setattr(config, "BIAS_TREE_FILE", tmp_path / "bias_nodes.json")
+    monkeypatch.setattr(config, "SCALP_DISCOVERY", tmp_path / "scalp.csv.gz")
+    monkeypatch.setattr(config, "SCALP_TREE_FILE", tmp_path / "scalp_nodes.json")
+    monkeypatch.setattr(config, "SCALP_SYMBOLS", ("SPY",) + tuple(SYMS[:2]))
     monkeypatch.setattr(config, "REPORTS_DIR", tmp_path / "reports")
     monkeypatch.setattr(build, "Client", FakeClient)
     monkeypatch.setattr(build, "universe", lambda c, home, today: (SYMS, {"source": "test"}))
@@ -112,6 +115,14 @@ def test_pipeline(tmp_path, monkeypatch):
     assert cli.main(["evaluate", "--window", "discovery", "--stage", "bias"]) == 0
     assert all(n["status"] != "proposed" for n in T.load(tmp_path / "bias_nodes.json")["nodes"])
 
+    # Scalp stage (scalp.py): every session of the scalp symbols, its own tree.
+    assert s["scalp_table"].get("rows", 0) > 0, s.get("scalp_table")
+    st = build.load_table(full=False, stage="scalp")
+    assert {"sc_vwap_dist_atr", "out_t1000_m15", "out_t1530_eod"} <= set(st.columns)
+    assert cli.main(["seed", "--stage", "scalp"]) == 0
+    assert cli.main(["evaluate", "--window", "discovery", "--stage", "scalp"]) == 0
+    assert all(n["status"] != "proposed" for n in T.load(tmp_path / "scalp_nodes.json")["nodes"])
+
 
 def test_pipeline_leaves_repo_outputs_alone(tmp_path, monkeypatch):
     """The pipeline test must write only under tmp_path (Atlas rule 4)."""
@@ -119,7 +130,8 @@ def test_pipeline_leaves_repo_outputs_alone(tmp_path, monkeypatch):
     root = __import__("pathlib").Path(research_desk.__file__).parent
     watched = [root / "tree" / "nodes.json", root / "data" / "features_discovery.csv.gz",
                root / "tree" / "bias_nodes.json", root / "data" / "daily_discovery.csv.gz",
-               root / "data" / "daily_control_discovery.csv.gz"]
+               root / "data" / "daily_control_discovery.csv.gz",
+               root / "data" / "scalp_discovery.csv.gz", root / "tree" / "scalp_nodes.json"]
     before = {p: (p.stat().st_mtime_ns if p.exists() else None) for p in watched}
     test_pipeline(tmp_path, monkeypatch)
     after = {p: (p.stat().st_mtime_ns if p.exists() else None) for p in watched}

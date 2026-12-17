@@ -345,6 +345,66 @@ def write_control_table(ev: pd.DataFrame, daily: pd.DataFrame, home: Path,
     return {"rows": int(len(disc)), "dropped_illiquid": dropped}
 
 
+SCALP_MIN_DIR = "scalp_1m"  # <symbol>/<YYYY-MM>.csv.gz, regular + extended hours
+
+
+def update_scalp_minutes(c: Client, home: Path, today: date,
+                         budget: int = config.SCALP_MONTH_BUDGET) -> Dict[str, int]:
+    """1-minute bars per scalp symbol and month, from the month before DISCOVERY (ATR /
+    volume baselines). A month is final once fetched after it ended; the current month is
+    fetched again each run. budget caps symbol-months per run; the rest wait (counted)."""
+    counts = {"attempted": 0, "succeeded": 0, "failed": 0, "deferred_budget": 0}
+    first = date(config.DISCOVERY[0].year - (config.DISCOVERY[0].month == 1),
+                 (config.DISCOVERY[0].month - 2) % 12 + 1, 1)
+    for sym in config.SCALP_SYMBOLS:
+        d = home / SCALP_MIN_DIR / sym
+        d.mkdir(parents=True, exist_ok=True)
+        month = first
+        while month <= today:
+            nxt = date(month.year + (month.month == 12), month.month % 12 + 1, 1)
+            if not (d / f"{month:%Y-%m}.final").exists():
+                if counts["attempted"] >= budget:
+                    counts["deferred_budget"] += 1
+                else:
+                    counts["attempted"] += 1
+                    try:
+                        m = c.bars([sym], "1Min", datetime.combine(month, datetime.min.time()),
+                                   datetime.combine(min(nxt, today + timedelta(days=1)), datetime.min.time()))
+                        _write_gz(m.drop(columns="symbol"), d / f"{month:%Y-%m}.csv.gz")
+                        if today >= nxt:
+                            (d / f"{month:%Y-%m}.final").touch()
+                        counts["succeeded"] += 1
+                    except Exception as e:  # rule 7: one month failing leaves the others
+                        counts["failed"] += 1
+                        print(f"[scalp] {sym} {month:%Y-%m}: {type(e).__name__}")
+            month = nxt
+    return counts
+
+
+def write_scalp_table(home: Path) -> Dict[str, int]:
+    """Scalp stage table (scalp.py) from the cached minutes of every scalp symbol whose months
+    are all present; a symbol with a missing month waits (so no session is half-built)."""
+    from research_desk import scalp
+    mins, waiting = {}, 0
+    for sym in config.SCALP_SYMBOLS:
+        files = sorted((home / SCALP_MIN_DIR / sym).glob("*.csv.gz"))
+        frames = [f for f in (_read_gz(p) for p in files) if f is not None and not f.empty]
+        if not frames:
+            waiting += 1
+            continue
+        mins[sym] = pd.concat(frames, ignore_index=True)
+    tab = scalp.build_scalp_table(mins)
+    if tab.empty:
+        return {"rows": 0, "symbols": 0, "symbols_waiting": waiting}
+    tab = tab[tab["date"] >= pd.Timestamp(config.DISCOVERY[0])]
+    _write_gz(tab, home / config.SCALP_ALL)
+    disc = tab[tab["date"] <= pd.Timestamp(config.DISCOVERY[1])]
+    config.SCALP_DISCOVERY.parent.mkdir(parents=True, exist_ok=True)
+    _write_gz(disc, config.SCALP_DISCOVERY)
+    return {"rows": int(len(tab)), "discovery_rows_committed": int(len(disc)),
+            "symbols": len(mins), "symbols_waiting": waiting}
+
+
 def write_daily_table(ev: pd.DataFrame, daily: pd.DataFrame, home: Path) -> Dict[str, int]:
     """Stage 1 table (bias.py) for every event, minute file or not. Written before the
     minute step so a later failure still leaves the bias table for the night."""
@@ -617,6 +677,11 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
         summary["daily_table"] = write_daily_table(ev, daily, home)
     except Exception as e:  # noqa: BLE001 - rule 7: the entry stage still runs
         summary["daily_table"] = {"error": f"{type(e).__name__}: {e}"}
+    try:  # rule 7: the scalp stage never stops the gap stages
+        summary["scalp_minutes"] = update_scalp_minutes(c, home, today)
+        summary["scalp_table"] = write_scalp_table(home)
+    except Exception as e:  # noqa: BLE001
+        summary["scalp_table"] = {"error": f"{type(e).__name__}: {e}"}
     try:
         summary["control_table"] = write_control_table(ev, daily, home, splits)
     except Exception as e:  # noqa: BLE001 - rule 7: the control is a check, not the build
@@ -710,7 +775,10 @@ def apply_web_tags(df: pd.DataFrame) -> pd.DataFrame:
 
 def load_table(full: bool, stage: str = "entry") -> pd.DataFrame:
     """full=True: every window (CI cache). full=False: committed discovery rows only.
-    stage: "entry" (minute features) or "bias" (daily table, bias.py)."""
+    stage: "entry" (minute features), "bias" (daily table, bias.py) or "scalp" (scalp.py)."""
+    if stage == "scalp":
+        p = config.rd_home() / config.SCALP_ALL if full else config.SCALP_DISCOVERY
+        return pd.read_csv(p, parse_dates=["date"]) if p.exists() else pd.DataFrame()
     if stage == "bias":
         p = config.rd_home() / config.DAILY_ALL if full else config.DAILY_DISCOVERY
     else:

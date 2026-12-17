@@ -101,3 +101,13 @@ set before any holdout was read. Two things it does not show decide the QC queue
   nightly build. The bias stage does not need either.
 - Builds are blocked until GitHub Actions runs again: the billing problem, or the repo
   going public. The first build after that writes `daily_discovery.csv.gz`.
+
+## Scalp stage (intraday, every session)
+
+Separate tree (`--stage scalp`, tree/scalp_nodes.json). Not tied to gaps: every regular session of the liquid list in config.SCALP_SYMBOLS.
+
+- Decision times t0945 … t1530; entry at the open of the decision bar; exits at +15/30/60 min or the close, never past 16:00.
+- Features `sc_*` use only bars before the decision bar (move from open, VWAP distance in ATR, range position, relative volume, 30-min move, gap, SPY move, minute, weekday).
+- `with_gap` here means momentum: trade in the direction of the open→decision move. Negative means reversal.
+- Costs: 3 bps per round trip (SCALP_COST_BPS). Same gates as the other trees: discovery t_day ≥ 2, validation once, holdout once, judged per day.
+- Same path to QC: holdout_pass with holdout t_day ≥ 1.

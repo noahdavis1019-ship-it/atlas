@@ -171,6 +171,21 @@ def rd_home() -> Path:
 # Committed outputs
 TREE_FILE = PKG_DIR / "tree" / "nodes.json"
 # Stage 1 (bias.py): daily-bar bias nodes, judged by the same gates as TREE_FILE.
+SCALP_TREE_FILE = PKG_DIR / "tree" / "scalp_nodes.json"
+SCALP_DISCOVERY = PKG_DIR / "data" / "scalp_discovery.csv.gz"
+SCALP_ALL = "scalp_all.csv.gz"  # in rd_home(): every window, never committed
+# Scalp universe (Noah 2026-12-17, "any time" scalps): index ETFs plus the most traded
+# single names, fixed so the table is the same population every session. One-cent spreads
+# on $100+ prices keep the round trip near SCALP_COST_BPS.
+SCALP_SYMBOLS = ("SPY", "QQQ", "IWM", "DIA", "AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOGL",
+                 "TSLA", "AMD", "AVGO", "NFLX", "JPM", "XOM", "LLY", "UNH", "COST", "MU",
+                 "BAC", "WMT", "ORCL", "CRM", "COIN", "PLTR", "BA", "V", "MA", "HD")
+# SCALP_COST_BPS = 3 per round trip: ~0.5-2 bps of spread on these names at a 1-cent tick,
+# plus ~1 bp of slippage on marketable orders; commission-free. 10 bps (COST_BPS) is the
+# small/mid-cap gap figure and would erase any 15-minute edge on SPY by itself.
+SCALP_COST_BPS = 3.0
+# Symbol-months of 1-minute bars fetched per run (~30 names x 37 months in all): two runs fill it.
+SCALP_MONTH_BUDGET = 600
 BIAS_TREE_FILE = PKG_DIR / "tree" / "bias_nodes.json"
 # Non-gap control (build.control_events): same names, quiet days, discovery window only.
 DAILY_CONTROL = PKG_DIR / "data" / "daily_control_discovery.csv.gz"
