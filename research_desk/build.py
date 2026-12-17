@@ -677,6 +677,10 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
         summary["daily_table"] = write_daily_table(ev, daily, home)
     except Exception as e:  # noqa: BLE001 - rule 7: the entry stage still runs
         summary["daily_table"] = {"error": f"{type(e).__name__}: {e}"}
+    try:  # rule 7: the earnings flag is a label, never the build
+        summary["earnings"] = write_earnings(ev, home, today)
+    except Exception as e:  # noqa: BLE001
+        summary["earnings"] = {"error": f"{type(e).__name__}: {e}"}
     try:  # rule 7: the scalp stage never stops the gap stages
         summary["scalp_minutes"] = update_scalp_minutes(c, home, today)
         summary["scalp_table"] = write_scalp_table(home)
@@ -757,6 +761,37 @@ def drop_spin_offs(ev: pd.DataFrame, so: pd.DataFrame) -> (pd.DataFrame, int):
     return ev[~hit], int(hit.sum())
 
 
+def write_earnings(ev: pd.DataFrame, home: Path, today: date) -> Dict:
+    """earn_8k for every event (earnings.py), from cached EDGAR filings; fetches only with
+    config.EDGAR_ON. Writes the committed config.EARNINGS_FILE (symbol, date, earn_8k)."""
+    from research_desk import earnings
+    if ev.empty or "prev_date" not in ev:
+        return {"rows": 0, "reason": "no events with prev_date"}
+    out = {}
+    if config.EDGAR_ON:
+        out["fetch"] = earnings.update(ev, home, today, since=config.DISCOVERY[0] - timedelta(days=31))
+    fl = earnings.flag(ev.assign(date=pd.to_datetime(ev["date"]), prev_date=pd.to_datetime(ev["prev_date"])),
+                       earnings.load_cached(home, ev["symbol"]))
+    if fl["earn_8k"].notna().sum() == 0:
+        return {**out, "rows": 0, "reason": "no cached filings"}  # keep the committed file
+    config.EARNINGS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    fl.sort_values(["date", "symbol"]).to_csv(config.EARNINGS_FILE, index=False, date_format="%Y-%m-%d")
+    out.update({"rows": int(len(fl)), "earnings": int((fl["earn_8k"] == 1).sum()),
+                "unknown_issuer": int(fl["earn_8k"].isna().sum())})
+    return out
+
+
+def apply_earnings(df: pd.DataFrame) -> pd.DataFrame:
+    """Add earn_8k from config.EARNINGS_FILE (NaN where absent: unknown, not 'no earnings')."""
+    df = df.drop(columns=["earn_8k"], errors="ignore")
+    p = config.EARNINGS_FILE
+    if df.empty or not p.exists():
+        return df.assign(earn_8k=np.nan)
+    e = pd.read_csv(p, parse_dates=["date"], keep_default_na=False, na_values=[""])
+    e = e.drop_duplicates(["symbol", "date"], keep="last")
+    return df.merge(e[["symbol", "date", "earn_8k"]], on=["symbol", "date"], how="left")
+
+
 def apply_web_tags(df: pd.DataFrame) -> pd.DataFrame:
     """Add web_cat from research_desk/catalysts/web_tags.csv ('unchecked' where absent).
 
@@ -786,4 +821,4 @@ def load_table(full: bool, stage: str = "entry") -> pd.DataFrame:
     if not p.exists():
         return pd.DataFrame()
     df = pd.read_csv(p, parse_dates=["date", "prev_date"])
-    return apply_web_tags(df)
+    return apply_earnings(apply_web_tags(df))

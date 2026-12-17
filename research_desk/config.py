@@ -204,3 +204,8 @@ REPORTS_DIR = PKG_DIR / "reports"
 # Catalysts the research loop checked on the web (symbol, date, web_cat, source).
 # Only news published before the event session's open may be tagged.
 WEB_TAGS_FILE = PKG_DIR / "catalysts" / "web_tags.csv"
+# earnings.py: earn_8k per (symbol, date) from SEC 8-K Item 2.02 acceptance times.
+EARNINGS_FILE = PKG_DIR / "catalysts" / "earnings_8k.csv"
+# EDGAR is fetched only where RD_EDGAR=1 (the research_desk workflow), so tests and local
+# runs never touch the network for it.
+EDGAR_ON = os.environ.get("RD_EDGAR") == "1"
