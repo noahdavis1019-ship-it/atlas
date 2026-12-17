@@ -813,6 +813,94 @@
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
+  },
+  {
+   "id": "P-dopen-eod.M",
+   "parent": "P-dopen-eod",
+   "filter": "pre_group == 'metal'",
+   "side": "with_gap",
+   "decision": "dopen",
+   "hold": "eod",
+   "rationale": "Head of desk request (2026-12-17), pre-approved. GLD/SLV open on the overnight futures move made in Asia/London hours; US-session flow (ETF creations, US momentum traders acting on the overnight news) extends that move into the close. Group, not GLD alone (avoids a one-symbol pick after a 50-slice scan); cost_bps per row covers SLV's higher cost. First look: GLD +8.9 t_day 2.97, SLV +6.7 t_day 1.17; metal long eod (drift) -0.7. With 50 slices scanned ~1 false t>=2 is expected: validation decides. Vehicle if it holds: GC/SI futures open to close (QC futures test).",
+   "origin": "loop",
+   "created": "2026-12-17T11:44:38+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "5846c0ecf60c",
+    "discovery": {
+     "node": {
+      "n": 748,
+      "mean_bps": 7.8,
+      "median_bps": 5.0,
+      "hit": 0.533,
+      "t": 2.41,
+      "days": 374,
+      "t_day": 2.05
+     },
+     "node_raw": {
+      "n": 748,
+      "mean_bps": 7.8,
+      "median_bps": 5.0,
+      "hit": 0.533,
+      "t": 2.41,
+      "days": 374,
+      "t_day": 2.05
+     },
+     "control": {
+      "n": 3366,
+      "mean_bps": -4.1,
+      "median_bps": -0.6,
+      "hit": 0.496,
+      "t": -1.9,
+      "days": 374,
+      "t_day": -1.29
+     },
+     "parent": {
+      "n": 3366,
+      "mean_bps": -4.1,
+      "median_bps": -0.6,
+      "hit": 0.496,
+      "t": -1.9,
+      "days": 374,
+      "t_day": -1.29
+     },
+     "half1": {
+      "n": 374,
+      "mean_bps": 9.5,
+      "median_bps": 3.0,
+      "hit": 0.519,
+      "t": 1.93,
+      "days": 187,
+      "t_day": 1.59
+     },
+     "half2": {
+      "n": 374,
+      "mean_bps": 6.1,
+      "median_bps": 5.6,
+      "hit": 0.548,
+      "t": 1.46,
+      "days": 187,
+      "t_day": 1.29
+     },
+     "ex_crash": {
+      "n": 664,
+      "mean_bps": 8.8,
+      "median_bps": 5.9,
+      "hit": 0.542,
+      "t": 2.61,
+      "days": 332,
+      "t_day": 2.2
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "approved",
+    "on": "2026-12-17T11:44:56+00:00",
+    "note": "Pre-approved by head of desk 2026-12-17. Discovery: +7.8 net of per-row futures cost, t_day 2.05, n=748; halves +9.5/+6.1; ex-crash +8.8 t_day 2.20. Borderline: 50 slices scanned, ~1 false t>=2 expected, so validation decides. Vehicle if it holds: GC/SI futures, open to close."
+   }
   }
  ],
  "scans": 50
