@@ -193,6 +193,23 @@ SCALP_SYMBOLS = ("SPY", "QQQ", "IWM", "DIA", "AAPL", "MSFT", "NVDA", "AMZN", "ME
 FUTURES_COST_BPS = {"SPY": 0.5, "QQQ": 0.2, "IWM": 0.7, "DIA": 0.4, "GLD": 0.5, "SLV": 1.9,
                     "USO": 1.8, "UNG": 4.2, "TLT": 2.9}
 PROXY_TREE_FILE = PKG_DIR / "tree" / "proxy_nodes.json"
+# ---- Penny-stock stage (penny.py), Noah 2026-12-17
+# $1 floor: under it many names are near delisting (Nasdaq's $1 bid rule) and sub-penny
+# ticks; $5 cap: where the main desk starts (PRICE_MIN).
+PENNY_PRICE_MIN, PENNY_PRICE_MAX = 1.0, 5.0
+# $2M a day: a $10-20k position is under 1% of a day's dollar volume.
+PENNY_MIN_DOLLAR_VOL = 2e6
+# 10% gap: these names' daily range is ~8-10%, so a 10% gap is about one ATR, the same
+# footing as a 3% gap on a large cap with a 2-3% range.
+PENNY_GAP_MIN = 0.10
+# 10 bps slippage on top of the estimated spread: marketable orders in thin books move
+# the price beyond the quoted spread.
+PENNY_SLIP_BPS = 10.0
+# Spread used when the estimate is missing (new listing): 1%, typical for $1-$5 names.
+PENNY_SPREAD_FALLBACK = 0.01
+PENNY_TREE_FILE = PKG_DIR / "tree" / "penny_nodes.json"
+PENNY_DISCOVERY = PKG_DIR / "data" / "penny_discovery.csv.gz"
+PENNY_ALL = "penny_all.csv.gz"
 PROXY_DISCOVERY = PKG_DIR / "data" / "daily_proxy_discovery.csv.gz"
 PROXY_ALL = "daily_proxy_all.csv.gz"
 # Index of each futures proxy's contract, for the QC step.

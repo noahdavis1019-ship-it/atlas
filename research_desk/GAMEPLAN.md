@@ -121,8 +121,8 @@ Separate tree (`--stage scalp`, tree/scalp_nodes.json). Not tied to gaps: every 
 
 "It could be swing trades as well but focused on futures or options or penny stocks."
 
-1. **Futures (started).** Alpaca has no futures data, so the scalp and bias trees run on ETF proxies (config.FUTURES_PROXY: SPY/QQQ/IWM/DIA → ES/NQ/RTY/YM, GLD → GC, SLV → SI, USO → CL, UNG → NG, TLT → ZB). A proxy node that passes holdout goes to QC on the continuous contract, with futures costs (about 1 tick plus fees per round trip).
-2. **Penny stocks (next).** Same gap and bias machinery with its own table: $1–$5 unadjusted, at least $2M daily dollar volume, costs taken from each name's own spread (not 10 bps). Long setups lead, because most shorts under $5 can't be borrowed. Its own tree, so the >$5 results are untouched.
+1. **Futures (built, proxy.py, `--stage proxy`).** Alpaca has no futures data, so the scalp and bias trees run on ETF proxies (config.FUTURES_PROXY: SPY/QQQ/IWM/DIA → ES/NQ/RTY/YM, GLD → GC, SLV → SI, USO → CL, UNG → NG, TLT → ZB). A proxy node that passes holdout goes to QC on the continuous contract, with futures costs (about 1 tick plus fees per round trip).
+2. **Penny stocks (built, penny.py, `--stage penny`).** Rules: $1–$5 unadjusted prior close, at least $2M a day, |gap| at least 10% (about one ATR for these names). Costs are each row's Corwin-Schultz spread estimate plus 10 bps. Original plan: Same gap and bias machinery with its own table: $1–$5 unadjusted, at least $2M daily dollar volume, costs taken from each name's own spread (not 10 bps). Long setups lead, because most shorts under $5 can't be borrowed. Its own tree, so the >$5 results are untouched.
 3. **Options (after).** These are the vehicle for nodes that already passed holdout, not a separate search: Alpaca option bars (from Feb 2024) price the same signal as a call or put spread at the entry and exit times. A node goes to QC options only if the option version beats the stock version after spreads. The gap-fade lesson stands: an unhedged short is flat, so plain puts on it don't work.
 
 

@@ -148,20 +148,22 @@ def _chunks(xs, n):
 
 # ---------------------------------------------------------------- daily / hourly
 def update_daily(c: Client, syms: List[str], home: Path, today: date,
-                 splits: Optional[pd.DataFrame] = None) -> pd.DataFrame:
-    path = home / DAILY_FILE
+                 splits: Optional[pd.DataFrame] = None, files: tuple = None) -> pd.DataFrame:
+    """files: (bars, complete marker, splits marker); the penny stage keeps its own set."""
+    DAILY_FILE_, DAILY_COMPLETE_, SPLITS_APPLIED_ = files or (DAILY_FILE, DAILY_COMPLETE, SPLITS_APPLIED)
+    path = home / DAILY_FILE_
     # keep_default_na=False: tickers such as "NA" must stay tickers, not missing values
     # (run 49642572254: a symbol-less row made cumcount float); empty cells are still missing.
     old = _read_gz(path, parse_dates=["date"], keep_default_na=False, na_values=[""])
     if old is None:
         old = pd.DataFrame()
         # no readable history: nothing is complete, whatever the marker says
-        (home / DAILY_COMPLETE).unlink(missing_ok=True)
-        (home / SPLITS_APPLIED).unlink(missing_ok=True)
+        (home / DAILY_COMPLETE_).unlink(missing_ok=True)
+        (home / SPLITS_APPLIED_).unlink(missing_ok=True)
     tail = None if old.empty else (old["date"].max() - pd.Timedelta(days=10)).date()
     # "known" = fetched from WARMUP_START at least once (DAILY_COMPLETE). Being in the file
     # is not enough: run 49450156100 stored 3524 new names with only a 10-day tail.
-    mark = home / DAILY_COMPLETE
+    mark = home / DAILY_COMPLETE_
     known = set(json.loads(mark.read_text())) if mark.exists() else set()
     if not old.empty and not mark.exists():
         # first run with the marker: a symbol whose history starts by WARMUP_START + 10 days is complete
@@ -170,7 +172,7 @@ def update_daily(c: Client, syms: List[str], home: Path, today: date,
     # Bars are split-adjusted as of the day they were fetched; a split after that leaves the
     # cached rows on the old scale and the ex-date looks like a gap. A known symbol with a
     # split not yet in SPLITS_APPLIED gets its whole history again (first run: every split).
-    amark = home / SPLITS_APPLIED
+    amark = home / SPLITS_APPLIED_
     applied = set(map(tuple, json.loads(amark.read_text()))) if amark.exists() else set()
     sp_keys = set()
     if splits is not None and not splits.empty:
@@ -403,6 +405,67 @@ def write_scalp_table(home: Path) -> Dict[str, int]:
     _write_gz(disc, config.SCALP_DISCOVERY)
     return {"rows": int(len(tab)), "discovery_rows_committed": int(len(disc)),
             "symbols": len(mins), "symbols_waiting": waiting}
+
+
+PENNY_FILES = ("penny_daily.csv.gz", "penny_daily_complete.json", "penny_splits_applied.json")
+
+
+def penny_universe(c, home: Path, today: date):
+    """Names that spent a month at $1-$5 with >= PENNY_MIN_DOLLAR_VOL a day since
+    WARMUP_START (active or delisted). Cached like universe()."""
+    p = home / "penny_universe.json"
+    if p.exists():
+        cached = json.loads(p.read_text())
+        if (today - date.fromisoformat(cached["date"])).days < config.UNIVERSE_REFRESH_DAYS:
+            return cached["symbols"], {**cached["info"], "cached": True}
+    a = pd.concat([c.assets("active"), c.assets("inactive")], ignore_index=True)
+    a = a[a["exchange"].isin(config.UNIVERSE_EXCHANGES)]
+    a = a[a["symbol"].astype(str).str.match(_TICKER) & ~a["name"].astype(str).str.contains(_LEVERED)]
+    a = a[~(a["symbol"].str.len().eq(5) & a["symbol"].str[-1].isin(list("WURQ")))]
+    out, batches, failed = [], 0, 0
+    for batch in _chunks(sorted(set(a["symbol"])), 100):
+        batches += 1
+        try:
+            m = c.bars(batch, "1Month", datetime.combine(config.WARMUP_START, datetime.min.time()),
+                       datetime.combine(today, datetime.min.time()))
+        except Exception:  # noqa: BLE001 - counted; the other batches go on
+            failed += 1
+            continue
+        if m is None or len(m) == 0:
+            continue
+        vw = m["vw"].fillna(m["c"])
+        m = m.assign(dv=vw * m["v"] / 21.0, px=m["c"])
+        ok = m[(m["dv"] >= config.PENNY_MIN_DOLLAR_VOL) & (m["px"] >= config.PENNY_PRICE_MIN)
+               & (m["px"] < config.PENNY_PRICE_MAX)]
+        out += sorted(ok["symbol"].unique())
+    syms = sorted(set(out))
+    info = {"symbols": len(syms), "batches": batches, "failed_batches": failed}
+    p.write_text(json.dumps({"date": today.isoformat(), "symbols": syms, "info": info}))
+    return syms, info
+
+
+def penny_stage(c, home: Path, today: date) -> (pd.DataFrame, Dict):
+    """Universe, daily bars, events and table for the penny stage. Returns its events (for the
+    earnings flag) and counters."""
+    from research_desk import penny
+    syms, info = penny_universe(c, home, today)
+    out = {"universe": info}
+    if not syms:
+        return pd.DataFrame(), {**out, "rows": 0}
+    psplits, out["splits"] = update_splits(c, syms, config.WARMUP_START, today)
+    pdaily = update_daily(c, syms, home, today, psplits, files=PENNY_FILES)
+    out["daily_rows"] = int(len(pdaily))
+    ev = penny.penny_events(pdaily, psplits)
+    ev = ev[pd.to_datetime(ev["date"]) >= pd.Timestamp(config.DISCOVERY[0])] if len(ev) else ev
+    tab = penny.build_penny_table(ev, pdaily, load_spy_daily(home), load_spy_open(home))
+    if tab.empty:
+        return ev, {**out, "rows": 0}
+    _write_gz(tab, home / config.PENNY_ALL)
+    disc = tab[pd.to_datetime(tab["date"]) <= pd.Timestamp(config.DISCOVERY[1])]
+    config.PENNY_DISCOVERY.parent.mkdir(parents=True, exist_ok=True)
+    _write_gz(disc, config.PENNY_DISCOVERY)
+    out.update({"events": int(len(ev)), "rows": int(len(tab)), "discovery_rows_committed": int(len(disc))})
+    return ev, out
 
 
 def write_proxy_table(daily: pd.DataFrame, home: Path) -> Dict:
@@ -696,8 +759,14 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
         summary["proxy_table"] = write_proxy_table(daily, home)
     except Exception as e:  # noqa: BLE001
         summary["proxy_table"] = {"error": f"{type(e).__name__}: {e}"}
+    pev = pd.DataFrame()
+    try:  # rule 7: the penny stage never stops the others
+        pev, summary["penny"] = penny_stage(c, home, today)
+    except Exception as e:  # noqa: BLE001
+        summary["penny"] = {"error": f"{type(e).__name__}: {e}"}
     try:  # rule 7: the earnings flag is a label, never the build
-        summary["earnings"] = write_earnings(ev, home, today)
+        both = pd.concat([ev, pev[["symbol", "date", "prev_date"]]], ignore_index=True) if len(pev) else ev
+        summary["earnings"] = write_earnings(both.drop_duplicates(["symbol", "date"]), home, today)
     except Exception as e:  # noqa: BLE001
         summary["earnings"] = {"error": f"{type(e).__name__}: {e}"}
     try:  # rule 7: the scalp stage never stops the gap stages
@@ -833,6 +902,12 @@ def load_table(full: bool, stage: str = "entry") -> pd.DataFrame:
     if stage == "scalp":
         p = config.rd_home() / config.SCALP_ALL if full else config.SCALP_DISCOVERY
         return pd.read_csv(p, parse_dates=["date"]) if p.exists() else pd.DataFrame()
+    if stage == "penny":
+        p = config.rd_home() / config.PENNY_ALL if full else config.PENNY_DISCOVERY
+        if not p.exists():
+            return pd.DataFrame()
+        return apply_earnings(apply_web_tags(pd.read_csv(p, parse_dates=["date", "prev_date"],
+                                                         keep_default_na=False, na_values=[""])))
     if stage == "proxy":
         p = config.rd_home() / config.PROXY_ALL if full else config.PROXY_DISCOVERY
         return pd.read_csv(p, parse_dates=["date", "prev_date"]) if p.exists() else pd.DataFrame()
