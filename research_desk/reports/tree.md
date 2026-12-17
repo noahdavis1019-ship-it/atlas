@@ -1,8 +1,8 @@
 # Hypothesis tree
 
-Nodes: 57 · tested in discovery: 57 · slices scanned by `split`: 3722 · expected false 'promising' by chance at t>=2.0: ~86.9 (validation and holdout exist to catch these)
+Nodes: 59 · tested in discovery: 59 · slices scanned by `split`: 3726 · expected false 'promising' by chance at t>=2.0: ~87.1 (validation and holdout exist to catch these)
 
-Status counts: failed_validation 13, promising 2, pruned 39, too_few 3
+Status counts: failed_validation 13, promising 2, pruned 41, too_few 3
 
 ```
 F1 [pruned] against_gap or15->eod n=15694 mean=6.2bps t=1.72 t_day=0.61/374d hit=0.504 :: or15_ret_with_gap < 0
@@ -20,7 +20,9 @@ F3 [failed_validation] against_gap or15->d1 n=5726 mean=47.5bps t=4.41 t_day=2.3
   F3.2 [failed_validation] against_gap or15->d1 n=810 mean=52.8bps t=3.71 t_day=2.82/232d hit=0.607 | val n=110 6.9bps :: (gap_dir > 0) and (or15_pb_gap50_dist >= 0.0327)
 PB-G5 [promising] against_gap open->d5 n=16471 mean=104.5bps t=10.86 t_day=4.77/374d hit=0.574 :: gap_dir > 0
   PB-G5.1 [pruned] against_gap or15->d5 n=15745 mean=102.6bps t=10.73 t_day=4.14/374d hit=0.573 :: (gap_dir > 0) and (True)
+    PB-G5.1.1 [pruned] against_gap or15->d5 n=8566 mean=84.0bps t=6.43 t_day=3.11/372d hit=0.558 :: ((gap_dir > 0) and (True)) and (or15_vs_vwap < 0)
   PB-G5.2 [promising] against_gap pb_vwap->d5 n=6896 mean=117.6bps t=8.39 t_day=3.98/372d hit=0.58 :: (gap_dir > 0) and (True)
+    PB-G5.2.1 [pruned] against_gap pb_vwap->d5 n=6399 mean=116.6bps t=7.93 t_day=3.96/370d hit=0.58 :: ((gap_dir > 0) and (True)) and (or15_vs_vwap >= 0)
 PB-delta_or15 [pruned] with_gap pb_delta_or15->eods n=13216 mean=-19.4bps t=-7.73 t_day=-2.62/374d hit=0.304 :: True
 PB-delta_prev [pruned] with_gap pb_delta_prev->eods n=6163 mean=12.9bps t=3.81 t_day=0.88/373d hit=0.449 :: True
 PB-ema9_5m [pruned] with_gap pb_ema9_5m->eods n=17058 mean=-18.4bps t=-7.92 t_day=-2.31/374d hit=0.289 :: True

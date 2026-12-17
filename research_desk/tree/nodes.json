@@ -5369,7 +5369,7 @@
    "side": "against_gap",
    "decision": "pb_vwap",
    "hold": "d5",
-   "rationale": "Entry on confirmation: short only when the gap-up trades back to session VWAP after 09:45. The buyers who pushed the gap are then at break-even, and a loss of VWAP shows the gap is not being defended; the fill only happens on names that are already weakening, which should select the gap-ups that lag most over 5 days. Costs: fills on about half the events and gives up the part of the fade before VWAP.",
+   "rationale": "Entry on confirmation: short only when the gap-up trades back to session VWAP after 09:45. The buyers who pushed the gap are then at break-even, and a loss of VWAP shows the gap is not being defended; the fill only happens on names that are already weakening, which should select the gap-ups that lag most over 5 days. Costs: fills on about half the events and gives up the part of the fade before VWAP. | CAVEAT (added 2026-12-17, coordinator): this is selection, not a better entry. On the same filled events the open entry is -18.8 bps; the gap-ups that never touch VWAP are the best open shorts (+193.3, n=9575) and this entry skips them, so its total P&L per signal is below PB-G5. A validation pass on this node cannot be read as 'VWAP is a better entry'.",
    "origin": "loop",
    "created": "2026-12-16T20:51:18+00:00",
    "status": "promising",
@@ -5444,7 +5444,173 @@
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
+  },
+  {
+   "id": "PB-G5.1.1",
+   "parent": "PB-G5.1",
+   "filter": "((gap_dir > 0) and (True)) and (or15_vs_vwap < 0)",
+   "side": "against_gap",
+   "decision": "or15",
+   "hold": "d5",
+   "rationale": "Leg 1 of the open-or-wait rule (coordinator, 2026-12-16): if a gap-up is already below its session VWAP at 09:45, the gap is not being defended, and the 5-day lag has started. Short at 09:45 rather than waiting for a VWAP pullback that may never come. (The rule as first phrased shorts at the open, but the VWAP test is only known at 09:45.) Judge the full rule with leg 2 (PB-G5.2.1) on P&L per signal, against PB-G5 (open entry).",
+   "origin": "loop",
+   "created": "2026-12-17T02:50:28+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "336bcf3bb959",
+    "discovery": {
+     "node": {
+      "n": 8566,
+      "mean_bps": 84.0,
+      "median_bps": 90.2,
+      "hit": 0.558,
+      "t": 6.43,
+      "days": 372,
+      "t_day": 3.11
+     },
+     "node_raw": {
+      "n": 8566,
+      "mean_bps": -22.4,
+      "median_bps": -39.8,
+      "hit": 0.475,
+      "t": -1.65,
+      "days": 372,
+      "t_day": -0.54
+     },
+     "control": {
+      "n": 31876,
+      "mean_bps": 30.1,
+      "median_bps": 26.6,
+      "hit": 0.519,
+      "t": 4.41,
+      "days": 374,
+      "t_day": 1.48
+     },
+     "parent": {
+      "n": 15745,
+      "mean_bps": 102.6,
+      "median_bps": 113.0,
+      "hit": 0.573,
+      "t": 10.73,
+      "days": 374,
+      "t_day": 4.14
+     },
+     "half1": {
+      "n": 4536,
+      "mean_bps": 81.7,
+      "median_bps": 88.5,
+      "hit": 0.55,
+      "t": 4.47,
+      "days": 259,
+      "t_day": 2.64
+     },
+     "half2": {
+      "n": 4030,
+      "mean_bps": 86.6,
+      "median_bps": 92.1,
+      "hit": 0.567,
+      "t": 4.63,
+      "days": 113,
+      "t_day": 1.9
+     },
+     "ex_crash": {
+      "n": 6952,
+      "mean_bps": 89.9,
+      "median_bps": 108.7,
+      "hit": 0.563,
+      "t": 5.96,
+      "days": 331,
+      "t_day": 3.15
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "PB-G5.2.1",
+   "parent": "PB-G5.2",
+   "filter": "((gap_dir > 0) and (True)) and (or15_vs_vwap >= 0)",
+   "side": "against_gap",
+   "decision": "pb_vwap",
+   "hold": "d5",
+   "rationale": "Leg 2 of the open-or-wait rule: a gap-up still at or above VWAP at 09:45 is being bought, so wait and short only if it later loses VWAP. Selection caveat as for PB-G5.2: a skipped signal counts as zero in the full-rule comparison, and per filled trade this leg is not comparable to the open entry.",
+   "origin": "loop",
+   "created": "2026-12-17T02:50:31+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "df03cbc8d0ab",
+    "discovery": {
+     "node": {
+      "n": 6399,
+      "mean_bps": 116.6,
+      "median_bps": 124.1,
+      "hit": 0.58,
+      "t": 7.93,
+      "days": 370,
+      "t_day": 3.96
+     },
+     "node_raw": {
+      "n": 6399,
+      "mean_bps": -6.4,
+      "median_bps": -28.1,
+      "hit": 0.481,
+      "t": -0.42,
+      "days": 370,
+      "t_day": -0.15
+     },
+     "control": {
+      "n": 15226,
+      "mean_bps": 31.3,
+      "median_bps": 16.3,
+      "hit": 0.512,
+      "t": 3.2,
+      "days": 374,
+      "t_day": 1.0
+     },
+     "parent": {
+      "n": 6896,
+      "mean_bps": 117.6,
+      "median_bps": 125.9,
+      "hit": 0.58,
+      "t": 8.39,
+      "days": 372,
+      "t_day": 3.98
+     },
+     "half1": {
+      "n": 3326,
+      "mean_bps": 113.2,
+      "median_bps": 121.9,
+      "hit": 0.571,
+      "t": 5.06,
+      "days": 256,
+      "t_day": 2.4
+     },
+     "half2": {
+      "n": 3073,
+      "mean_bps": 120.4,
+      "median_bps": 127.1,
+      "hit": 0.589,
+      "t": 6.43,
+      "days": 114,
+      "t_day": 3.56
+     },
+     "ex_crash": {
+      "n": 4830,
+      "mean_bps": 122.9,
+      "median_bps": 136.0,
+      "hit": 0.581,
+      "t": 6.78,
+      "days": 328,
+      "t_day": 3.34
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ],
- "scans": 3722
+ "scans": 3726
 }
