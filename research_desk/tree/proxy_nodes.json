@@ -824,7 +824,7 @@
    "rationale": "Head of desk request (2026-12-17), pre-approved. GLD/SLV open on the overnight futures move made in Asia/London hours; US-session flow (ETF creations, US momentum traders acting on the overnight news) extends that move into the close. Group, not GLD alone (avoids a one-symbol pick after a 50-slice scan); cost_bps per row covers SLV's higher cost. First look: GLD +8.9 t_day 2.97, SLV +6.7 t_day 1.17; metal long eod (drift) -0.7. With 50 slices scanned ~1 false t>=2 is expected: validation decides. Vehicle if it holds: GC/SI futures open to close (QC futures test).",
    "origin": "loop",
    "created": "2026-12-17T11:44:38+00:00",
-   "status": "promising",
+   "status": "holdout_pass",
    "results": {
     "spec_hash": "5846c0ecf60c",
     "discovery": {
@@ -894,7 +894,141 @@
      "window": "discovery",
      "evaluated": "2026-12-17"
     },
-    "rules": "2026-12-11 xret+t_day+ex_crash"
+    "rules": "2026-12-11 xret+t_day+ex_crash",
+    "validation": {
+     "node": {
+      "n": 256,
+      "mean_bps": 12.4,
+      "median_bps": 10.3,
+      "hit": 0.574,
+      "t": 1.85,
+      "days": 128,
+      "t_day": 1.59
+     },
+     "node_raw": {
+      "n": 256,
+      "mean_bps": 12.4,
+      "median_bps": 10.3,
+      "hit": 0.574,
+      "t": 1.85,
+      "days": 128,
+      "t_day": 1.59
+     },
+     "control": {
+      "n": 1152,
+      "mean_bps": 1.4,
+      "median_bps": 0.5,
+      "hit": 0.501,
+      "t": 0.48,
+      "days": 128,
+      "t_day": 0.38
+     },
+     "parent": {
+      "n": 1152,
+      "mean_bps": 1.4,
+      "median_bps": 0.5,
+      "hit": 0.501,
+      "t": 0.48,
+      "days": 128,
+      "t_day": 0.38
+     },
+     "half1": {
+      "n": 128,
+      "mean_bps": 5.2,
+      "median_bps": 10.0,
+      "hit": 0.602,
+      "t": 0.74,
+      "days": 64,
+      "t_day": 0.61
+     },
+     "half2": {
+      "n": 128,
+      "mean_bps": 19.6,
+      "median_bps": 12.3,
+      "hit": 0.547,
+      "t": 1.72,
+      "days": 64,
+      "t_day": 1.5
+     },
+     "ex_crash": {
+      "n": 256,
+      "mean_bps": 12.4,
+      "median_bps": 10.3,
+      "hit": 0.574,
+      "t": 1.85,
+      "days": 128,
+      "t_day": 1.59
+     },
+     "window": "validation",
+     "evaluated": "2026-12-17"
+    },
+    "holdout": {
+     "node": {
+      "n": 482,
+      "mean_bps": 6.8,
+      "median_bps": -1.9,
+      "hit": 0.496,
+      "t": 0.87,
+      "days": 241,
+      "t_day": 0.73
+     },
+     "node_raw": {
+      "n": 482,
+      "mean_bps": 6.8,
+      "median_bps": -1.9,
+      "hit": 0.496,
+      "t": 0.87,
+      "days": 241,
+      "t_day": 0.73
+     },
+     "control": {
+      "n": 2169,
+      "mean_bps": 1.0,
+      "median_bps": -2.5,
+      "hit": 0.489,
+      "t": 0.33,
+      "days": 241,
+      "t_day": 0.24
+     },
+     "parent": {
+      "n": 2169,
+      "mean_bps": 1.0,
+      "median_bps": -2.5,
+      "hit": 0.489,
+      "t": 0.33,
+      "days": 241,
+      "t_day": 0.24
+     },
+     "half1": {
+      "n": 240,
+      "mean_bps": 8.1,
+      "median_bps": -5.2,
+      "hit": 0.479,
+      "t": 0.59,
+      "days": 120,
+      "t_day": 0.49
+     },
+     "half2": {
+      "n": 242,
+      "mean_bps": 5.5,
+      "median_bps": 2.3,
+      "hit": 0.512,
+      "t": 0.72,
+      "days": 121,
+      "t_day": 0.62
+     },
+     "ex_crash": {
+      "n": 482,
+      "mean_bps": 6.8,
+      "median_bps": -1.9,
+      "hit": 0.496,
+      "t": 0.87,
+      "days": 241,
+      "t_day": 0.73
+     },
+     "window": "holdout",
+     "evaluated": "2026-12-17"
+    }
    },
    "review": {
     "decision": "approved",

@@ -2,7 +2,7 @@
 
 Nodes: 12 · tested in discovery: 12 · slices scanned by `split`: 50 · expected false 'promising' by chance at t>=2.0: ~1.4 (validation and holdout exist to catch these)
 
-Status counts: promising 1, pruned 11
+Status counts: holdout_pass 1, pruned 11
 
 ```
 P-dclose-d1 [pruned] with_gap dclose->d1 n=3366 mean=5.3bps t=1.66 t_day=1.28/374d hit=0.504 :: True
@@ -16,5 +16,5 @@ P-dopen-d2 [pruned] with_gap dopen->d2 n=3366 mean=3.7bps t=0.77 t_day=0.64/374d
 P-dopen-d20 [pruned] with_gap dopen->d20 n=3366 mean=0.1bps t=0.0 t_day=0.0/18d hit=0.51 :: True
 P-dopen-d5 [pruned] with_gap dopen->d5 n=3366 mean=4.8bps t=0.69 t_day=0.58/79d hit=0.509 :: True
 P-dopen-eod [pruned] with_gap dopen->eod n=3366 mean=-4.1bps t=-1.9 t_day=-1.29/374d hit=0.496 :: True
-  P-dopen-eod.M [promising] with_gap dopen->eod n=748 mean=7.8bps t=2.41 t_day=2.05/374d hit=0.533 :: pre_group == 'metal'
+  P-dopen-eod.M [holdout_pass] with_gap dopen->eod n=748 mean=7.8bps t=2.41 t_day=2.05/374d hit=0.533 | val n=256 12.4bps :: pre_group == 'metal'
 ```
