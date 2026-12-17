@@ -108,6 +108,8 @@ Separate tree (`--stage scalp`, tree/scalp_nodes.json). Not tied to gaps: every 
 
 - Decision times t0945 … t1530; entry at the open of the decision bar; exits at +15/30/60 min or the close, never past 16:00.
 - Features `sc_*` use only bars before the decision bar (move from open, VWAP distance in ATR, range position, relative volume, 30-min move, gap, SPY move, minute, weekday).
+- Wider signal set (37 `sc_*`): opening-range position and breakout (15/30 min), RSI-14 on 1- and 5-minute closes, EMA 9/21 spread, 5/15-minute returns, Bollinger z, realized-vol ratio vs the same minutes of the last 20 days, volume spike, up-bar share, distance to prior high/low/close, gap filled, premarket move and premarket relative volume, prior range and NR7, 5-day return, distance to 20-day high, relative strength vs SPY, QQQ move, day of month, month end, opex.
+- Next data to add when a node needs it: earnings days (catalyst tags), FOMC/CPI days, VIX level.
 - `with_gap` here means momentum: trade in the direction of the open→decision move. Negative means reversal.
 - Costs: 3 bps per round trip (SCALP_COST_BPS). Same gates as the other trees: discovery t_day ≥ 2, validation once, holdout once, judged per day.
 - Same path to QC: holdout_pass with holdout t_day ≥ 1.

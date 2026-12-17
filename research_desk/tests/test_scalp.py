@@ -57,3 +57,34 @@ def test_table_adds_spy_move_and_seeds_cover_every_decision():
     assert np.allclose(j, s.loc[j.index])
     ids = {x["id"] for x in scalp.seeds()}
     assert {f"S-{d}-eod" for d in scalp.DECISIONS} <= ids
+
+
+NEW_FEATURES = ("sc_or15_pos", "sc_or30_pos", "sc_or15_break_atr", "sc_rsi14", "sc_rsi14_5m",
+                "sc_ema9_21_atr", "sc_ret_5", "sc_ret_15", "sc_bb_z", "sc_rv_ratio", "sc_vol_spike",
+                "sc_up_frac_10", "sc_prev_hi_atr", "sc_prev_lo_atr", "sc_prev_close_atr",
+                "sc_gap_filled", "sc_pm_ret", "sc_pm_relvol", "sc_prev_range_atr", "sc_nr7",
+                "sc_ret_5d", "sc_hi20_atr", "sc_rs_spy", "sc_qqq_ret_open", "sc_dom",
+                "sc_month_end", "sc_opex")
+
+
+def test_wider_feature_set_present_and_consistent():
+    tab = scalp.build_scalp_table({"SPY": _minutes(days=30, seed=1), "QQQ": _minutes(days=30, seed=3),
+                                   "AAA": _minutes(days=30, seed=2)})
+    missing = [f for f in NEW_FEATURES if f not in tab.columns]
+    assert not missing, missing
+    a = tab[(tab["symbol"] == "AAA")].dropna(subset=["sc_rs_spy"])
+    assert np.allclose(a["sc_rs_spy"], a["sc_ret_open"] - a["sc_spy_ret_open"])
+    late = tab[(tab["symbol"] == "AAA") & (tab["decision"] == "t1400")].iloc[-1]
+    assert 0 <= late["sc_or30_pos"] or np.isnan(late["sc_or30_pos"])
+    assert 0 <= late["sc_rsi14"] <= 100
+    assert np.isfinite(late["sc_pm_ret"])  # the synthetic data has 30 premarket minutes
+    # the opening range does not exist yet at 09:45 for the 30-minute range
+    assert tab.query("decision == 't0945'")["sc_or30_pos"].isna().all()
+
+
+def test_opex_and_month_end_flags():
+    assert scalp.is_opex(pd.Timestamp("2024-03-15")) and not scalp.is_opex(pd.Timestamp("2024-03-08"))
+    days = list(pd.bdate_range("2024-03-01", "2024-04-05"))
+    me = scalp.month_end_flags(days)
+    assert me[days.index(pd.Timestamp("2024-03-29"))] == 1 and me[days.index(pd.Timestamp("2024-03-28"))] == 1
+    assert me[days.index(pd.Timestamp("2024-03-27"))] == 0
