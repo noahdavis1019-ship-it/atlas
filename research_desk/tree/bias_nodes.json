@@ -3841,27 +3841,27 @@
    "rationale": "Head of desk request (2026-12-17), pre-approved. Earnings gaps carry real news and keep drifting with the gap (post-earnings drift), so the fade should work on gaps with no results behind them: attention-driven buying with no new information gives back vs SPY. earn_8k from SEC 8-K Item 2.02 acceptance in [prior close, open); NaN (unknown issuer) is excluded. Coordinator's split on discovery: earnings +36.9 t_day 1.24, non-earnings +141.6 t_day 4.19, unknown +57.4. Caveat: the parent already used validation and holdout, so this child's validation is not independent.",
    "origin": "loop",
    "created": "2026-12-17T07:47:43+00:00",
-   "status": "promising",
+   "status": "holdout_pass",
    "results": {
     "spec_hash": "ce09d82c5683",
     "discovery": {
      "node": {
-      "n": 9783,
-      "mean_bps": 142.5,
-      "median_bps": 163.4,
+      "n": 9747,
+      "mean_bps": 141.6,
+      "median_bps": 162.4,
       "hit": 0.605,
-      "t": 10.63,
+      "t": 10.53,
       "days": 79,
-      "t_day": 4.23
+      "t_day": 4.19
      },
      "node_raw": {
-      "n": 9783,
-      "mean_bps": 18.2,
+      "n": 9747,
+      "mean_bps": 17.3,
       "median_bps": -10.0,
-      "hit": 0.495,
-      "t": 1.31,
+      "hit": 0.494,
+      "t": 1.25,
       "days": 79,
-      "t_day": 0.34
+      "t_day": 0.32
      },
      "control": {
       "n": 33677,
@@ -3882,36 +3882,170 @@
       "t_day": 4.35
      },
      "half1": {
-      "n": 4884,
-      "mean_bps": 142.6,
-      "median_bps": 158.2,
+      "n": 4869,
+      "mean_bps": 141.2,
+      "median_bps": 156.5,
       "hit": 0.59,
-      "t": 6.96,
+      "t": 6.88,
       "days": 55,
-      "t_day": 2.8
+      "t_day": 2.77
      },
      "half2": {
-      "n": 4899,
-      "mean_bps": 142.5,
-      "median_bps": 168.7,
+      "n": 4878,
+      "mean_bps": 141.9,
+      "median_bps": 168.0,
       "hit": 0.62,
-      "t": 8.23,
+      "t": 8.16,
       "days": 25,
-      "t_day": 3.11
+      "t_day": 3.1
      },
      "ex_crash": {
-      "n": 7461,
-      "mean_bps": 143.9,
-      "median_bps": 176.1,
+      "n": 7433,
+      "mean_bps": 142.6,
+      "median_bps": 175.7,
       "hit": 0.606,
-      "t": 8.81,
+      "t": 8.7,
       "days": 71,
-      "t_day": 3.79
+      "t_day": 3.74
      },
      "window": "discovery",
      "evaluated": "2026-12-17"
     },
-    "rules": "2026-12-11 xret+t_day+ex_crash"
+    "rules": "2026-12-11 xret+t_day+ex_crash",
+    "validation": {
+     "node": {
+      "n": 3365,
+      "mean_bps": 143.3,
+      "median_bps": 187.8,
+      "hit": 0.573,
+      "t": 5.37,
+      "days": 27,
+      "t_day": 1.33
+     },
+     "node_raw": {
+      "n": 3365,
+      "mean_bps": 56.9,
+      "median_bps": 64.5,
+      "hit": 0.526,
+      "t": 2.09,
+      "days": 27,
+      "t_day": 0.48
+     },
+     "control": {
+      "n": 10831,
+      "mean_bps": -6.2,
+      "median_bps": 22.1,
+      "hit": 0.511,
+      "t": -0.36,
+      "days": 27,
+      "t_day": -0.16
+     },
+     "parent": {
+      "n": 6029,
+      "mean_bps": 124.3,
+      "median_bps": 162.8,
+      "hit": 0.573,
+      "t": 5.14,
+      "days": 27,
+      "t_day": 1.48
+     },
+     "half1": {
+      "n": 1715,
+      "mean_bps": -91.7,
+      "median_bps": 1.1,
+      "hit": 0.501,
+      "t": -2.18,
+      "days": 16,
+      "t_day": -0.72
+     },
+     "half2": {
+      "n": 1650,
+      "mean_bps": 387.6,
+      "median_bps": 358.6,
+      "hit": 0.648,
+      "t": 12.34,
+      "days": 12,
+      "t_day": 2.97
+     },
+     "ex_crash": {
+      "n": 3365,
+      "mean_bps": 143.3,
+      "median_bps": 187.8,
+      "hit": 0.573,
+      "t": 5.37,
+      "days": 27,
+      "t_day": 1.33
+     },
+     "window": "validation",
+     "evaluated": "2026-12-17"
+    },
+    "holdout": {
+     "node": {
+      "n": 11555,
+      "mean_bps": 74.4,
+      "median_bps": 116.6,
+      "hit": 0.555,
+      "t": 5.12,
+      "days": 50,
+      "t_day": 1.28
+     },
+     "node_raw": {
+      "n": 11555,
+      "mean_bps": -4.7,
+      "median_bps": 44.2,
+      "hit": 0.519,
+      "t": -0.31,
+      "days": 50,
+      "t_day": -0.05
+     },
+     "control": {
+      "n": 37398,
+      "mean_bps": 45.6,
+      "median_bps": 43.3,
+      "hit": 0.522,
+      "t": 6.11,
+      "days": 50,
+      "t_day": 2.27
+     },
+     "parent": {
+      "n": 19318,
+      "mean_bps": 76.2,
+      "median_bps": 97.7,
+      "hit": 0.552,
+      "t": 7.52,
+      "days": 50,
+      "t_day": 1.67
+     },
+     "half1": {
+      "n": 5752,
+      "mean_bps": 7.8,
+      "median_bps": 99.8,
+      "hit": 0.544,
+      "t": 0.31,
+      "days": 26,
+      "t_day": 0.11
+     },
+     "half2": {
+      "n": 5803,
+      "mean_bps": 140.4,
+      "median_bps": 128.5,
+      "hit": 0.566,
+      "t": 9.46,
+      "days": 24,
+      "t_day": 1.35
+     },
+     "ex_crash": {
+      "n": 11555,
+      "mean_bps": 74.4,
+      "median_bps": 116.6,
+      "hit": 0.555,
+      "t": 5.12,
+      "days": 50,
+      "t_day": 1.28
+     },
+     "window": "holdout",
+     "evaluated": "2026-12-17"
+    }
    },
    "review": {
     "decision": "approved",

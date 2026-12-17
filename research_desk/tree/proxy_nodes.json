@@ -1,0 +1,818 @@
+{
+ "nodes": [
+  {
+   "id": "P-dopen-eod",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "dopen",
+   "hold": "eod",
+   "rationale": "Baseline futures-proxy bias: every session of the 9 proxies, enter at the open, exit eod, with the overnight gap. Splits (gap in ATR, group, trend, vol regime, SPY gap) look for a consistent edge.",
+   "origin": "seed",
+   "created": "2026-12-17T11:19:09+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "35cae3b8d97f",
+    "discovery": {
+     "node": {
+      "n": 3366,
+      "mean_bps": -4.1,
+      "median_bps": -0.6,
+      "hit": 0.496,
+      "t": -1.9,
+      "days": 374,
+      "t_day": -1.29
+     },
+     "node_raw": {
+      "n": 3366,
+      "mean_bps": -4.1,
+      "median_bps": -0.6,
+      "hit": 0.496,
+      "t": -1.9,
+      "days": 374,
+      "t_day": -1.29
+     },
+     "control": {
+      "n": 3366,
+      "mean_bps": -4.1,
+      "median_bps": -0.6,
+      "hit": 0.496,
+      "t": -1.9,
+      "days": 374,
+      "t_day": -1.29
+     },
+     "half1": {
+      "n": 1683,
+      "mean_bps": 1.6,
+      "median_bps": 1.7,
+      "hit": 0.509,
+      "t": 0.55,
+      "days": 187,
+      "t_day": 0.47
+     },
+     "half2": {
+      "n": 1683,
+      "mean_bps": -9.8,
+      "median_bps": -3.4,
+      "hit": 0.484,
+      "t": -2.99,
+      "days": 187,
+      "t_day": -1.81
+     },
+     "ex_crash": {
+      "n": 2988,
+      "mean_bps": -0.4,
+      "median_bps": 1.1,
+      "hit": 0.504,
+      "t": -0.21,
+      "days": 332,
+      "t_day": -0.18
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "P-dopen-d1",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "dopen",
+   "hold": "d1",
+   "rationale": "Baseline futures-proxy bias: every session of the 9 proxies, enter at the open, exit d1, with the overnight gap. Splits (gap in ATR, group, trend, vol regime, SPY gap) look for a consistent edge.",
+   "origin": "seed",
+   "created": "2026-12-17T11:19:09+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "d48cbb399fd4",
+    "discovery": {
+     "node": {
+      "n": 3366,
+      "mean_bps": 2.5,
+      "median_bps": 2.5,
+      "hit": 0.51,
+      "t": 0.69,
+      "days": 374,
+      "t_day": 0.57
+     },
+     "node_raw": {
+      "n": 3366,
+      "mean_bps": 2.5,
+      "median_bps": 2.5,
+      "hit": 0.51,
+      "t": 0.69,
+      "days": 374,
+      "t_day": 0.57
+     },
+     "control": {
+      "n": 3366,
+      "mean_bps": 2.5,
+      "median_bps": 2.5,
+      "hit": 0.51,
+      "t": 0.69,
+      "days": 374,
+      "t_day": 0.57
+     },
+     "half1": {
+      "n": 1683,
+      "mean_bps": 4.2,
+      "median_bps": 6.5,
+      "hit": 0.518,
+      "t": 0.85,
+      "days": 187,
+      "t_day": 0.72
+     },
+     "half2": {
+      "n": 1683,
+      "mean_bps": 0.9,
+      "median_bps": 0.5,
+      "hit": 0.501,
+      "t": 0.16,
+      "days": 187,
+      "t_day": 0.13
+     },
+     "ex_crash": {
+      "n": 2988,
+      "mean_bps": 1.8,
+      "median_bps": 2.5,
+      "hit": 0.51,
+      "t": 0.48,
+      "days": 332,
+      "t_day": 0.41
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "P-dopen-d2",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "dopen",
+   "hold": "d2",
+   "rationale": "Baseline futures-proxy bias: every session of the 9 proxies, enter at the open, exit d2, with the overnight gap. Splits (gap in ATR, group, trend, vol regime, SPY gap) look for a consistent edge.",
+   "origin": "seed",
+   "created": "2026-12-17T11:19:09+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "aa12678f9a5d",
+    "discovery": {
+     "node": {
+      "n": 3366,
+      "mean_bps": 3.7,
+      "median_bps": 4.2,
+      "hit": 0.512,
+      "t": 0.77,
+      "days": 374,
+      "t_day": 0.64
+     },
+     "node_raw": {
+      "n": 3366,
+      "mean_bps": 3.7,
+      "median_bps": 4.2,
+      "hit": 0.512,
+      "t": 0.77,
+      "days": 374,
+      "t_day": 0.64
+     },
+     "control": {
+      "n": 3366,
+      "mean_bps": 3.7,
+      "median_bps": 4.2,
+      "hit": 0.512,
+      "t": 0.77,
+      "days": 374,
+      "t_day": 0.64
+     },
+     "half1": {
+      "n": 1683,
+      "mean_bps": 5.8,
+      "median_bps": 3.3,
+      "hit": 0.51,
+      "t": 0.9,
+      "days": 187,
+      "t_day": 0.77
+     },
+     "half2": {
+      "n": 1683,
+      "mean_bps": 1.6,
+      "median_bps": 6.9,
+      "hit": 0.513,
+      "t": 0.22,
+      "days": 187,
+      "t_day": 0.18
+     },
+     "ex_crash": {
+      "n": 2988,
+      "mean_bps": 3.8,
+      "median_bps": 3.8,
+      "hit": 0.511,
+      "t": 0.77,
+      "days": 332,
+      "t_day": 0.68
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "P-dopen-d5",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "dopen",
+   "hold": "d5",
+   "rationale": "Baseline futures-proxy bias: every session of the 9 proxies, enter at the open, exit d5, with the overnight gap. Splits (gap in ATR, group, trend, vol regime, SPY gap) look for a consistent edge.",
+   "origin": "seed",
+   "created": "2026-12-17T11:19:09+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "4a745bf5cf34",
+    "discovery": {
+     "node": {
+      "n": 3366,
+      "mean_bps": 4.8,
+      "median_bps": 5.0,
+      "hit": 0.509,
+      "t": 0.69,
+      "days": 79,
+      "t_day": 0.58
+     },
+     "node_raw": {
+      "n": 3366,
+      "mean_bps": 4.8,
+      "median_bps": 5.0,
+      "hit": 0.509,
+      "t": 0.69,
+      "days": 79,
+      "t_day": 0.58
+     },
+     "control": {
+      "n": 3366,
+      "mean_bps": 4.8,
+      "median_bps": 5.0,
+      "hit": 0.509,
+      "t": 0.69,
+      "days": 79,
+      "t_day": 0.58
+     },
+     "half1": {
+      "n": 1683,
+      "mean_bps": 15.4,
+      "median_bps": 17.5,
+      "hit": 0.528,
+      "t": 1.59,
+      "days": 39,
+      "t_day": 1.22
+     },
+     "half2": {
+      "n": 1683,
+      "mean_bps": -5.7,
+      "median_bps": -8.8,
+      "hit": 0.489,
+      "t": -0.55,
+      "days": 40,
+      "t_day": -0.53
+     },
+     "ex_crash": {
+      "n": 2988,
+      "mean_bps": 3.9,
+      "median_bps": 3.5,
+      "hit": 0.507,
+      "t": 0.54,
+      "days": 71,
+      "t_day": 0.44
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "P-dopen-d10",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "dopen",
+   "hold": "d10",
+   "rationale": "Baseline futures-proxy bias: every session of the 9 proxies, enter at the open, exit d10, with the overnight gap. Splits (gap in ATR, group, trend, vol regime, SPY gap) look for a consistent edge.",
+   "origin": "seed",
+   "created": "2026-12-17T11:19:09+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "c1d0df4a7dc0",
+    "discovery": {
+     "node": {
+      "n": 3366,
+      "mean_bps": -5.7,
+      "median_bps": 2.3,
+      "hit": 0.501,
+      "t": -0.61,
+      "days": 18,
+      "t_day": -0.56
+     },
+     "node_raw": {
+      "n": 3366,
+      "mean_bps": -5.7,
+      "median_bps": 2.3,
+      "hit": 0.501,
+      "t": -0.61,
+      "days": 18,
+      "t_day": -0.56
+     },
+     "control": {
+      "n": 3366,
+      "mean_bps": -5.7,
+      "median_bps": 2.3,
+      "hit": 0.501,
+      "t": -0.61,
+      "days": 18,
+      "t_day": -0.56
+     },
+     "half1": {
+      "n": 1683,
+      "mean_bps": 15.9,
+      "median_bps": 1.9,
+      "hit": 0.502,
+      "t": 1.22,
+      "days": 9,
+      "t_day": 1.39
+     },
+     "half2": {
+      "n": 1683,
+      "mean_bps": -27.3,
+      "median_bps": 2.8,
+      "hit": 0.501,
+      "t": -2.01,
+      "days": 10,
+      "t_day": -1.9
+     },
+     "ex_crash": {
+      "n": 2988,
+      "mean_bps": -0.5,
+      "median_bps": 1.3,
+      "hit": 0.501,
+      "t": -0.06,
+      "days": 16,
+      "t_day": -0.05
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "P-dopen-d20",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "dopen",
+   "hold": "d20",
+   "rationale": "Baseline futures-proxy bias: every session of the 9 proxies, enter at the open, exit d20, with the overnight gap. Splits (gap in ATR, group, trend, vol regime, SPY gap) look for a consistent edge.",
+   "origin": "seed",
+   "created": "2026-12-17T11:19:09+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "4c9a64bd3301",
+    "discovery": {
+     "node": {
+      "n": 3366,
+      "mean_bps": 0.1,
+      "median_bps": 15.2,
+      "hit": 0.51,
+      "t": 0.0,
+      "days": 18,
+      "t_day": 0.0
+     },
+     "node_raw": {
+      "n": 3366,
+      "mean_bps": 0.1,
+      "median_bps": 15.2,
+      "hit": 0.51,
+      "t": 0.0,
+      "days": 18,
+      "t_day": 0.0
+     },
+     "control": {
+      "n": 3366,
+      "mean_bps": 0.1,
+      "median_bps": 15.2,
+      "hit": 0.51,
+      "t": 0.0,
+      "days": 18,
+      "t_day": 0.0
+     },
+     "half1": {
+      "n": 1683,
+      "mean_bps": 22.0,
+      "median_bps": 22.9,
+      "hit": 0.517,
+      "t": 1.25,
+      "days": 9,
+      "t_day": 1.24
+     },
+     "half2": {
+      "n": 1683,
+      "mean_bps": -21.9,
+      "median_bps": 7.2,
+      "hit": 0.503,
+      "t": -1.21,
+      "days": 10,
+      "t_day": -1.02
+     },
+     "ex_crash": {
+      "n": 2988,
+      "mean_bps": 6.2,
+      "median_bps": 14.6,
+      "hit": 0.51,
+      "t": 0.47,
+      "days": 16,
+      "t_day": 0.42
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "P-dclose-d1",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "dclose",
+   "hold": "d1",
+   "rationale": "Baseline futures-proxy bias: every session of the 9 proxies, enter at the close, exit d1, with the overnight gap. Splits (gap in ATR, group, trend, vol regime, SPY gap) look for a consistent edge.",
+   "origin": "seed",
+   "created": "2026-12-17T11:19:09+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "c9ff5c085688",
+    "discovery": {
+     "node": {
+      "n": 3366,
+      "mean_bps": 5.3,
+      "median_bps": 0.9,
+      "hit": 0.504,
+      "t": 1.66,
+      "days": 374,
+      "t_day": 1.28
+     },
+     "node_raw": {
+      "n": 3366,
+      "mean_bps": 5.3,
+      "median_bps": 0.9,
+      "hit": 0.504,
+      "t": 1.66,
+      "days": 374,
+      "t_day": 1.28
+     },
+     "control": {
+      "n": 3366,
+      "mean_bps": 5.3,
+      "median_bps": 0.9,
+      "hit": 0.504,
+      "t": 1.66,
+      "days": 374,
+      "t_day": 1.28
+     },
+     "half1": {
+      "n": 1683,
+      "mean_bps": 1.4,
+      "median_bps": 0.8,
+      "hit": 0.504,
+      "t": 0.33,
+      "days": 187,
+      "t_day": 0.28
+     },
+     "half2": {
+      "n": 1683,
+      "mean_bps": 9.1,
+      "median_bps": 1.0,
+      "hit": 0.503,
+      "t": 1.92,
+      "days": 187,
+      "t_day": 1.38
+     },
+     "ex_crash": {
+      "n": 2988,
+      "mean_bps": 0.9,
+      "median_bps": 0.4,
+      "hit": 0.502,
+      "t": 0.27,
+      "days": 332,
+      "t_day": 0.24
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "P-dclose-d2",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "dclose",
+   "hold": "d2",
+   "rationale": "Baseline futures-proxy bias: every session of the 9 proxies, enter at the close, exit d2, with the overnight gap. Splits (gap in ATR, group, trend, vol regime, SPY gap) look for a consistent edge.",
+   "origin": "seed",
+   "created": "2026-12-17T11:19:09+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "01f76d09939d",
+    "discovery": {
+     "node": {
+      "n": 3366,
+      "mean_bps": 6.5,
+      "median_bps": 3.3,
+      "hit": 0.508,
+      "t": 1.5,
+      "days": 374,
+      "t_day": 1.24
+     },
+     "node_raw": {
+      "n": 3366,
+      "mean_bps": 6.5,
+      "median_bps": 3.3,
+      "hit": 0.508,
+      "t": 1.5,
+      "days": 374,
+      "t_day": 1.24
+     },
+     "control": {
+      "n": 3366,
+      "mean_bps": 6.5,
+      "median_bps": 3.3,
+      "hit": 0.508,
+      "t": 1.5,
+      "days": 374,
+      "t_day": 1.24
+     },
+     "half1": {
+      "n": 1683,
+      "mean_bps": 3.0,
+      "median_bps": 2.2,
+      "hit": 0.506,
+      "t": 0.52,
+      "days": 187,
+      "t_day": 0.44
+     },
+     "half2": {
+      "n": 1683,
+      "mean_bps": 10.0,
+      "median_bps": 5.6,
+      "hit": 0.51,
+      "t": 1.55,
+      "days": 187,
+      "t_day": 1.25
+     },
+     "ex_crash": {
+      "n": 2988,
+      "mean_bps": 2.9,
+      "median_bps": 2.0,
+      "hit": 0.504,
+      "t": 0.66,
+      "days": 332,
+      "t_day": 0.58
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "P-dclose-d5",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "dclose",
+   "hold": "d5",
+   "rationale": "Baseline futures-proxy bias: every session of the 9 proxies, enter at the close, exit d5, with the overnight gap. Splits (gap in ATR, group, trend, vol regime, SPY gap) look for a consistent edge.",
+   "origin": "seed",
+   "created": "2026-12-17T11:19:09+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "769fc53b4b6a",
+    "discovery": {
+     "node": {
+      "n": 3366,
+      "mean_bps": 7.5,
+      "median_bps": 9.8,
+      "hit": 0.517,
+      "t": 1.11,
+      "days": 79,
+      "t_day": 0.91
+     },
+     "node_raw": {
+      "n": 3366,
+      "mean_bps": 7.5,
+      "median_bps": 9.8,
+      "hit": 0.517,
+      "t": 1.11,
+      "days": 79,
+      "t_day": 0.91
+     },
+     "control": {
+      "n": 3366,
+      "mean_bps": 7.5,
+      "median_bps": 9.8,
+      "hit": 0.517,
+      "t": 1.11,
+      "days": 79,
+      "t_day": 0.91
+     },
+     "half1": {
+      "n": 1683,
+      "mean_bps": 12.7,
+      "median_bps": 14.8,
+      "hit": 0.528,
+      "t": 1.38,
+      "days": 39,
+      "t_day": 1.08
+     },
+     "half2": {
+      "n": 1683,
+      "mean_bps": 2.4,
+      "median_bps": 4.9,
+      "hit": 0.506,
+      "t": 0.24,
+      "days": 40,
+      "t_day": 0.2
+     },
+     "ex_crash": {
+      "n": 2988,
+      "mean_bps": 3.1,
+      "median_bps": 7.5,
+      "hit": 0.514,
+      "t": 0.45,
+      "days": 71,
+      "t_day": 0.38
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "P-dclose-d10",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "dclose",
+   "hold": "d10",
+   "rationale": "Baseline futures-proxy bias: every session of the 9 proxies, enter at the close, exit d10, with the overnight gap. Splits (gap in ATR, group, trend, vol regime, SPY gap) look for a consistent edge.",
+   "origin": "seed",
+   "created": "2026-12-17T11:19:09+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "7aab466936b5",
+    "discovery": {
+     "node": {
+      "n": 3366,
+      "mean_bps": -2.9,
+      "median_bps": 4.4,
+      "hit": 0.505,
+      "t": -0.31,
+      "days": 18,
+      "t_day": -0.32
+     },
+     "node_raw": {
+      "n": 3366,
+      "mean_bps": -2.9,
+      "median_bps": 4.4,
+      "hit": 0.505,
+      "t": -0.31,
+      "days": 18,
+      "t_day": -0.32
+     },
+     "control": {
+      "n": 3366,
+      "mean_bps": -2.9,
+      "median_bps": 4.4,
+      "hit": 0.505,
+      "t": -0.31,
+      "days": 18,
+      "t_day": -0.32
+     },
+     "half1": {
+      "n": 1683,
+      "mean_bps": 13.2,
+      "median_bps": -4.2,
+      "hit": 0.497,
+      "t": 1.03,
+      "days": 9,
+      "t_day": 1.27
+     },
+     "half2": {
+      "n": 1683,
+      "mean_bps": -19.0,
+      "median_bps": 12.6,
+      "hit": 0.513,
+      "t": -1.43,
+      "days": 10,
+      "t_day": -1.45
+     },
+     "ex_crash": {
+      "n": 2988,
+      "mean_bps": -1.2,
+      "median_bps": 2.7,
+      "hit": 0.503,
+      "t": -0.13,
+      "days": 16,
+      "t_day": -0.13
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "P-dclose-d20",
+   "parent": null,
+   "filter": "True",
+   "side": "with_gap",
+   "decision": "dclose",
+   "hold": "d20",
+   "rationale": "Baseline futures-proxy bias: every session of the 9 proxies, enter at the close, exit d20, with the overnight gap. Splits (gap in ATR, group, trend, vol regime, SPY gap) look for a consistent edge.",
+   "origin": "seed",
+   "created": "2026-12-17T11:19:09+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "9d5ac972ea6e",
+    "discovery": {
+     "node": {
+      "n": 3366,
+      "mean_bps": 2.9,
+      "median_bps": 24.8,
+      "hit": 0.519,
+      "t": 0.24,
+      "days": 18,
+      "t_day": 0.22
+     },
+     "node_raw": {
+      "n": 3366,
+      "mean_bps": 2.9,
+      "median_bps": 24.8,
+      "hit": 0.519,
+      "t": 0.24,
+      "days": 18,
+      "t_day": 0.22
+     },
+     "control": {
+      "n": 3366,
+      "mean_bps": 2.9,
+      "median_bps": 24.8,
+      "hit": 0.519,
+      "t": 0.24,
+      "days": 18,
+      "t_day": 0.22
+     },
+     "half1": {
+      "n": 1683,
+      "mean_bps": 19.3,
+      "median_bps": 30.1,
+      "hit": 0.525,
+      "t": 1.11,
+      "days": 9,
+      "t_day": 1.03
+     },
+     "half2": {
+      "n": 1683,
+      "mean_bps": -13.5,
+      "median_bps": 19.7,
+      "hit": 0.513,
+      "t": -0.76,
+      "days": 10,
+      "t_day": -0.74
+     },
+     "ex_crash": {
+      "n": 2988,
+      "mean_bps": 5.4,
+      "median_bps": 23.5,
+      "hit": 0.519,
+      "t": 0.42,
+      "days": 16,
+      "t_day": 0.37
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  }
+ ]
+}
