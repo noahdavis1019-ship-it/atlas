@@ -3360,7 +3360,256 @@
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
+  },
+  {
+   "id": "B-dclose-d2.F.1.1",
+   "parent": "B-dclose-d2.F.1",
+   "filter": "(gap_dir > 0) and (pre_avgvol20 < 1395169.1)",
+   "side": "against_gap",
+   "decision": "dclose",
+   "hold": "d2",
+   "rationale": "Thin names (20-day volume below the lowest tercile cut): a gap-up draws attention buyers that few arbitrageurs lean against on day 0, so the overpricing is larger and unwinds over the next sessions. Same illiquidity channel as B-dopen-d5.F.1 (less-liquid half +153.8). Borrow is the binding cost. Split: +67.9 t_day 5.22, halves 87.7/46.3; ex-crash +76.4 t_day 5.35.",
+   "origin": "loop",
+   "created": "2026-12-17T04:11:47+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "a80e6c66ce2d",
+    "discovery": {
+     "node": {
+      "n": 5501,
+      "mean_bps": 67.9,
+      "median_bps": 42.9,
+      "hit": 0.566,
+      "t": 7.1,
+      "days": 358,
+      "t_day": 5.22
+     },
+     "node_raw": {
+      "n": 5501,
+      "mean_bps": -44.1,
+      "median_bps": -53.8,
+      "hit": 0.439,
+      "t": -4.37,
+      "days": 358,
+      "t_day": -0.84
+     },
+     "control": {
+      "n": 33677,
+      "mean_bps": 7.3,
+      "median_bps": 3.5,
+      "hit": 0.504,
+      "t": 1.74,
+      "days": 374,
+      "t_day": 0.43
+     },
+     "parent": {
+      "n": 16504,
+      "mean_bps": 34.9,
+      "median_bps": 38.2,
+      "hit": 0.546,
+      "t": 5.83,
+      "days": 374,
+      "t_day": 2.44
+     },
+     "half1": {
+      "n": 2971,
+      "mean_bps": 90.4,
+      "median_bps": 68.6,
+      "hit": 0.588,
+      "t": 6.25,
+      "days": 248,
+      "t_day": 4.96
+     },
+     "half2": {
+      "n": 2530,
+      "mean_bps": 41.4,
+      "median_bps": 21.5,
+      "hit": 0.541,
+      "t": 3.46,
+      "days": 110,
+      "t_day": 2.27
+     },
+     "ex_crash": {
+      "n": 4346,
+      "mean_bps": 76.4,
+      "median_bps": 50.9,
+      "hit": 0.575,
+      "t": 6.9,
+      "days": 319,
+      "t_day": 5.35
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "B-dclose-d2.F.1.2",
+   "parent": "B-dclose-d2.F.1",
+   "filter": "(gap_dir > 0) and (pre_prev_range_pct >= 0.0625)",
+   "side": "against_gap",
+   "decision": "dclose",
+   "hold": "d2",
+   "rationale": "Gap-up after a wide prior-day range (>= 6.25%): the name was already in play, so the gap is the late leg of a news or momentum run. Buyers are exhausted by day 0 and the giveback starts at once. Split: +77.7 t_day 2.85, halves 78.4/77.2; ex-crash +82.1 t_day 2.70.",
+   "origin": "loop",
+   "created": "2026-12-17T04:11:48+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "9a901e4f3cfa",
+    "discovery": {
+     "node": {
+      "n": 5496,
+      "mean_bps": 77.7,
+      "median_bps": 102.9,
+      "hit": 0.584,
+      "t": 4.99,
+      "days": 364,
+      "t_day": 2.85
+     },
+     "node_raw": {
+      "n": 5496,
+      "mean_bps": -97.0,
+      "median_bps": -128.2,
+      "hit": 0.442,
+      "t": -6.02,
+      "days": 364,
+      "t_day": -0.93
+     },
+     "control": {
+      "n": 33677,
+      "mean_bps": 7.3,
+      "median_bps": 3.5,
+      "hit": 0.504,
+      "t": 1.74,
+      "days": 374,
+      "t_day": 0.43
+     },
+     "parent": {
+      "n": 16504,
+      "mean_bps": 34.9,
+      "median_bps": 38.2,
+      "hit": 0.546,
+      "t": 5.83,
+      "days": 374,
+      "t_day": 2.44
+     },
+     "half1": {
+      "n": 2411,
+      "mean_bps": 90.1,
+      "median_bps": 135.0,
+      "hit": 0.578,
+      "t": 3.26,
+      "days": 251,
+      "t_day": 2.34
+     },
+     "half2": {
+      "n": 3085,
+      "mean_bps": 68.0,
+      "median_bps": 91.7,
+      "hit": 0.588,
+      "t": 3.91,
+      "days": 113,
+      "t_day": 1.68
+     },
+     "ex_crash": {
+      "n": 3673,
+      "mean_bps": 82.1,
+      "median_bps": 139.4,
+      "hit": 0.581,
+      "t": 3.83,
+      "days": 323,
+      "t_day": 2.7
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "B-dclose-d2.F.1.3",
+   "parent": "B-dclose-d2.F.1",
+   "filter": "(gap_dir > 0) and (d0_gap_held == 0.0)",
+   "side": "against_gap",
+   "decision": "dclose",
+   "hold": "d2",
+   "rationale": "Gap-up that failed on day 0 (traded back through the prior close): gap buyers are trapped, and their stop-out and the sellers who absorbed the gap keep pressing over the next two sessions. Split: +77.2 t_day 2.20, halves 48.4/93.7 (uneven); ex-crash +71.1 t_day 2.01.",
+   "origin": "loop",
+   "created": "2026-12-17T04:11:48+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "c7b0ff91ac83",
+    "discovery": {
+     "node": {
+      "n": 2954,
+      "mean_bps": 77.2,
+      "median_bps": 84.7,
+      "hit": 0.591,
+      "t": 4.43,
+      "days": 331,
+      "t_day": 2.2
+     },
+     "node_raw": {
+      "n": 2954,
+      "mean_bps": -211.2,
+      "median_bps": -256.9,
+      "hit": 0.355,
+      "t": -11.54,
+      "days": 331,
+      "t_day": -1.59
+     },
+     "control": {
+      "n": 33677,
+      "mean_bps": 7.3,
+      "median_bps": 3.5,
+      "hit": 0.504,
+      "t": 1.74,
+      "days": 374,
+      "t_day": 0.43
+     },
+     "parent": {
+      "n": 16504,
+      "mean_bps": 34.9,
+      "median_bps": 38.2,
+      "hit": 0.546,
+      "t": 5.83,
+      "days": 374,
+      "t_day": 2.44
+     },
+     "half1": {
+      "n": 1144,
+      "mean_bps": 48.2,
+      "median_bps": 90.2,
+      "hit": 0.576,
+      "t": 1.4,
+      "days": 227,
+      "t_day": 1.11
+     },
+     "half2": {
+      "n": 1810,
+      "mean_bps": 95.5,
+      "median_bps": 81.4,
+      "hit": 0.601,
+      "t": 5.22,
+      "days": 104,
+      "t_day": 2.25
+     },
+     "ex_crash": {
+      "n": 1627,
+      "mean_bps": 71.1,
+      "median_bps": 111.2,
+      "hit": 0.588,
+      "t": 2.57,
+      "days": 296,
+      "t_day": 2.01
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-17"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ],
- "scans": 226
+ "scans": 288
 }

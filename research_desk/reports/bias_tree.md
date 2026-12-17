@@ -1,8 +1,8 @@
 # Hypothesis tree
 
-Nodes: 32 · tested in discovery: 32 · slices scanned by `split`: 226 · expected false 'promising' by chance at t>=2.0: ~5.9 (validation and holdout exist to catch these)
+Nodes: 35 · tested in discovery: 35 · slices scanned by `split`: 288 · expected false 'promising' by chance at t>=2.0: ~7.4 (validation and holdout exist to catch these)
 
-Status counts: holdout_fail 1, holdout_pass 5, promising 1, pruned 25
+Status counts: holdout_fail 1, holdout_pass 5, promising 4, pruned 25
 
 ```
 B-dclose-d1 [pruned] with_gap dclose->d1 n=33677 mean=-33.8bps t=-10.56 t_day=-2.67/374d hit=0.455 :: True
@@ -11,6 +11,9 @@ B-dclose-d10 [pruned] with_gap dclose->d10 n=33677 mean=-32.1bps t=-3.88 t_day=-
 B-dclose-d2 [pruned] with_gap dclose->d2 n=33677 mean=-27.3bps t=-6.52 t_day=-1.62/374d hit=0.47 :: True
   B-dclose-d2.F [pruned] against_gap dclose->d2 n=33677 mean=7.3bps t=1.74 t_day=0.43/374d hit=0.504 :: True
     B-dclose-d2.F.1 [promising] against_gap dclose->d2 n=16504 mean=34.9bps t=5.83 t_day=2.44/374d hit=0.546 :: gap_dir > 0
+      B-dclose-d2.F.1.1 [promising] against_gap dclose->d2 n=5501 mean=67.9bps t=7.1 t_day=5.22/358d hit=0.566 :: (gap_dir > 0) and (pre_avgvol20 < 1395169.1)
+      B-dclose-d2.F.1.2 [promising] against_gap dclose->d2 n=5496 mean=77.7bps t=4.99 t_day=2.85/364d hit=0.584 :: (gap_dir > 0) and (pre_prev_range_pct >= 0.0625)
+      B-dclose-d2.F.1.3 [promising] against_gap dclose->d2 n=2954 mean=77.2bps t=4.43 t_day=2.2/331d hit=0.591 :: (gap_dir > 0) and (d0_gap_held == 0.0)
 B-dclose-d20 [pruned] with_gap dclose->d20 n=33676 mean=-10.7bps t=-0.93 t_day=-0.58/18d hit=0.486 :: True
 B-dclose-d5 [pruned] with_gap dclose->d5 n=33677 mean=-31.8bps t=-5.03 t_day=-2.02/79d hit=0.48 :: True
   B-dclose-d5.1 [pruned] with_gap dclose->d5 n=17173 mean=39.3bps t=4.33 t_day=1.65/79d hit=0.541 :: gap_dir < 0
