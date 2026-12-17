@@ -66,3 +66,38 @@ def test_agrees_with_web_tags_where_both_exist():
                          "web_cat": ["earnings", "guidance"]})
     rep = E.agreement(E.flag(ev, FILINGS), tags)
     assert rep["both"] == 2 and rep["tp"] == 1 and rep["fp"] == 1 and rep["fn"] == 0
+
+
+class _Resp:
+    def __init__(self, js):
+        self._js = js
+
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        return self._js
+
+
+class _FakeSec:
+    """Full-text search hits: one company whose display name tags the ticker, one that only
+    mentions it in a release."""
+    def __init__(self):
+        self.calls = 0
+
+    def get(self, url, params=None, timeout=None):
+        self.calls += 1
+        hits = [{"_source": {"ciks": ["0000032604"], "display_names": ["EMERSON ELECTRIC CO  (EMR)  (CIK 0000032604)"]}}] * 3 + \
+               [{"_source": {"ciks": ["0001897982"], "display_names": ["Aspen Technology, Inc.  (AZPN)  (CIK 0001897982)"]}}]
+        return _Resp({"hits": {"hits": hits if "AZPN" in params["q"] else []}})
+
+
+def test_cik_fallback_picks_the_tagged_company_and_caches_misses(tmp_path):
+    s = _FakeSec()
+    got = E.resolve_missing(s, ["AZPN", "CADE"], tmp_path, today=pd.Timestamp("2026-12-17").date())
+    assert got == {"AZPN": 1897982}  # not Emerson, which only mentioned AZPN
+    calls = s.calls
+    again = E.resolve_missing(s, ["AZPN", "CADE"], tmp_path, today=pd.Timestamp("2026-12-18").date())
+    assert again == {"AZPN": 1897982} and s.calls == calls  # cached hit and cached miss
+    later = E.resolve_missing(s, ["CADE"], tmp_path, today=pd.Timestamp("2027-02-01").date())
+    assert later == {} and s.calls == calls + 1  # a miss is retried after MISS_RETRY_DAYS

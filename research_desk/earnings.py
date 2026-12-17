@@ -119,6 +119,51 @@ def fetch(s, cik: int, since: date) -> dict:
             "_older": [{k: o.get(k, []) for k in ("form", "acceptanceDateTime", "items")} for o in older]}
 
 
+FTS_URL = "https://efts.sec.gov/LATEST/search-index"
+MISS_RETRY_DAYS = 30  # a ticker full-text search could not place is asked again monthly
+FALLBACK_FILE = "cik_fallback.json"
+
+
+def resolve_missing(s, tickers: Iterable[str], home: Path, today: date) -> Dict[str, int]:
+    """CIKs for tickers missing from SEC's current list (acquired, delisted, renamed).
+
+    EDGAR full-text search for 8-Ks quoting "NYSE: T" or "Nasdaq: T"; a hit counts only when
+    the filer's display name carries the ticker, e.g. "Kenvue Inc.  (KVUE)": a release that
+    merely mentions T (an acquirer's) is not T's filer. Hits and misses are cached."""
+    p = home / EDGAR_DIR / FALLBACK_FILE
+    p.parent.mkdir(parents=True, exist_ok=True)
+    cache = json.loads(p.read_text()) if p.exists() else {}
+    out = {}
+    for t in sorted(set(tickers)):
+        c = cache.get(t)
+        if c and c.get("cik"):
+            out[t] = int(c["cik"])
+            continue
+        if c and (today - date.fromisoformat(c["checked"])).days < MISS_RETRY_DAYS:
+            continue
+        cik = None
+        try:
+            r = s.get(FTS_URL, params={"q": f'"NYSE: {t}" OR "Nasdaq: {t}"', "forms": "8-K"}, timeout=30)
+            r.raise_for_status()
+            for h in r.json().get("hits", {}).get("hits", []):
+                src = h.get("_source", {})
+                for cik_s, name in zip(src.get("ciks", []), src.get("display_names", [])):
+                    tag = name.split("(CIK")[0]
+                    if f"({t})" in tag or f"({t}," in tag or f", {t})" in tag or f", {t}," in tag:
+                        cik = int(cik_s)
+                        break
+                if cik:
+                    break
+        except Exception:  # noqa: BLE001 - a failed lookup is a miss for now
+            pass
+        cache[t] = {"cik": cik, "checked": today.isoformat()}
+        if cik:
+            out[t] = cik
+        time.sleep(REQ_GAP_S)
+    p.write_text(json.dumps(cache, indent=0, sort_keys=True))
+    return out
+
+
 def update(ev: pd.DataFrame, home: Path, today: date, since: date, budget: int = 4000) -> Dict:
     """Fetch/refresh cached filings for every symbol in ev. Returns counters; one company's
     failure never stops the rest."""
@@ -130,6 +175,10 @@ def update(ev: pd.DataFrame, home: Path, today: date, since: date, budget: int =
         cnt["skipped"][k] = cnt["skipped"].get(k, 0) + 1
     s = _session()
     ciks = cik_map(s)
+    missing = [sym for sym in set(ev["symbol"]) if sec_ticker(sym) not in ciks]
+    found = resolve_missing(s, [sec_ticker(m) for m in missing], home, today)
+    ciks.update(found)
+    cnt["cik_fallback_found"] = len(found)
     recent = set(ev.loc[pd.to_datetime(ev["date"]) >= pd.Timestamp(today) - pd.Timedelta(days=REFRESH_DAYS), "symbol"])
     for sym in sorted(set(ev["symbol"])):
         cik = ciks.get(sec_ticker(sym))
