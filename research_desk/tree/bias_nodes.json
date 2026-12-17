@@ -3359,6 +3359,11 @@
      "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "approved",
+    "on": "2026-12-17T07:34:35+00:00",
+    "note": "Gap-up fade family, 2-day hold from the close: same reason as d5.F.1 (holdout_pass), shorter hold; worth its one validation to see if most of the edge is front-loaded."
    }
   },
   {
@@ -3371,7 +3376,7 @@
    "rationale": "Thin names (20-day volume below the lowest tercile cut): a gap-up draws attention buyers that few arbitrageurs lean against on day 0, so the overpricing is larger and unwinds over the next sessions. Same illiquidity channel as B-dopen-d5.F.1 (less-liquid half +153.8). Borrow is the binding cost. Split: +67.9 t_day 5.22, halves 87.7/46.3; ex-crash +76.4 t_day 5.35.",
    "origin": "loop",
    "created": "2026-12-17T04:11:47+00:00",
-   "status": "promising",
+   "status": "parked",
    "results": {
     "spec_hash": "a80e6c66ce2d",
     "discovery": {
@@ -3442,6 +3447,11 @@
      "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "parked",
+    "on": "2026-12-17T07:34:36+00:00",
+    "reason": "Illiquid cut (avg volume < 1.4M shares): no borrow or spread data, so per the family rule it is descriptive only, not tradeable."
    }
   },
   {
@@ -3525,6 +3535,11 @@
      "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "approved",
+    "on": "2026-12-17T07:34:36+00:00",
+    "note": "Wide prior range = overextended names; +77.7 bps over 2 days beats d5.F.1 per holding day (85.7/5); ex-crash t_day 2.70; liquid."
    }
   },
   {
@@ -3608,6 +3623,11 @@
      "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "approved",
+    "on": "2026-12-17T07:34:36+00:00",
+    "note": "Gap not held at the close = failed gap, a direct reason to fade; known at the decision (close); ex-crash t_day 2.01; liquid."
    }
   }
  ],

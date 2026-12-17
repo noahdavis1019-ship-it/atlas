@@ -7,6 +7,8 @@
                             discovery uses the committed table unless --full;
                             validation / holdout need --full (CI cache only)
   watchlist                 write reports/watchlist/<last session>.md (needs --full table)
+  review <id> --approve [--note ...] | --park REASON
+                            head-of-desk risk review; validation runs only on approved nodes
   report                    write reports/tree.md
   split <id> [--top 15]     cut a node's events by every known feature, best slices first
   untagged [--n 40]         discovery gaps without a web catalyst tag, largest gaps first
@@ -105,8 +107,14 @@ def main(argv=None) -> int:
     sp = sub.add_parser("split")
     sp.add_argument("id")
     sp.add_argument("--top", type=int, default=15)
+    rv = sub.add_parser("review")  # head-of-desk risk review (DESK.md) before validation
+    rv.add_argument("id")
+    g = rv.add_mutually_exclusive_group(required=True)
+    g.add_argument("--approve", action="store_true")
+    g.add_argument("--park", metavar="REASON")
+    rv.add_argument("--note", default="")
     # --stage bias: the daily-bar bias tree (bias.py); entry (default): the minute-level tree
-    for p in (sd, a, e, rp, sp):
+    for p in (sd, a, e, rp, sp, rv):
         p.add_argument("--stage", choices=STAGES, default="entry")
     u = sub.add_parser("untagged")
     u.add_argument("--n", type=int, default=40)
@@ -143,6 +151,15 @@ def main(argv=None) -> int:
             T.validate_spec(n, df.columns)  # refuse look-ahead columns before saving
         T.save(tree, path)
         print(f"added {n['id']}")
+    elif args.cmd == "review":
+        path = _tree_path(args.stage)
+        tree = T.load(path)
+        if args.approve:
+            T.approve(tree, args.id, note=args.note)
+        else:
+            T.park(tree, args.id, reason=args.park)
+        T.save(tree, path)
+        print(f"{args.id}: {'approved' if args.approve else 'parked'}")
     elif args.cmd == "build":
         from research_desk import build
         print(json.dumps(build.run(args.max_events), indent=1, default=str))

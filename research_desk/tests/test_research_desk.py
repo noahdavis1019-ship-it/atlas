@@ -156,6 +156,7 @@ def test_holdout_runs_once_and_empty_window_changes_nothing():
     empty = T.evaluate(tree, _table(), "validation")  # table has no validation-window rows
     assert empty["skipped"] == {"window_empty": 1} and tree["nodes"][0]["status"] == "promising"
     val = _table().assign(date=pd.bdate_range("2025-07-01", periods=80))
+    T.approve(tree, "R")  # the review gate (test_review_gate.py)
     T.evaluate(tree, val, "validation")
     assert tree["nodes"][0]["status"] == "validated"
     hold = _table(mean=-0.01).assign(date=pd.bdate_range("2026-01-02", periods=80))

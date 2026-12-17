@@ -10,7 +10,8 @@ A node is one testable idea:
 
 Lifecycle (status):
   proposed -> (discovery) too_few | pruned | promising
-  promising -> (validation, CI only) validated | failed_validation
+  promising -> (head-of-desk review, DESK.md) approved | parked
+  promising + approved -> (validation, CI only) validated | failed_validation
   validated -> (holdout, CI only, once) holdout_pass | holdout_fail
 
 Rules the code enforces:
@@ -83,6 +84,31 @@ def add_node(tree: Dict, *, id: str, filter: str, side: str, decision: str, hold
             "status": "proposed", "results": {}}
     validate_spec(node, columns=None)
     tree["nodes"].append(node)
+    return node
+
+
+def _review(tree: Dict, node_id: str, decision: str, **kw) -> Dict:
+    node = by_id(tree).get(node_id)
+    if node is None:
+        raise TreeError(f"node {node_id} not found")
+    if node["status"] == "parked":
+        raise TreeError(f"node {node_id} is parked; a revived idea needs a new id")
+    node["review"] = {"decision": decision,
+                      "on": datetime.now(timezone.utc).isoformat(timespec="seconds"), **kw}
+    return node
+
+
+def approve(tree: Dict, node_id: str, note: str = "") -> Dict:
+    """Head-of-desk risk review passed: real reason, not a duplicate, not crash-only, tradeable."""
+    return _review(tree, node_id, "approved", note=note)
+
+
+def park(tree: Dict, node_id: str, reason: str) -> Dict:
+    """Review failed: the node stops here with its reason; validation is never spent on it."""
+    if not reason.strip():
+        raise TreeError("parking needs a reason")
+    node = _review(tree, node_id, "parked", reason=reason)
+    node["status"] = "parked"
     return node
 
 
@@ -267,6 +293,8 @@ def evaluate(tree: Dict, df: pd.DataFrame, which: str, today: Optional[date] = N
             skip("past_discovery"); continue
         if which == "validation" and (node["status"] != "promising" or "validation" in node["results"]):
             skip("not_eligible"); continue
+        if which == "validation" and (node.get("review") or {}).get("decision") != "approved":
+            skip("awaiting_review"); continue  # validation is spent once: only on reviewed ideas
         if which == "holdout" and (node["status"] != "validated" or "holdout" in node["results"]):
             skip("not_eligible"); continue
         counts["attempted"] += 1

@@ -5215,7 +5215,7 @@
    "rationale": "Stage 2 baseline (coordinator, 2026-12-16): the entry-table copy of bias B-dopen-d5.F.1 (holdout_pass): short gap-ups at the first regular print, long beta x SPY, cover at the 5th close. It is the bar every entry child must beat on the same events (minute-data universe, 33,608 rows). Not a new hypothesis: its discovery result should match the bias on the overlapping events.",
    "origin": "loop",
    "created": "2026-12-16T20:51:16+00:00",
-   "status": "promising",
+   "status": "parked",
    "results": {
     "spec_hash": "4bbc05a33034",
     "discovery": {
@@ -5277,6 +5277,11 @@
      "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "parked",
+    "on": "2026-12-17T07:34:37+00:00",
+    "reason": "Duplicate of B-dopen-d5.F.1 (holdout_pass, QC run); Stage 2 found no entry that beats the opening print, so the fade keeps MOO."
    }
   },
   {
@@ -5372,7 +5377,7 @@
    "rationale": "Entry on confirmation: short only when the gap-up trades back to session VWAP after 09:45. The buyers who pushed the gap are then at break-even, and a loss of VWAP shows the gap is not being defended; the fill only happens on names that are already weakening, which should select the gap-ups that lag most over 5 days. Costs: fills on about half the events and gives up the part of the fade before VWAP. | CAVEAT (added 2026-12-17, coordinator): this is selection, not a better entry. On the same filled events the open entry is -18.8 bps; the gap-ups that never touch VWAP are the best open shorts (+193.3, n=9575) and this entry skips them, so its total P&L per signal is below PB-G5. A validation pass on this node cannot be read as 'VWAP is a better entry'.",
    "origin": "loop",
    "created": "2026-12-16T20:51:18+00:00",
-   "status": "promising",
+   "status": "parked",
    "results": {
     "spec_hash": "0951dbb9cfc2",
     "discovery": {
@@ -5443,6 +5448,11 @@
      "evaluated": "2026-12-17"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "parked",
+    "on": "2026-12-17T07:34:37+00:00",
+    "reason": "Stage 2 closed for the fade: the VWAP-pullback entry did not beat the opening print after costs (GAMEPLAN)."
    }
   },
   {
