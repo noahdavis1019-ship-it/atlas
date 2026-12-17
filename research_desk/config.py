@@ -179,7 +179,15 @@ SCALP_ALL = "scalp_all.csv.gz"  # in rd_home(): every window, never committed
 # on $100+ prices keep the round trip near SCALP_COST_BPS.
 SCALP_SYMBOLS = ("SPY", "QQQ", "IWM", "DIA", "AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOGL",
                  "TSLA", "AMD", "AVGO", "NFLX", "JPM", "XOM", "LLY", "UNH", "COST", "MU",
-                 "BAC", "WMT", "ORCL", "CRM", "COIN", "PLTR", "BA", "V", "MA", "HD")
+                 "BAC", "WMT", "ORCL", "CRM", "COIN", "PLTR", "BA", "V", "MA", "HD",
+                 # futures proxies (Noah 2026-12-17: "focused on futures"): Alpaca has no
+                 # futures data, so research runs on the ETF that tracks each contract and QC
+                 # confirms on the contract itself. SPY/QQQ/IWM/DIA above = ES/NQ/RTY/YM;
+                 # GLD = GC, SLV = SI, USO = CL, UNG = NG, TLT = ZB.
+                 "GLD", "SLV", "USO", "UNG", "TLT")
+# Index of each futures proxy's contract, for the QC step.
+FUTURES_PROXY = {"SPY": "ES", "QQQ": "NQ", "IWM": "RTY", "DIA": "YM", "GLD": "GC", "SLV": "SI",
+                 "USO": "CL", "UNG": "NG", "TLT": "ZB"}
 # SCALP_COST_BPS = 3 per round trip: ~0.5-2 bps of spread on these names at a 1-cent tick,
 # plus ~1 bp of slippage on marketable orders; commission-free. 10 bps (COST_BPS) is the
 # small/mid-cap gap figure and would erase any 15-minute edge on SPY by itself.
