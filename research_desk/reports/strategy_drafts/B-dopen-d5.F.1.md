@@ -292,3 +292,13 @@ the open the rule saw.
 
 Rule applied: the group is positive, so the confirm rule is dropped. Plain MOO at N=20 is
 the reference.
+
+### Rules for further cuts of the gap-up fade family (coordinator, 2026-12-17)
+
+These cover the B-dclose-d2.F.1 children and any later cut of this family. Each extra
+cut adds multiple-testing risk on top of an edge we already have.
+- An illiquid cut (e.g. B-dclose-d2.F.1.1) cannot be traded at our size without real
+  borrow data. A validation pass there is descriptive only.
+- A cut counts only if it would change the QC reference. That means it must either beat
+  B-dopen-d5.F.1 on pair return per signal day after costs, or add uncorrelated days.
+- From the 2026-12-17 cycles on: at most one new node per cycle in this family.
