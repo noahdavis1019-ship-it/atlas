@@ -302,3 +302,18 @@ cut adds multiple-testing risk on top of an edge we already have.
 - A cut counts only if it would change the QC reference. That means it must either beat
   B-dopen-d5.F.1 on pair return per signal day after costs, or add uncorrelated days.
 - From the 2026-12-17 cycles on: at most one new node per cycle in this family.
+
+### B-dopen-d5.F.1.E0 (non-earnings gaps): passes holdout, but is no better than the parent (2026-12-17)
+
+| | Discovery | Validation | Holdout |
+|---|---|---|---|
+| E0 (earn_8k == 0) | +141.6, t_day 4.19 | +143.3, t_day 1.33 | +74.4, t_day 1.28, n=11,555 |
+| Parent B-dopen-d5.F.1 | +104.3, t_day 4.35 | +124.3, t_day 1.48 | +76.2, t_day 1.66 |
+
+- Dropping earnings gaps added 37 bps in discovery and 19 bps in validation, then -2 bps
+  in holdout.
+- E0's validation shares the parent's window, so only holdout is a clean comparison.
+- The family rule's "beats d5.F.1" bar is not met out of sample, so E0 does not go to QC
+  ahead of the parent. The MOO pair at N=20 stays the reference.
+- I have no evidence that the earnings effect changed in 2026, and I have not looked for
+  any in the holdout window.
