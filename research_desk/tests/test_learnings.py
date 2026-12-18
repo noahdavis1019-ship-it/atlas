@@ -21,3 +21,16 @@ def test_sorts_nodes_into_worked_failed_and_dead(tmp_path):
     assert "A" in worked and "gap_dir > 0" in worked and "+80" in worked
     assert "B" in failed.split("## ")[0]
     assert "C" in md.split("## Dead ends")[1]
+
+
+def test_hand_written_qc_verdicts_are_appended_unchanged(tmp_path, monkeypatch):
+    from research_desk import config
+    monkeypatch.setattr(config, "PKG_DIR", tmp_path)
+    p = tmp_path / "bias_nodes.json"
+    p.write_text(json.dumps([_node("A", "holdout_pass", (100, 4, 900), (120, 1.5, 300), (80, 1.7, 400))]))
+    assert "QuantConnect verdicts" not in L.render({"bias": p})  # no file: nothing appended
+    (tmp_path / "reports").mkdir()
+    (tmp_path / "reports" / L.QC_VERDICTS).write_text("## QuantConnect verdicts\n\nRSI(2): passes, regime-concentrated\n")
+    md = L.render({"bias": p})
+    assert md.rstrip().endswith("RSI(2): passes, regime-concentrated")
+    assert md.index("## Dead ends") < md.index("## QuantConnect verdicts")

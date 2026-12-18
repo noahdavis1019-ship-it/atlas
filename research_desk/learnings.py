@@ -17,6 +17,7 @@ from research_desk import config
 
 DEAD_T = -2.0   # a split this far below zero is a reliable loser, worth knowing
 DEAD_MAX = 10   # most negative ten, so the page stays short
+QC_VERDICTS = "qc_verdicts.md"  # hand-written by the desks, appended as is
 
 
 def _nodes(path: Path):
@@ -65,6 +66,11 @@ def render(trees: Dict[str, Path]) -> str:
     out += [r for _, r in sorted(failed)] or ["| - | none | | | | | |"]
     out += ["", "## Dead ends (reliable losers in discovery)", "", HEAD]
     out += [r for _, r in sorted(dead)[:DEAD_MAX]] or ["| - | none | | | | | |"]
+    # Hand-written QC verdicts (reports/qc_verdicts.md): strategies tested on the real vehicle
+    # live outside the trees, so the desks write them there and this page carries them unchanged.
+    v = config.PKG_DIR / "reports" / QC_VERDICTS
+    if v.exists():
+        out += ["", v.read_text().rstrip()]
     return "\n".join(out) + "\n"
 
 

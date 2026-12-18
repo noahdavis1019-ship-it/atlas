@@ -7,6 +7,7 @@ Net mean bps per trade / t (daily-clustered) / trades. Discovery 2024-01 to 2025
 | stage | node | trade | condition | discovery | validation | holdout |
 |---|---|---|---|---|---|---|
 | bias | B-dopen-d5.F.1 | against_gap dopen d5 | `gap_dir > 0` | +104.3 / 4.35 / 16504 | +124.3 / 1.48 / 6029 | +76.2 / 1.66 / 19276 |
+| bias | B-dopen-d5.F.1.R20 | against_gap dopen d5 | `(gap_dir > 0) and (pre_ret20 >= 0.0701)` | +185.2 / 3.88 / 5500 | +182.6 / 1.20 / 2706 | +95.9 / 1.38 / 5759 |
 | bias | B-dclose-d5.F.1 | against_gap dclose d5 | `gap_dir > 0` | +85.7 / 3.95 / 16504 | +103.9 / 1.24 / 6029 | +59.1 / 1.36 / 19276 |
 | bias | B-dopen-d5.F.1.E0 | against_gap dopen d5 | `(gap_dir > 0) and (earn_8k == 0)` | +141.6 / 4.19 / 9747 | +143.3 / 1.33 / 3365 | +74.4 / 1.28 / 11555 |
 | bias | B-dopen-d2.F.1 | against_gap dopen d2 | `gap_dir > 0` | +53.4 / 3.23 / 16504 | +55.7 / 1.12 / 6029 | +26.2 / 1.02 / 19375 |
@@ -50,3 +51,42 @@ Net mean bps per trade / t (daily-clustered) / trades. Discovery 2024-01 to 2025
 | scalp | S-t0945-m15 | with_gap t0945 m15 | `True` | -3.1 / -4.09 / 13051 | - | - |
 | entry | R6 | long close d2 | `gap_pct >= 0.02 and pre_above_ema50 == 1 and pre_ema20_vs_50 > 0` | -69.7 / -3.75 / 6409 | - | - |
 | scalp | S-t1500-m15 | with_gap t1500 m15 | `True` | -2.4 / -3.70 / 12853 | - | - |
+
+## QuantConnect verdicts (strategies tested on the real vehicle)
+
+Hand-written by the desks; the nightly learnings build appends this file unchanged. Each entry
+gives the pre-registered bar, the windows, and the verdict.
+
+### RSI(2) dip-buy on index micro futures: passes, regime-concentrated, forward test next (2026-12-18)
+
+- **Rule (Connors).** At 15:45, if the ETF (SPY/QQQ/IWM/DIA) is above its 200-day average and
+  RSI(2), with today's price as the close, is under 10, buy that index's micro future
+  (MES/MNQ/M2K/MYM). The position is 0.75x the account per signal. Sell at 15:45 when the ETF is
+  above its 5-day average, or after 10 sessions. Algorithm: `qc/edge_rsi2_futures.py` v2 (bdb3b53).
+- **Strategy, 2022-12..2026-11** (run 50242870397):
+  - CAGR 14.0%, max DD 12.0%, Sharpe 0.47, beta 0.44.
+  - 166 round trips, +0.52% each, 73.5% winners.
+  - By year: 2023 +1.8%, 2024 +17.0%, 2025 +8.5%, 2026 +28.8%.
+  - Guards all 0 (Rolls, RollFails, NoTarget, SameDayBars).
+- **Pre-registered comparison** (head of desk, before any numbers). The benchmark is
+  equal-weight SPY/QQQ/IWM/DIA at a constant 0.42x (the strategy's average exposure),
+  rebalanced monthly. It is an edge only if it beats the benchmark on CAGR / max DD AND on CAGR
+  at matched max DD.
+
+| Window | Strategy CAGR / DD | Benchmark 0.42x CAGR / DD | CAGR/DD (strategy vs benchmark) | Benchmark at matched DD | Verdict |
+|---|---|---|---|---|---|
+| 2022-12..2026-11, QC (`qc/bench_index_exposure.py`, run 50244119634) | +14.0% / 12.0% | +7.40% / 8.70% | 1.17 vs 0.85 | ~0.574x, ~+9.3% at 12.0% DD | **beats** |
+| 2023-01..2025-06, desk replay on ETF closes (`reports/qc/2026-12-18-edge_rsi2_futures-vs-exposure.py`) | +10.40% / 12.16% | +7.77% / 9.07% | 0.85 vs 0.86 | 0.56x, +10.42% at 12% DD | **equal** |
+
+- **Why it is regime-concentrated.**
+  - The full-window lead comes mostly from 2026: strategy +28.8% vs benchmark +3.7%.
+  - On 2023..2025H1 the strategy only matched index exposure.
+  - The dip-timing edge measured on 95 trades was about +9 bps a trade over same-length drift
+    (+0.37% vs +0.28%).
+  - The 4-year window is also the one the rule was chosen on, so this is not out of sample.
+- **What it is.** Leveraged long-index exposure entered on dips. In 2026 the dip timing added a
+  lot. Before 2026 it added about nothing.
+- **Next.** Forward test (paper, through Atlas, only on Noah's say-so). Compare it against the
+  0.42x benchmark from the same start date.
+- **Closed at this rule.** Metals: `qc/edge_rsi2_metals.py` v2 made CAGR 0.6% with DD 22.2%,
+  failing the bar.
