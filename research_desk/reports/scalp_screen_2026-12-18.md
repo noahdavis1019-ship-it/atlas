@@ -65,3 +65,32 @@ GLD -> SPY (the strongest) is the crash only. The published intraday-momentum ef
 2024-01..2025-06 on these names (gross -0.8 bps on the index ETFs). The large negative t_day values
 are the cost, not a reversal: gross reversal would also be below cost. Dead ends; no nodes.
 Still blocked: sector-ETF lead-lag and lunch-range breakouts (need the cancelled build).
+
+## Third screen, 2026-12-18 08:50 UTC: sector lead-lag and lunch-range breakouts
+
+On the table rebuilt by nightly 50232712219 (47 symbols, 122,196 rows; sector columns on the 26
+single names = 55% of rows). Discovery only, 3 bps cost, net. Decile and median cut-offs come from
+each feature's own distribution over the stock rows. Decisions t1030/t1100/t1400/t1500 unless stated.
+14 scans. "mean" is per trade; t_day is on date-clustered means (the two can differ in sign).
+
+| # | Rule | n | mean bps | t_day | halves | ex-crash |
+|---|---|---|---|---|---|---|
+| SL1 | Sector 30-min top decile, name lagging its sector (rs_sec_30 bottom decile) -> long m30 | 572 | -9.5 | -1.81 | -5.7 / -12.3 | -4.9 |
+| SL2 | Sector 30-min bottom decile, name leading -> short m30 | 602 | +1.6 | -0.61 | 5.9 / -1.9 | +1.3 |
+| SL3 | Sector since open top decile, name lagging -> long to close | 586 | +3.9 | -1.61 | -5.9 / 11.7 | -4.6 |
+| SL4 | Sector since open bottom decile, name leading -> short to close | 527 | +9.6 | -0.53 | -4.0 / 20.9 | +4.2 |
+| SL5 | Name vs sector 30-min bottom decile (pair reversion) -> long m30 | 4204 | -5.2 | -2.22 | -9.1 / -2.2 | -6.0 |
+| SL6 | Name vs sector 30-min top decile -> short m30 | 4217 | -2.9 | -1.44 | -1.8 / -3.8 | -3.7 |
+| SL7 | Sector 30-min top decile -> name long m30 (spillover) | 4147 | -6.3 | -3.11 | -6.4 / -6.3 | -5.0 |
+| SL8 | Sector 30-min bottom decile -> name short m30 | 4058 | +0.5 | -0.88 | 6.0 / -4.0 | +1.9 |
+| LR1 | t1400, above a tight lunch range's high (range <= median) -> long to close | 1336 | -3.9 | -0.84 | -1.1 / -6.7 | -4.9 |
+| LR2 | t1400, below a tight lunch low -> short to close | 1026 | -7.6 | -0.33 | 3.6 / -16.8 | +1.8 |
+| LR3 | as LR1, exit m60 | 1335 | -3.8 | -1.24 | -0.6 / -7.0 | -4.5 |
+| LR4 | as LR2, exit m60 | 1026 | -3.7 | -1.16 | 2.2 / -8.6 | +0.3 |
+| LR5 | t1500, above the lunch high -> long to close | 3961 | -5.9 | -1.95 | -4.7 / -7.3 | -4.6 |
+| LR6 | t1500, below the lunch low -> short to close | 3152 | -5.8 | -2.59 | -6.3 / -5.4 | -2.9 |
+
+Reading: laggards do not catch up to their sector within 30 minutes or by the close, and a strong
+sector half-hour does not spill into its names (SL7 loses even before cost: gross about -3.3). Lunch
+breakouts fail in both directions, so the afternoon mildly reverts, but by about 3 bps gross, which is
+the cost. No rule passes; no nodes. Every coordinator family is now screened.
