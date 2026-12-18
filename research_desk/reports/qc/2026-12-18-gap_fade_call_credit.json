@@ -1,0 +1,175 @@
+{
+ "algorithm": "gap_fade_call_credit.py",
+ "backtest": {
+  "analysis": [
+   {
+    "issue": "The equity curve is flat for several days in a row.",
+    "name": "FlatEquityCurveAnalysis",
+    "sample": [
+     {
+      "end": "2022-11-05T04:00:00",
+      "start": "2022-11-01T04:00:00Z",
+      "trading_days": 5
+     }
+    ],
+    "solutions": [
+     "Log how often each entry condition passes individually: when several conditions must align (trend, volume, indicator thresholds), it is common that they are never all true at the same time. Relax the single most restrictive condition and re-run, changing one condition per backtest instead of redesigning the strategy.",
+     "Check if you need to warm-up some data structures, including indicators, RollingWindow objects, and training data. Log how many assets pass IsReady or warm-up gates: they can silently exclude most of the universe.",
+     "Check if the algorithm subscribes to any assets. Is the universe selection actually selecting anything? Log the selection count on each rebalance.",
+     "Check custom data sources actually deliver data by logging the first points received: a reader or date-format error can silently produce no data and therefore no signals.",
+     "Check minimum-history or training-window requirements against the history the data source actually provides: if a model requires more history than exists, the trading logic may never activate.",
+     "Check if there is enough cash to satisfy the minimum order sizes."
+    ]
+   },
+   {
+    "count": 1384,
+    "issue": "One of the following cases occurred:\n - The algorithm tried to place an order but the buying power model determined you couldn't afford it\n - The algorithm tried to place a market on open order with daily data",
+    "name": "InsufficientBuyingPowerOrderResponseErrorAnalysis",
+    "sample": "Order Error: ids: [1681], Insufficient buying power to complete orders (Value:[-690]), Reason: Id: 1681, Maintenance Margin Delta: 2575.7999999999999999999999999, Free Margin: 1407.15.",
+    "solutions": [
+     "This error occurs when you place an order but the buying power model determines you can't afford it.\nTo avoid this order response error, ensure you have enough margin remaining to cover the initial margin requirements of the order before placing it.\nExample for regular orders:\n```\ndef on_data(self, slice: Slice) -> None:\n    security = self.securities[\"SPY\"]\n    quantity = 100\n    parameter = InitialMarginParameters(security, quantity)\n    initial_margin = security.buying_power_model.get_initial_margin_requirement(parameter)\n    if self.portfolio.margin_remaining >= initial_margin.value:\n        self.market_order(security.symbol, quantity)\n    else:\n        self.debug(\"You don't have sufficient margin for this order.\")\n```",
+     "This error also commonly occurs when you place a market on open order with daily data. If you place the order with `set_holdings` or use `calculate_order_quantity` to determine the order quantity, LEAN calculates the order quantity based on the market close price. If the open price on the following day makes your order more expensive, then you may have insufficient buying power. To avoid the order response error in this case, either use intraday data and place trades when the market is open or adjust your buying power buffer.\n```\n# Set the cash buffer to 5%\nself.settings.free_portfolio_value_percentage = 0.05\n\n# Set the cash buffer to $10,000\nself.settings.free_portfolio_value = 10000\n```\nIf you use `free_portfolio_value_percentage`, you must set it in the `initialize` or `post_initialize` event handler. If you use `free_portfolio_value`, you must set it after the `post_initialize` event handler."
+    ]
+   },
+   {
+    "count": 492,
+    "issue": "The algorithm encountered a margin call.",
+    "name": "MarginCallsAnalysis",
+    "sample": "2024-02-26 09:31:00 02/26/2024 09:31:00 - Executed MarginCallOrder: RIOT - Quantity: 1400 @ 15.08",
+    "solutions": [
+     "Adjust the ordering and rebalancing logic to reduce margin usage.",
+     "Add an `on_margin_call_warning` method to reduce margin used before margin calls occur. The `DefaultMarginCallModel` issues margin call warnings when the margin remaining in your portfolio is less than or equal to 5% of the total portfolio value. When your total margin used exceeds 10% of the total portfolio value, this model creates margin call orders.",
+     "Check if it's a data issue that's causing the margin call.",
+     "Disable margin calls.\n```\ndef initialize(self) -> None:\n    self.portfolio.margin_call_model = MarginCallModel.NULL\n```"
+    ]
+   },
+   {
+    "count": 350,
+    "issue": "The algorithm filled orders during extended market hours.Filling orders during extended market hours can cause a lot of slippage since there is less liquidity than during regular trading hours.",
+    "name": "OrderFillsDuringExtendedMarketHoursAnalysis",
+    "sample": {
+     "algorithmId": "67794edd497bcd3d394f5713c4100229",
+     "direction": "buy",
+     "fillPrice": 0,
+     "fillPriceCurrency": "",
+     "fillQuantity": 7,
+     "id": "67794edd497bcd3d394f5713c4100229-755-1",
+     "isAssignment": true,
+     "isInTheMoney": true,
+     "message": "Assigned. Underlying: 37.4100. Profit: +672.00. Simulated option assignment before expiration",
+     "orderEventId": 1,
+     "orderId": 755,
+     "orderType": "optionExercise",
+     "quantity": 7,
+     "status": "filled",
+     "symbol": "FCX Y95HBALYE2SM|FCX R735QTJ8XC9X",
+     "symbolPermtick": "FCX",
+     "symbolValue": "FCX   230609C00035000",
+     "time": 1685937600
+    },
+    "solutions": [
+     "If you don't intend to trading during extended market hours, add a guard before you place orders.\n```\nif self.is_market_open(self._symbol):\n    self.market_order(self._symbol, quantity)\n```"
+    ]
+   },
+   {
+    "issue": "The algorithm sometimes only utilizes a small proportion of the margin available.",
+    "name": "PortfolioMarginUsageAnalysis",
+    "sample": "Number of days when the 3-day SMA of the margin usage drops below 50%: 321",
+    "solutions": [
+     "Adjust the strategy logic or position sizing to utilize more margin.",
+     "If the algorithm logic leads to periods of time when the portfolio sits in cash, consider holding a \"risk-free\" asset during these periods."
+    ]
+   },
+   {
+    "issue": "The distribution of the strategy's daily returns in excess of the benchmark's daily returns has a p-value above 0.05. Therefore, we fail to reject the null hypothesis that the mean of this distribution is above zero.",
+    "name": "StatisticalSignificanceOfDailyReturnsAnalysis",
+    "sample": {
+     "pValue": 0.49612406327547165
+    },
+    "solutions": [
+     "Try adjusting the trading rules and/or the universe to get a strategy that outperforms the benchmark."
+    ]
+   }
+  ],
+  "backtestEnd": "2026-11-30 23:59:59",
+  "backtestId": "67794edd497bcd3d394f5713c4100229",
+  "backtestStart": "2022-11-01 00:00:00",
+  "completed": true,
+  "created": "2026-12-18 04:30:30",
+  "error": null,
+  "hasInitializeError": false,
+  "name": "gap_fade_call_credit 2026-12-18 04:30",
+  "nodeName": "B2-8 node b41679b7",
+  "note": null,
+  "optimizationId": null,
+  "organizationId": "08b93ebf5572037ba73032bd9ac73412",
+  "outOfSampleDays": null,
+  "outOfSampleMaxEndDate": null,
+  "parameterSet": [],
+  "progress": 1,
+  "projectId": 41213243,
+  "researchGuide": {
+   "backtestCount": 1,
+   "minutes": 1,
+   "parameters": 0
+  },
+  "serverStatistics": {
+   "CPU Usage": "194.3%",
+   "Hostname": "BACKTESTING-com-67794edd497bcd3d394f5713c4100229",
+   "LEAN Version": "v2.5.0.0.18349",
+   "Total RAM (MB)": "8192",
+   "Up Time": "0d 00:44:36",
+   "Used RAM (MB)": "1756"
+  },
+  "snapshotId": 41213246,
+  "stacktrace": null,
+  "status": "Completed.",
+  "tradeableDates": 1023
+ },
+ "backtest_id": "67794edd497bcd3d394f5713c4100229",
+ "project_id": 41213243,
+ "runtime_statistics": {
+  "Equity": "$65,673.77",
+  "Fees": "-$12,279.00",
+  "Holdings": "$118,155.65",
+  "Net Profit": "$-105,661.88",
+  "Probabilistic Sharpe Ratio": "2.577%",
+  "Return": "-34.33 %",
+  "Unrealized": "$59,631.93",
+  "Volume": "$6,811,096.25",
+  "Y2022": "+0.7%",
+  "Y2023": "-65.3%",
+  "Y2024": "+46.6%",
+  "Y2025": "+125.8%",
+  "Y2026": "-43.2%"
+ },
+ "statistics": {
+  "Alpha": "-0.053",
+  "Annual Standard Deviation": "0.733",
+  "Annual Variance": "0.538",
+  "Average Loss": "-0.57%",
+  "Average Win": "-0.89%",
+  "Beta": "2.522",
+  "Compounding Annual Return": "-9.781%",
+  "Drawdown": "83.500%",
+  "Drawdown Recovery": "997",
+  "End Equity": "65673.77",
+  "Estimated Strategy Capacity": "$0",
+  "Expectancy": "-1.259",
+  "Information Ratio": "0.118",
+  "Loss Rate": "55%",
+  "Lowest Capacity Asset": "CRWV Z7T0PQY0QEVA|CRWV YR5DGT57ZXPH",
+  "Net Profit": "-34.326%",
+  "Portfolio Turnover": "6.10%",
+  "Probabilistic Sharpe Ratio": "2.577%",
+  "Profit-Loss Ratio": "-1.57",
+  "Sharpe Ratio": "0.23",
+  "Sortino Ratio": "0.285",
+  "Start Equity": "100000",
+  "Total Fees": "$12279.00",
+  "Total Orders": "5143",
+  "Tracking Error": "0.685",
+  "Treynor Ratio": "0.067",
+  "Win Rate": "45%"
+ }
+}
