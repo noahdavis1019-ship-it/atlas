@@ -189,3 +189,16 @@ above SMA5 (10-session cap kept). QC run 50275230868; numbers read from
 
 - It earns more by holding longer (158 trades, mean +0.618% vs +0.528%), but its drawdown grows
   faster than its return. Closed. The SMA5 exit stays.
+
+### Short-horizon index-futures ideas: well dry for now (swing desk, 2026-12-18)
+
+After RSI(2) v2 (+ F2), every short-horizon index/futures idea tried on 2026-12-18 failed. Most
+were the same dip-reversion trade rearranged. Do not reopen without a new mechanism.
+
+| Idea | Where | Why it failed (one line) |
+|---|---|---|
+| RSI(2) on metal micros | `qc/edge_rsi2_metals.py`, QC | CAGR 0.6%, DD 22.2%; 2023 and 2026 negative. Metals do not revert on a 2-day dip |
+| IWM–QQQ relative value (z of 5-day spread) | `reports/2026-12-18-iwm_qqq_rv_precheck.py` | 6 round trips, −5.73% on discovery. The spread trends, it does not snap back |
+| Broad dip, buy least-fallen index | `reports/2026-12-18-broad_dip_least_fallen_precheck.py` | 3 signals; pick lags same-day basket by 0.63%. Least-fallen rebounds least |
+| RSI(2) exit on RSI > 70 | `qc/edge_rsi2_futures_x_rsi70.py`, QC | CAGR/DD 1.117 < 1.167, DD 14.6%. Longer holds add drawdown faster than return |
+| Turn of month | `qc/edge_tom.py`, QC (earlier; the swing desk re-proposed it, not knowing) | +4.2%/yr, DD 12.4%, 2024 −5.6%. A textbook anomaly, mostly gone |
