@@ -4685,7 +4685,7 @@
    "rationale": "Healthcare gap-ups (SIC -> XLV): biotech and pharma gaps are often on trial readouts, approvals or partnership headlines whose value is uncertain; the open prices the optimistic read, and the giveback vs SPY over the week is larger than for other sectors. Pre-registered every-day screen (61765ee): +194.8 t_day 3.53 n=1650, halves +192.1/+197.5, ex-crash +229.8 (4.67) vs parent +104.3; QC liquid set +184.4 t_day 3.00 n=383 (191 signal days), unhedged +91.7. Head of desk approved it as next cycle's family node (2026-12-18). Caveats: sector is the issuer's current SIC (not point in time); the liquid set is small; options only after the tight-weekly-options subset check (desk rule); parent spent validation/holdout, so this validation is not independent.",
    "origin": "loop",
    "created": "2026-12-18T10:12:27+00:00",
-   "status": "promising",
+   "status": "parked",
    "results": {
     "spec_hash": "530200a73a46",
     "discovery": {
@@ -4756,6 +4756,11 @@
      "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "parked",
+    "on": "2026-12-18T10:14:04+00:00",
+    "reason": "Head of desk 2026-12-18: parked, not rejected. Discovery is strong (+194.8, t_day 3.53) and the sector guard change is accepted (current SIC, noted). But options on the gap fade are closed desk-wide today (qc_verdicts: F.1, R20, TO; tight-weekly names do not fade), and Noah trades only options and futures, so spending validation on another gap-fade cut buys nothing he can use. Reopen only if a vehicle for the fade turns up."
    }
   }
  ],
