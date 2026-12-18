@@ -4513,6 +4513,11 @@
      "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "approved",
+    "on": "2026-12-18T04:12:17+00:00",
+    "note": "Coordinator 2026-12-18: approved. +126 bps discovery (t_day 2.70), ex-crash +102 (2.23), both halves positive, supply-at-old-high mechanism. Small n (764) and overlaps R20; validation isn't independent of the parent."
    }
   }
  ],
