@@ -13,6 +13,10 @@ on:
         description: 'Collect the newest existing backtest of this algorithm instead of starting one'
         required: false
         default: 'false'
+      stop:
+        description: 'Delete the unfinished newest backtest of this algorithm (frees the QC node)'
+        required: false
+        default: 'false'
 
 concurrency:
   group: qc-backtest
@@ -39,6 +43,7 @@ jobs:
         run: |
           set -o pipefail
           extra=""; [ "${{ inputs.latest }}" = "true" ] && extra="--latest"
+          [ "${{ inputs.stop }}" = "true" ] && extra="--stop"
           python -m research_desk.qc.run_qc "research_desk/qc/${{ inputs.algorithm }}" $extra | tee /tmp/qc.log
       - name: Commit results
         run: |

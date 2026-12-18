@@ -124,3 +124,26 @@ def test_read_calls_retry_a_timeout_but_create_calls_do_not():
     import pytest
     with pytest.raises(rq.exceptions.ReadTimeout):
         qc2.post("backtests/create", projectId=1, _sleep=lambda s: None)
+
+
+def test_stop_deletes_only_an_unfinished_newest_backtest():
+    """The 20-year edge_rsi2_dip run held the account's one node after Noah moved to 4 years."""
+    from research_desk.qc import run_qc as R
+    from pathlib import Path
+
+    class Fake:
+        def __init__(self, done):
+            self.done, self.calls = done, []
+
+        def post(self, path, **body):
+            self.calls.append(path)
+            if path == "projects/read":
+                return {"projects": [{"name": "atlas-desk/x", "projectId": 7, "created": "1"}]}
+            if path == "backtests/list":
+                return {"backtests": [{"backtestId": "b1", "created": "1", "completed": self.done}]}
+            return {"success": True}
+
+    f = Fake(done=False)
+    assert R.stop(Path("x.py"), f) == "b1" and "backtests/delete" in f.calls
+    f = Fake(done=True)
+    assert R.stop(Path("x.py"), f) is None and "backtests/delete" not in f.calls

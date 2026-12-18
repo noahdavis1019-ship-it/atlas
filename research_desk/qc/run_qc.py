@@ -93,6 +93,24 @@ def latest(algo: Path, qc: QC, sleep=time.sleep) -> dict:
     return _collect(qc, pid, bid, algo, sleep, 0)
 
 
+def stop(algo: Path, qc: QC):
+    """Delete the newest backtest of this algorithm if it has not finished, freeing the
+    account's one node. Returns its id, or None when there was nothing running."""
+    name = f"atlas-desk/{algo.stem}"
+    projs = [p for p in qc.post("projects/read").get("projects", []) if p.get("name") == name]
+    if not projs:
+        return None
+    pid = max(projs, key=lambda p: (p.get("created") or "", p["projectId"]))["projectId"]
+    bts = qc.post("backtests/list", projectId=pid).get("backtests", [])
+    if not bts:
+        return None
+    bt = max(bts, key=lambda b: b.get("created") or "")
+    if bt.get("completed"):
+        return None
+    qc.post("backtests/delete", projectId=pid, backtestId=bt["backtestId"])
+    return bt["backtestId"]
+
+
 def run(algo: Path, qc: QC, sleep=time.sleep, project_name: str = None) -> dict:
     name = project_name or f"atlas-desk/{algo.stem}"
     pid = qc.post("projects/create", name=name, language="Py")["projects"][0]["projectId"]
@@ -144,6 +162,9 @@ def main(argv=None) -> int:
         print("QC_USER_ID / QC_API_TOKEN not set: skipped (add them as repo secrets)")
         return 0
     algo = Path(argv[0])
+    if "--stop" in argv[1:]:  # free the node: delete this algorithm's unfinished backtest
+        print(f"stopped: {stop(algo, QC(uid, tok))}")
+        return 0
     # --latest: collect the newest existing backtest of this algorithm instead of starting one
     res = (latest if "--latest" in argv[1:] else run)(algo, QC(uid, tok))
     OUT.mkdir(parents=True, exist_ok=True)
