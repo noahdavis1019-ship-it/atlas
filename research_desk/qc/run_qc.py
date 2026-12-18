@@ -76,11 +76,11 @@ def orders(qc: QC, pid, bid) -> list:
         start += ORDER_PAGE
 
 
-LOG_PAGE = 250  # backtests/read/log returns at most 250 lines per call
+LOG_PAGE = 200  # backtests/read/log: "Log lines can be read in pages up to 200 lines" (run 50279698086)
 
 
 def logs(qc: QC, pid, bid) -> list:
-    """Every line the algorithm logged (self.log), paged by 250. Runtime statistics cannot carry
+    """Every line the algorithm logged (self.log), paged by 200. Runtime statistics cannot carry
     per-event rows: QC truncates each value at 200 characters and kept 58 of ~200 keys (run 50278507738)."""
     out, start = [], 0
     while True:

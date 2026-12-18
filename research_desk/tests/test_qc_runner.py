@@ -48,6 +48,8 @@ class S:
             return Resp({"success": True, "backtests": [{"backtestId": "old", "created": "2026-12-16 05:01:00"},
                                                         {"backtestId": "b1", "created": "2026-12-16 05:02:00"}]})
         if path == "backtests/read/log":
+            if json["end"] - json["start"] > 200:  # the real API refuses larger pages (run 50279698086)
+                return Resp({"success": False, "errors": ["Log lines can be read in pages up to 200 lines"]})
             n = 300
             st, en = json["start"], min(json["end"], n)
             return Resp({"success": True, "logs": [f"EV,{i}" for i in range(st, en)], "length": n})
@@ -65,7 +67,7 @@ def test_run_hashes_token_per_request_and_returns_statistics(tmp_path):
     res = run_qc.run(algo, run_qc.QC("123", "tok", session=s), sleep=lambda _: None)
     assert res["statistics"] == {"Sharpe Ratio": "1.1"} and res["backtest_id"] == "b1"
     assert [o["id"] for o in res["orders"]] == list(range(250))  # paged by 100
-    assert res["logs"] == [f"EV,{i}" for i in range(300)]  # paged by 250: per-event rows come from the log
+    assert res["logs"] == [f"EV,{i}" for i in range(300)]  # paged by 200: per-event rows come from the log
     for _, auth, headers in s.calls:
         assert auth[0] == "123" and auth[1] == hashlib.sha256(f"tok:{headers['Timestamp']}".encode()).hexdigest()
         assert "tok" not in auth[1]
