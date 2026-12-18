@@ -118,14 +118,7 @@ jobs:
             python -m research_desk evaluate --window validation --full --stage bias
             python -m research_desk evaluate --window holdout --full --stage bias
             python -m research_desk report --stage bias
-            # Discount-levels stage (levels.py): limit buys at confluence support, own tree
-            if [ -f research_desk/data/levels_discovery.csv.gz ]; then
-              python -m research_desk seed --stage levels
-              python -m research_desk evaluate --window discovery --full --stage levels
-              python -m research_desk evaluate --window validation --full --stage levels
-              python -m research_desk evaluate --window holdout --full --stage levels
-              python -m research_desk report --stage levels
-            fi
+            # Discount-levels stage (levels.py) stays out of the nightly run: Noah dropped it 2026-12-18
             # Penny-stock stage (penny.py): $1-$5, >= $2M a day, 10%+ gaps, own tree
             if [ -f research_desk/data/penny_discovery.csv.gz ]; then
               python -m research_desk seed --stage penny
