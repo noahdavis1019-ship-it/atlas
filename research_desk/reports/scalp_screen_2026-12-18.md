@@ -40,3 +40,28 @@ thresholds before its outcome was seen. All 14 measurements are added to `scans`
 - Lunch-hour breakouts: needs the 11:30-13:30 high/low as features on the 13:30-14:00 rows.
 - Cross-asset leading SPY: needs TLT/GLD/USO 5-15 minute returns attached to SPY rows (now separate rows).
 - VIX proxy and a news/earnings flag for the scalp rows.
+
+## Second screen, 2026-12-18 02:50 UTC: cross-asset tells and intraday momentum
+
+The sector-ETF build (run 50194441221) was cancelled, so the table on main still has 35 symbols
+and none of the new columns. These two families can be built from rows already in the table:
+TLT/GLD/USO rows joined onto SPY at the same (date, decision), and each name's early-session return
+carried onto its own later rows. Thresholds are deciles or percentiles of the signal, not of outcomes.
+Net = after 3 bps; gross = the same rules without cost (both looks counted: 16 scans).
+
+| # | Rule | n | net bps | net t_day | gross bps | gross t_day | halves (net) | ex-crash (net) |
+|---|---|---|---|---|---|---|---|---|
+| CA1 | TLT 30-min return top decile -> SPY long, 30 min (t1030/1100/1400/1500) | 166 | -1.2 | -0.40 | +1.8 | 0.71 | -3.0 / 0.1 | -0.5 |
+| CA2 | TLT bottom decile -> SPY short, 30 min | 170 | -0.2 | -0.19 | +2.8 | 1.18 | 3.0 / -2.2 | -1.5 |
+| CA3 | GLD top decile (risk-off) -> SPY short, 30 min | 165 | +1.9 | 0.53 | +4.9 | 1.78 | -1.9 / 4.9 | -3.1 |
+| CA4 | USO bottom decile (growth scare) -> SPY short, 30 min | 177 | -0.6 | -0.44 | +2.4 | 0.90 | -1.2 / -0.2 | -2.0 |
+| FH1 | Index ETFs: sign of first half-hour (prior close -> 10:00) -> 15:30-close (Gao-Han-Li-Zhou 2018) | 1486 | -3.8 | -3.59 | -0.8 | -0.77 | -3.0 / -4.6 | -3.2 |
+| FH2 | Same, all 35 names | 12922 | -3.2 | -3.70 | -0.2 | -0.22 | -2.4 / -3.9 | -2.7 |
+| FH3 | Index ETFs, first half-hour move in its top 30% | 446 | -5.9 | -2.67 | -2.9 | -1.05 | -5.4 / -6.2 | -5.0 |
+| FH4 | All 35: sign of 09:30-10:30 -> 15:00-close | 12881 | -1.9 | -2.11 | +1.1 | 1.20 | -3.2 / -0.7 | -2.3 |
+
+Reading: the cross-asset tells point the expected way before costs but are smaller than 3 bps, and
+GLD -> SPY (the strongest) is the crash only. The published intraday-momentum effect is absent in
+2024-01..2025-06 on these names (gross -0.8 bps on the index ETFs). The large negative t_day values
+are the cost, not a reversal: gross reversal would also be below cost. Dead ends; no nodes.
+Still blocked: sector-ETF lead-lag and lunch-range breakouts (need the cancelled build).
