@@ -77,13 +77,14 @@ def _table(full: bool, stage: str = "entry") -> pd.DataFrame:
     return load_table(full, stage)
 
 
-STAGES = ("entry", "bias", "scalp", "proxy", "penny")
+STAGES = ("entry", "bias", "scalp", "proxy", "penny", "levels")
 
 
 def _tree_path(stage: str):
     # read at call time so tests can redirect the files
     return {"bias": config.BIAS_TREE_FILE, "scalp": config.SCALP_TREE_FILE,
-            "proxy": config.PROXY_TREE_FILE, "penny": config.PENNY_TREE_FILE}.get(stage, config.TREE_FILE)
+            "proxy": config.PROXY_TREE_FILE, "penny": config.PENNY_TREE_FILE,
+            "levels": config.LEVELS_TREE_FILE}.get(stage, config.TREE_FILE)
 
 
 def main(argv=None) -> int:
@@ -132,8 +133,9 @@ def main(argv=None) -> int:
     if args.cmd == "seed":
         from research_desk import bias
         path = _tree_path(args.stage)
-        from research_desk import penny, proxy, scalp
-        seeds = {"bias": bias.seeds, "scalp": scalp.seeds, "proxy": proxy.seeds, "penny": penny.seeds}.get(args.stage, lambda: SEEDS)()
+        from research_desk import levels, penny, proxy, scalp
+        seeds = {"bias": bias.seeds, "scalp": scalp.seeds, "proxy": proxy.seeds, "penny": penny.seeds,
+                 "levels": levels.seeds}.get(args.stage, lambda: SEEDS)()
         tree = T.load(path)
         have = {n["id"] for n in tree["nodes"]}
         added = [s["id"] for s in seeds if s["id"] not in have]
@@ -284,7 +286,8 @@ def main(argv=None) -> int:
         print(json.dumps({"probe_news": news}))
     elif args.cmd == "report":
         out = config.REPORTS_DIR / {"bias": "bias_tree.md", "scalp": "scalp_tree.md",
-                                      "proxy": "proxy_tree.md", "penny": "penny_tree.md"}.get(args.stage, "tree.md")
+                                      "proxy": "proxy_tree.md", "penny": "penny_tree.md",
+                                      "levels": "levels_tree.md"}.get(args.stage, "tree.md")
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(T.report(T.load(_tree_path(args.stage))))
         print(out)

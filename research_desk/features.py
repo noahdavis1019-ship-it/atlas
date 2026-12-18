@@ -59,6 +59,8 @@ FEATURE_PREFIX_ALLOWED = {
     # Scalp stage (scalp.py): every decision time sees only sc_* (bars closed by T).
     **{d: ("sc_",) for d in ("t0945", "t1000", "t1030", "t1100", "t1400", "t1500", "t1530")},
     "dclose": ("pre_", "d0_"),
+    # levels.py: a resting limit at a confluence zone chosen before the open
+    "dlimit": ("pre_", "lv_"),
 }
 HOLDS = {"open": ("1030", "eod", "d1", "d2", "d5"),
          "or15": ("1030", "eod", "d1", "d2", "d5"),
@@ -71,7 +73,8 @@ HOLDS = {"open": ("1030", "eod", "d1", "d2", "d5"),
          "t0945": ("m15", "m30", "m60", "eod"), "t1000": ("m15", "m30", "m60", "eod"),
          "t1030": ("m15", "m30", "m60", "eod"), "t1100": ("m15", "m30", "m60", "eod"),
          "t1400": ("m15", "m30", "m60", "eod"), "t1500": ("m15", "m30", "eod"),
-         "t1530": ("m15", "eod")}
+         "t1530": ("m15", "eod"),
+         "dlimit": ("eod", "d1", "d2", "d5", "d10")}
 # Event-table columns known at the open, usable by every node.
 # web_cat: catalyst checked on the web by the research loop (published before the open).
 # earn_8k: SEC 8-K Item 2.02 accepted between the prior close and the open (earnings.py).

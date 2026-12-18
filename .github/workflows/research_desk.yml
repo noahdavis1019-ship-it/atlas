@@ -96,6 +96,7 @@ jobs:
             cp research_desk/catalysts/earnings_8k.csv /tmp/e8k.csv 2>/dev/null || true
             cp research_desk/data/daily_proxy_discovery.csv.gz /tmp/px.csv.gz 2>/dev/null || true
             cp research_desk/data/penny_discovery.csv.gz /tmp/pn.csv.gz 2>/dev/null || true
+            cp research_desk/data/levels_discovery.csv.gz /tmp/lv.csv.gz 2>/dev/null || true
             git reset -q --hard origin/main
             mkdir -p research_desk/data
             cp /tmp/fd.csv.gz research_desk/data/features_discovery.csv.gz 2>/dev/null || true
@@ -105,6 +106,7 @@ jobs:
             cp /tmp/e8k.csv research_desk/catalysts/earnings_8k.csv 2>/dev/null || true
             cp /tmp/px.csv.gz research_desk/data/daily_proxy_discovery.csv.gz 2>/dev/null || true
             cp /tmp/pn.csv.gz research_desk/data/penny_discovery.csv.gz 2>/dev/null || true
+            cp /tmp/lv.csv.gz research_desk/data/levels_discovery.csv.gz 2>/dev/null || true
             python -m research_desk seed
             python -m research_desk evaluate --window discovery --full
             python -m research_desk evaluate --window validation --full
@@ -116,6 +118,14 @@ jobs:
             python -m research_desk evaluate --window validation --full --stage bias
             python -m research_desk evaluate --window holdout --full --stage bias
             python -m research_desk report --stage bias
+            # Discount-levels stage (levels.py): limit buys at confluence support, own tree
+            if [ -f research_desk/data/levels_discovery.csv.gz ]; then
+              python -m research_desk seed --stage levels
+              python -m research_desk evaluate --window discovery --full --stage levels
+              python -m research_desk evaluate --window validation --full --stage levels
+              python -m research_desk evaluate --window holdout --full --stage levels
+              python -m research_desk report --stage levels
+            fi
             # Penny-stock stage (penny.py): $1-$5, >= $2M a day, 10%+ gaps, own tree
             if [ -f research_desk/data/penny_discovery.csv.gz ]; then
               python -m research_desk seed --stage penny
