@@ -171,6 +171,13 @@ jobs:
             python -m research_desk watchlist
             cp /tmp/run.log "research_desk/reports/runs/$(date -u +%Y-%m-%d)-${{ github.run_id }}.log"
             git add research_desk/
+            # GitHub rejects any file over 100 MB and the whole push with it (run 50200919901):
+            # leave such a file out of tonight's commit, keep the rest, and say so in the log.
+            for f in $(git diff --cached --name-only); do
+              if [ -f "$f" ] && [ "$(stat -c %s "$f")" -gt 95000000 ]; then
+                echo "::warning::$f is over 95 MB, not committed tonight"; git reset -q HEAD -- "$f"
+              fi
+            done
             git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
             git commit -q -m "research desk: $(date -u +%Y-%m-%d) nightly (run ${{ github.run_id }})"
             git push -q origin HEAD:main && { echo "pushed"; exit 0; }

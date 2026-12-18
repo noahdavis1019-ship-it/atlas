@@ -106,7 +106,11 @@ def _read_gz(p: Path, **kw) -> Optional[pd.DataFrame]:
 def _write_gz(df: pd.DataFrame, p: Path) -> None:
     """Write via a temp file and rename, so a run stopped mid-write leaves the old file."""
     tmp = p.with_name(p.name + ".tmp")
-    df.to_csv(tmp, index=False, compression="gzip")
+    # Committed tables (research_desk/data) keep 6 significant digits: full float repr made
+    # scalp_discovery 117 MB, over GitHub's 100 MB push limit (build 50200919901). 6 digits is
+    # 0.01 bps on a return and a tenth of a cent on a $1,000 price. Cache files stay exact.
+    committed = Path(config.PKG_DIR) / "data" in Path(p).parents
+    df.to_csv(tmp, index=False, compression="gzip", float_format="%.6g" if committed else None)
     os.replace(tmp, p)
 
 
