@@ -94,3 +94,44 @@ Reading: laggards do not catch up to their sector within 30 minutes or by the cl
 sector half-hour does not spill into its names (SL7 loses even before cost: gross about -3.3). Lunch
 breakouts fail in both directions, so the afternoon mildly reverts, but by about 3 bps gross, which is
 the cost. No rule passes; no nodes. Every coordinator family is now screened.
+
+## Fourth screen, 2026-12-18 11:05 UTC: event-conditioned, longer holds
+
+The coordinator's three tests, on discovery data (2024-01..2025-06), with the bar set before the run:
+n >= 30, t_day >= 2, both halves > 0, ex-crash > 0 with t >= 2, and better than the control.
+Cost is 3 bps per side, 6 bps round trip.
+- **Event join.** The event desk's canonical join: `catalyst_stage.load_flags()` and
+  `entry_sessions()`, onto `every_discovery` (499 names, prior close >= $5 = `config.PRICE_MIN`).
+- **Short interest.** From `build.apply_shortint`, 95% coverage.
+- **Data limit for test 1.** Minute data exists only for the 26 scalp single names, so the
+  first-30-minute test runs on their event days only (n = 266).
+- 14 scans.
+
+| # | Rule | n | mean bps | t_day | halves | ex-crash (t) |
+|---|---|---|---|---|---|---|
+| ON0 | Control: non-event sessions, long close -> next open | 179405 | -1.8 | -0.55 | 0.6 / -3.9 | +1.8 (0.65) |
+| ON | 8-K 5.02 session, long close -> next open | 1738 | -4.3 | -0.21 | -2.4 / -5.8 | -0.7 (0.83) |
+| ON | 8-K 1.01 | 864 | +2.1 | 0.31 | -7.3 / 9.9 | +6.0 (0.79) |
+| ON | 8-K 8.01 | 2431 | -0.8 | 0.13 | -1.7 / 0.0 | +3.8 (1.30) |
+| ON | Form 4 buy | 826 | +3.0 | 0.77 | 7.4 / -0.2 | +10.5 (1.93) |
+| ON | 424B5 offering | 627 | -1.2 | -0.20 | -1.9 / -0.5 | +1.1 (-0.02) |
+| ON | NT 10-K (12 joined: few in this universe) | 12 | -73.4 | -1.70 | - | - |
+| SQ0 | Control: gap-up >= 3%, long open -> close | 2758 | -70.9 | -1.58 | -31.8 / -88.9 | -11.2 (-1.25) |
+| SQ1 | Gap-up, pre_dtc top decile (>= 5.16 days) | 237 | +31.3 | 1.30 | 73.3 / 1.6 | +53.5 (1.38) |
+| SQ2 | Gap-up, pre_si_chg_pct top decile (>= +17.5%) | 245 | -121.7 | -2.09 | -7.4 / -151.0 | -21.8 (-1.76) |
+| F30 | Event day, scalp names: with the 09:30-10:00 move, 10:00 -> close | 266 | -3.5 | 0.00 | -15.7 / 6.3 | +1.9 (0.17) |
+| F30 | with the move, 10:00 -> next open | 266 | +16.9 | 1.27 | 4.3 / 27.0 | +20.6 (1.34) |
+| F30 | against the move, 10:00 -> close | 266 | -8.5 | -1.21 | 3.7 / -18.3 | -13.9 (-1.33) |
+| F30 | against the move, 10:00 -> next open | 266 | -28.9 | -2.10 | -16.3 / -39.0 | -32.6 (-2.10) |
+
+### Reading
+
+Nothing passes.
+- **Overnight.** Event sessions do not carry an overnight premium beyond ordinary sessions. Form 4
+  buys are the closest: ex-crash +10.5, t 1.93, but the second half is flat.
+- **Squeeze.** High days-to-cover gap-ups hold up better than gap-ups in general (+31 vs -71 bps),
+  but t is 1.30 and the second half is flat. A recent jump in short interest marks the worst
+  gap-ups (-122 bps), which reads as informed shorting, not squeeze fuel.
+- **Event-day momentum held overnight.** Leans positive (+16.9, both halves > 0), on 266 events
+  from 26 names only. Worth re-testing if minute data ever covers the event universe; it can't be
+  pitched from this table.
