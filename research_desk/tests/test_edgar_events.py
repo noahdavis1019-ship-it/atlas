@@ -98,3 +98,48 @@ def test_event_seed_filter_on_family_is_known_at_evopen():
         raise AssertionError("an outcome column must not be usable in a filter")
     except tree.TreeError:
         pass
+
+
+def _guard_daily(base=50.0, jump_on=None, jump=1.0):
+    import numpy as np
+    dates = pd.bdate_range("2024-01-01", periods=200)
+    p = np.full(len(dates), base)
+    if jump_on is not None:
+        p[dates >= pd.Timestamp(jump_on)] *= jump
+    rows = [{"symbol": "AAA", "date": d, "o": p[i], "h": p[i] * 1.01, "l": p[i] * 0.99, "c": p[i], "v": 1e6}
+            for i, d in enumerate(dates)]
+    return pd.DataFrame(rows)
+
+
+def _guard_flag():
+    return pd.DataFrame({"symbol": ["AAA"], "accepted_utc": ["2024-06-04T12:00:00Z"], "family": ["offering"]})
+
+
+def test_events_guard_keeps_a_clean_5_dollar_plus_name():
+    from research_desk import catalyst_stage as C
+    assert len(C.build_events_table(_guard_flag(), _guard_daily(), None)) == 1
+
+
+def test_events_guard_drops_sub_5_dollar_prior_close():
+    from research_desk import catalyst_stage as C
+    dropped = {}
+    t = C.build_events_table(_guard_flag(), _guard_daily(base=0.25), None, dropped=dropped)
+    assert t.empty and dropped["below_price_min"] == 1
+
+
+def test_events_guard_drops_a_3x_prior_close_jump():
+    """A 1-for-25 reverse split shows up as a 25x jump in the unadjusted prior close."""
+    from research_desk import catalyst_stage as C
+    dropped = {}
+    t = C.build_events_table(_guard_flag(), _guard_daily(jump_on="2024-05-31", jump=25.0), None, dropped=dropped)
+    assert t.empty and dropped["prev_close_jump"] == 1
+
+
+def test_events_guard_drops_rows_within_10_sessions_of_a_split():
+    from research_desk import catalyst_stage as C
+    near = pd.DataFrame({"symbol": ["AAA"], "date": ["2024-06-14"], "ratio": [1.0]})   # 8 sessions after entry
+    far = pd.DataFrame({"symbol": ["AAA"], "date": ["2024-07-15"], "ratio": [1.0]})
+    dropped = {}
+    assert C.build_events_table(_guard_flag(), _guard_daily(), None, splits=near, dropped=dropped).empty
+    assert dropped["near_split"] == 1
+    assert len(C.build_events_table(_guard_flag(), _guard_daily(), None, splits=far)) == 1

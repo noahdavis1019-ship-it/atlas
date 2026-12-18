@@ -84,8 +84,48 @@ def entry_sessions(flags: pd.DataFrame, daily: pd.DataFrame) -> pd.Series:
     return out
 
 
+# Data guards (head of desk 2026-12-18, after WW 2025-06-25 prev_c $0.25 -> +15,745% d10, and
+# split artifacts in DFNS / HOLO). PRICE_MIN: the $5 floor of the gap stages and the
+# options-tradeable universe, on the prior close as it traded (unadjusted for later splits).
+# JUMP_RATIO: a prior close more than 3x (or under 1/3) the close 5 sessions earlier is a
+# reverse split, a relisting or a bad print, not a tradeable price history; real 5-session
+# moves of that size in $5+ names are rare enough that dropping them costs little.
+# SPLIT_GUARD_SESSIONS: any Alpaca split within 10 sessions of the entry session, either way.
+JUMP_RATIO = 3.0
+JUMP_LOOKBACK = 5
+SPLIT_GUARD_SESSIONS = 10
+
+
+def guard(f: pd.DataFrame, daily: pd.DataFrame, splits: Optional[pd.DataFrame] = None):
+    """Drop rows under the price floor, with a >3x prior-close jump, or near a split.
+    f needs symbol, date (entry session), prev_c. Returns (kept, dropped counts by reason)."""
+    from research_desk import build  # local: build imports this module
+    d = daily.sort_values(["symbol", "date"])
+    lag = d.assign(_c_lag=d.groupby("symbol")["c"].shift(1 + JUMP_LOOKBACK))[["symbol", "date", "_c_lag"]]
+    x = f.merge(lag, on=["symbol", "date"], how="left")
+    floor = build.raw_prev_close(x, splits) >= config.PRICE_MIN
+    r = x["prev_c"] / x["_c_lag"]
+    jump = (r > JUMP_RATIO) | (r < 1 / JUMP_RATIO)
+    near = pd.Series(False, index=x.index)
+    if splits is not None and not splits.empty:
+        sess = {s: np.sort(pd.to_datetime(g["date"]).to_numpy()) for s, g in d.groupby("symbol")}
+        for sym, ex in zip(splits["symbol"], pd.to_datetime(splits["date"]).dt.normalize()):
+            dts = sess.get(sym)
+            rows = x.index[x["symbol"] == sym]
+            if dts is None or not len(rows):
+                continue
+            k_ex = np.searchsorted(dts, np.datetime64(ex))
+            k_ev = np.searchsorted(dts, pd.to_datetime(x.loc[rows, "date"]).to_numpy())
+            near.loc[rows] |= np.abs(k_ev - k_ex) <= SPLIT_GUARD_SESSIONS
+    ok = floor & ~jump & ~near
+    counts = {"below_price_min": int((~floor).sum()), "prev_close_jump": int((floor & jump).sum()),
+              "near_split": int((floor & ~jump & near).sum())}
+    return f[ok.to_numpy()], counts
+
+
 def build_events_table(flags: pd.DataFrame, daily: pd.DataFrame, spy_close: Optional[pd.Series],
-                       spy_open: Optional[pd.Series] = None) -> pd.DataFrame:
+                       spy_open: Optional[pd.Series] = None, splits: Optional[pd.DataFrame] = None,
+                       dropped: Optional[dict] = None) -> pd.DataFrame:
     if flags.empty:
         return pd.DataFrame()
     f = flags.copy()
@@ -94,6 +134,11 @@ def build_events_table(flags: pd.DataFrame, daily: pd.DataFrame, spy_close: Opti
     d = daily.sort_values(["symbol", "date"])
     prev = d.assign(prev_c=d.groupby("symbol")["c"].shift())[["symbol", "date", "o", "prev_c"]]
     f = f.merge(prev, on=["symbol", "date"], how="left").rename(columns={"o": "open"})
+    f, counts = guard(f, d, splits)
+    if dropped is not None:
+        dropped.update(counts)
+    if f.empty:
+        return pd.DataFrame()
     f["gap_pct"] = f["open"] / f["prev_c"] - 1
     f["gap_dir"] = 1  # side is set by the seed (long / short), not by the gap
     tab = bias.build_daily_table(f, d, spy_close, spy_open)

@@ -562,21 +562,23 @@ def write_proxy_table(daily: pd.DataFrame, home: Path) -> Dict:
             "proxies_missing": sorted(set(proxy.GROUP) - set(have))}
 
 
-def write_events_table(daily: pd.DataFrame, home: Path) -> Dict:
+def write_events_table(daily: pd.DataFrame, home: Path, splits: Optional[pd.DataFrame] = None) -> Dict:
     """Events stage table (catalyst_stage.py) from the event desk's catalysts/ev_*.csv files."""
     from research_desk import catalyst_stage as cs
     flags = cs.load_flags()
     if flags.empty:
         return {"rows": 0, "flag_files": 0}
-    tab = cs.build_events_table(flags, daily, load_spy_daily(home), load_spy_open(home))
+    dropped: Dict = {}
+    tab = cs.build_events_table(flags, daily, load_spy_daily(home), load_spy_open(home), splits, dropped)
     if tab.empty:
-        return {"rows": 0, "flags": int(len(flags))}
+        return {"rows": 0, "flags": int(len(flags)), "dropped": dropped}
     _write_gz(tab, home / config.EVENTS_ALL)
     disc = tab[pd.to_datetime(tab["date"]) <= pd.Timestamp(config.DISCOVERY[1])]
     config.EVENTS_DISCOVERY.parent.mkdir(parents=True, exist_ok=True)
     _write_gz(disc, config.EVENTS_DISCOVERY)
     return {"flags": int(len(flags)), "rows": int(len(tab)), "unmatched": int(len(flags) - len(tab)),
-            "by_family": tab["family"].value_counts().to_dict(), "discovery_rows_committed": int(len(disc))}
+            "by_family": tab["family"].value_counts().to_dict(), "discovery_rows_committed": int(len(disc)),
+            "dropped": dropped}
 
 
 def write_levels_table(daily: pd.DataFrame, syms, home: Path) -> Dict:
@@ -881,7 +883,7 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
     except Exception as e:  # noqa: BLE001 - rule 7: the entry stage still runs
         summary["daily_table"] = {"error": f"{type(e).__name__}: {e}"}
     try:  # rule 7: the events stage never stops the others
-        summary["events_table"] = write_events_table(daily, home)
+        summary["events_table"] = write_events_table(daily, home, splits)
     except Exception as e:  # noqa: BLE001
         summary["events_table"] = {"error": f"{type(e).__name__}: {e}"}
     try:  # rule 7: the levels stage never stops the gap stages
