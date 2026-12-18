@@ -1,0 +1,144 @@
+{
+ "algorithm": "bench_index_exposure.py",
+ "backtest": {
+  "analysis": [
+   {
+    "issue": "The equity curve is flat for several days in a row.",
+    "name": "FlatEquityCurveAnalysis",
+    "sample": [
+     {
+      "end": "2022-12-31T05:00:00",
+      "start": "2022-12-01T05:00:00Z",
+      "trading_days": 22
+     }
+    ],
+    "solutions": [
+     "Log how often each entry condition passes individually: when several conditions must align (trend, volume, indicator thresholds), it is common that they are never all true at the same time. Relax the single most restrictive condition and re-run, changing one condition per backtest instead of redesigning the strategy.",
+     "Check if you need to warm-up some data structures, including indicators, RollingWindow objects, and training data. Log how many assets pass IsReady or warm-up gates: they can silently exclude most of the universe.",
+     "Check if the algorithm subscribes to any assets. Is the universe selection actually selecting anything? Log the selection count on each rebalance.",
+     "Check custom data sources actually deliver data by logging the first points received: a reader or date-format error can silently produce no data and therefore no signals.",
+     "Check minimum-history or training-window requirements against the history the data source actually provides: if a model requires more history than exists, the trading logic may never activate.",
+     "Check if there is enough cash to satisfy the minimum order sizes."
+    ]
+   },
+   {
+    "count": 4,
+    "issue": "The algorithm tried to place an order or exercise an Option contract while the security price was $0.",
+    "name": "SecurityPriceZeroOrderResponseErrorAnalysis",
+    "sample": "2022-12-01 10:00:00 SPY: The security does not have an accurate price as it has not yet received a bar of data. Before placing a trade (or using set_holdings) warm up your algorithm with set_warmup, or use slice.contains(symbol) to confirm the Slice object has price before using the data. Data does not necessarily all arrive at the same time so your algorithm should confirm the data is ready before using it. In live trading this can mean you do not have an active subscription to the asset class you're trying to trade. If using custom data make sure you've set the 'Value' property.",
+    "solutions": [
+     "The security price can be $0 if the algorithm hasn't received data for the security yet. If you subscribe to a security and place an order for the security in the same time step, you'll get this error. To avoid this order response error, enable the `seed_initial_prices` setting to seed new assets with their last known price.\n```\nself.settings.seed_initial_prices = True\n```",
+     "This error also occurs if the data is missing. Investigate if it's a data issue. If the security legitimately has no data to trade on (for example, it's delisted or halted), add a guard that skips orders for securities whose price is still $0."
+    ]
+   },
+   {
+    "issue": "The algorithm sometimes only utilizes a small proportion of the margin available.",
+    "name": "PortfolioMarginUsageAnalysis",
+    "sample": "Number of days when the 3-day SMA of the margin usage drops below 50%: 1428",
+    "solutions": [
+     "Adjust the strategy logic or position sizing to utilize more margin.",
+     "If the algorithm logic leads to periods of time when the portfolio sits in cash, consider holding a \"risk-free\" asset during these periods."
+    ]
+   },
+   {
+    "issue": "The strategy has a lower Sharpe ratio than the benchmark.",
+    "name": "PerformanceRelativeToBenchmarkAnalysis",
+    "sample": {
+     "backtestSharpe": -6.125866410348161,
+     "benchmarkSharpe": -2.3849867598738457
+    },
+    "solutions": [
+     "Try adjusting the trading rules and/or the universe to get a strategy that outperforms the benchmark."
+    ]
+   }
+  ],
+  "backtestEnd": "2026-11-30 23:59:59",
+  "backtestId": "a50919ed8ab4e97a95471d72cc0097ff",
+  "backtestStart": "2022-12-01 00:00:00",
+  "completed": true,
+  "created": "2026-12-18 06:58:03",
+  "error": null,
+  "hasInitializeError": false,
+  "name": "bench_index_exposure 2026-12-18 06:58",
+  "nodeName": "B2-8 node b41679b7",
+  "note": null,
+  "optimizationId": null,
+  "organizationId": "08b93ebf5572037ba73032bd9ac73412",
+  "outOfSampleDays": null,
+  "outOfSampleMaxEndDate": null,
+  "parameterSet": [],
+  "progress": 1,
+  "projectId": 41216780,
+  "researchGuide": {
+   "backtestCount": 1,
+   "minutes": 1,
+   "parameters": 32
+  },
+  "serverStatistics": {
+   "CPU Usage": "0.0%",
+   "Hostname": "BACKTESTING-com-a50919ed8ab4e97a95471d72cc0097ff",
+   "LEAN Version": "v2.5.0.0.18349",
+   "Total RAM (MB)": "8192",
+   "Up Time": "0d 00:00:05",
+   "Used RAM (MB)": "286"
+  },
+  "snapshotId": 41216782,
+  "stacktrace": null,
+  "status": "Completed.",
+  "tradeableDates": 1002
+ },
+ "backtest_id": "a50919ed8ab4e97a95471d72cc0097ff",
+ "project_id": 41216780,
+ "runtime_statistics": {
+  "Equity": "$133,076.83",
+  "Fees": "-$87.00",
+  "Holdings": "$53,953.39",
+  "Net Profit": "$10,655.20",
+  "Probabilistic Sharpe Ratio": "1.280%",
+  "Return": "33.08 %",
+  "Unrealized": "$22,417.63",
+  "V0.42": "CAGR +6.81% DD -8.87%",
+  "V0.50": "CAGR +8.11% DD -10.50%",
+  "V0.55": "CAGR +8.92% DD -11.51%",
+  "V0.60": "CAGR +9.74% DD -12.52%",
+  "V0.65": "CAGR +10.56% DD -13.51%",
+  "V0.70": "CAGR +11.37% DD -14.51%",
+  "V0.80": "CAGR +13.01% DD -16.47%",
+  "V1.00": "CAGR +16.28% DD -20.31%",
+  "Volume": "$88,637.72",
+  "Y2022": "-0.0%",
+  "Y2023": "+11.0%",
+  "Y2024": "+8.0%",
+  "Y2025": "+7.1%",
+  "Y2026": "+3.7%"
+ },
+ "statistics": {
+  "Alpha": "-0.027",
+  "Annual Standard Deviation": "0.055",
+  "Annual Variance": "0.003",
+  "Average Loss": "0%",
+  "Average Win": "0.20%",
+  "Beta": "0.415",
+  "Compounding Annual Return": "7.402%",
+  "Drawdown": "8.700%",
+  "Drawdown Recovery": "208",
+  "End Equity": "133076.83",
+  "Estimated Strategy Capacity": "$810000000.00",
+  "Expectancy": "0",
+  "Information Ratio": "-0.963",
+  "Loss Rate": "0%",
+  "Lowest Capacity Asset": "DIA R7KVSI4AAX5X",
+  "Net Profit": "33.077%",
+  "Portfolio Turnover": "0.06%",
+  "Probabilistic Sharpe Ratio": "1.280%",
+  "Profit-Loss Ratio": "0",
+  "Sharpe Ratio": "0.097",
+  "Sortino Ratio": "0.112",
+  "Start Equity": "100000",
+  "Total Fees": "$87.00",
+  "Total Orders": "87",
+  "Tracking Error": "0.076",
+  "Treynor Ratio": "0.013",
+  "Win Rate": "100%"
+ }
+}
