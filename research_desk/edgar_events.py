@@ -13,6 +13,10 @@ sec.gov/dera/data/form-345). One row per issuer and filing date, with:
   officer / director / ten_pct   1 when any buyer that day holds the role
   cluster       1 when n_buyers_10d >= 2 (the "cluster vs single buy" split)
 
+Committed as catalysts/ev_<family>.csv (head-of-desk format, 2026-12-18): symbol,
+accepted_utc, family, ev_* features known at acceptance. Date-only sources (Form 4 data sets,
+form.idx) get accepted_utc = 23:00 ET on the filing date, so the join enters at the NEXT open.
+
 Network: the quarterly zips are downloaded once (SEC asks for a descriptive User-Agent and
 at most 10 requests a second); parsing is pure and tested without network.
 """
