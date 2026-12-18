@@ -98,6 +98,9 @@ jobs:
             cp research_desk/data/penny_discovery.csv.gz /tmp/pn.csv.gz 2>/dev/null || true
             cp research_desk/data/levels_discovery.csv.gz /tmp/lv.csv.gz 2>/dev/null || true
             cp research_desk/data/events_discovery.csv.gz /tmp/evd.csv.gz 2>/dev/null || true
+            cp research_desk/data/every_discovery.csv.gz /tmp/evy.csv.gz 2>/dev/null || true
+            cp research_desk/catalysts/sec_sector.csv /tmp/sector.csv 2>/dev/null || true
+            cp research_desk/catalysts/sec_shares.csv /tmp/shares.csv 2>/dev/null || true
             git reset -q --hard origin/main
             mkdir -p research_desk/data
             cp /tmp/fd.csv.gz research_desk/data/features_discovery.csv.gz 2>/dev/null || true
@@ -109,6 +112,9 @@ jobs:
             cp /tmp/pn.csv.gz research_desk/data/penny_discovery.csv.gz 2>/dev/null || true
             cp /tmp/lv.csv.gz research_desk/data/levels_discovery.csv.gz 2>/dev/null || true
             cp /tmp/evd.csv.gz research_desk/data/events_discovery.csv.gz 2>/dev/null || true
+            cp /tmp/evy.csv.gz research_desk/data/every_discovery.csv.gz 2>/dev/null || true
+            cp /tmp/sector.csv research_desk/catalysts/sec_sector.csv 2>/dev/null || true
+            cp /tmp/shares.csv research_desk/catalysts/sec_shares.csv 2>/dev/null || true
             python -m research_desk seed
             python -m research_desk evaluate --window discovery --full
             python -m research_desk evaluate --window validation --full
@@ -120,6 +126,14 @@ jobs:
             python -m research_desk evaluate --window validation --full --stage bias
             python -m research_desk evaluate --window holdout --full --stage bias
             python -m research_desk report --stage bias
+            # Every-session stage (everyday.py): liquid S&P names every day, sector and size columns
+            if [ -f research_desk/data/every_discovery.csv.gz ]; then
+              python -m research_desk seed --stage every
+              python -m research_desk evaluate --window discovery --full --stage every
+              python -m research_desk evaluate --window validation --full --stage every
+              python -m research_desk evaluate --window holdout --full --stage every
+              python -m research_desk report --stage every
+            fi
             # Events stage (catalyst_stage.py): SEC-filing catalysts, long and short, own tree
             if [ -f research_desk/data/events_discovery.csv.gz ]; then
               python -m research_desk seed --stage events
