@@ -67,6 +67,7 @@ jobs:
         run: |
           git config user.name "Research Desk Bot"
           git config user.email "noreply@atlas.local"
+          [ -d research_desk/forward ] || { echo "no record yet (no decision so far)"; exit 0; }
           git add research_desk/forward
           git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
           git commit -q -m "forward test: RSI(2) futures decisions $(date -u +%Y-%m-%d) (run ${{ github.run_id }})"
