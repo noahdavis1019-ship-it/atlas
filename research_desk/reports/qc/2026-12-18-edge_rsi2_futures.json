@@ -13,24 +13,24 @@
       "trading_days": 38
      },
      {
-      "end": "2024-03-05T05:00:00",
+      "end": "2024-02-21T05:00:00",
       "start": "2024-01-20T05:00:00",
-      "trading_days": 31
+      "trading_days": 22
      },
      {
-      "end": "2023-01-18T05:00:00",
-      "start": "2022-12-17T05:00:00",
+      "end": "2023-02-18T05:00:00",
+      "start": "2023-01-24T05:00:00",
       "trading_days": 20
      },
      {
-      "end": "2023-02-09T05:00:00",
-      "start": "2023-01-24T05:00:00",
-      "trading_days": 13
+      "end": "2023-01-18T05:00:00",
+      "start": "2022-12-22T05:00:00",
+      "trading_days": 17
      },
      {
-      "end": "2025-12-12T05:00:00",
-      "start": "2025-11-25T05:00:00",
-      "trading_days": 13
+      "end": "2025-02-21T05:00:00",
+      "start": "2025-02-01T05:00:00",
+      "trading_days": 14
      }
     ],
     "solutions": [
@@ -43,19 +43,9 @@
     ]
    },
    {
-    "count": 9,
-    "issue": "The algorithm tried to place an order or exercise an Option contract while the security price was $0.",
-    "name": "SecurityPriceZeroOrderResponseErrorAnalysis",
-    "sample": "2022-12-16 00:00:00 MYM Y6URRFPZ855X: The security does not have an accurate price as it has not yet received a bar of data. Before placing a trade (or using set_holdings) warm up your algorithm with set_warmup, or use slice.contains(symbol) to confirm the Slice object has price before using the data. Data does not necessarily all arrive at the same time so your algorithm should confirm the data is ready before using it. In live trading this can mean you do not have an active subscription to the asset class you're trying to trade. If using custom data make sure you've set the 'Value' property.",
-    "solutions": [
-     "The security price can be $0 if the algorithm hasn't received data for the security yet. If you subscribe to a security and place an order for the security in the same time step, you'll get this error. To avoid this order response error, enable the `seed_initial_prices` setting to seed new assets with their last known price.\n```\nself.settings.seed_initial_prices = True\n```",
-     "This error also occurs if the data is missing. Investigate if it's a data issue. If the security legitimately has no data to trade on (for example, it's delisted or halted), add a guard that skips orders for securities whose price is still $0."
-    ]
-   },
-   {
     "issue": "The algorithm sometimes only utilizes a small proportion of the margin available.",
     "name": "PortfolioMarginUsageAnalysis",
-    "sample": "Number of days when the 3-day SMA of the margin usage drops below 50%: 399",
+    "sample": "Number of days when the 3-day SMA of the margin usage drops below 50%: 407",
     "solutions": [
      "Adjust the strategy logic or position sizing to utilize more margin.",
      "If the algorithm logic leads to periods of time when the portfolio sits in cash, consider holding a \"risk-free\" asset during these periods."
@@ -65,7 +55,7 @@
     "issue": "The strategy has a lower Sharpe ratio than the benchmark.",
     "name": "PerformanceRelativeToBenchmarkAnalysis",
     "sample": {
-     "backtestSharpe": -4.16007516627827,
+     "backtestSharpe": -2.7928461205106743,
      "benchmarkSharpe": -2.3868920551929285
     },
     "solutions": [
@@ -76,7 +66,7 @@
     "issue": "The distribution of the strategy's daily returns in excess of the benchmark's daily returns has a p-value above 0.05. Therefore, we fail to reject the null hypothesis that the mean of this distribution is above zero.",
     "name": "StatisticalSignificanceOfDailyReturnsAnalysis",
     "sample": {
-     "pValue": 0.09407882326412498
+     "pValue": 0.28374410967910846
     },
     "solutions": [
      "Try adjusting the trading rules and/or the universe to get a strategy that outperforms the benchmark."
@@ -84,13 +74,13 @@
    }
   ],
   "backtestEnd": "2026-11-30 23:59:59",
-  "backtestId": "e9add9cf7d2a04e8053d1fb06ec4449d",
+  "backtestId": "ef487d34e92935701f8979a2b1f8a682",
   "backtestStart": "2022-12-01 00:00:00",
   "completed": true,
-  "created": "2026-12-18 06:37:55",
+  "created": "2026-12-18 06:48:20",
   "error": null,
   "hasInitializeError": false,
-  "name": "edge_rsi2_futures 2026-12-18 06:37",
+  "name": "edge_rsi2_futures 2026-12-18 06:48",
   "nodeName": "B2-8 node b41679b7",
   "note": null,
   "optimizationId": null,
@@ -99,69 +89,73 @@
   "outOfSampleMaxEndDate": null,
   "parameterSet": [],
   "progress": 1,
-  "projectId": 41216364,
+  "projectId": 41216581,
   "researchGuide": {
    "backtestCount": 1,
    "minutes": 1,
-   "parameters": 35
+   "parameters": 42
   },
   "serverStatistics": {
-   "CPU Usage": "198.5%",
-   "Hostname": "BACKTESTING-com-e9add9cf7d2a04e8053d1fb06ec4449d",
+   "CPU Usage": "195.9%",
+   "Hostname": "BACKTESTING-com-ef487d34e92935701f8979a2b1f8a682",
    "LEAN Version": "v2.5.0.0.18349",
    "Total RAM (MB)": "8192",
-   "Up Time": "0d 00:00:37",
-   "Used RAM (MB)": "452"
+   "Up Time": "0d 00:00:58",
+   "Used RAM (MB)": "421"
   },
-  "snapshotId": 41216366,
+  "snapshotId": 41216584,
   "stacktrace": null,
   "status": "Completed.",
   "tradeableDates": 1032
  },
- "backtest_id": "e9add9cf7d2a04e8053d1fb06ec4449d",
- "project_id": 41216364,
+ "backtest_id": "ef487d34e92935701f8979a2b1f8a682",
+ "project_id": 41216581,
  "runtime_statistics": {
-  "Equity": "$141,396.57",
-  "Fees": "-$640.68",
+  "Equity": "$168,986.69",
+  "Fees": "-$745.56",
   "Holdings": "$0.00",
-  "Net Profit": "$41,396.57",
-  "Probabilistic Sharpe Ratio": "2.341%",
-  "Return": "41.40 %",
+  "Net Profit": "$68,986.69",
+  "NoTarget": "0",
+  "Probabilistic Sharpe Ratio": "7.893%",
+  "Return": "68.99 %",
+  "RollFails": "0",
+  "Rolls": "0",
+  "SameDayBars": "0",
   "Unrealized": "$0.00",
-  "Volume": "$22,975,757.25",
-  "Y2022": "+0.0%",
-  "Y2023": "+6.6%",
-  "Y2024": "+1.3%",
-  "Y2025": "+10.4%",
-  "Y2026": "+18.6%"
+  "Volume": "$27,530,590.75",
+  "Y2022": "+1.5%",
+  "Y2023": "+1.8%",
+  "Y2024": "+17.0%",
+  "Y2025": "+8.5%",
+  "Y2026": "+28.8%"
  },
  "statistics": {
-  "Alpha": "-0.006",
-  "Annual Standard Deviation": "0.103",
-  "Annual Variance": "0.011",
-  "Average Loss": "-0.86%",
-  "Average Win": "0.67%",
-  "Beta": "0.34",
-  "Compounding Annual Return": "9.040%",
-  "Drawdown": "11.800%",
-  "Drawdown Recovery": "447",
-  "End Equity": "141396.57",
-  "Estimated Strategy Capacity": "$2900000.00",
-  "Expectancy": "0.256",
-  "Information Ratio": "-0.464",
-  "Loss Rate": "30%",
+  "Alpha": "0.021",
+  "Annual Standard Deviation": "0.12",
+  "Annual Variance": "0.014",
+  "Average Loss": "-1.05%",
+  "Average Win": "0.82%",
+  "Beta": "0.442",
+  "Compounding Annual Return": "14.005%",
+  "Drawdown": "12.000%",
+  "Drawdown Recovery": "315",
+  "End Equity": "168986.69",
+  "Estimated Strategy Capacity": "$4800000.00",
+  "Expectancy": "0.308",
+  "Information Ratio": "-0.181",
+  "Loss Rate": "27%",
   "Lowest Capacity Asset": "MYM Z8DP3PLK79D1",
-  "Net Profit": "41.397%",
-  "Portfolio Turnover": "13.54%",
-  "Probabilistic Sharpe Ratio": "2.341%",
+  "Net Profit": "68.987%",
+  "Portfolio Turnover": "14.94%",
+  "Probabilistic Sharpe Ratio": "7.893%",
   "Profit-Loss Ratio": "0.78",
-  "Sharpe Ratio": "0.198",
-  "Sortino Ratio": "0.136",
+  "Sharpe Ratio": "0.465",
+  "Sortino Ratio": "0.326",
   "Start Equity": "100000",
-  "Total Fees": "$640.68",
-  "Total Orders": "325",
-  "Tracking Error": "0.126",
-  "Treynor Ratio": "0.06",
-  "Win Rate": "70%"
+  "Total Fees": "$745.56",
+  "Total Orders": "332",
+  "Tracking Error": "0.128",
+  "Treynor Ratio": "0.126",
+  "Win Rate": "73%"
  }
 }
