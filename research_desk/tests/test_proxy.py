@@ -72,3 +72,37 @@ def test_costs_per_row():
 def test_seeds_and_stage():
     ids = {s["id"] for s in proxy.seeds()}
     assert "P-dopen-d1" in ids and "P-dclose-d20" in ids
+
+
+def test_rsi2_wilder_and_dip_columns():
+    c = pd.Series([10.0, 11.0, 10.5, 10.0, 10.8, 10.2])
+    r = proxy.rsi(c, 2)
+    # by hand, Wilder alpha 1/2 seeded at the 2nd change: gains 1,0,0,.8,0; losses 0,.5,.5,0,.6
+    g, l = [np.nan, 1.0, 0.0, 0.0, 0.8, 0.0], [np.nan, 0.0, 0.5, 0.5, 0.0, 0.6]
+    ag = al = None
+    want = [np.nan, np.nan]
+    for i in range(1, 6):
+        ag = g[i] if ag is None else ag + (g[i] - ag) / 2
+        al = l[i] if al is None else al + (l[i] - al) / 2
+        if i >= 2:
+            want.append(100.0 if al == 0 else 100 - 100 / (1 + ag / al))
+    assert np.allclose(r.to_numpy()[2:], want[2:])
+    tab = proxy.build_proxy_table(_daily())
+    for k in ("rsi2", "above_sma200", "dist_sma5", "dist_sma200", "down_streak"):
+        assert f"d0_{k}" in tab.columns and f"pre_{k}" in tab.columns
+    g = tab[tab["symbol"] == "GLD"].reset_index(drop=True)
+    assert np.allclose(g["pre_rsi2"].iloc[1:].to_numpy(), g["d0_rsi2"].iloc[:-1].to_numpy(), equal_nan=True)
+    assert g["d0_above_sma200"].iloc[:150].isna().all()  # no 200-day average yet: unknown, not 0
+    spy = tab[tab["symbol"] == "SPY"].set_index("date")["d0_above_sma200"]
+    assert np.allclose(g["d0_spy_above_sma200"], g["date"].map(spy), equal_nan=True)
+
+
+def test_down_streak_counts_consecutive_down_closes():
+    s = proxy._dip_cols(pd.Series([5.0, 4.0, 3.0, 3.5, 3.0, 2.0, 1.0]))["down_streak"].tolist()
+    assert s == [0, 1, 2, 0, 1, 2, 3]
+
+
+def test_rsi2_seeds_buy_dips_above_the_200_day():
+    s = {x["id"]: x for x in proxy.seeds()}
+    assert {"P-rsi2-d1", "P-rsi2-d2", "P-rsi2-d5"} <= set(s)
+    assert s["P-rsi2-d5"]["decision"] == "dclose" and s["P-rsi2-d5"]["side"] == "long"
