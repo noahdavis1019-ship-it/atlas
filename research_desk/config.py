@@ -184,7 +184,10 @@ SCALP_SYMBOLS = ("SPY", "QQQ", "IWM", "DIA", "AAPL", "MSFT", "NVDA", "AMZN", "ME
                  # futures data, so research runs on the ETF that tracks each contract and QC
                  # confirms on the contract itself. SPY/QQQ/IWM/DIA above = ES/NQ/RTY/YM;
                  # GLD = GC, SLV = SI, USO = CL, UNG = NG, TLT = ZB.
-                 "GLD", "SLV", "USO", "UNG", "TLT")
+                 "GLD", "SLV", "USO", "UNG", "TLT",
+                 # sector ETFs (2026-12-18): the desks' sector lead-lag and laggard catch-up ideas
+                 # need sector moves at the minute level; SMH for semis, the largest tech driver.
+                 "XLK", "XLF", "XLE", "XLV", "XLI", "XLY", "XLP", "XLU", "XLB", "XLRE", "XLC", "SMH")
 # FUTURES_COST_BPS: round-trip cost of the mapped contract in bps of notional, as of
 # 2026-12 (swing/macro desk spec): one tick / price + ~$2.50 fees / contract notional, at
 # typical 2024-26 prices. ES 0.25/6000 + 2.5/300k; NQ 0.25/21000 + 2.5/420k; RTY 0.1/2300 +

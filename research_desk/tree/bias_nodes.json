@@ -4291,6 +4291,11 @@
      "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "approved",
+    "on": "2026-12-18T00:29:21+00:00",
+    "note": "Coordinator 2026-12-18: approved. Discovery +185 bps (t_day 3.88), ex-crash +177, both halves positive, mechanism stated. Caveat: the parent spent validation and holdout, so this child's validation is not independent; the QC put-spread test (gap_fade_put_spread_r20.py) is the deciding check."
    }
   }
  ],

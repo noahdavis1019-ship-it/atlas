@@ -15,7 +15,10 @@ This is a research desk organized like a trading desk. **Nobody here places trad
 
 ## How an idea moves (the desk's order flow)
 
-1. **Pitch.** A desk proposes a split, at most 3 per cycle, each with its economic reason in a comment.
+1. **Pitch.** A desk proposes splits, each with its economic reason in a comment. Up to 15 per cycle
+   (Noah, 2026-12-18: full free rein, many genuinely different ideas; this was 3). Screening scripts may
+   test more on discovery data, but every scan is counted in the tree's scan total. Validation and
+   holdout still need review approval and are spent once, so a wider screen doesn't loosen the gates.
 2. **Discovery.** The pitch must clear t_day ≥ 2 and N ≥ 30, judged per day, after that desk's costs.
 3. **Risk review** (head of desk). Is there a real reason for it? Is it a duplicate of an existing node? Is it a crash-only result? Is it tradeable at the size and spread involved? A node that fails is parked with the reason written down.
 4. **Validation, once. Holdout, once.** No re-cuts after either one.
