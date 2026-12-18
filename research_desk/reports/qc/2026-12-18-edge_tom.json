@@ -1,0 +1,157 @@
+{
+ "algorithm": "edge_tom.py",
+ "backtest": {
+  "analysis": [
+   {
+    "count": 20,
+    "issue": "The equity curve is flat for several days in a row.",
+    "name": "FlatEquityCurveAnalysis",
+    "sample": [
+     {
+      "end": "2022-12-29T05:00:00",
+      "start": "2022-12-01T05:00:00Z",
+      "trading_days": 20
+     },
+     {
+      "end": "2025-12-30T05:00:00",
+      "start": "2025-12-04T05:00:00",
+      "trading_days": 18
+     },
+     {
+      "end": "2024-01-30T05:00:00",
+      "start": "2024-01-05T05:00:00",
+      "trading_days": 17
+     },
+     {
+      "end": "2024-12-28T05:00:00",
+      "start": "2024-12-05T05:00:00",
+      "trading_days": 17
+     },
+     {
+      "end": "2023-01-28T05:00:00",
+      "start": "2023-01-06T05:00:00",
+      "trading_days": 16
+     }
+    ],
+    "solutions": [
+     "Log how often each entry condition passes individually: when several conditions must align (trend, volume, indicator thresholds), it is common that they are never all true at the same time. Relax the single most restrictive condition and re-run, changing one condition per backtest instead of redesigning the strategy.",
+     "Check if you need to warm-up some data structures, including indicators, RollingWindow objects, and training data. Log how many assets pass IsReady or warm-up gates: they can silently exclude most of the universe.",
+     "Check if the algorithm subscribes to any assets. Is the universe selection actually selecting anything? Log the selection count on each rebalance.",
+     "Check custom data sources actually deliver data by logging the first points received: a reader or date-format error can silently produce no data and therefore no signals.",
+     "Check minimum-history or training-window requirements against the history the data source actually provides: if a model requires more history than exists, the trading logic may never activate.",
+     "Check if there is enough cash to satisfy the minimum order sizes."
+    ]
+   },
+   {
+    "issue": "The algorithm sometimes only utilizes a small proportion of the margin available.",
+    "name": "PortfolioMarginUsageAnalysis",
+    "sample": "Number of days when the 3-day SMA of the margin usage drops below 50%: 289",
+    "solutions": [
+     "Adjust the strategy logic or position sizing to utilize more margin.",
+     "If the algorithm logic leads to periods of time when the portfolio sits in cash, consider holding a \"risk-free\" asset during these periods."
+    ]
+   },
+   {
+    "issue": "The strategy has a lower Sharpe ratio than the benchmark.",
+    "name": "PerformanceRelativeToBenchmarkAnalysis",
+    "sample": {
+     "backtestSharpe": -5.443257595289141,
+     "benchmarkSharpe": -2.3849867598738457
+    },
+    "solutions": [
+     "Try adjusting the trading rules and/or the universe to get a strategy that outperforms the benchmark."
+    ]
+   },
+   {
+    "issue": "The distribution of the strategy's daily returns in excess of the benchmark's daily returns has a p-value above 0.05. Therefore, we fail to reject the null hypothesis that the mean of this distribution is above zero.",
+    "name": "StatisticalSignificanceOfDailyReturnsAnalysis",
+    "sample": {
+     "pValue": 0.054210320968439085
+    },
+    "solutions": [
+     "Try adjusting the trading rules and/or the universe to get a strategy that outperforms the benchmark."
+    ]
+   }
+  ],
+  "backtestEnd": "2026-11-30 23:59:59",
+  "backtestId": "91b07cc06ddff115b99efacd2e78e0d8",
+  "backtestStart": "2022-12-01 00:00:00",
+  "completed": true,
+  "created": "2026-12-18 06:28:08",
+  "error": null,
+  "hasInitializeError": false,
+  "name": "edge_tom 2026-12-18 06:28",
+  "nodeName": "B2-8 node b41679b7",
+  "note": null,
+  "optimizationId": null,
+  "organizationId": "08b93ebf5572037ba73032bd9ac73412",
+  "outOfSampleDays": null,
+  "outOfSampleMaxEndDate": null,
+  "parameterSet": [],
+  "progress": 1,
+  "projectId": 41216155,
+  "researchGuide": {
+   "backtestCount": 1,
+   "minutes": 1,
+   "parameters": 15
+  },
+  "serverStatistics": {
+   "CPU Usage": "157.5%",
+   "Hostname": "BACKTESTING-com-91b07cc06ddff115b99efacd2e78e0d8",
+   "LEAN Version": "v2.5.0.0.18349",
+   "Total RAM (MB)": "8192",
+   "Up Time": "0d 00:00:09",
+   "Used RAM (MB)": "345"
+  },
+  "snapshotId": 41216156,
+  "stacktrace": null,
+  "status": "Completed.",
+  "tradeableDates": 1002
+ },
+ "backtest_id": "91b07cc06ddff115b99efacd2e78e0d8",
+ "project_id": 41216155,
+ "runtime_statistics": {
+  "Equity": "$117,963.20",
+  "Fees": "-$102.29",
+  "Holdings": "$117,267.20",
+  "Net Profit": "$16,927.24",
+  "Probabilistic Sharpe Ratio": "0.064%",
+  "Return": "17.96 %",
+  "Unrealized": "$894.16",
+  "Volume": "$9,860,415.19",
+  "Y2022": "-0.8%",
+  "Y2023": "+6.0%",
+  "Y2024": "-5.6%",
+  "Y2025": "+3.1%",
+  "Y2026": "+15.3%"
+ },
+ "statistics": {
+  "Alpha": "-0.03",
+  "Annual Standard Deviation": "0.053",
+  "Annual Variance": "0.003",
+  "Average Loss": "-1.13%",
+  "Average Win": "1.45%",
+  "Beta": "0.173",
+  "Compounding Annual Return": "4.215%",
+  "Drawdown": "12.400%",
+  "Drawdown Recovery": "700",
+  "End Equity": "117963.20",
+  "Estimated Strategy Capacity": "$50000000.00",
+  "Expectancy": "0.307",
+  "Information Ratio": "-0.82",
+  "Loss Rate": "43%",
+  "Lowest Capacity Asset": "SPY R735QTJ8XC9X",
+  "Net Profit": "17.963%",
+  "Portfolio Turnover": "6.47%",
+  "Probabilistic Sharpe Ratio": "0.064%",
+  "Profit-Loss Ratio": "1.28",
+  "Sharpe Ratio": "-0.31",
+  "Sortino Ratio": "-0.151",
+  "Start Equity": "100000",
+  "Total Fees": "$102.29",
+  "Total Orders": "95",
+  "Tracking Error": "0.116",
+  "Treynor Ratio": "-0.095",
+  "Win Rate": "57%"
+ }
+}
