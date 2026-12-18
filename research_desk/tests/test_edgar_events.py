@@ -75,3 +75,13 @@ def test_items_flags_keep_tracked_items_on_original_8k_only():
     first = d.iloc[0]
     assert first["item_502"] == 1 and first["item_101"] == 0 and first["filed"] == "2024-02-01"
     assert d.iloc[1][["item_101", "item_801"]].tolist() == [1, 1]
+
+
+def test_shortint_is_stamped_after_publication_never_at_settlement():
+    si = pd.DataFrame({"symbol": ["ACME"], "settlementDate": ["2024-01-12"],   # Friday
+                       "currentShortPositionQuantity": [1000], "averageDailyVolumeQuantity": [200],
+                       "changePercent": [5.0]})
+    d = ee.shortint_flags(si).iloc[0]
+    # 8 business days after Fri 2024-01-12, skipping MLK day (Mon 01-15): Thu 2024-01-25, 23:00 ET
+    assert d["accepted_utc"] == "2024-01-26T04:00:00Z"
+    assert d["ev_dtc"] == 5.0

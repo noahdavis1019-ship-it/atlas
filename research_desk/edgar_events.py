@@ -175,3 +175,29 @@ def items_flags(filings: dict) -> pd.DataFrame:
                              "filed": acc.tz_convert("America/New_York").strftime("%Y-%m-%d"), **hit})
     out = pd.DataFrame(rows, columns=["symbol", "accepted_utc", "filed", *ITEMS_8K])
     return out.sort_values(["accepted_utc", "symbol"]).drop_duplicates(["symbol", "accepted_utc"])
+
+
+# ------------------------------------------------------------- FINRA short interest
+# Squeeze family input (FINRA consolidated short interest, public API, no key). FINRA
+# publishes each twice-monthly settlement about 7 business days later, after the close; the
+# row is stamped 8 US business days after settlement at 23:00 ET so nothing is used early.
+SI_PUBLISH_BDAYS = 8
+
+
+def shortint_flags(si: pd.DataFrame) -> pd.DataFrame:
+    """FINRA rows -> ev_shortint: symbol, accepted_utc, family, ev_dtc (short/ADV), ev_short_qty,
+    ev_si_chg_pct. si needs symbol, settlementDate, currentShortPositionQuantity,
+    averageDailyVolumeQuantity, changePercent."""
+    from pandas.tseries.holiday import USFederalHolidayCalendar
+    from pandas.tseries.offsets import CustomBusinessDay
+    bd = CustomBusinessDay(calendar=USFederalHolidayCalendar())
+    d = si.dropna(subset=["settlementDate"]).copy()
+    sett = pd.to_datetime(d["settlementDate"])
+    pub = (sett + SI_PUBLISH_BDAYS * bd).dt.tz_localize("America/New_York") + pd.Timedelta(hours=23)
+    q = pd.to_numeric(d["currentShortPositionQuantity"], errors="coerce")
+    adv = pd.to_numeric(d["averageDailyVolumeQuantity"], errors="coerce")
+    out = pd.DataFrame({"symbol": d["symbol"], "accepted_utc": pub.dt.tz_convert("UTC").dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                        "family": "shortint", "ev_settlement": sett.dt.strftime("%Y-%m-%d"),
+                        "ev_dtc": (q / adv.where(adv > 0)).round(2), "ev_short_qty": q,
+                        "ev_si_chg_pct": pd.to_numeric(d["changePercent"], errors="coerce")})
+    return out.drop_duplicates(["symbol", "ev_settlement"]).sort_values(["accepted_utc", "symbol"])
