@@ -141,3 +141,34 @@ Pre-registration: reports/strategy_drafts/EV-options-preregistration.md. Bar: n>
 - Control fact, not tested: the long 0DTE straddle on ordinary afternoons loses (STR.intra.ctl n=612, -14.7%, t_day -3.92). That is ordinary short-dated variance premium, not an event effect.
 
 **Verdict:** event-desk options tests 1 and 2 are closed. Nothing goes to validation.
+
+### RSI(2) regime filters (pre-registered 2026-12-18): F2 "broad dip" passes, F1 "high volatility" fails
+
+Variants of `qc/edge_rsi2_futures.py` v2 that differ only in FILTER
+(`qc/edge_rsi2_futures_f_{none,broad,atr}.py`). The "none" run reproduces v2 exactly: 166 trades,
+CAGR 14.005%. Grade: `reports/qc/2026-12-18-edge_rsi2_filters-grade.py`.
+P2 = 2025-07-01..2026-11-30.
+
+| Run | CAGR / DD | CAGR/DD | Trades | Mean/trade | P2 return / DD | P2 return/DD | P2 trades | P2 mean |
+|---|---|---|---|---|---|---|---|---|
+| none (v2) | 14.005% / 12.0% | 1.167 | 166 | +0.528% | +40.88% / 9.05% | 4.52 | 69 | +0.806% |
+| broad (F2): enter only if >= 2 of 4 ETFs have RSI(2) < 10 | 14.741% / 12.2% | 1.208 | 148 | +0.616% | +49.64% / 8.83% | 5.62 | 63 | +1.021% |
+| atr (F1, peeked): ATR% above its 252-day median | 3.965% / 7.8% | 0.508 | 64 | +0.493% | +9.77% / 8.15% | 1.20 | 26 | +0.593% |
+
+- **F2 PASSES every pre-registered item**: CAGR/DD, mean per trade, P2 return/DD and P2 mean
+  all beat "none", and it keeps 89% of the trades. The gain is modest.
+- **F1 FAILS**: P2 mean +0.593% vs +0.806%, and P2 return/DD 1.20 vs 4.52. Closed.
+- **How F2 works: by entering later, not by skipping losers.**
+  - Net trades fall by 18, but F2 dropped 37 trades and added 19.
+  - The 37 dropped "lone-index" dips were winners: mean +0.596%, 70% hit. That is about the
+    rule's own average, so the stated mechanism (single-index dips keep falling) is NOT what
+    the data shows.
+  - The 19 F2-only trades are mostly the same dips entered 1-5 days later, once a second index
+    joined: mean +1.349%, 79% hit.
+  - The 129 trades in both runs are identical (+0.502%).
+  - So F2's edge comes from waiting for a broader, deeper dip.
+- **Caveats.**
+  - Same 4-year window the base rule was chosen on. Only F2's design is unpeeked.
+  - The gain rests on 19 trades.
+  - Forward test: F2 is replayed from the recorded forward rows as a parallel variant. The v2
+    record is unchanged (head of desk).
