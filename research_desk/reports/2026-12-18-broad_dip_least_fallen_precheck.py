@@ -9,7 +9,10 @@ Cost: that symbol's median cost_bps (futures) per round trip.
 Comparison: an equal-weight basket of all four, bought and sold on the same days, same cost.
 Bar: n >= 20 signals; mean per trade > 0 net; t_day >= 1.5 (t clustered by calendar week of entry);
 the pick beats the same-day basket by >= 0.20% mean per trade. A fail is reported and the idea dropped.
-Run: PYTHONPATH=. .venv/bin/python research_desk/reports/2026-12-18-broad_dip_least_fallen_precheck.py"""
+Run: PYTHONPATH=. .venv/bin/python research_desk/reports/2026-12-18-broad_dip_least_fallen_precheck.py
+RESULT (first run, 2026-12-18, after 6d08563 committed this header): FAIL. 3 signals (2024-08-05,
+2024-12-19, 2025-04-03), all picks DIA, mean +1.073%, pick - basket -0.633%. n < 20 and the pick lags the
+basket: in a broad dip the least-fallen index rebounds least. Dropped; X not tuned, no QC run."""
 import numpy as np, pandas as pd
 
 X, LOOK, EXIT_SMA, MAX_HOLD = -0.03, 3, 5, 10
