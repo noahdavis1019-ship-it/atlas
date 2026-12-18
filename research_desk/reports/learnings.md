@@ -47,12 +47,12 @@ Net mean bps per trade / t (daily-clustered) / trades. Discovery 2024-01 to 2025
 | scalp | S-t1400-m15 | with_gap t1400 m15 | `True` | -2.6 / -5.16 / 17270 | - | - |
 | every | E-dclose-d1 | long dclose d1 | `True` | -10.4 / -5.06 / 185942 | - | - |
 | penny | N-dclose-d1 | with_gap dclose d1 | `True` | -194.0 / -4.70 / 1681 | - | - |
+| events | E-offering-d2-L | long evopen d2 | `family == 'offering'` | -133.2 / -4.45 / 2685 | - | - |
+| events | E-offering-d1-L | long evopen d1 | `family == 'offering'` | -96.1 / -4.41 / 2685 | - | - |
 | penny | N-dopen-d1 | with_gap dopen d1 | `True` | -270.0 / -4.40 / 1681 | - | - |
 | scalp | S-t1530-eod.1 | with_gap t1530 eod | `symbol in ['SPY','QQQ','IWM','DIA']` | -5.2 / -4.35 / 1486 | - | - |
 | scalp | S-t1530-eod | with_gap t1530 eod | `True` | -3.7 / -4.32 / 17386 | - | - |
 | scalp | S-t1530-m15 | with_gap t1530 m15 | `True` | -2.8 / -4.32 / 17377 | - | - |
-| scalp | S-t0945-m15 | with_gap t0945 m15 | `True` | -3.1 / -4.25 / 17539 | - | - |
-| every | E-dopen-d1 | long dopen d1 | `True` | -11.0 / -4.09 / 185942 | - | - |
 
 ## QuantConnect verdicts (strategies tested on the real vehicle)
 
@@ -111,3 +111,71 @@ gives the pre-registered bar, the windows, and the verdict.
   Large "edges" came only from the 2025-03/04 crash, such as buying flushes on news volume.
 - **Closed.** Timing alone does not pay on these liquid names at 15–60 minute holds. The desk
   moves to event-conditioned intraday trades with longer holds.
+
+### Event desk: offering short is real but not tradeable by Noah (2026-12-18)
+
+- **What was screened.** The events stage (SEC filings, `catalysts/ev_*.csv`), discovery data
+  (2024-01..2025-06), entry at the first open after the filing is public, SPY-adjusted, 10 bps
+  cost. The data guard from 09c837a is applied: $5 floor, 3x prior-close jump, ±10-session
+  split window.
+- **Finding.** Shorting a stock the session after it prices a 424B1/B4/B5 offering, held 2
+  days, is strong.
+  - `E-offering-d2-S.1`, issuer more than 50% below its 52-week high: n=680, +409 bps, median
+    +419, t_day 5.86, ex-crash t_day 5.26.
+  - `.2`, opens down at least 0.5%, and `.3`, below its EMA50: about +190–230 bps,
+    t_day around 5.
+- **Tradeability.** The edge lives in sub-$10 / illiquid names, which are hard to borrow and
+  have no usable options. On price >= $10 and ADV20 >= $20M:
+  - The root is n=1,376, +54 bps, median +20, t_day 2.53.
+  - `.2` is +97 bps, median +19, t_day 2.00.
+  - `.3` is +27 bps, t_day 1.05.
+  - `.1` has n=84 (too few to judge).
+- **Verdict: real, not tradeable by Noah.** A 2-day put hold would not clear the option spread
+  on a +20 bps median. No liquid child was added: it would be a cut chosen after looking. The
+  small-cap children are not sent to validation, to save the window.
+
+### Event desk: officer-change short is real against the control, but too thin for options (2026-12-18)
+
+- **Node.** `E-8k_502-d1-S.1`: short the day after an 8-K Item 5.02 (officer or director
+  change) at a stock with pre_beta >= 1.3.
+- **Liquid names** (price >= $10, ADV20 >= $20M): n=1,349, +53 bps, median +48, t_day 3.86,
+  ex-crash t_day 3.98.
+- **Matched control.** Random sessions with the same filter (daily_control, liquid, beta >= 1.3,
+  short d1) give -8 bps, t_day -0.81. So the filing adds about 60 bps.
+- **Verdict.** Real against the control, but too thin for options: +53 bps over 1 day cannot
+  carry a put spread, and Noah does not short shares. No validation spent.
+- **Desk standard from now on.** Every events node is measured against the random-session
+  control with the same filters, not against zero.
+
+### Event desk: liquid names drift down after any SEC filing (2026-12-18)
+
+- **What.** Across every filing family (8-K 1.01, 5.02 and 8.01, offerings, 13D, NT; not
+  Form 4 buys), liquid names (>= $10, ADV20 >= $20M) underperform beta x SPY after the filing.
+- **Size.** The all-family liquid long is -42 bps at d1 and -73 bps at d5. The random-session
+  control is -13 and -16 bps.
+- **Shape.** About -30 to -50 bps at d1 and about -100 bps at d10 per 8-K family. The drop grows
+  with the hold.
+- **Use.** A family-level events short mostly harvests this generic post-filing drift. Judge an
+  events node against its own family baseline or the control. No long-side event effect was
+  found in liquid names, so calls are not a vehicle here.
+
+### Options on the gap-up fade: closed for good (F.1, R20, TO) (2026-12-18)
+
+| Test (QC, 2022-12..2026-11) | Vehicle | Result | Audit |
+|---|---|---|---|
+| gap_fade_put_spread (F.1, all gap-ups) | buy put spreads | -95% | the unhedged fade is ~0 bps; buying premium paid ~11% of premium a trade |
+| gap_fade_call_credit (F.1) | sell bear call spreads | 2024+ mechanics broken; clean 2023: option cash -$51k (-22% of risk a spread) | `reports/qc/2026-12-18-gap_fade_call_credit-orders_audit.py` |
+| gap_fade_call_credit_r20 (R20, fixed mechanics) | sell bear call spreads | -31.7%/yr, every year negative | all 2,774 orders filled, no assignments |
+| gap_fade_putspread_to (TO, pre-registered) | ATM/-5% put debit spread, 7-16 DTE | -92.7%; clean spreads -42.6% of debit, 27% winners, negative every year | `reports/qc/2026-12-18-gap_fade_putspread_to-orders_audit.py` |
+
+- **Desk-wide lesson: an edge that lives in names with wide or missing options cannot be moved
+  to options.**
+  - In the TO test, the names QC could trade (a listed 7-16 DTE expiry, both legs within 15% of
+    mid) faded -48.2 bps unhedged on the desk table (n=138).
+  - The TO names it could not trade faded +210.1 bps (n=1,570).
+  - The options filter selected exactly the names that do not fade. QC's own signal diagnostic
+    agrees: +0.58% across all signals vs the desk's +1.3%.
+- **Rule from now on (head of desk):** every stock-level idea meant for Noah is first measured
+  on the subset with tight weekly options, before any QC vehicle test.
+- **What stays open:** the gap-up fade as a hedged stock pair (gap_fade_pair_moo, the stock-side
+  QC reference) is unaffected.

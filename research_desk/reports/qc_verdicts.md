@@ -102,3 +102,24 @@ gives the pre-registered bar, the windows, and the verdict.
 - **Use.** A family-level events short mostly harvests this generic post-filing drift. Judge an
   events node against its own family baseline or the control. No long-side event effect was
   found in liquid names, so calls are not a vehicle here.
+
+### Options on the gap-up fade: closed for good (F.1, R20, TO) (2026-12-18)
+
+| Test (QC, 2022-12..2026-11) | Vehicle | Result | Audit |
+|---|---|---|---|
+| gap_fade_put_spread (F.1, all gap-ups) | buy put spreads | -95% | the unhedged fade is ~0 bps; buying premium paid ~11% of premium a trade |
+| gap_fade_call_credit (F.1) | sell bear call spreads | 2024+ mechanics broken; clean 2023: option cash -$51k (-22% of risk a spread) | `reports/qc/2026-12-18-gap_fade_call_credit-orders_audit.py` |
+| gap_fade_call_credit_r20 (R20, fixed mechanics) | sell bear call spreads | -31.7%/yr, every year negative | all 2,774 orders filled, no assignments |
+| gap_fade_putspread_to (TO, pre-registered) | ATM/-5% put debit spread, 7-16 DTE | -92.7%; clean spreads -42.6% of debit, 27% winners, negative every year | `reports/qc/2026-12-18-gap_fade_putspread_to-orders_audit.py` |
+
+- **Desk-wide lesson: an edge that lives in names with wide or missing options cannot be moved
+  to options.**
+  - In the TO test, the names QC could trade (a listed 7-16 DTE expiry, both legs within 15% of
+    mid) faded -48.2 bps unhedged on the desk table (n=138).
+  - The TO names it could not trade faded +210.1 bps (n=1,570).
+  - The options filter selected exactly the names that do not fade. QC's own signal diagnostic
+    agrees: +0.58% across all signals vs the desk's +1.3%.
+- **Rule from now on (head of desk):** every stock-level idea meant for Noah is first measured
+  on the subset with tight weekly options, before any QC vehicle test.
+- **What stays open:** the gap-up fade as a hedged stock pair (gap_fade_pair_moo, the stock-side
+  QC reference) is unaffected.
