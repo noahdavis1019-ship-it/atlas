@@ -123,3 +123,21 @@ gives the pre-registered bar, the windows, and the verdict.
   on the subset with tight weekly options, before any QC vehicle test.
 - **What stays open:** the gap-up fade as a hedged stock pair (gap_fade_pair_moo, the stock-side
   QC reference) is unaffected.
+
+## 2026-12-18 — Event desk options tests 1 and 2 (pre-registered, QC quote chains): both fail
+
+Pre-registration: reports/strategy_drafts/EV-options-preregistration.md. Bar: n>=80, mean>0, t>=2, holds ex-crash and in both halves, beats its own control by t>=2. Fills: mid +/- 25% of spread, $0.65/contract, returns on max risk. Source files: reports/qc/2026-12-18-ev_earnings_iv.json, reports/qc/2026-12-18-ev_index_events.json.
+
+**Test 1: earnings implied move vs the name's last 8 moves.** 169 liquid names, 806 events measured, discovery window.
+- The iron condor loses. IC.all: n=255, mean -9.2%, t_wk -2.85. IC.rich (the tested cell): n=79, mean -13.0%, t -2.14. A rich implied move does not make the condor pay.
+- The calendar loses. CAL.all: n=705, mean -21.1%, t -9.26.
+- The cheap straddle is the closest cell. STR.cheap: n=59, mean +36.7%, median -0.2%, t 1.60, t_vs_all 1.80. That is below the n and t bars, and the median is zero, so it fails. It is not carried forward without a fresh pre-registration.
+- The pre-2023 check is thin (IC n=22). 715 events were skipped for want of 8 prior earnings moves.
+
+**Test 2: SPY/QQQ macro releases.**
+- Overnight short iron fly (all releases pooled): FLY.ovn.rel n=90, mean -0.2%, t -0.02. Fail.
+- PCE alone: n=30 over 17 days, +13.7%, t 1.51, t_vs_ctl 2.00. This is one cell of 13 and underpowered, so it fails.
+- FOMC intraday fly: n=21 over 12 days, +15.7%, t 1.44. Fail on n.
+- Control fact, not tested: the long 0DTE straddle on ordinary afternoons loses (STR.intra.ctl n=612, -14.7%, t_day -3.92). That is ordinary short-dated variance premium, not an event effect.
+
+**Verdict:** event-desk options tests 1 and 2 are closed. Nothing goes to validation.
