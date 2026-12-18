@@ -1,0 +1,78 @@
+name: RSI2 Forward Test
+
+# Paper forward test of the RSI(2) index dip-buy on micro futures (research_desk/forward.py).
+# Reads market data only; never places an order. The repo is the record.
+on:
+  schedule:
+    # The decision is at 15:45 ET (12:45 on half days). Runs before that do nothing, so the
+    # schedule covers both clocks and half days, with repeats because GitHub starts schedules late:
+    # EST 15:45 = 20:45 UTC, EDT 15:45 = 19:45 UTC, half day 12:45 = 17:45 (EST) / 16:45 (EDT).
+    - cron: '46,52 16,17,19,20 * * 1-5'
+    - cron: '20 21 * * 1-5'  # catch-up after the close: decides from the 15:45 bar, flagged late
+  workflow_dispatch:
+
+concurrency:
+  group: forward-rsi2
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
+      ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+      RD_HOME: /home/runner/rd-home
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install
+        run: |
+          python3 -m venv venv
+          source venv/bin/activate
+          pip install -e .
+
+      - name: Decide
+        run: |
+          source venv/bin/activate
+          set -o pipefail  # a crash must turn the step red; `| tee` alone hides it
+          python -m research_desk forward --alert-file /tmp/alert.md | tee /tmp/forward.json
+          cat /tmp/forward.json >> "$GITHUB_STEP_SUMMARY"
+          [ -f research_desk/forward/report.md ] && cat research_desk/forward/report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      # Noah is notified by a comment on one standing issue, only when something is entered or exited.
+      - name: Alert
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -f /tmp/alert.md ] || { echo "no signals today"; exit 0; }
+          title="RSI(2) futures forward test: signals"
+          n=$(gh api "repos/${{ github.repository }}/issues?state=open&per_page=100" --jq ".[] | select(.title == \"$title\") | .number" | head -1)
+          if [ -z "$n" ]; then
+            n=$(gh api "repos/${{ github.repository }}/issues" -f title="$title" \
+                -f body="Each comment is one day's paper signals from .github/workflows/forward_rsi2.yml. Report: research_desk/forward/report.md" --jq .number)
+          fi
+          gh api "repos/${{ github.repository }}/issues/$n/comments" -F body=@/tmp/alert.md >/dev/null
+          echo "commented on issue $n"
+
+      - name: Commit the record
+        run: |
+          git config user.name "Research Desk Bot"
+          git config user.email "noreply@atlas.local"
+          git add research_desk/forward
+          git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
+          git commit -q -m "forward test: RSI(2) futures decisions $(date -u +%Y-%m-%d) (run ${{ github.run_id }})"
+          # Only this workflow writes research_desk/forward, so a rebase onto others' pushes is safe.
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && { echo "pushed"; exit 0; }
+            sleep $((i * 10))
+          done
+          exit 1

@@ -119,6 +119,8 @@ def main(argv=None) -> int:
     # --stage bias: the daily-bar bias tree (bias.py); entry (default): the minute-level tree
     for p in (sd, a, e, rp, sp, rv):
         p.add_argument("--stage", choices=STAGES, default="entry")
+    fw = sub.add_parser("forward")  # RSI(2) futures paper forward test (research_desk/forward.py)
+    fw.add_argument("--alert-file", default="")  # written only when something is entered or exited
     u = sub.add_parser("untagged")
     u.add_argument("--n", type=int, default=40)
     u.add_argument("--min-gap", type=float, default=0.0)  # e.g. 0.05: only |gap| >= 5%
@@ -285,6 +287,20 @@ def main(argv=None) -> int:
             except Exception as ex:
                 news[name] = {"ok": False, "error": str(ex)}
         print(json.dumps({"probe_news": news}))
+    elif args.cmd == "forward":
+        from research_desk import forward
+        from research_desk.alpaca import Client
+        cl = Client()
+        root = config.FORWARD_DIR
+        res = forward.step(cl, pd.Timestamp.now(tz="UTC"), root)
+        rows = forward.read_rows(root / "decisions.csv")
+        if rows:
+            start = pd.Timestamp(rows[0]["date"]).tz_localize("America/New_York")
+            daily = cl.bars(forward.ETFS, "1Day", start - pd.Timedelta(days=10), pd.Timestamp.now(tz="UTC"))
+            (root / "report.md").write_text(forward.report(rows, daily))
+        if res["actions"] and args.alert_file:
+            Path(args.alert_file).write_text(forward.alert(res["actions"]))
+        print(json.dumps({k: v for k, v in res.items() if k != "actions"} | {"actions": len(res["actions"])}))
     elif args.cmd == "report":
         out = config.REPORTS_DIR / {"bias": "bias_tree.md", "scalp": "scalp_tree.md",
                                       "proxy": "proxy_tree.md", "penny": "penny_tree.md",

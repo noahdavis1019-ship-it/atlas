@@ -255,6 +255,8 @@ DAILY_DISCOVERY = PKG_DIR / "data" / "daily_discovery.csv.gz"
 DAILY_ALL = "daily_all.csv.gz"  # in rd_home(): every window, never committed
 DISCOVERY_FEATURES = PKG_DIR / "data" / "features_discovery.csv.gz"
 REPORTS_DIR = PKG_DIR / "reports"
+# RSI(2) futures paper forward test: committed, the repo is its record (research_desk/forward.py).
+FORWARD_DIR = Path(os.environ.get("RD_FORWARD_DIR", str(PKG_DIR / "forward")))
 # Catalysts the research loop checked on the web (symbol, date, web_cat, source).
 # Only news published before the event session's open may be tagged.
 WEB_TAGS_FILE = PKG_DIR / "catalysts" / "web_tags.csv"

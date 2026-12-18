@@ -198,6 +198,35 @@ class Client:
             raise
         return bars_frame(rows)
 
+    def recent_bars(self, symbols: Iterable[str], timeframe: str, start: datetime, end: datetime) -> pd.DataFrame:
+        """Bars up to now from the IEX feed, for a decision price only (forward test).
+
+        The SIP feed is 15 minutes late on this plan, so a 15:45 decision would see 15:29.
+        IEX is real time. Its prices track SIP; its volume does not, so callers use the
+        close only, never volume, and never mix these rows into the SIP tables.
+        """
+        params = {
+            "symbols": ",".join(symbols),
+            "timeframe": timeframe,
+            "start": _utc(start),
+            "end": _utc(end),
+            "limit": 10000,
+            "adjustment": "split",
+            "feed": "iex",
+        }
+        return bars_frame(self._paged("/v2/stocks/bars", params, "bars"))
+
+    def session(self, day) -> Optional[dict]:
+        """The trading session on `day` as {"open": ts, "close": ts} in NY time, None if closed."""
+        d = pd.Timestamp(day).strftime("%Y-%m-%d")
+        rows = self._get("/v2/calendar", {"start": d, "end": d}, base=REF_URL)
+        rows = rows if isinstance(rows, list) else []
+        for r in rows:
+            if r.get("date") == d:
+                return {"open": pd.Timestamp(f"{d} {r['open']}").tz_localize(NY),
+                        "close": pd.Timestamp(f"{d} {r['close']}").tz_localize(NY)}
+        return None
+
     def news(self, symbols: Iterable[str], start: datetime, end: datetime) -> List[dict]:
         params = {
             "symbols": ",".join(symbols),
