@@ -83,6 +83,8 @@ class GapFadePutSpread(QCAlgorithm):
             if len(self.pending) >= room:
                 break
             spot = self.securities[sym].price
+            if not self.securities[sym].is_tradable or self.securities[sym].is_delisted:
+                continue  # LNW 2025-11-13: a delisted underlying raised at add_option_contract
             chain = self.option_chain_provider.get_option_contract_list(sym, self.time)
             puts = [c for c in chain if c.id.option_right == OptionRight.PUT
                     and DTE_MIN <= (c.id.date.date() - self.time.date()).days <= DTE_MAX]
@@ -97,9 +99,13 @@ class GapFadePutSpread(QCAlgorithm):
                 if not below:
                     continue
                 short_p = min(below, key=lambda c: abs(c.id.strike_price - spot * (1 - SHORT_OTM)))
-            for c in (long_p, short_p):
-                if c is not None:
-                    self.add_option_contract(c, Resolution.MINUTE)
+            try:
+                for c in (long_p, short_p):
+                    if c is not None:
+                        self.add_option_contract(c, Resolution.MINUTE)
+            except Exception as e:  # one bad name must not end the backtest (rule 7)
+                self.debug(f"skip {sym.value}: {e}")
+                continue
             self.pending[sym] = (long_p, short_p)
 
     def _quote_ok(self, c):
