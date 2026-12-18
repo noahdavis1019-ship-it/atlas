@@ -4668,6 +4668,11 @@
      "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "approved",
+    "on": "2026-12-18T08:54:20+00:00",
+    "note": "Head of desk 2026-12-18: approved to validation. Largest liquid lift over F.1 (+118 bps, n 2068 on 323 days), unhedged +129.7, and a clear mechanism (attention/retail chasing). Caveats: the validation window is not independent of F.1, which already used it, and it overlaps R20, so a pass is weaker evidence than F.1's. Relevance to Noah depends on a vehicle: puts and call credit spreads lost on F.1, so before any QC run, pre-register an options structure test (e.g. a 1-2 week ATM put debit spread entered at the open, on liquid names with a listed weekly)."
    }
   }
  ],
