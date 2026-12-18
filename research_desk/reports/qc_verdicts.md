@@ -202,3 +202,27 @@ were the same dip-reversion trade rearranged. Do not reopen without a new mechan
 | Broad dip, buy least-fallen index | `reports/2026-12-18-broad_dip_least_fallen_precheck.py` | 3 signals; pick lags same-day basket by 0.63%. Least-fallen rebounds least |
 | RSI(2) exit on RSI > 70 | `qc/edge_rsi2_futures_x_rsi70.py`, QC | CAGR/DD 1.117 < 1.167, DD 14.6%. Longer holds add drawdown faster than return |
 | Turn of month | `qc/edge_tom.py`, QC (earlier; the swing desk re-proposed it, not knowing) | +4.2%/yr, DD 12.4%, 2024 −5.6%. A textbook anomaly, mostly gone |
+
+### 2026-12-18 addendum: test 1 rerun on scheduled earnings only (swing-desk audit 10f1105)
+
+Audit reproduced: 135 same-name 2.02 pairs under 50 days apart, covering 125 of 1,055 discovery events (11.8%). For those events, entering at the prior close was lookahead, and their off-cycle moves also sat in the "last 8".
+
+Fix:
+- `edgar_events.scheduled_202` drops the earlier filing of each such pair. It is a calendar proxy: it uses the later filing's date to label, never as a live signal. Output: `catalysts/earnings_202.csv`, 35,986 filings, 2,775 flagged off-cycle. Embedded list: 2,293 → 2,150.
+- Per-event rows: `reports/qc/2026-12-18-ev_earnings_iv.events.csv` (681 rows, from the backtest log via `run_qc.logs`).
+- Intrinsic-fallback exits: 0 of 236 IC, 0 of 633 CAL, 0 of 617 STR. The counter sits in the only fallback path and has not been exercised by a test.
+
+Rerun (run 50280801833, backtest a217e880…), discovery:
+
+| Cell | n | Mean | Median | t_wk |
+|---|---|---|---|---|
+| IC.rich | 76 | −11.8% | +11.7% | −2.03 |
+| IC.all | 236 | −8.1% | | −2.46 |
+| CAL.all | 633 | −20.9% | | −8.44 |
+| CAL.rich | 240 | −20.9% | | −4.90 |
+| STR.cheap | 39 | +11.1% | −16.5% | 0.62 |
+| STR.all | 617 | +0.1% | | 0.04 |
+
+STR.cheap halved once the off-cycle events left: +36.7% before, +11.1% now. The earlier number was partly the lookahead. The 2023 pre-check now has n=0, because no 2023 event has 8 prior scheduled moves in a list that starts in 2022.
+
+Verdicts unchanged: IC, CAL and STR fail. Test 1 stays closed.
