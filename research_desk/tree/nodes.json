@@ -5693,6 +5693,11 @@
      "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "approved",
+    "on": "2026-12-18T04:12:32+00:00",
+    "note": "Coordinator 2026-12-18: approved. Hedged +121 bps (t_day 5.18), both halves and ex-crash strong. Unhedged it loses (-55), so the edge is relative to SPY only: not a candidate for naked puts, only for a put plus index-call or a futures hedge."
    }
   }
  ],
