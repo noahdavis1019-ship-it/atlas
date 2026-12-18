@@ -333,3 +333,22 @@ with max drawdown <= 12.4%.
 - **This matches the discovery prior:** sizing by 1/ATR shrinks the high-ATR names that
   carry the edge.
 - **Equal weight stays.** gap_fade_pair_moo is still the reference.
+
+### B-dopen-d5.F.1.R20 (gap-up after a 20-day run-up of 7% or more): holdout pass (2026-12-18)
+
+Against_gap, dopen to d5, net, SPY-adjusted. The unhedged short is the node_raw figure.
+
+| | Discovery | Validation | Holdout |
+|---|---|---|---|
+| R20 pair | +185.2, t_day 3.88, n=5,500 | +182.6, t_day 1.20, n=2,706 | +95.9, t_day 1.38, n=5,759 |
+| R20 unhedged short | +94.1, t_day 1.29 | +130.7, t_day 0.97 | +56.1, t_day 0.70 |
+| Parent pair | +104.3, t_day 4.35 | +124.3, t_day 1.48 | +76.2, t_day 1.66 |
+| Parent unhedged short | -3.1 | +56.8 | -1.3 |
+
+- **QC eligibility:** holdout t_day is at least 1, so it qualifies for QC (GAMEPLAN).
+- **Independence:** the validation window is shared with the parent, so validation is not
+  independent. Holdout is the clean comparison.
+- **What R20 adds:** +20 bps per trade in holdout over the parent, with about a third of
+  the trades.
+- **Vehicle:** unlike the parent, part of the edge is absolute (the unhedged short earns),
+  so a put spread may capture it. The coordinator queued QC gap_fade_put_spread_r20.py.
