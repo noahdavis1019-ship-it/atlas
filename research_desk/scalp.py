@@ -102,6 +102,8 @@ VR_Q = 5         # variance ratio of 5-minute vs 1-minute returns (Lo-MacKinlay)
 POC_BINS = 20    # volume-profile bins for the point of control
 HIST_DAYS = 20   # own-history window: the desk's one-month window again
 GAP_Z_DAYS = 60  # gap z-score over about three months of gaps
+FH_END = 60      # first hour 09:30-10:30 (bars k 0..59), the first-hour -> rest-of-day link
+LUNCH = (120, 240)  # 11:30-13:30, the midday lull; its range is known from the 14:00 decision on
 
 
 def _ewm(c: np.ndarray, n: int) -> np.ndarray:
@@ -456,6 +458,18 @@ def symbol_rows(sym: str, m: pd.DataFrame, spy_open_ret: Dict = None) -> pd.Data
             f["sc_opex"] = float(is_opex(dts))
             f.update(df_)
             f.update(minute_extras(a, k, da, op, atr))
+            # first-hour return, defined from 10:30 on (at t1030 it equals sc_ret_open)
+            fh_c = a["c"][FH_END - 1]
+            f["sc_fh_ret"] = fh_c / op - 1 if k >= FH_END and fh_c == fh_c else np.nan
+            # lunch range (11:30-13:30) and where the price sits against it, from 13:30 on
+            if k >= LUNCH[1]:
+                lh, ll = np.nanmax(a["h"][LUNCH[0]:LUNCH[1]]), np.nanmin(a["l"][LUNCH[0]:LUNCH[1]])
+                ok = bool(atr) and lh == lh and ll == ll
+                f["sc_lunch_range_atr"] = (lh - ll) / op / atr if ok else np.nan
+                f["sc_lunch_hi_atr"] = (c_now / lh - 1) / atr if ok else np.nan
+                f["sc_lunch_lo_atr"] = (c_now / ll - 1) / atr if ok else np.nan
+            else:
+                f["sc_lunch_range_atr"] = f["sc_lunch_hi_atr"] = f["sc_lunch_lo_atr"] = np.nan
             f["sc_relvol_30"] = ((cumv[i][k - 1] - cumv[i][k - 31]) / (base_v[k - 1] - base_v[k - 31])
                                  if base_v is not None and k >= 31 and base_v[k - 1] > base_v[k - 31] else np.nan)
             row = {"symbol": sym, "date": d, "decision": dec, "gap_dir": float(np.sign(r_open)),
@@ -510,6 +524,47 @@ MARKET_COLS = {"sc_ret_30": "sc_spy_ret_30", "sc_vwap_dist_atr": "sc_spy_vwap_di
                "sc_ret_5d": "sc_spy_ret_5d"}
 
 
+# Stock -> sector ETF for the scalp names (2026-12-18, hard-coded until the swing desk's SIC map
+# lands). SPDR sector by GICS, except semiconductors -> SMH: semis move with each other more than
+# with the rest of XLK. V, MA and COIN sit in Financials since the 2023 GICS change.
+SECTOR = {"AAPL": "XLK", "MSFT": "XLK", "ORCL": "XLK", "CRM": "XLK", "PLTR": "XLK",
+          "NVDA": "SMH", "AMD": "SMH", "AVGO": "SMH", "MU": "SMH",
+          "AMZN": "XLY", "TSLA": "XLY", "HD": "XLY",
+          "META": "XLC", "GOOGL": "XLC", "NFLX": "XLC",
+          "JPM": "XLF", "BAC": "XLF", "V": "XLF", "MA": "XLF", "COIN": "XLF",
+          "XOM": "XLE", "LLY": "XLV", "UNH": "XLV", "COST": "XLP", "WMT": "XLP", "BA": "XLI"}
+# rates, gold and oil, as possible leaders of the index (cross-asset tells); 15 and 30 minutes
+# cover the 5-15 minute lags the desk wants to test with an m15/m30 hold.
+CROSS_ASSETS = ("TLT", "GLD", "USO")
+
+
+def _sym_values(df: pd.DataFrame, sym: str, cols: Dict[str, str]) -> pd.DataFrame:
+    """One symbol's columns at each (date, decision), renamed; empty if the symbol is absent."""
+    k = ["date", "decision"]
+    s = df.loc[df["symbol"] == sym, k + [c for c in cols if c in df]]
+    return s.rename(columns=cols)
+
+
+def add_sector_and_cross_asset(df: pd.DataFrame) -> pd.DataFrame:
+    """Sector ETF move on each stock row (sc_sec_ret_open, sc_sec_ret_30, and the name's
+    relative strength to it), and TLT/GLD/USO moves on every row (market-level, so the SPY
+    rows carry them). All are values at T of other names' rows for the same (date, decision)."""
+    k = ["date", "decision"]
+    secs = sorted(set(SECTOR.values()))
+    sec = df.loc[df["symbol"].isin(secs), k + ["symbol", "sc_ret_open", "sc_ret_30"]].rename(
+        columns={"symbol": "_sec", "sc_ret_open": "sc_sec_ret_open", "sc_ret_30": "sc_sec_ret_30"})
+    df = df.assign(_sec=df["symbol"].map(SECTOR)).merge(sec, on=k + ["_sec"], how="left")
+    df["sc_rs_sec"] = df["sc_ret_open"] - df["sc_sec_ret_open"]
+    df["sc_rs_sec_30"] = df["sc_ret_30"] - df["sc_sec_ret_30"]
+    for a in CROSS_ASSETS:
+        cols = {"sc_ret_15": f"sc_{a.lower()}_ret_15", "sc_ret_30": f"sc_{a.lower()}_ret_30"}
+        df = df.merge(_sym_values(df, a, cols), on=k, how="left")
+        for c in cols.values():
+            if c not in df:
+                df[c] = np.nan
+    return df.drop(columns="_sec")
+
+
 def add_cross_features(df: pd.DataFrame, minutes: Dict[str, pd.DataFrame], spy: str = "SPY") -> pd.DataFrame:
     """Signals that need other names or the name's own earlier sessions. All are keyed on
     (date, decision) values known at T, or on earlier sessions only (shift(1))."""
@@ -526,6 +581,7 @@ def add_cross_features(df: pd.DataFrame, minutes: Dict[str, pd.DataFrame], spy: 
         for c in list(MARKET_COLS.values()) + ["sc_rs_spy_30"]:
             df[c] = np.nan
     df["sc_qqq_spy_spread"] = df["sc_qqq_ret_open"] - df.get("sc_spy_ret_open", np.nan)
+    df = add_sector_and_cross_asset(df)
     # cross-section at T: share of names up since the open, own rank by move and by volume
     g = df.groupby(k)
     df["sc_breadth"] = g["sc_ret_open"].transform(lambda x: float((x > 0).mean()))

@@ -2264,6 +2264,89 @@
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
+  },
+  {
+   "id": "S-t0945-eod.2",
+   "parent": "S-t0945-eod",
+   "filter": "sc_gap <= -0.005 and sc_prev_gap <= -0.005",
+   "side": "long",
+   "decision": "t0945",
+   "hold": "eod",
+   "rationale": "Second straight gap-down (both >= 0.5%), buy at 09:45, hold to the close. Mechanism: two overnight sell-offs in a row leave the name oversold into the cash session; overnight sellers (non-US and after-hours news flow) are done by the open, and intraday buyers who price on fundamentals step in, so the session drifts back up. One change vs parent: the filter (two-day down-gap run) and a fixed long side, since the idea is a reversal of the overnight move, not the 15-minute move. Already measured once on discovery in the 2026-12-18 screen (OI2: n=864, +11.7 bps, t_day 0.48, halves 12.6/11.2, ex-crash +5.7), so this node is that look made formal; expected to fail t_day>=2.",
+   "origin": "loop",
+   "created": "2026-12-18T00:32:19+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "f570c5e9f286",
+    "discovery": {
+     "node": {
+      "n": 864,
+      "mean_bps": 11.7,
+      "median_bps": 4.4,
+      "hit": 0.52,
+      "t": 1.49,
+      "days": 248,
+      "t_day": 0.48
+     },
+     "node_raw": {
+      "n": 864,
+      "mean_bps": 11.7,
+      "median_bps": 4.4,
+      "hit": 0.52,
+      "t": 1.49,
+      "days": 248,
+      "t_day": 0.48
+     },
+     "control": {
+      "n": 13053,
+      "mean_bps": 0.6,
+      "median_bps": 2.6,
+      "hit": 0.511,
+      "t": 0.41,
+      "days": 374,
+      "t_day": 0.12
+     },
+     "parent": {
+      "n": 13053,
+      "mean_bps": 2.8,
+      "median_bps": -1.2,
+      "hit": 0.496,
+      "t": 1.87,
+      "days": 374,
+      "t_day": 1.05
+     },
+     "half1": {
+      "n": 327,
+      "mean_bps": 13.1,
+      "median_bps": 7.2,
+      "hit": 0.535,
+      "t": 1.25,
+      "days": 120,
+      "t_day": 0.76
+     },
+     "half2": {
+      "n": 537,
+      "mean_bps": 10.9,
+      "median_bps": 2.9,
+      "hit": 0.51,
+      "t": 1.0,
+      "days": 128,
+      "t_day": 0.28
+     },
+     "ex_crash": {
+      "n": 604,
+      "mean_bps": 5.7,
+      "median_bps": 8.3,
+      "hit": 0.536,
+      "t": 0.77,
+      "days": 214,
+      "t_day": 0.48
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ],
  "scans": 14

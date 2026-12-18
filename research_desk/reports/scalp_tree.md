@@ -1,12 +1,13 @@
 # Hypothesis tree
 
-Nodes: 30 · tested in discovery: 30 · slices scanned by `split`: 14 · expected false 'promising' by chance at t>=2.0: ~1.0 (validation and holdout exist to catch these)
+Nodes: 31 · tested in discovery: 31 · slices scanned by `split`: 14 · expected false 'promising' by chance at t>=2.0: ~1.0 (validation and holdout exist to catch these)
 
-Status counts: pruned 30
+Status counts: pruned 31
 
 ```
 S-t0945-eod [pruned] with_gap t0945->eod n=13053 mean=2.8bps t=1.87 t_day=1.05/374d hit=0.496 :: True
   S-t0945-eod.1 [pruned] with_gap t0945->eod n=885 mean=13.7bps t=1.74 t_day=1.41/283d hit=0.528 :: sc_relvol >= 2.0
+  S-t0945-eod.2 [pruned] long t0945->eod n=864 mean=11.7bps t=1.49 t_day=0.48/248d hit=0.52 :: sc_gap <= -0.005 and sc_prev_gap <= -0.005
 S-t0945-m15 [pruned] with_gap t0945->m15 n=13051 mean=-3.1bps t=-6.34 t_day=-4.09/374d hit=0.459 :: True
 S-t0945-m30 [pruned] with_gap t0945->m30 n=13042 mean=-3.3bps t=-4.47 t_day=-2.4/374d hit=0.477 :: True
 S-t0945-m60 [pruned] with_gap t0945->m60 n=13041 mean=-2.3bps t=-2.77 t_day=-1.81/374d hit=0.482 :: True

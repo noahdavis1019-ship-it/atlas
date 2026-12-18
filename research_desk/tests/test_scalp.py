@@ -127,3 +127,61 @@ def test_cross_name_and_history_signals_use_only_the_past():
     feats = [c for c in tab.columns if c.startswith("sc_")]
     bad = [f for f in feats if not np.allclose(float(before[f]), float(after[f]), equal_nan=True)]
     assert not bad, bad
+
+
+def _sector_set(days=12):
+    return {"SPY": _minutes(days=days, seed=1), "AAPL": _minutes(days=days, seed=5),
+            "XLK": _minutes(days=days, seed=6), "TLT": _minutes(days=days, seed=7)}
+
+
+def test_sector_etf_and_cross_asset_moves_come_from_those_rows():
+    tab = scalp.build_scalp_table(_sector_set())
+    k = ["date", "decision"]
+    sub = lambda s: tab[tab["symbol"] == s].set_index(k)
+    aapl, xlk, spy, tlt = sub("AAPL"), sub("XLK"), sub("SPY"), sub("TLT")
+    j = aapl.join(xlk[["sc_ret_open", "sc_ret_30"]], rsuffix="_x").dropna(subset=["sc_ret_30_x"])
+    assert len(j) > 20
+    assert np.allclose(j["sc_sec_ret_open"], j["sc_ret_open_x"])
+    assert np.allclose(j["sc_sec_ret_30"], j["sc_ret_30_x"])
+    assert np.allclose(j["sc_rs_sec"], j["sc_ret_open"] - j["sc_ret_open_x"])
+    assert spy["sc_sec_ret_open"].isna().all()  # SPY has no sector
+    js = spy.join(tlt[["sc_ret_15"]], rsuffix="_t").dropna(subset=["sc_ret_15_t"])
+    assert len(js) > 20 and np.allclose(js["sc_tlt_ret_15"], js["sc_ret_15_t"])
+    assert tab["sc_gld_ret_15"].isna().all() and tab["sc_uso_ret_30"].isna().all()  # not in the set
+    assert len(tab) == sum(len(scalp.symbol_rows(s, m)) for s, m in _sector_set().items())  # no dup rows
+
+
+def test_first_hour_return_and_lunch_range_from_the_bars():
+    m = _minutes(days=12, seed=5)
+    tab = scalp.symbol_rows("AAPL", m)
+    reg = scalp.regular(m)
+    last = tab["date"].max()
+    day = reg[reg["date"] == last].set_index("k")
+    row = lambda d: tab[(tab["date"] == last) & (tab["decision"] == d)].iloc[0]
+    assert np.isnan(row("t1000")["sc_fh_ret"]) and np.isnan(row("t1100")["sc_lunch_range_atr"])
+    assert np.isclose(row("t1030")["sc_fh_ret"], row("t1030")["sc_ret_open"])
+    assert np.isclose(row("t1500")["sc_fh_ret"], day.loc[59, "c"] / day.loc[0, "o"] - 1)
+    r = row("t1400")
+    lh, ll = day.loc[120:239, "h"].max(), day.loc[120:239, "l"].min()
+    assert np.isclose(r["sc_lunch_range_atr"], (lh - ll) / day.loc[0, "o"] / r["sc_atr_pct"])
+    assert np.isclose(r["sc_lunch_hi_atr"], (day.loc[269, "c"] / lh - 1) / r["sc_atr_pct"])
+
+
+def test_afternoon_cross_signals_use_only_the_past():
+    mins = _sector_set()
+    tab = scalp.build_scalp_table(mins)
+    last = tab["date"].max()
+    pick = lambda t: t.loc[(t["symbol"] == "AAPL") & (t["date"] == last) & (t["decision"] == "t1400")].iloc[0]
+    changed = {}
+    for s, m in mins.items():  # every name's bars from 14:00 on the last day go wild
+        m2 = m.copy()
+        tt = pd.to_datetime(m2["t"])
+        later = (tt.dt.normalize().dt.tz_localize(None) == last) & (tt.dt.hour * 60 + tt.dt.minute >= 840)
+        m2.loc[later, ["o", "h", "l", "c"]] *= 1.3
+        changed[s] = m2
+    before, after = pick(tab), pick(scalp.build_scalp_table(changed))
+    new = ["sc_fh_ret", "sc_lunch_range_atr", "sc_lunch_hi_atr", "sc_lunch_lo_atr", "sc_sec_ret_open",
+           "sc_sec_ret_30", "sc_rs_sec", "sc_rs_sec_30", "sc_tlt_ret_15", "sc_tlt_ret_30"]
+    assert all(before[c] == before[c] for c in new)  # all defined at 14:00
+    bad = [c for c in new if not np.isclose(before[c], after[c])]
+    assert not bad, bad
