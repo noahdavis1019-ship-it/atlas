@@ -127,8 +127,10 @@ class GapFadeCallCredit(QCAlgorithm):
             if q < 1:
                 self._drop(legs)
                 continue
-            self.market_order(lc, q, tag=f"long call {sym.value} wing")
-            self.market_order(sc, -q, tag=f"short call {sym.value} credit={credit:.2f}")
+            # one combo order: both legs fill or neither (audit e104df6: single-leg orders left
+            # 32 naked long and 4 naked short calls)
+            self.combo_market_order([Leg.create(lc, 1), Leg.create(sc, -1)], q,
+                                    tag=f"bear call {sym.value} credit={credit:.2f}")
             self.open_pos[sym] = (self.day_i + HOLD_DAYS, legs)
         self.pending = {}
 
@@ -137,14 +139,40 @@ class GapFadeCallCredit(QCAlgorithm):
             if not self.portfolio[c].invested:
                 self.remove_option_contract(c)
 
+    def on_order_event(self, e):
+        if e.status == OrderStatus.INVALID:
+            self.debug(f"invalid order {e.symbol.value}: {e.message}")
+        if e.is_assignment:
+            # early assignment delivers short stock: flatten that name at once (audit: 47
+            # assignments left -26,957 shares short that exit() never closed)
+            und = e.symbol.underlying
+            for sym, (_, legs) in list(self.open_pos.items()):
+                if sym == und:
+                    for c in legs:
+                        self.liquidate(c, tag="assigned: flatten wing")
+                    del self.open_pos[sym]
+            self.liquidate(und, tag="assigned: cover stock")
+
+    def _flat(self, sym, legs):
+        for c in legs:
+            self.liquidate(c, tag="exit d5")
+        if self.portfolio[sym].invested:
+            self.liquidate(sym, tag="exit: stray stock")
+
     def exit(self):
         for legs in self.drop_after:
             self._drop(legs)
         self.drop_after = []
+        # a combo that filled one leg only (should not happen) is flattened the same day
+        for sym, (exit_i, legs) in list(self.open_pos.items()):
+            held = [self.portfolio[c].invested for c in legs]
+            if any(held) and not all(held):
+                self._flat(sym, legs)
+                self.drop_after.append(legs)
+                del self.open_pos[sym]
         for sym, (exit_i, legs) in list(self.open_pos.items()):
             if self.day_i >= exit_i:
-                for c in legs:
-                    self.liquidate(c, tag="exit d5")
+                self._flat(sym, legs)
                 self.drop_after.append(legs)  # unsubscribe next session, after the fills
                 del self.open_pos[sym]
 
