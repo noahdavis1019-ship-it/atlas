@@ -77,3 +77,28 @@ gives the pre-registered bar, the windows, and the verdict.
 - **Verdict: real, not tradeable by Noah.** A 2-day put hold would not clear the option spread
   on a +20 bps median. No liquid child was added: it would be a cut chosen after looking. The
   small-cap children are not sent to validation, to save the window.
+
+### Event desk: officer-change short is real against the control, but too thin for options (2026-12-18)
+
+- **Node.** `E-8k_502-d1-S.1`: short the day after an 8-K Item 5.02 (officer or director
+  change) at a stock with pre_beta >= 1.3.
+- **Liquid names** (price >= $10, ADV20 >= $20M): n=1,349, +53 bps, median +48, t_day 3.86,
+  ex-crash t_day 3.98.
+- **Matched control.** Random sessions with the same filter (daily_control, liquid, beta >= 1.3,
+  short d1) give -8 bps, t_day -0.81. So the filing adds about 60 bps.
+- **Verdict.** Real against the control, but too thin for options: +53 bps over 1 day cannot
+  carry a put spread, and Noah does not short shares. No validation spent.
+- **Desk standard from now on.** Every events node is measured against the random-session
+  control with the same filters, not against zero.
+
+### Event desk: liquid names drift down after any SEC filing (2026-12-18)
+
+- **What.** Across every filing family (8-K 1.01, 5.02 and 8.01, offerings, 13D, NT; not
+  Form 4 buys), liquid names (>= $10, ADV20 >= $20M) underperform beta x SPY after the filing.
+- **Size.** The all-family liquid long is -42 bps at d1 and -73 bps at d5. The random-session
+  control is -13 and -16 bps.
+- **Shape.** About -30 to -50 bps at d1 and about -100 bps at d10 per 8-K family. The drop grows
+  with the hold.
+- **Use.** A family-level events short mostly harvests this generic post-filing drift. Judge an
+  events node against its own family baseline or the control. No long-side event effect was
+  found in liquid names, so calls are not a vehicle here.

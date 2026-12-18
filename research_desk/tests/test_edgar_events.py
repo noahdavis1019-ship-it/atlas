@@ -143,3 +143,14 @@ def test_events_guard_drops_rows_within_10_sessions_of_a_split():
     assert C.build_events_table(_guard_flag(), _guard_daily(), None, splits=near, dropped=dropped).empty
     assert dropped["near_split"] == 1
     assert len(C.build_events_table(_guard_flag(), _guard_daily(), None, splits=far)) == 1
+
+
+def test_macro_calendar_opex_is_third_friday_and_moves_off_a_holiday():
+    from datetime import date
+    from research_desk import macro_calendar as mc
+    assert mc.third_friday(2024, 3) == date(2024, 3, 15)
+    assert mc.third_friday(2025, 6) == date(2025, 6, 20)
+    assert date(2026, 6, 18) in mc.opex_days([2026])          # Juneteenth Friday -> Thursday
+    assert mc.last_friday(2025, 6) == date(2025, 6, 27)       # Russell reconstitution
+    cal = mc.calendar(["2024-01-11"], [], [], [("2024-01-31", 0)], [2024])
+    assert cal.loc[cal["event"] == "fomc", "time_et"].item() == "14:00"
