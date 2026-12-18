@@ -100,7 +100,13 @@ def latest(algo: Path, qc: QC, sleep=time.sleep) -> dict:
     projs = [p for p in qc.post("projects/read").get("projects", []) if p.get("name") == name]
     if not projs:
         raise QCError(f"no project named {name}")
-    pid = max(projs, key=lambda p: (p.get("created") or "", p["projectId"]))["projectId"]
+    # Newest project = highest id: QC ids increase with every create (41219837 -> 41224040 on
+    # 2026-12-18), while ordering by the "created" string collected the day's FIRST project
+    # (run 50280647236). The top three are printed so the choice can be checked against the API.
+    projs.sort(key=lambda p: p["projectId"], reverse=True)
+    print(f"projects named {name}: {len(projs)}; newest "
+          + ", ".join(f"{p['projectId']} ({p.get('created')})" for p in projs[:3]), flush=True)
+    pid = projs[0]["projectId"]
     bts = qc.post("backtests/list", projectId=pid).get("backtests", [])
     if not bts:
         raise QCError(f"project {pid} has no backtest")

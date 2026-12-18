@@ -3,6 +3,7 @@ No network: a fake session answers the API."""
 from __future__ import annotations
 
 import hashlib
+from pathlib import Path
 
 from research_desk.qc import run_qc
 
@@ -103,6 +104,29 @@ def test_latest_collects_newest_backtest_without_starting_one(tmp_path):
     res = run_qc.latest(algo, run_qc.QC("123", "tok", session=s), sleep=lambda _: None)
     assert res["project_id"] == 7 and res["backtest_id"] == "b1"
     assert not any(p in ("projects/create", "backtests/create", "compile/create") for p, _, _ in s.calls)
+
+
+def test_latest_picks_the_highest_project_id_not_the_created_string():
+    # Run 50280647236 (--latest) collected project 41219962 (09:13) instead of 41223808 (10:50):
+    # the "created" ordering picked an older project. QC project ids increase with every create
+    # (41219837 -> 41224040 across today's runs), so the newest project is the highest id.
+    s = S()
+    projects = [{"projectId": 41219962, "name": "atlas-desk/a", "created": "2026-12-18 9:13:00"},
+                {"projectId": 41223808, "name": "atlas-desk/a", "created": "2026-12-18 10:50:00"}]
+    orig = s.post
+
+    def post(url, json=None, **kw):
+        path = url.split("/api/v2/")[1]
+        if path == "projects/read":
+            s.calls.append((path, kw.get("auth"), kw.get("headers")))
+            return Resp({"success": True, "projects": projects})
+        if path == "backtests/list":
+            assert json["projectId"] == 41223808, json["projectId"]
+            return Resp({"success": True, "backtests": [{"backtestId": "b1", "created": "2026-12-18 10:50:30"}]})
+        return orig(url, json=json, **kw)
+    s.post = post
+    res = run_qc.latest(Path("a.py"), run_qc.QC("1", "t", session=s), sleep=lambda _: None)
+    assert res["project_id"] == 41223808
 
 
 def test_read_calls_retry_a_timeout_but_create_calls_do_not():
