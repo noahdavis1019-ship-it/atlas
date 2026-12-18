@@ -43,6 +43,7 @@ class GapFadePutSpreadR20(QCAlgorithm):
         self.pending = {}     # underlying -> (long put, short put or None)
         self.open_pos = {}    # underlying -> (exit day index, [option symbols])
         self.day_i = 0
+        self.drop_after = []  # exited contracts, unsubscribed at the next exit check
         t = self.time_rules
         self.schedule.on(self.date_rules.every_day(self.spy), t.before_market_open(self.spy, 2), self.signal)
         self.schedule.on(self.date_rules.every_day(self.spy), t.after_market_open(self.spy, 1), self.choose)
@@ -120,13 +121,14 @@ class GapFadePutSpreadR20(QCAlgorithm):
     def buy(self):
         budget = self.portfolio.total_portfolio_value * PREMIUM_PCT
         for sym, (lp, sp) in self.pending.items():
+            legs = [c for c in (lp, sp) if c is not None]
             if not self._quote_ok(lp) or (sp is not None and not self._quote_ok(sp)):
+                self._drop(legs)  # unbought contracts stay subscribed otherwise and slow the run
                 continue
             debit = self.securities[lp].ask_price - (self.securities[sp].bid_price if sp is not None else 0)
-            if debit <= 0:
-                continue
-            q = int(budget / (debit * 100))
+            q = int(budget / (debit * 100)) if debit > 0 else 0
             if q < 1:
+                self._drop(legs)
                 continue
             self.market_order(lp, q, tag=f"long put {sym.value} gap")
             legs = [lp]
@@ -136,11 +138,20 @@ class GapFadePutSpreadR20(QCAlgorithm):
             self.open_pos[sym] = (self.day_i + HOLD_DAYS, legs)
         self.pending = {}
 
+    def _drop(self, legs):
+        for c in legs:
+            if not self.portfolio[c].invested:
+                self.remove_option_contract(c)
+
     def exit(self):
+        for legs in self.drop_after:
+            self._drop(legs)
+        self.drop_after = []
         for sym, (exit_i, legs) in list(self.open_pos.items()):
             if self.day_i >= exit_i:
                 for c in legs:
                     self.liquidate(c, tag="exit d5")
+                self.drop_after.append(legs)  # unsubscribe next session, after the fills
                 del self.open_pos[sym]
 
     # Runtime statistics: one per calendar year (Y2023 = +12.3%), marked to market.
