@@ -80,7 +80,9 @@ HOLDS = {"open": ("1030", "eod", "d1", "d2", "d5"),
 # Event-table columns known at the open, usable by every node.
 # web_cat: catalyst checked on the web by the research loop (published before the open).
 # earn_8k: SEC 8-K Item 2.02 accepted between the prior close and the open (earnings.py).
-BASE_COLUMNS = {"gap_pct", "gap_dir", "news_cat", "news_n", "web_cat", "earn_8k", "symbol", "date"}
+# sector / sic: the company's SEC industry code (secmeta.py), known before any session. Caveat: it
+# is the issuer's current SIC, not point in time; companies rarely change it (2026-12-18).
+BASE_COLUMNS = {"gap_pct", "gap_dir", "news_cat", "news_n", "web_cat", "earn_8k", "sector", "sic", "symbol", "date"}
 
 
 def _ema(s: pd.Series, n: int) -> pd.Series:

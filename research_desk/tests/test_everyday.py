@@ -120,3 +120,16 @@ def test_seeds():
     ids = {s["id"] for s in everyday.seeds()}
     assert {"E-dopen-d1", "E-dclose-d10"} <= ids
     assert not any(s["hold"] in ("eod", "d20") for s in everyday.seeds())
+
+
+def test_sector_is_known_at_the_open_but_day0_columns_are_not():
+    from research_desk import tree as T
+    cols = ["sector", "sic", "d0_rel_sector", "pre_ret5", "gap_dir"]
+    node = {"id": "x", "side": "against_gap", "decision": "dopen", "hold": "d5", "filter": "sector == 'XLV'"}
+    T.validate_spec(node, cols)  # a static industry label is known before the open
+    bad = dict(node, filter="d0_rel_sector < 0")
+    try:
+        T.validate_spec(bad, cols)
+        raise AssertionError("d0_ column accepted at the open")
+    except T.TreeError:
+        pass

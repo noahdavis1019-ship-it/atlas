@@ -4674,6 +4674,89 @@
     "on": "2026-12-18T08:54:20+00:00",
     "note": "Head of desk 2026-12-18: approved to validation. Largest liquid lift over F.1 (+118 bps, n 2068 on 323 days), unhedged +129.7, and a clear mechanism (attention/retail chasing). Caveats: the validation window is not independent of F.1, which already used it, and it overlaps R20, so a pass is weaker evidence than F.1's. Relevance to Noah depends on a vehicle: puts and call credit spreads lost on F.1, so before any QC run, pre-register an options structure test (e.g. a 1-2 week ATM put debit spread entered at the open, on liquid names with a listed weekly)."
    }
+  },
+  {
+   "id": "B-dopen-d5.F.1.HC",
+   "parent": "B-dopen-d5.F.1",
+   "filter": "(gap_dir > 0) and (sector == 'XLV')",
+   "side": "against_gap",
+   "decision": "dopen",
+   "hold": "d5",
+   "rationale": "Healthcare gap-ups (SIC -> XLV): biotech and pharma gaps are often on trial readouts, approvals or partnership headlines whose value is uncertain; the open prices the optimistic read, and the giveback vs SPY over the week is larger than for other sectors. Pre-registered every-day screen (61765ee): +194.8 t_day 3.53 n=1650, halves +192.1/+197.5, ex-crash +229.8 (4.67) vs parent +104.3; QC liquid set +184.4 t_day 3.00 n=383 (191 signal days), unhedged +91.7. Head of desk approved it as next cycle's family node (2026-12-18). Caveats: sector is the issuer's current SIC (not point in time); the liquid set is small; options only after the tight-weekly-options subset check (desk rule); parent spent validation/holdout, so this validation is not independent.",
+   "origin": "loop",
+   "created": "2026-12-18T10:12:27+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "530200a73a46",
+    "discovery": {
+     "node": {
+      "n": 1650,
+      "mean_bps": 194.8,
+      "median_bps": 192.5,
+      "hit": 0.589,
+      "t": 5.11,
+      "days": 79,
+      "t_day": 3.53
+     },
+     "node_raw": {
+      "n": 1650,
+      "mean_bps": 93.1,
+      "median_bps": 55.7,
+      "hit": 0.522,
+      "t": 2.41,
+      "days": 79,
+      "t_day": 1.47
+     },
+     "control": {
+      "n": 33677,
+      "mean_bps": 25.1,
+      "median_bps": 27.0,
+      "hit": 0.517,
+      "t": 3.72,
+      "days": 79,
+      "t_day": 1.84
+     },
+     "parent": {
+      "n": 16504,
+      "mean_bps": 104.3,
+      "median_bps": 117.0,
+      "hit": 0.575,
+      "t": 10.76,
+      "days": 79,
+      "t_day": 4.35
+     },
+     "half1": {
+      "n": 969,
+      "mean_bps": 216.0,
+      "median_bps": 207.2,
+      "hit": 0.603,
+      "t": 5.21,
+      "days": 55,
+      "t_day": 3.5
+     },
+     "half2": {
+      "n": 681,
+      "mean_bps": 164.7,
+      "median_bps": 170.9,
+      "hit": 0.57,
+      "t": 2.32,
+      "days": 25,
+      "t_day": 1.6
+     },
+     "ex_crash": {
+      "n": 1341,
+      "mean_bps": 229.8,
+      "median_bps": 210.5,
+      "hit": 0.6,
+      "t": 5.88,
+      "days": 71,
+      "t_day": 4.67
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ],
  "scans": 345
