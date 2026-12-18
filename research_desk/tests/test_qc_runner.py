@@ -96,3 +96,31 @@ def test_latest_collects_newest_backtest_without_starting_one(tmp_path):
     res = run_qc.latest(algo, run_qc.QC("123", "tok", session=s), sleep=lambda _: None)
     assert res["project_id"] == 7 and res["backtest_id"] == "b1"
     assert not any(p in ("projects/create", "backtests/create", "compile/create") for p, _, _ in s.calls)
+
+
+def test_read_calls_retry_a_timeout_but_create_calls_do_not():
+    """Run 50189380790: one 60 s read timeout on backtests/read stopped the runner while the
+    backtest kept running on QC. Reads retry; creates never do (a retry could start a second
+    backtest on the one-node account)."""
+    import requests as rq
+    from research_desk.qc import run_qc as R
+
+    class S:
+        def __init__(self):
+            self.n = 0
+
+        def post(self, url, **kw):
+            self.n += 1
+            if self.n == 1:
+                raise rq.exceptions.ReadTimeout("slow")
+            class Resp:
+                def json(self_inner):
+                    return {"success": True, "ok": self.n}
+            return Resp()
+
+    qc = R.QC("u", "t", session=S())
+    assert qc.post("backtests/read", projectId=1, _sleep=lambda s: None)["ok"] == 2
+    qc2 = R.QC("u", "t", session=S())
+    import pytest
+    with pytest.raises(rq.exceptions.ReadTimeout):
+        qc2.post("backtests/create", projectId=1, _sleep=lambda s: None)

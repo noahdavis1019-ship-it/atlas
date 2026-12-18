@@ -23,6 +23,10 @@ POLL_S = 15            # QC compiles in seconds and backtests in minutes; 15 s k
 MAX_WAIT_S = 170 * 60  # the extended-hours variant (gap_fade_pair_moo) ran past 45 min on 2026-12-16
 
 
+READ_RETRIES = 5  # five tries with 30/60/90/120 s waits ride out a few minutes of QC slowness
+RETRY_S = 30
+
+
 class QCError(RuntimeError):
     pass
 
@@ -37,9 +41,20 @@ class QC:
         h = hashlib.sha256(f"{self._token}:{ts}".encode()).hexdigest()
         return (self.user_id, h), {"Timestamp": ts}
 
-    def post(self, path: str, **body):
-        auth, headers = self._auth()
-        r = self.s.post(f"{API}/{path}", json=body, auth=auth, headers=headers, timeout=60)
+    def post(self, path: str, _sleep=time.sleep, **body):
+        # Reads and lists retry a timeout or dropped connection (run 50189380790 died on one
+        # 60 s read timeout while its backtest ran on). Creates and updates never retry: a
+        # second backtests/create could start a duplicate on the one-node account.
+        tries = READ_RETRIES if path.endswith(("read", "list")) else 1
+        for i in range(tries):
+            auth, headers = self._auth()
+            try:
+                r = self.s.post(f"{API}/{path}", json=body, auth=auth, headers=headers, timeout=60)
+                break
+            except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
+                if i == tries - 1:
+                    raise
+                _sleep(RETRY_S * (i + 1))
         js = r.json()
         if not js.get("success"):
             raise QCError(f"{path}: {js.get('errors')}")

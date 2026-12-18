@@ -2,8 +2,8 @@
 # Rule: at 15:45, if price is above its 200-day average and RSI(2) (with today's price as the
 # close) is under RSI_IN, buy 1/N of the account. Sell at 15:45 when price closes above the
 # 5-day average, or after MAX_HOLD sessions. Long only, no leverage, works in a cash account.
-# Pre-registered bar (2026-12-18, before the run): Sharpe >= 0.8 over 2005-2026, each half
-# (2005-2015, 2016-2026) positive, max drawdown <= 25%, and 2024-2026 net positive.
+# Pre-registered bar (2026-12-18, before the run): Sharpe >= 0.8 over 2022-12 to 2026-11, each half
+# (2023-2024, 2025-2026) positive, max drawdown <= 25%, and 2024-2026 net positive.
 # Research only: runs on QuantConnect, never on the Atlas account.
 from AlgorithmImports import *
 import numpy as np
@@ -27,7 +27,7 @@ def rsi(x, n):
 
 class EdgeRsi2Dip(QCAlgorithm):
     def initialize(self):
-        self.set_start_date(2005, 1, 1)
+        self.set_start_date(2022, 12, 1)  # Noah 2026-12-18: last 4 years only, today's market
         self.set_end_date(2026, 11, 30)
         self.set_cash(100_000)
         self.syms = []

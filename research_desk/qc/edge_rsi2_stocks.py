@@ -4,8 +4,8 @@
 # that are above their 200-day average, rank those with RSI(2) < RSI_IN by lowest RSI and buy up
 # to MAX_POS of them at the next open, 1/MAX_POS of the account each. Sell at the next open after
 # a close above the 5-day average, or after MAX_HOLD sessions. Long only, no leverage.
-# Pre-registered bar (2026-12-18, before the run): Sharpe >= 0.8 over 2005-2026, each half
-# (2005-2015, 2016-2026) positive by the Y#### runtime statistics, max drawdown <= 25%, and
+# Pre-registered bar (2026-12-18, before the run): Sharpe >= 0.8 over 2022-12 to 2026-11, each half
+# (2023-2024, 2025-2026) positive by the Y#### runtime statistics, max drawdown <= 25%, and
 # 2024-2026 net positive.
 # Research only: runs on QuantConnect, never on the Atlas account.
 from AlgorithmImports import *
@@ -22,7 +22,7 @@ SLIP = 0.0005     # 5 bps a side: market-on-open in liquid large caps
 
 class EdgeRsi2Stocks(QCAlgorithm):
     def initialize(self):
-        self.set_start_date(2005, 1, 1)
+        self.set_start_date(2022, 12, 1)  # Noah 2026-12-18: last 4 years only, today's market
         self.set_end_date(2026, 11, 30)
         self.set_cash(100_000)
         self.universe_settings.resolution = Resolution.DAILY
