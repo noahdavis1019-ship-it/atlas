@@ -1,8 +1,8 @@
 # Hypothesis tree
 
-Nodes: 12 · tested in discovery: 12 · slices scanned by `split`: 77 · expected false 'promising' by chance at t>=2.0: ~2.0 (validation and holdout exist to catch these)
+Nodes: 15 · tested in discovery: 12 · slices scanned by `split`: 77 · expected false 'promising' by chance at t>=2.0: ~2.0 (validation and holdout exist to catch these)
 
-Status counts: holdout_pass 1, pruned 11
+Status counts: holdout_pass 1, invalid 3, pruned 11
 
 ```
 P-dclose-d1 [pruned] with_gap dclose->d1 n=3366 mean=5.3bps t=1.66 t_day=1.28/374d hit=0.504 :: True
@@ -17,4 +17,7 @@ P-dopen-d20 [pruned] with_gap dopen->d20 n=3366 mean=0.1bps t=0.0 t_day=0.0/18d 
 P-dopen-d5 [pruned] with_gap dopen->d5 n=3366 mean=4.8bps t=0.69 t_day=0.58/79d hit=0.509 :: True
 P-dopen-eod [pruned] with_gap dopen->eod n=3366 mean=-4.1bps t=-1.9 t_day=-1.29/374d hit=0.496 :: True
   P-dopen-eod.M [holdout_pass] with_gap dopen->eod n=748 mean=7.8bps t=2.41 t_day=2.05/374d hit=0.533 | val n=256 12.4bps :: pre_group == 'metal'
+P-rsi2-d1 [invalid] long dclose->d1 n=- mean=-bps t=- t_day=-/-d hit=- :: (d0_rsi2 < 10) and (d0_above_sma200 == 1)
+P-rsi2-d2 [invalid] long dclose->d2 n=- mean=-bps t=- t_day=-/-d hit=- :: (d0_rsi2 < 10) and (d0_above_sma200 == 1)
+P-rsi2-d5 [invalid] long dclose->d5 n=- mean=-bps t=- t_day=-/-d hit=- :: (d0_rsi2 < 10) and (d0_above_sma200 == 1)
 ```

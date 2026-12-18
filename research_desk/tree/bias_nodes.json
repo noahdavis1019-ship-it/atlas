@@ -4442,7 +4442,7 @@
    "rationale": "Gap-up that opens 0-3% below the prior 252-day high: the old high is a visible supply level (holders who bought there sell to break even, and traders short the retest), so the gap stalls into overhead supply and fades harder. Screen B3 (2026-12-18): +126.2 t_day 2.70 n=764 vs parent +104.3; ex-crash +101.5 t_day 2.23. Overlaps R20 (head of desk: fine, tree will show it). Parent spent validation/holdout: this validation is not independent.",
    "origin": "loop",
    "created": "2026-12-18T00:30:01+00:00",
-   "status": "promising",
+   "status": "failed_validation",
    "results": {
     "spec_hash": "97c1b0794c98",
     "discovery": {
@@ -4512,7 +4512,74 @@
      "window": "discovery",
      "evaluated": "2026-12-18"
     },
-    "rules": "2026-12-11 xret+t_day+ex_crash"
+    "rules": "2026-12-11 xret+t_day+ex_crash",
+    "validation": {
+     "node": {
+      "n": 424,
+      "mean_bps": -83.5,
+      "median_bps": -30.9,
+      "hit": 0.491,
+      "t": -1.28,
+      "days": 27,
+      "t_day": -0.49
+     },
+     "node_raw": {
+      "n": 424,
+      "mean_bps": -93.7,
+      "median_bps": -57.9,
+      "hit": 0.469,
+      "t": -1.44,
+      "days": 27,
+      "t_day": -0.63
+     },
+     "control": {
+      "n": 10831,
+      "mean_bps": -6.2,
+      "median_bps": 22.1,
+      "hit": 0.511,
+      "t": -0.36,
+      "days": 27,
+      "t_day": -0.16
+     },
+     "parent": {
+      "n": 6029,
+      "mean_bps": 124.3,
+      "median_bps": 162.8,
+      "hit": 0.573,
+      "t": 5.14,
+      "days": 27,
+      "t_day": 1.48
+     },
+     "half1": {
+      "n": 259,
+      "mean_bps": -240.8,
+      "median_bps": -85.1,
+      "hit": 0.444,
+      "t": -2.7,
+      "days": 16,
+      "t_day": -1.27
+     },
+     "half2": {
+      "n": 165,
+      "mean_bps": 163.4,
+      "median_bps": 124.7,
+      "hit": 0.564,
+      "t": 1.81,
+      "days": 12,
+      "t_day": 0.78
+     },
+     "ex_crash": {
+      "n": 424,
+      "mean_bps": -83.5,
+      "median_bps": -30.9,
+      "hit": 0.491,
+      "t": -1.28,
+      "days": 27,
+      "t_day": -0.49
+     },
+     "window": "validation",
+     "evaluated": "2026-12-18"
+    }
    },
    "review": {
     "decision": "approved",

@@ -1035,6 +1035,51 @@
     "on": "2026-12-17T11:44:56+00:00",
     "note": "Pre-approved by head of desk 2026-12-17. Discovery: +7.8 net of per-row futures cost, t_day 2.05, n=748; halves +9.5/+6.1; ex-crash +8.8 t_day 2.20. Borderline: 50 slices scanned, ~1 false t>=2 expected, so validation decides. Vehicle if it holds: GC/SI futures, open to close."
    }
+  },
+  {
+   "id": "P-rsi2-d1",
+   "parent": null,
+   "filter": "(d0_rsi2 < 10) and (d0_above_sma200 == 1)",
+   "side": "long",
+   "decision": "dclose",
+   "hold": "d1",
+   "rationale": "RSI(2) dip in an uptrend (Connors 2008; QC edge_rsi2_dip 2026-12-18: +5.7%/yr on SPY/QQQ/IWM/DIA, 73% winners). A 2-day oversold close above the 200-day average is a liquidity-driven pullback inside a trend; dealers and dip buyers pull it back within days. Buy at the close, exit d1. Splits: depth, streak, regime, asset group, and the short mirror below the 200-day.",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:56+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node P-rsi2-d1: filter uses columns not known at decision 'dclose' (or not in the table): ['d0_above_sma200', 'd0_rsi2']"
+   }
+  },
+  {
+   "id": "P-rsi2-d2",
+   "parent": null,
+   "filter": "(d0_rsi2 < 10) and (d0_above_sma200 == 1)",
+   "side": "long",
+   "decision": "dclose",
+   "hold": "d2",
+   "rationale": "RSI(2) dip in an uptrend (Connors 2008; QC edge_rsi2_dip 2026-12-18: +5.7%/yr on SPY/QQQ/IWM/DIA, 73% winners). A 2-day oversold close above the 200-day average is a liquidity-driven pullback inside a trend; dealers and dip buyers pull it back within days. Buy at the close, exit d2. Splits: depth, streak, regime, asset group, and the short mirror below the 200-day.",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:56+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node P-rsi2-d2: filter uses columns not known at decision 'dclose' (or not in the table): ['d0_above_sma200', 'd0_rsi2']"
+   }
+  },
+  {
+   "id": "P-rsi2-d5",
+   "parent": null,
+   "filter": "(d0_rsi2 < 10) and (d0_above_sma200 == 1)",
+   "side": "long",
+   "decision": "dclose",
+   "hold": "d5",
+   "rationale": "RSI(2) dip in an uptrend (Connors 2008; QC edge_rsi2_dip 2026-12-18: +5.7%/yr on SPY/QQQ/IWM/DIA, 73% winners). A 2-day oversold close above the 200-day average is a liquidity-driven pullback inside a trend; dealers and dip buyers pull it back within days. Buy at the close, exit d5. Splits: depth, streak, regime, asset group, and the short mirror below the 200-day.",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:56+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node P-rsi2-d5: filter uses columns not known at decision 'dclose' (or not in the table): ['d0_above_sma200', 'd0_rsi2']"
+   }
   }
  ],
  "scans": 77

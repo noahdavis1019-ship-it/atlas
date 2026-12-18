@@ -5631,7 +5631,7 @@
    "rationale": "Gap-up on thin premarket volume (bottom tercile of pre_pm_vol_ratio among gap-ups): a gap made on little premarket trading carries less information (no institutional repricing behind it), so it gives back more over the week; same mechanism as the non-earnings fade (B-dopen-d5.F.1.E0). Entry tree because pre_pm_vol_ratio exists only in the minute table. Screen E5 (2026-12-18): +121.0 t_day 5.18 n=5489, ex-crash +141.0; top tercile +96.0. Gap-up fade family (B-dopen-d5.F.1 / parked PB-G5 at +104.5): validation not independent of the parent's window.",
    "origin": "loop",
    "created": "2026-12-18T00:30:02+00:00",
-   "status": "promising",
+   "status": "holdout_pass",
    "results": {
     "spec_hash": "cfd6fc1acd1b",
     "discovery": {
@@ -5692,7 +5692,123 @@
      "window": "discovery",
      "evaluated": "2026-12-18"
     },
-    "rules": "2026-12-11 xret+t_day+ex_crash"
+    "rules": "2026-12-11 xret+t_day+ex_crash",
+    "validation": {
+     "node": {
+      "n": 841,
+      "mean_bps": 70.1,
+      "median_bps": 75.3,
+      "hit": 0.543,
+      "t": 2.55,
+      "days": 106,
+      "t_day": 1.29
+     },
+     "node_raw": {
+      "n": 841,
+      "mean_bps": -10.8,
+      "median_bps": -30.4,
+      "hit": 0.476,
+      "t": -0.36,
+      "days": 106,
+      "t_day": -0.12
+     },
+     "control": {
+      "n": 10803,
+      "mean_bps": -7.3,
+      "median_bps": 19.2,
+      "hit": 0.509,
+      "t": -0.37,
+      "days": 128,
+      "t_day": -0.16
+     },
+     "half1": {
+      "n": 384,
+      "mean_bps": -28.7,
+      "median_bps": -25.7,
+      "hit": 0.479,
+      "t": -0.72,
+      "days": 61,
+      "t_day": -0.51
+     },
+     "half2": {
+      "n": 457,
+      "mean_bps": 153.2,
+      "median_bps": 148.3,
+      "hit": 0.597,
+      "t": 4.08,
+      "days": 45,
+      "t_day": 2.07
+     },
+     "ex_crash": {
+      "n": 841,
+      "mean_bps": 70.1,
+      "median_bps": 75.3,
+      "hit": 0.543,
+      "t": 2.55,
+      "days": 106,
+      "t_day": 1.29
+     },
+     "window": "validation",
+     "evaluated": "2026-12-18"
+    },
+    "holdout": {
+     "node": {
+      "n": 4887,
+      "mean_bps": 13.4,
+      "median_bps": 45.8,
+      "hit": 0.53,
+      "t": 1.1,
+      "days": 224,
+      "t_day": 0.25
+     },
+     "node_raw": {
+      "n": 4887,
+      "mean_bps": -87.7,
+      "median_bps": -84.9,
+      "hit": 0.45,
+      "t": -6.9,
+      "days": 224,
+      "t_day": -1.34
+     },
+     "control": {
+      "n": 37352,
+      "mean_bps": 42.8,
+      "median_bps": 39.6,
+      "hit": 0.52,
+      "t": 5.74,
+      "days": 237,
+      "t_day": 1.57
+     },
+     "half1": {
+      "n": 2255,
+      "mean_bps": 22.4,
+      "median_bps": 81.2,
+      "hit": 0.557,
+      "t": 1.31,
+      "days": 117,
+      "t_day": 0.28
+     },
+     "half2": {
+      "n": 2632,
+      "mean_bps": 5.7,
+      "median_bps": 10.9,
+      "hit": 0.506,
+      "t": 0.33,
+      "days": 107,
+      "t_day": 0.08
+     },
+     "ex_crash": {
+      "n": 4887,
+      "mean_bps": 13.4,
+      "median_bps": 45.8,
+      "hit": 0.53,
+      "t": 1.1,
+      "days": 224,
+      "t_day": 0.25
+     },
+     "window": "holdout",
+     "evaluated": "2026-12-18"
+    }
    },
    "review": {
     "decision": "approved",

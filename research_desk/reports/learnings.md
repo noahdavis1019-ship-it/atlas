@@ -12,6 +12,7 @@ Net mean bps per trade / t (daily-clustered) / trades. Discovery 2024-01 to 2025
 | bias | B-dopen-d5.F.1.E0 | against_gap dopen d5 | `(gap_dir > 0) and (earn_8k == 0)` | +141.6 / 4.19 / 9747 | +143.3 / 1.33 / 3365 | +74.4 / 1.28 / 11555 |
 | bias | B-dopen-d2.F.1 | against_gap dopen d2 | `gap_dir > 0` | +53.4 / 3.23 / 16504 | +55.7 / 1.12 / 6029 | +26.2 / 1.02 / 19375 |
 | proxy | P-dopen-eod.M | with_gap dopen eod | `pre_group == 'metal'` | +7.8 / 2.05 / 748 | +12.4 / 1.59 / 256 | +6.8 / 0.73 / 482 |
+| entry | F5 | against_gap open d5 | `(gap_dir > 0) and (pre_pm_vol_ratio <= 0.00548)` | +121.0 / 5.18 / 5488 | +70.1 / 1.29 / 841 | +13.4 / 0.25 / 4887 |
 | bias | B-dclose-d5.1.1 | with_gap dclose d5 | `(gap_dir < 0) and (d0_ret_oc_with_gap < -0.0168)` | +109.3 / 3.03 / 5723 | +235.9 / 2.39 / 1717 | +15.7 / 0.21 / 5911 |
 | bias | B-dclose-d5.1.3 | with_gap dclose d5 | `(gap_dir < 0) and (pre_avgvol20 < 1244979.4)` | +94.5 / 4.34 / 5724 | +251.3 / 2.71 / 1113 | +3.3 / 0.07 / 4325 |
 
@@ -25,6 +26,7 @@ Net mean bps per trade / t (daily-clustered) / trades. Discovery 2024-01 to 2025
 | entry | F3.1 | against_gap or15 d1 | `(gap_dir > 0) and (pre_prev_range_pct < 0.0232)` | +40.5 / 3.08 / 913 | +18.5 / 0.65 / 107 | - |
 | bias | B-dclose-d2.F.1.2 | against_gap dclose d2 | `(gap_dir > 0) and (pre_prev_range_pct >= 0.0625)` | +77.7 / 2.85 / 5496 | +48.0 / 0.59 / 2561 | - |
 | entry | F3.2 | against_gap or15 d1 | `(gap_dir > 0) and (or15_pb_gap50_dist >= 0.0327)` | +52.8 / 2.82 / 810 | +6.9 / 0.16 / 110 | - |
+| bias | B-dopen-d5.F.1.H52 | against_gap dopen d5 | `(gap_dir > 0) and (((1 + gap_pct) * (1 + pre_dist_hi252) < 1) and ((1 + gap_pct) * (1 + pr` | +126.2 / 2.70 / 764 | -83.5 / -0.49 / 424 | - |
 | entry | F2.2.1 | long close d1 | `((gap_dir < 0) and (True)) and (day_delta_ratio < -0.0383)` | +42.6 / 2.63 / 902 | +22.1 / 0.62 / 99 | - |
 | entry | R1.1.1 | against_gap close d2 | `pre_avgvol20 < 2356216.8` | +27.8 / 2.63 / 1824 | -0.1 / -0.01 / 161 | - |
 | entry | PB-vwap.1.2.1 | with_gap pb_vwap eod | `(pre_atr_pct < 0.027) and (pre_open_below_val == 1)` | +42.5 / 2.55 / 420 | -59.5 / -1.98 / 63 | - |
@@ -42,15 +44,15 @@ Net mean bps per trade / t (daily-clustered) / trades. Discovery 2024-01 to 2025
 | stage | node | trade | condition | discovery | validation | holdout |
 |---|---|---|---|---|---|---|
 | penny | N-dopen-eod | with_gap dopen eod | `True` | -368.4 / -7.61 / 1681 | - | - |
-| scalp | S-t1400-m15 | with_gap t1400 m15 | `True` | -2.5 / -4.76 / 12830 | - | - |
+| scalp | S-t1400-m15 | with_gap t1400 m15 | `True` | -2.6 / -5.16 / 17270 | - | - |
+| every | E-dclose-d1 | long dclose d1 | `True` | -10.4 / -5.06 / 185942 | - | - |
 | penny | N-dclose-d1 | with_gap dclose d1 | `True` | -194.0 / -4.70 / 1681 | - | - |
 | penny | N-dopen-d1 | with_gap dopen d1 | `True` | -270.0 / -4.40 / 1681 | - | - |
 | scalp | S-t1530-eod.1 | with_gap t1530 eod | `symbol in ['SPY','QQQ','IWM','DIA']` | -5.2 / -4.35 / 1486 | - | - |
-| scalp | S-t1530-eod | with_gap t1530 eod | `True` | -3.9 / -4.30 / 12934 | - | - |
-| scalp | S-t1530-m15 | with_gap t1530 m15 | `True` | -2.8 / -4.17 / 12925 | - | - |
-| scalp | S-t0945-m15 | with_gap t0945 m15 | `True` | -3.1 / -4.09 / 13051 | - | - |
-| entry | R6 | long close d2 | `gap_pct >= 0.02 and pre_above_ema50 == 1 and pre_ema20_vs_50 > 0` | -69.7 / -3.75 / 6409 | - | - |
-| scalp | S-t1500-m15 | with_gap t1500 m15 | `True` | -2.4 / -3.70 / 12853 | - | - |
+| scalp | S-t1530-eod | with_gap t1530 eod | `True` | -3.7 / -4.32 / 17386 | - | - |
+| scalp | S-t1530-m15 | with_gap t1530 m15 | `True` | -2.8 / -4.32 / 17377 | - | - |
+| scalp | S-t0945-m15 | with_gap t0945 m15 | `True` | -3.1 / -4.25 / 17539 | - | - |
+| every | E-dopen-d1 | long dopen d1 | `True` | -11.0 / -4.09 / 185942 | - | - |
 
 ## QuantConnect verdicts (strategies tested on the real vehicle)
 

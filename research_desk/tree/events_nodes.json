@@ -1,0 +1,1054 @@
+{
+ "nodes": [
+  {
+   "id": "E-8k_101-eod-L",
+   "parent": null,
+   "filter": "family == '8k_101'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "eod",
+   "rationale": "SEC catalyst 8k_101: long at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_101-eod-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_101-eod-S",
+   "parent": null,
+   "filter": "family == '8k_101'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "eod",
+   "rationale": "SEC catalyst 8k_101: short at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_101-eod-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_101-d1-L",
+   "parent": null,
+   "filter": "family == '8k_101'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d1",
+   "rationale": "SEC catalyst 8k_101: long at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_101-d1-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_101-d1-S",
+   "parent": null,
+   "filter": "family == '8k_101'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d1",
+   "rationale": "SEC catalyst 8k_101: short at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_101-d1-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_101-d2-L",
+   "parent": null,
+   "filter": "family == '8k_101'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d2",
+   "rationale": "SEC catalyst 8k_101: long at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_101-d2-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_101-d2-S",
+   "parent": null,
+   "filter": "family == '8k_101'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d2",
+   "rationale": "SEC catalyst 8k_101: short at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_101-d2-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_101-d5-L",
+   "parent": null,
+   "filter": "family == '8k_101'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d5",
+   "rationale": "SEC catalyst 8k_101: long at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_101-d5-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_101-d5-S",
+   "parent": null,
+   "filter": "family == '8k_101'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d5",
+   "rationale": "SEC catalyst 8k_101: short at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_101-d5-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_101-d10-L",
+   "parent": null,
+   "filter": "family == '8k_101'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d10",
+   "rationale": "SEC catalyst 8k_101: long at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_101-d10-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_101-d10-S",
+   "parent": null,
+   "filter": "family == '8k_101'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d10",
+   "rationale": "SEC catalyst 8k_101: short at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_101-d10-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_502-eod-L",
+   "parent": null,
+   "filter": "family == '8k_502'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "eod",
+   "rationale": "SEC catalyst 8k_502: long at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_502-eod-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_502-eod-S",
+   "parent": null,
+   "filter": "family == '8k_502'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "eod",
+   "rationale": "SEC catalyst 8k_502: short at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_502-eod-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_502-d1-L",
+   "parent": null,
+   "filter": "family == '8k_502'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d1",
+   "rationale": "SEC catalyst 8k_502: long at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_502-d1-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_502-d1-S",
+   "parent": null,
+   "filter": "family == '8k_502'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d1",
+   "rationale": "SEC catalyst 8k_502: short at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_502-d1-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_502-d2-L",
+   "parent": null,
+   "filter": "family == '8k_502'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d2",
+   "rationale": "SEC catalyst 8k_502: long at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_502-d2-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_502-d2-S",
+   "parent": null,
+   "filter": "family == '8k_502'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d2",
+   "rationale": "SEC catalyst 8k_502: short at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_502-d2-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_502-d5-L",
+   "parent": null,
+   "filter": "family == '8k_502'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d5",
+   "rationale": "SEC catalyst 8k_502: long at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_502-d5-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_502-d5-S",
+   "parent": null,
+   "filter": "family == '8k_502'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d5",
+   "rationale": "SEC catalyst 8k_502: short at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_502-d5-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_502-d10-L",
+   "parent": null,
+   "filter": "family == '8k_502'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d10",
+   "rationale": "SEC catalyst 8k_502: long at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_502-d10-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_502-d10-S",
+   "parent": null,
+   "filter": "family == '8k_502'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d10",
+   "rationale": "SEC catalyst 8k_502: short at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_502-d10-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_801-eod-L",
+   "parent": null,
+   "filter": "family == '8k_801'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "eod",
+   "rationale": "SEC catalyst 8k_801: long at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_801-eod-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_801-eod-S",
+   "parent": null,
+   "filter": "family == '8k_801'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "eod",
+   "rationale": "SEC catalyst 8k_801: short at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_801-eod-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_801-d1-L",
+   "parent": null,
+   "filter": "family == '8k_801'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d1",
+   "rationale": "SEC catalyst 8k_801: long at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_801-d1-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_801-d1-S",
+   "parent": null,
+   "filter": "family == '8k_801'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d1",
+   "rationale": "SEC catalyst 8k_801: short at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_801-d1-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_801-d2-L",
+   "parent": null,
+   "filter": "family == '8k_801'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d2",
+   "rationale": "SEC catalyst 8k_801: long at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_801-d2-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_801-d2-S",
+   "parent": null,
+   "filter": "family == '8k_801'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d2",
+   "rationale": "SEC catalyst 8k_801: short at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_801-d2-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_801-d5-L",
+   "parent": null,
+   "filter": "family == '8k_801'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d5",
+   "rationale": "SEC catalyst 8k_801: long at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_801-d5-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_801-d5-S",
+   "parent": null,
+   "filter": "family == '8k_801'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d5",
+   "rationale": "SEC catalyst 8k_801: short at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_801-d5-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_801-d10-L",
+   "parent": null,
+   "filter": "family == '8k_801'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d10",
+   "rationale": "SEC catalyst 8k_801: long at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_801-d10-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-8k_801-d10-S",
+   "parent": null,
+   "filter": "family == '8k_801'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d10",
+   "rationale": "SEC catalyst 8k_801: short at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-8k_801-d10-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-form4_buy-eod-L",
+   "parent": null,
+   "filter": "family == 'form4_buy'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "eod",
+   "rationale": "SEC catalyst form4_buy: long at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-form4_buy-eod-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-form4_buy-eod-S",
+   "parent": null,
+   "filter": "family == 'form4_buy'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "eod",
+   "rationale": "SEC catalyst form4_buy: short at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-form4_buy-eod-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-form4_buy-d1-L",
+   "parent": null,
+   "filter": "family == 'form4_buy'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d1",
+   "rationale": "SEC catalyst form4_buy: long at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-form4_buy-d1-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-form4_buy-d1-S",
+   "parent": null,
+   "filter": "family == 'form4_buy'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d1",
+   "rationale": "SEC catalyst form4_buy: short at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-form4_buy-d1-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-form4_buy-d2-L",
+   "parent": null,
+   "filter": "family == 'form4_buy'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d2",
+   "rationale": "SEC catalyst form4_buy: long at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-form4_buy-d2-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-form4_buy-d2-S",
+   "parent": null,
+   "filter": "family == 'form4_buy'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d2",
+   "rationale": "SEC catalyst form4_buy: short at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-form4_buy-d2-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-form4_buy-d5-L",
+   "parent": null,
+   "filter": "family == 'form4_buy'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d5",
+   "rationale": "SEC catalyst form4_buy: long at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-form4_buy-d5-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-form4_buy-d5-S",
+   "parent": null,
+   "filter": "family == 'form4_buy'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d5",
+   "rationale": "SEC catalyst form4_buy: short at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-form4_buy-d5-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-form4_buy-d10-L",
+   "parent": null,
+   "filter": "family == 'form4_buy'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d10",
+   "rationale": "SEC catalyst form4_buy: long at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-form4_buy-d10-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-form4_buy-d10-S",
+   "parent": null,
+   "filter": "family == 'form4_buy'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d10",
+   "rationale": "SEC catalyst form4_buy: short at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-form4_buy-d10-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-nt-eod-L",
+   "parent": null,
+   "filter": "family == 'nt'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "eod",
+   "rationale": "SEC catalyst nt: long at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-nt-eod-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-nt-eod-S",
+   "parent": null,
+   "filter": "family == 'nt'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "eod",
+   "rationale": "SEC catalyst nt: short at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-nt-eod-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-nt-d1-L",
+   "parent": null,
+   "filter": "family == 'nt'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d1",
+   "rationale": "SEC catalyst nt: long at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-nt-d1-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-nt-d1-S",
+   "parent": null,
+   "filter": "family == 'nt'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d1",
+   "rationale": "SEC catalyst nt: short at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-nt-d1-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-nt-d2-L",
+   "parent": null,
+   "filter": "family == 'nt'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d2",
+   "rationale": "SEC catalyst nt: long at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-nt-d2-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-nt-d2-S",
+   "parent": null,
+   "filter": "family == 'nt'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d2",
+   "rationale": "SEC catalyst nt: short at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-nt-d2-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-nt-d5-L",
+   "parent": null,
+   "filter": "family == 'nt'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d5",
+   "rationale": "SEC catalyst nt: long at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-nt-d5-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-nt-d5-S",
+   "parent": null,
+   "filter": "family == 'nt'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d5",
+   "rationale": "SEC catalyst nt: short at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-nt-d5-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-nt-d10-L",
+   "parent": null,
+   "filter": "family == 'nt'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d10",
+   "rationale": "SEC catalyst nt: long at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-nt-d10-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-nt-d10-S",
+   "parent": null,
+   "filter": "family == 'nt'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d10",
+   "rationale": "SEC catalyst nt: short at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-nt-d10-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-offering-eod-L",
+   "parent": null,
+   "filter": "family == 'offering'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "eod",
+   "rationale": "SEC catalyst offering: long at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-offering-eod-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-offering-eod-S",
+   "parent": null,
+   "filter": "family == 'offering'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "eod",
+   "rationale": "SEC catalyst offering: short at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-offering-eod-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-offering-d1-L",
+   "parent": null,
+   "filter": "family == 'offering'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d1",
+   "rationale": "SEC catalyst offering: long at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-offering-d1-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-offering-d1-S",
+   "parent": null,
+   "filter": "family == 'offering'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d1",
+   "rationale": "SEC catalyst offering: short at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-offering-d1-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-offering-d2-L",
+   "parent": null,
+   "filter": "family == 'offering'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d2",
+   "rationale": "SEC catalyst offering: long at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-offering-d2-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-offering-d2-S",
+   "parent": null,
+   "filter": "family == 'offering'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d2",
+   "rationale": "SEC catalyst offering: short at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-offering-d2-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-offering-d5-L",
+   "parent": null,
+   "filter": "family == 'offering'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d5",
+   "rationale": "SEC catalyst offering: long at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-offering-d5-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-offering-d5-S",
+   "parent": null,
+   "filter": "family == 'offering'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d5",
+   "rationale": "SEC catalyst offering: short at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-offering-d5-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-offering-d10-L",
+   "parent": null,
+   "filter": "family == 'offering'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d10",
+   "rationale": "SEC catalyst offering: long at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-offering-d10-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-offering-d10-S",
+   "parent": null,
+   "filter": "family == 'offering'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d10",
+   "rationale": "SEC catalyst offering: short at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-offering-d10-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-sc13d-eod-L",
+   "parent": null,
+   "filter": "family == 'sc13d'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "eod",
+   "rationale": "SEC catalyst sc13d: long at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-sc13d-eod-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-sc13d-eod-S",
+   "parent": null,
+   "filter": "family == 'sc13d'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "eod",
+   "rationale": "SEC catalyst sc13d: short at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-sc13d-eod-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-sc13d-d1-L",
+   "parent": null,
+   "filter": "family == 'sc13d'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d1",
+   "rationale": "SEC catalyst sc13d: long at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-sc13d-d1-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-sc13d-d1-S",
+   "parent": null,
+   "filter": "family == 'sc13d'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d1",
+   "rationale": "SEC catalyst sc13d: short at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-sc13d-d1-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-sc13d-d2-L",
+   "parent": null,
+   "filter": "family == 'sc13d'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d2",
+   "rationale": "SEC catalyst sc13d: long at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-sc13d-d2-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-sc13d-d2-S",
+   "parent": null,
+   "filter": "family == 'sc13d'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d2",
+   "rationale": "SEC catalyst sc13d: short at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-sc13d-d2-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-sc13d-d5-L",
+   "parent": null,
+   "filter": "family == 'sc13d'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d5",
+   "rationale": "SEC catalyst sc13d: long at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-sc13d-d5-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-sc13d-d5-S",
+   "parent": null,
+   "filter": "family == 'sc13d'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d5",
+   "rationale": "SEC catalyst sc13d: short at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-sc13d-d5-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-sc13d-d10-L",
+   "parent": null,
+   "filter": "family == 'sc13d'",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d10",
+   "rationale": "SEC catalyst sc13d: long at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-sc13d-d10-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  },
+  {
+   "id": "E-sc13d-d10-S",
+   "parent": null,
+   "filter": "family == 'sc13d'",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d10",
+   "rationale": "SEC catalyst sc13d: short at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
+   "origin": "seed",
+   "created": "2026-12-18T08:13:51+00:00",
+   "status": "invalid",
+   "results": {
+    "error": "node E-sc13d-d10-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+   }
+  }
+ ]
+}

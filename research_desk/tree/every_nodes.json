@@ -10,8 +10,69 @@
    "rationale": "Baseline: every liquid S&P 500 name, every session, long from the open for 1 sessions, SPY-adjusted. Splits (sector-relative return, volume shock, size) look for an edge.",
    "origin": "seed",
    "created": "2026-12-18T00:35:18+00:00",
-   "status": "proposed",
-   "results": {}
+   "status": "pruned",
+   "results": {
+    "spec_hash": "f6a3eb6b622d",
+    "discovery": {
+     "node": {
+      "n": 185942,
+      "mean_bps": -11.0,
+      "median_bps": -10.5,
+      "hit": 0.474,
+      "t": -20.43,
+      "days": 374,
+      "t_day": -4.09
+     },
+     "node_raw": {
+      "n": 185942,
+      "mean_bps": -1.0,
+      "median_bps": 1.4,
+      "hit": 0.503,
+      "t": -1.69,
+      "days": 374,
+      "t_day": -0.17
+     },
+     "control": {
+      "n": 185942,
+      "mean_bps": -11.0,
+      "median_bps": -10.5,
+      "hit": 0.474,
+      "t": -20.43,
+      "days": 374,
+      "t_day": -4.09
+     },
+     "half1": {
+      "n": 92823,
+      "mean_bps": -10.1,
+      "median_bps": -11.2,
+      "hit": 0.472,
+      "t": -14.03,
+      "days": 187,
+      "t_day": -2.65
+     },
+     "half2": {
+      "n": 93119,
+      "mean_bps": -12.0,
+      "median_bps": -9.7,
+      "hit": 0.476,
+      "t": -14.86,
+      "days": 187,
+      "t_day": -3.13
+     },
+     "ex_crash": {
+      "n": 164994,
+      "mean_bps": -10.4,
+      "median_bps": -11.1,
+      "hit": 0.472,
+      "t": -18.59,
+      "days": 332,
+      "t_day": -3.73
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   },
   {
    "id": "E-dopen-d2",
@@ -23,8 +84,69 @@
    "rationale": "Baseline: every liquid S&P 500 name, every session, long from the open for 2 sessions, SPY-adjusted. Splits (sector-relative return, volume shock, size) look for an edge.",
    "origin": "seed",
    "created": "2026-12-18T00:35:18+00:00",
-   "status": "proposed",
-   "results": {}
+   "status": "pruned",
+   "results": {
+    "spec_hash": "4594b281446c",
+    "discovery": {
+     "node": {
+      "n": 185942,
+      "mean_bps": -11.4,
+      "median_bps": -11.5,
+      "hit": 0.477,
+      "t": -16.62,
+      "days": 374,
+      "t_day": -3.31
+     },
+     "node_raw": {
+      "n": 185942,
+      "mean_bps": 6.2,
+      "median_bps": 8.1,
+      "hit": 0.514,
+      "t": 7.91,
+      "days": 374,
+      "t_day": 0.74
+     },
+     "control": {
+      "n": 185942,
+      "mean_bps": -11.4,
+      "median_bps": -11.5,
+      "hit": 0.477,
+      "t": -16.62,
+      "days": 374,
+      "t_day": -3.31
+     },
+     "half1": {
+      "n": 92823,
+      "mean_bps": -9.9,
+      "median_bps": -12.6,
+      "hit": 0.474,
+      "t": -10.93,
+      "days": 187,
+      "t_day": -2.06
+     },
+     "half2": {
+      "n": 93119,
+      "mean_bps": -12.8,
+      "median_bps": -10.4,
+      "hit": 0.481,
+      "t": -12.52,
+      "days": 187,
+      "t_day": -2.61
+     },
+     "ex_crash": {
+      "n": 164994,
+      "mean_bps": -10.6,
+      "median_bps": -12.5,
+      "hit": 0.475,
+      "t": -14.87,
+      "days": 332,
+      "t_day": -3.0
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   },
   {
    "id": "E-dopen-d5",
@@ -36,8 +158,69 @@
    "rationale": "Baseline: every liquid S&P 500 name, every session, long from the open for 5 sessions, SPY-adjusted. Splits (sector-relative return, volume shock, size) look for an edge.",
    "origin": "seed",
    "created": "2026-12-18T00:35:18+00:00",
-   "status": "proposed",
-   "results": {}
+   "status": "pruned",
+   "results": {
+    "spec_hash": "d23eb7003aee",
+    "discovery": {
+     "node": {
+      "n": 185942,
+      "mean_bps": -12.2,
+      "median_bps": -15.7,
+      "hit": 0.48,
+      "t": -12.29,
+      "days": 79,
+      "t_day": -1.25
+     },
+     "node_raw": {
+      "n": 185942,
+      "mean_bps": 27.0,
+      "median_bps": 27.4,
+      "hit": 0.531,
+      "t": 23.86,
+      "days": 79,
+      "t_day": 1.23
+     },
+     "control": {
+      "n": 185942,
+      "mean_bps": -12.2,
+      "median_bps": -15.7,
+      "hit": 0.48,
+      "t": -12.29,
+      "days": 79,
+      "t_day": -1.25
+     },
+     "half1": {
+      "n": 92823,
+      "mean_bps": -9.9,
+      "median_bps": -16.8,
+      "hit": 0.477,
+      "t": -7.45,
+      "days": 39,
+      "t_day": -0.71
+     },
+     "half2": {
+      "n": 93119,
+      "mean_bps": -14.5,
+      "median_bps": -14.6,
+      "hit": 0.482,
+      "t": -9.84,
+      "days": 40,
+      "t_day": -1.04
+     },
+     "ex_crash": {
+      "n": 164994,
+      "mean_bps": -11.1,
+      "median_bps": -16.9,
+      "hit": 0.478,
+      "t": -10.65,
+      "days": 71,
+      "t_day": -1.09
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   },
   {
    "id": "E-dopen-d10",
@@ -49,8 +232,69 @@
    "rationale": "Baseline: every liquid S&P 500 name, every session, long from the open for 10 sessions, SPY-adjusted. Splits (sector-relative return, volume shock, size) look for an edge.",
    "origin": "seed",
    "created": "2026-12-18T00:35:18+00:00",
-   "status": "proposed",
-   "results": {}
+   "status": "pruned",
+   "results": {
+    "spec_hash": "0d1cdbe20e64",
+    "discovery": {
+     "node": {
+      "n": 185942,
+      "mean_bps": -13.0,
+      "median_bps": -23.5,
+      "hit": 0.479,
+      "t": -9.59,
+      "days": 18,
+      "t_day": -0.67
+     },
+     "node_raw": {
+      "n": 185942,
+      "mean_bps": 61.3,
+      "median_bps": 56.4,
+      "hit": 0.544,
+      "t": 39.55,
+      "days": 18,
+      "t_day": 1.44
+     },
+     "control": {
+      "n": 185942,
+      "mean_bps": -13.0,
+      "median_bps": -23.5,
+      "hit": 0.479,
+      "t": -9.59,
+      "days": 18,
+      "t_day": -0.67
+     },
+     "half1": {
+      "n": 92823,
+      "mean_bps": -8.8,
+      "median_bps": -22.2,
+      "hit": 0.48,
+      "t": -4.8,
+      "days": 9,
+      "t_day": -0.24
+     },
+     "half2": {
+      "n": 93119,
+      "mean_bps": -17.2,
+      "median_bps": -24.7,
+      "hit": 0.478,
+      "t": -8.59,
+      "days": 10,
+      "t_day": -1.01
+     },
+     "ex_crash": {
+      "n": 164994,
+      "mean_bps": -12.6,
+      "median_bps": -24.8,
+      "hit": 0.478,
+      "t": -8.78,
+      "days": 16,
+      "t_day": -0.58
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   },
   {
    "id": "E-dclose-d1",
@@ -62,8 +306,69 @@
    "rationale": "Baseline: every liquid S&P 500 name, every session, long from the close for 1 sessions, SPY-adjusted. Splits (sector-relative return, volume shock, size) look for an edge.",
    "origin": "seed",
    "created": "2026-12-18T00:35:18+00:00",
-   "status": "proposed",
-   "results": {}
+   "status": "pruned",
+   "results": {
+    "spec_hash": "5841e3cd101d",
+    "discovery": {
+     "node": {
+      "n": 185942,
+      "mean_bps": -10.4,
+      "median_bps": -9.4,
+      "hit": 0.467,
+      "t": -24.65,
+      "days": 374,
+      "t_day": -5.06
+     },
+     "node_raw": {
+      "n": 185942,
+      "mean_bps": -3.2,
+      "median_bps": -1.6,
+      "hit": 0.495,
+      "t": -6.58,
+      "days": 374,
+      "t_day": -0.6
+     },
+     "control": {
+      "n": 185942,
+      "mean_bps": -10.4,
+      "median_bps": -9.4,
+      "hit": 0.467,
+      "t": -24.65,
+      "days": 374,
+      "t_day": -5.06
+     },
+     "half1": {
+      "n": 92823,
+      "mean_bps": -10.2,
+      "median_bps": -10.0,
+      "hit": 0.464,
+      "t": -18.06,
+      "days": 187,
+      "t_day": -3.47
+     },
+     "half2": {
+      "n": 93119,
+      "mean_bps": -10.6,
+      "median_bps": -8.7,
+      "hit": 0.47,
+      "t": -16.93,
+      "days": 187,
+      "t_day": -3.68
+     },
+     "ex_crash": {
+      "n": 164994,
+      "mean_bps": -9.9,
+      "median_bps": -9.9,
+      "hit": 0.464,
+      "t": -22.57,
+      "days": 332,
+      "t_day": -4.66
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   },
   {
    "id": "E-dclose-d2",
@@ -75,8 +380,69 @@
    "rationale": "Baseline: every liquid S&P 500 name, every session, long from the close for 2 sessions, SPY-adjusted. Splits (sector-relative return, volume shock, size) look for an edge.",
    "origin": "seed",
    "created": "2026-12-18T00:35:18+00:00",
-   "status": "proposed",
-   "results": {}
+   "status": "pruned",
+   "results": {
+    "spec_hash": "de72cb268b2e",
+    "discovery": {
+     "node": {
+      "n": 185942,
+      "mean_bps": -10.7,
+      "median_bps": -10.4,
+      "hit": 0.475,
+      "t": -18.02,
+      "days": 374,
+      "t_day": -3.67
+     },
+     "node_raw": {
+      "n": 185942,
+      "mean_bps": 3.9,
+      "median_bps": 6.6,
+      "hit": 0.514,
+      "t": 5.64,
+      "days": 374,
+      "t_day": 0.53
+     },
+     "control": {
+      "n": 185942,
+      "mean_bps": -10.7,
+      "median_bps": -10.4,
+      "hit": 0.475,
+      "t": -18.02,
+      "days": 374,
+      "t_day": -3.67
+     },
+     "half1": {
+      "n": 92823,
+      "mean_bps": -10.0,
+      "median_bps": -11.1,
+      "hit": 0.472,
+      "t": -12.67,
+      "days": 187,
+      "t_day": -2.37
+     },
+     "half2": {
+      "n": 93119,
+      "mean_bps": -11.4,
+      "median_bps": -9.7,
+      "hit": 0.478,
+      "t": -12.85,
+      "days": 187,
+      "t_day": -2.81
+     },
+     "ex_crash": {
+      "n": 164994,
+      "mean_bps": -10.1,
+      "median_bps": -11.2,
+      "hit": 0.472,
+      "t": -16.23,
+      "days": 332,
+      "t_day": -3.35
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   },
   {
    "id": "E-dclose-d5",
@@ -88,8 +454,69 @@
    "rationale": "Baseline: every liquid S&P 500 name, every session, long from the close for 5 sessions, SPY-adjusted. Splits (sector-relative return, volume shock, size) look for an edge.",
    "origin": "seed",
    "created": "2026-12-18T00:35:18+00:00",
-   "status": "proposed",
-   "results": {}
+   "status": "pruned",
+   "results": {
+    "spec_hash": "516d252c390f",
+    "discovery": {
+     "node": {
+      "n": 185942,
+      "mean_bps": -11.6,
+      "median_bps": -15.0,
+      "hit": 0.479,
+      "t": -12.4,
+      "days": 79,
+      "t_day": -1.33
+     },
+     "node_raw": {
+      "n": 185942,
+      "mean_bps": 24.8,
+      "median_bps": 25.7,
+      "hit": 0.532,
+      "t": 23.14,
+      "days": 79,
+      "t_day": 1.25
+     },
+     "control": {
+      "n": 185942,
+      "mean_bps": -11.6,
+      "median_bps": -15.0,
+      "hit": 0.479,
+      "t": -12.4,
+      "days": 79,
+      "t_day": -1.33
+     },
+     "half1": {
+      "n": 92823,
+      "mean_bps": -9.9,
+      "median_bps": -15.9,
+      "hit": 0.476,
+      "t": -7.92,
+      "days": 39,
+      "t_day": -0.8
+     },
+     "half2": {
+      "n": 93119,
+      "mean_bps": -13.3,
+      "median_bps": -13.8,
+      "hit": 0.482,
+      "t": -9.56,
+      "days": 40,
+      "t_day": -1.07
+     },
+     "ex_crash": {
+      "n": 164994,
+      "mean_bps": -10.6,
+      "median_bps": -16.5,
+      "hit": 0.476,
+      "t": -10.8,
+      "days": 71,
+      "t_day": -1.19
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   },
   {
    "id": "E-dclose-d10",
@@ -101,8 +528,69 @@
    "rationale": "Baseline: every liquid S&P 500 name, every session, long from the close for 10 sessions, SPY-adjusted. Splits (sector-relative return, volume shock, size) look for an edge.",
    "origin": "seed",
    "created": "2026-12-18T00:35:18+00:00",
-   "status": "proposed",
-   "results": {}
+   "status": "pruned",
+   "results": {
+    "spec_hash": "6fa3428beab0",
+    "discovery": {
+     "node": {
+      "n": 185942,
+      "mean_bps": -12.3,
+      "median_bps": -22.1,
+      "hit": 0.479,
+      "t": -9.4,
+      "days": 18,
+      "t_day": -0.67
+     },
+     "node_raw": {
+      "n": 185942,
+      "mean_bps": 58.9,
+      "median_bps": 53.9,
+      "hit": 0.545,
+      "t": 39.29,
+      "days": 18,
+      "t_day": 1.47
+     },
+     "control": {
+      "n": 185942,
+      "mean_bps": -12.3,
+      "median_bps": -22.1,
+      "hit": 0.479,
+      "t": -9.4,
+      "days": 18,
+      "t_day": -0.67
+     },
+     "half1": {
+      "n": 92823,
+      "mean_bps": -8.7,
+      "median_bps": -20.3,
+      "hit": 0.48,
+      "t": -4.9,
+      "days": 9,
+      "t_day": -0.25
+     },
+     "half2": {
+      "n": 93119,
+      "mean_bps": -16.0,
+      "median_bps": -24.1,
+      "hit": 0.479,
+      "t": -8.26,
+      "days": 10,
+      "t_day": -1.02
+     },
+     "ex_crash": {
+      "n": 164994,
+      "mean_bps": -12.0,
+      "median_bps": -24.0,
+      "hit": 0.477,
+      "t": -8.68,
+      "days": 16,
+      "t_day": -0.59
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ]
 }
