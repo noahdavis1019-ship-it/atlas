@@ -58,14 +58,21 @@ class EdgeRsi2Futures(QCAlgorithm):
         del h[:-260]
 
     def on_symbol_changed_events(self, events):
-        for sym, ev in events.items():  # roll an open position into the new front contract
-            if sym in self.held:
+        # Roll an open position into the new front contract. SymbolChangedEvent.new_symbol is a
+        # string, not a Symbol: the first run's market_order(ev.new_symbol, q) placed nothing, so 9
+        # trades were closed at the roll and never reopened. The future's .mapped is the new Symbol.
+        by_sym = {f.symbol: f for f in self.futs}
+        for sym, ev in events.items():
+            if sym in self.held and sym in by_sym:
                 old, age = self.held[sym]
                 q = self.portfolio[old].quantity
-                if q:
+                new = by_sym[sym].mapped
+                if q and new is not None and new != old:
                     self.liquidate(old, tag="roll out")
-                    self.market_order(ev.new_symbol, q, tag="roll in")
-                self.held[sym] = (ev.new_symbol, age)
+                    self.market_order(new, q, tag="roll in")
+                    self.held[sym] = (new, age)
+                elif not q:
+                    del self.held[sym]
 
     def decide(self):
         self._year_mark()
