@@ -4297,6 +4297,89 @@
     "on": "2026-12-18T00:29:21+00:00",
     "note": "Coordinator 2026-12-18: approved. Discovery +185 bps (t_day 3.88), ex-crash +177, both halves positive, mechanism stated. Caveat: the parent spent validation and holdout, so this child's validation is not independent; the QC put-spread test (gap_fade_put_spread_r20.py) is the deciding check."
    }
+  },
+  {
+   "id": "B-dopen-d5.F.1.H52",
+   "parent": "B-dopen-d5.F.1",
+   "filter": "(gap_dir > 0) and (((1 + gap_pct) * (1 + pre_dist_hi252) < 1) and ((1 + gap_pct) * (1 + pre_dist_hi252) >= 0.97))",
+   "side": "against_gap",
+   "decision": "dopen",
+   "hold": "d5",
+   "rationale": "Gap-up that opens 0-3% below the prior 252-day high: the old high is a visible supply level (holders who bought there sell to break even, and traders short the retest), so the gap stalls into overhead supply and fades harder. Screen B3 (2026-12-18): +126.2 t_day 2.70 n=764 vs parent +104.3; ex-crash +101.5 t_day 2.23. Overlaps R20 (head of desk: fine, tree will show it). Parent spent validation/holdout: this validation is not independent.",
+   "origin": "loop",
+   "created": "2026-12-18T00:30:01+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "97c1b0794c98",
+    "discovery": {
+     "node": {
+      "n": 764,
+      "mean_bps": 126.2,
+      "median_bps": 87.1,
+      "hit": 0.555,
+      "t": 3.53,
+      "days": 78,
+      "t_day": 2.7
+     },
+     "node_raw": {
+      "n": 764,
+      "mean_bps": 62.5,
+      "median_bps": 6.8,
+      "hit": 0.504,
+      "t": 1.69,
+      "days": 78,
+      "t_day": 1.09
+     },
+     "control": {
+      "n": 33677,
+      "mean_bps": 25.1,
+      "median_bps": 27.0,
+      "hit": 0.517,
+      "t": 3.72,
+      "days": 79,
+      "t_day": 1.84
+     },
+     "parent": {
+      "n": 16504,
+      "mean_bps": 104.3,
+      "median_bps": 117.0,
+      "hit": 0.575,
+      "t": 10.76,
+      "days": 79,
+      "t_day": 4.35
+     },
+     "half1": {
+      "n": 576,
+      "mean_bps": 97.9,
+      "median_bps": 70.4,
+      "hit": 0.55,
+      "t": 2.36,
+      "days": 53,
+      "t_day": 1.92
+     },
+     "half2": {
+      "n": 188,
+      "mean_bps": 212.6,
+      "median_bps": 139.4,
+      "hit": 0.569,
+      "t": 3.02,
+      "days": 25,
+      "t_day": 2.16
+     },
+     "ex_crash": {
+      "n": 725,
+      "mean_bps": 101.5,
+      "median_bps": 67.0,
+      "hit": 0.545,
+      "t": 2.77,
+      "days": 70,
+      "t_day": 2.23
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ],
  "scans": 306
