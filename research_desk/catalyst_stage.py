@@ -20,9 +20,38 @@ OPEN_MIN_ET = 9 * 60 + 30
 HOLDS = ("eod", "d1", "d2", "d5", "d10")
 
 
+# The event desk's tables (edgar_events.py). Tables with only a filing date get a 21:00 UTC
+# stamp (after the 16:00 ET close in both EST and EDT), so entry is the next session's open:
+# the filing could have landed any time that day.
+TABLES = {"form4_buys.csv": "form4_buys", "sc13d_first.csv": "sc13d_first",
+          "offerings_424b.csv": "offerings_424b", "nt_filings.csv": "nt_filings"}
+ITEM_COLS = {"item_502": "8k_502", "item_101": "8k_101", "item_801": "8k_801"}
+KEEP = ("symbol", "accepted_utc", "family")
+
+
+def _prefix(df: pd.DataFrame) -> pd.DataFrame:
+    return df.rename(columns={c: f"ev_{c}" for c in df.columns if c not in KEEP and not c.startswith("ev_")})
+
+
 def load_flags(folder: Path = None) -> pd.DataFrame:
     folder = Path(folder or config.PKG_DIR / "catalysts")
-    parts = [pd.read_csv(p) for p in sorted(folder.glob("ev_*.csv"))]
+    parts = []
+    for name, fam in TABLES.items():
+        p = folder / name
+        if p.exists():
+            t = pd.read_csv(p)
+            t["accepted_utc"] = pd.to_datetime(t.pop("filed")).dt.strftime("%Y-%m-%dT21:00:00Z")
+            t["family"] = fam
+            parts.append(_prefix(t.drop(columns=["forms"], errors="ignore")))
+    p = folder / "items_8k.csv"
+    if p.exists():
+        t = pd.read_csv(p).drop(columns=["filed"], errors="ignore")
+        for col, fam in ITEM_COLS.items():
+            if col in t.columns:
+                x = t[t[col] == 1][["symbol", "accepted_utc"]].copy()
+                x["family"] = fam
+                parts.append(x)
+    parts += [_prefix(pd.read_csv(p)) for p in sorted(folder.glob("ev_*.csv"))]
     parts = [p for p in parts if len(p)]
     return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
 

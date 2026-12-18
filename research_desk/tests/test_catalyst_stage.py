@@ -51,3 +51,17 @@ def test_outcomes_from_entry_open_and_no_future_in_features():
 def test_seeds_cover_both_sides_for_each_family():
     ids = {s["id"] for s in C.seeds(["form4_buys"])}
     assert {"E-form4_buys-d5-L", "E-form4_buys-d5-S"} <= ids
+
+
+def test_loads_event_desk_tables(tmp_path):
+    (tmp_path / "form4_buys.csv").write_text("symbol,filed,n_buyers,cluster\nAAA,2024-06-04,2,1\n")
+    (tmp_path / "items_8k.csv").write_text(
+        "symbol,accepted_utc,filed,item_502,item_101,item_801\nAAA,2024-06-04T12:00:00Z,2024-06-04,1,0,1\n")
+    f = C.load_flags(tmp_path)
+    fams = sorted(f["family"])
+    assert fams == ["8k_502", "8k_801", "form4_buys"]
+    t = C.build_events_table(f, _daily(), None)
+    got = dict(zip(t["family"], pd.to_datetime(t["date"]).dt.strftime("%Y-%m-%d")))
+    assert got["form4_buys"] == "2024-06-05"   # filed date only: next session's open
+    assert got["8k_502"] == "2024-06-04"       # accepted 08:00 ET: same day
+    assert "ev_cluster" in t.columns and t.loc[t["family"] == "form4_buys", "ev_cluster"].iloc[0] == 1
