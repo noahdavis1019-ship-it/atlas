@@ -143,6 +143,7 @@ jobs:
               python -m research_desk evaluate --window holdout --full --stage scalp
               python -m research_desk report --stage scalp
             fi
+            python -m research_desk.learnings  # what worked / failed across every tree
             python -m research_desk watchlist
             cp /tmp/run.log "research_desk/reports/runs/$(date -u +%Y-%m-%d)-${{ github.run_id }}.log"
             git add research_desk/
