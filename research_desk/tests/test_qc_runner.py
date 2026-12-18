@@ -106,13 +106,14 @@ def test_latest_collects_newest_backtest_without_starting_one(tmp_path):
     assert not any(p in ("projects/create", "backtests/create", "compile/create") for p, _, _ in s.calls)
 
 
-def test_latest_picks_the_highest_project_id_not_the_created_string():
-    # Run 50280647236 (--latest) collected project 41219962 (09:13) instead of 41223808 (10:50):
-    # the "created" ordering picked an older project. QC project ids increase with every create
-    # (41219837 -> 41224040 across today's runs), so the newest project is the highest id.
+def test_latest_finds_qc_renamed_duplicates_and_picks_the_newest():
+    # Real API (run 50326668370): QC renames a duplicate project "<name> 1", "<name> 2", ...
+    # The exact-name filter matched only the day's first project (41219962), so --latest
+    # re-collected the 09:15 backtest twice (runs 50280647236, 50326418684). Newest = highest id.
     s = S()
-    projects = [{"projectId": 41219962, "name": "atlas-desk/a", "created": "2026-12-18 9:13:00"},
-                {"projectId": 41223808, "name": "atlas-desk/a", "created": "2026-12-18 10:50:00"}]
+    projects = [{"projectId": 41219962, "name": "atlas-desk/a", "created": "2026-12-18 09:15:55"},
+                {"projectId": 41223808, "name": "atlas-desk/a 3", "created": "2026-12-18 10:50:00"},
+                {"projectId": 41224100, "name": "atlas-desk/ab 7", "created": "2026-12-18 11:00:00"}]
     orig = s.post
 
     def post(url, json=None, **kw):
@@ -201,3 +202,25 @@ def test_collect_keeps_polling_through_timeouts():
 
     res = R._collect(Fake(), 1, "b", Path("x.py"), lambda s: None, 0)
     assert res["statistics"] == {"Sharpe Ratio": "1"}
+
+
+def test_stop_looks_in_the_newest_renamed_project():
+    # Same shape as --latest (run 50326668370): the running backtest lives in "<name> N".
+    from research_desk.qc import run_qc as R
+
+    class Fake:
+        def __init__(self):
+            self.calls = []
+
+        def post(self, path, **body):
+            self.calls.append((path, body.get("projectId")))
+            if path == "projects/read":
+                return {"projects": [{"name": "atlas-desk/x", "projectId": 7, "created": "2026-12-18 09:00:00"},
+                                     {"name": "atlas-desk/x 1", "projectId": 9, "created": "2026-12-18 10:00:00"}]}
+            if path == "backtests/list":
+                done = body["projectId"] == 7
+                return {"backtests": [{"backtestId": f"b{body['projectId']}", "created": "1", "completed": done}]}
+            return {"success": True}
+
+    f = Fake()
+    assert R.stop(Path("x.py"), f) == "b9" and ("backtests/delete", 9) in f.calls

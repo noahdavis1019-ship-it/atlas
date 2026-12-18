@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import sys
+import re
 import time
 from pathlib import Path
 
@@ -92,25 +93,29 @@ def logs(qc: QC, pid, bid) -> list:
         start += LOG_PAGE
 
 
+def _newest_project(qc: QC, algo: Path):
+    """Id of this algorithm's newest QC project, or None. QC renames a duplicate project
+    "<name> 1", "<name> 2", ... (real API, run 50326668370): an exact-name match saw only the
+    first project of a name, so --latest re-collected stale runs. Newest = highest id: QC ids
+    increase with every create (41219837 -> 41224040 on 2026-12-18)."""
+    name = f"atlas-desk/{algo.stem}"
+    same = re.compile(re.escape(name) + r"( \d+)?")
+    projs = sorted((p for p in qc.post("projects/read").get("projects", []) if same.fullmatch(str(p.get("name")))),
+                   key=lambda p: p["projectId"], reverse=True)
+    if not projs:
+        return None
+    print(f"projects named {name}[ N]: {len(projs)}; newest "
+          + ", ".join(f"{p['projectId']}={p.get('name')!r}" for p in projs[:3]), flush=True)
+    return projs[0]["projectId"]
+
+
 def latest(algo: Path, qc: QC, sleep=time.sleep) -> dict:
     """Wait for and collect the newest backtest of this algorithm's newest project, without
     starting one. QC keeps running a backtest after the runner stops waiting, and the account
     has one node (2026-12-16: 'no spare nodes' until the timed-out run finished)."""
-    name = f"atlas-desk/{algo.stem}"
-    allp = qc.post("projects/read").get("projects", [])
-    similar = sorted((p for p in allp if algo.stem in str(p.get("name"))), key=lambda p: p["projectId"])[-5:]
-    print(f"projects returned: {len(allp)}; newest containing {algo.stem!r}: "
-          + ", ".join(f"{p['projectId']}={p.get('name')!r}" for p in similar), flush=True)
-    projs = [p for p in allp if p.get("name") == name]
-    if not projs:
-        raise QCError(f"no project named {name}")
-    # Newest project = highest id: QC ids increase with every create (41219837 -> 41224040 on
-    # 2026-12-18), while ordering by the "created" string collected the day's FIRST project
-    # (run 50280647236). The top three are printed so the choice can be checked against the API.
-    projs.sort(key=lambda p: p["projectId"], reverse=True)
-    print(f"projects named {name}: {len(projs)}; newest "
-          + ", ".join(f"{p['projectId']} ({p.get('created')})" for p in projs[:3]), flush=True)
-    pid = projs[0]["projectId"]
+    pid = _newest_project(qc, algo)
+    if pid is None:
+        raise QCError(f"no project named atlas-desk/{algo.stem}")
     bts = qc.post("backtests/list", projectId=pid).get("backtests", [])
     if not bts:
         raise QCError(f"project {pid} has no backtest")
@@ -122,11 +127,9 @@ def latest(algo: Path, qc: QC, sleep=time.sleep) -> dict:
 def stop(algo: Path, qc: QC):
     """Delete the newest backtest of this algorithm if it has not finished, freeing the
     account's one node. Returns its id, or None when there was nothing running."""
-    name = f"atlas-desk/{algo.stem}"
-    projs = [p for p in qc.post("projects/read").get("projects", []) if p.get("name") == name]
-    if not projs:
+    pid = _newest_project(qc, algo)
+    if pid is None:
         return None
-    pid = max(projs, key=lambda p: (p.get("created") or "", p["projectId"]))["projectId"]
     bts = qc.post("backtests/list", projectId=pid).get("backtests", [])
     if not bts:
         return None
