@@ -340,15 +340,16 @@ class EvEarningsIV(QCAlgorithm):
             fbs = [r["fb"][k] for r in self.rows if k in r["fb"]]
             self.set_runtime_statistic(f"fallback.{k}",
                                        f"events={sum(1 for x in fbs if x)}/{len(fbs)} legs={sum(fbs)}")
-        # per-event rows: sym,event_date,decision_date,R,ic,cal,str,fb_ic,fb_cal,fb_str ('' = not measured)
+        # per-event rows: sym,event_date(yymmdd),decision_date(yymmdd),R,ic,cal,str,fb_ic,fb_cal,fb_str
+        # ('' = not measured); returns on max risk / debit, 3 decimals
         def f(x):
-            return "" if x is None else f"{x:.4f}"
-        lines = [",".join([r["sym"], r["d"].strftime("%Y%m%d"), r["dec"].strftime("%Y%m%d"), f(r["R"]),
+            return "" if x is None else f"{x:.3f}"
+        lines = [",".join([r["sym"], r["d"].strftime("%y%m%d"), r["dec"].strftime("%y%m%d"), f(r["R"]),
                            f(r["ic"]), f(r["cal"]), f(r["str"])]
                           + [str(r["fb"].get(k, "")) for k in ("ic", "cal", "str")]) for r in self.rows]
         chunks, cur = [], []
         for ln in lines:
-            if cur and sum(len(x) + 1 for x in cur) + len(ln) > 1800:
+            if cur and sum(len(x) + 1 for x in cur) + len(ln) > 195:  # QC truncates a value at 200 chars
                 chunks.append("|".join(cur)); cur = []
             cur.append(ln)
         if cur:
