@@ -84,13 +84,13 @@
    }
   ],
   "backtestEnd": "2026-11-30 23:59:59",
-  "backtestId": "eb4e1f865bf7cddfb6839977430399b9",
+  "backtestId": "e9add9cf7d2a04e8053d1fb06ec4449d",
   "backtestStart": "2022-12-01 00:00:00",
   "completed": true,
-  "created": "2026-12-18 06:30:25",
+  "created": "2026-12-18 06:37:55",
   "error": null,
   "hasInitializeError": false,
-  "name": "edge_rsi2_futures 2026-12-18 06:30",
+  "name": "edge_rsi2_futures 2026-12-18 06:37",
   "nodeName": "B2-8 node b41679b7",
   "note": null,
   "optimizationId": null,
@@ -99,27 +99,27 @@
   "outOfSampleMaxEndDate": null,
   "parameterSet": [],
   "progress": 1,
-  "projectId": 41216186,
+  "projectId": 41216364,
   "researchGuide": {
    "backtestCount": 1,
    "minutes": 1,
    "parameters": 35
   },
   "serverStatistics": {
-   "CPU Usage": "198.2%",
-   "Hostname": "BACKTESTING-com-eb4e1f865bf7cddfb6839977430399b9",
+   "CPU Usage": "198.5%",
+   "Hostname": "BACKTESTING-com-e9add9cf7d2a04e8053d1fb06ec4449d",
    "LEAN Version": "v2.5.0.0.18349",
    "Total RAM (MB)": "8192",
-   "Up Time": "0d 00:00:41",
-   "Used RAM (MB)": "448"
+   "Up Time": "0d 00:00:37",
+   "Used RAM (MB)": "452"
   },
-  "snapshotId": 41216189,
+  "snapshotId": 41216366,
   "stacktrace": null,
   "status": "Completed.",
   "tradeableDates": 1032
  },
- "backtest_id": "eb4e1f865bf7cddfb6839977430399b9",
- "project_id": 41216186,
+ "backtest_id": "e9add9cf7d2a04e8053d1fb06ec4449d",
+ "project_id": 41216364,
  "runtime_statistics": {
   "Equity": "$141,396.57",
   "Fees": "-$640.68",
