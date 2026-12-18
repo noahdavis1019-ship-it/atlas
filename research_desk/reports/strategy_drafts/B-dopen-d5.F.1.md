@@ -317,3 +317,19 @@ cut adds multiple-testing risk on top of an edge we already have.
   ahead of the parent. The MOO pair at N=20 stays the reference.
 - I have no evidence that the earnings effect changed in 2026, and I have not looked for
   any in the holdout window.
+
+### QC: vol-sized variant closed (2026-12-18)
+
+`qc/gap_fade_pair_moo_volsize.py` (QC run 50170713604; result file
+`reports/qc/2026-12-17-gap_fade_pair_moo_volsize.json`). Pre-registered bar: Sharpe > 0.56
+with max drawdown <= 12.4%.
+
+| Run | CAGR | Sharpe | Max DD | Fees | Beta |
+|---|---|---|---|---|---|
+| moo (reference, equal weight) | 14.1% | 0.56 | 12.4% | $9,546 | 0.03 |
+| moo_volsize | 7.6% | 0.142 | 9.5% | $9,304 | 0.041 |
+
+- **It misses the Sharpe bar.** The drawdown is lower, but the bar needed both.
+- **This matches the discovery prior:** sizing by 1/ATR shrinks the high-ATR names that
+  carry the edge.
+- **Equal weight stays.** gap_fade_pair_moo is still the reference.
