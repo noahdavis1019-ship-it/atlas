@@ -70,7 +70,8 @@ def render(trees: Dict[str, Path]) -> str:
 
 def write() -> Path:
     trees = {"entry": config.TREE_FILE, "bias": config.BIAS_TREE_FILE, "scalp": config.SCALP_TREE_FILE,
-             "proxy": config.PROXY_TREE_FILE, "penny": config.PENNY_TREE_FILE}
+             "proxy": config.PROXY_TREE_FILE, "penny": config.PENNY_TREE_FILE,
+             "events": config.EVENTS_TREE_FILE}
     p = config.PKG_DIR / "reports" / "learnings.md"
     p.write_text(render(trees))
     return p

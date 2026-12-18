@@ -483,6 +483,23 @@ def write_proxy_table(daily: pd.DataFrame, home: Path) -> Dict:
             "proxies_missing": sorted(set(proxy.GROUP) - set(have))}
 
 
+def write_events_table(daily: pd.DataFrame, home: Path) -> Dict:
+    """Events stage table (catalyst_stage.py) from the event desk's catalysts/ev_*.csv files."""
+    from research_desk import catalyst_stage as cs
+    flags = cs.load_flags()
+    if flags.empty:
+        return {"rows": 0, "flag_files": 0}
+    tab = cs.build_events_table(flags, daily, load_spy_daily(home), load_spy_open(home))
+    if tab.empty:
+        return {"rows": 0, "flags": int(len(flags))}
+    _write_gz(tab, home / config.EVENTS_ALL)
+    disc = tab[pd.to_datetime(tab["date"]) <= pd.Timestamp(config.DISCOVERY[1])]
+    config.EVENTS_DISCOVERY.parent.mkdir(parents=True, exist_ok=True)
+    _write_gz(disc, config.EVENTS_DISCOVERY)
+    return {"flags": int(len(flags)), "rows": int(len(tab)), "unmatched": int(len(flags) - len(tab)),
+            "by_family": tab["family"].value_counts().to_dict(), "discovery_rows_committed": int(len(disc))}
+
+
 def write_levels_table(daily: pd.DataFrame, syms, home: Path) -> Dict:
     """Discount-levels stage table (levels.py) for the S&P names in the daily bars, kept to
     sessions where the name was liquid (LIQ_MIN_DOLLAR_VOL, PRICE_MIN, as the gap stages)."""
@@ -778,6 +795,10 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
         summary["daily_table"] = write_daily_table(ev, daily, home)
     except Exception as e:  # noqa: BLE001 - rule 7: the entry stage still runs
         summary["daily_table"] = {"error": f"{type(e).__name__}: {e}"}
+    try:  # rule 7: the events stage never stops the others
+        summary["events_table"] = write_events_table(daily, home)
+    except Exception as e:  # noqa: BLE001
+        summary["events_table"] = {"error": f"{type(e).__name__}: {e}"}
     try:  # rule 7: the levels stage never stops the gap stages
         summary["levels_table"] = write_levels_table(daily, sp, home)
     except Exception as e:  # noqa: BLE001
@@ -935,6 +956,9 @@ def load_table(full: bool, stage: str = "entry") -> pd.DataFrame:
             return pd.DataFrame()
         return apply_earnings(apply_web_tags(pd.read_csv(p, parse_dates=["date", "prev_date"],
                                                          keep_default_na=False, na_values=[""])))
+    if stage == "events":
+        p = config.rd_home() / config.EVENTS_ALL if full else config.EVENTS_DISCOVERY
+        return pd.read_csv(p, parse_dates=["date"]) if p.exists() else pd.DataFrame()
     if stage == "levels":
         p = config.rd_home() / config.LEVELS_ALL if full else config.LEVELS_DISCOVERY
         return pd.read_csv(p, parse_dates=["date"]) if p.exists() else pd.DataFrame()

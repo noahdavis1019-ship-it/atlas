@@ -56,6 +56,7 @@ FEATURE_PREFIX_ALLOWED = {
     **{f"pb_{lv}": ("pre_", "or15_") for lv in LEVELS},
     # Stage 1 (bias.py), daily bars: at the gap day's open only pre_*; at its close d0_*.
     "dopen": ("pre_",),
+    "evopen": ("pre_", "ev_"),  # catalyst_stage.py: filing details known at acceptance
     # Scalp stage (scalp.py): every decision time sees only sc_* (bars closed by T).
     **{d: ("sc_",) for d in ("t0945", "t1000", "t1030", "t1100", "t1400", "t1500", "t1530")},
     "dclose": ("pre_", "d0_"),
@@ -74,7 +75,8 @@ HOLDS = {"open": ("1030", "eod", "d1", "d2", "d5"),
          "t1030": ("m15", "m30", "m60", "eod"), "t1100": ("m15", "m30", "m60", "eod"),
          "t1400": ("m15", "m30", "m60", "eod"), "t1500": ("m15", "m30", "eod"),
          "t1530": ("m15", "eod"),
-         "dlimit": ("eod", "d1", "d2", "d5", "d10")}
+         "dlimit": ("eod", "d1", "d2", "d5", "d10"),
+         "evopen": ("eod", "d1", "d2", "d5", "d10")}
 # Event-table columns known at the open, usable by every node.
 # web_cat: catalyst checked on the web by the research loop (published before the open).
 # earn_8k: SEC 8-K Item 2.02 accepted between the prior close and the open (earnings.py).

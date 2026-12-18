@@ -214,6 +214,10 @@ PENNY_ALL = "penny_all.csv.gz"
 # Discount-levels stage (levels.py): S&P 500 names only. The whole liquid universe would be
 # ~1M filled limits a year, too big to commit; the S&P names are the ones with tight
 # spreads and liquid options, which is where Noah would place these orders.
+# Events stage (catalyst_stage.py): SEC-filing catalysts from the event desk's flag tables
+EVENTS_TREE_FILE = PKG_DIR / "tree" / "events_nodes.json"
+EVENTS_DISCOVERY = PKG_DIR / "data" / "events_discovery.csv.gz"
+EVENTS_ALL = "events_all.csv.gz"
 LEVELS_TREE_FILE = PKG_DIR / "tree" / "levels_nodes.json"
 LEVELS_DISCOVERY = PKG_DIR / "data" / "levels_discovery.csv.gz"
 LEVELS_ALL = "levels_all.csv.gz"

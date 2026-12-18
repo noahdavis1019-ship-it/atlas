@@ -78,7 +78,7 @@ def test_pipeline(tmp_path, monkeypatch):
     monkeypatch.setenv("RD_HOME", str(tmp_path / "home"))
     monkeypatch.setattr(config, "TREE_FILE", tmp_path / "nodes.json")
     monkeypatch.setattr(config, "DISCOVERY_FEATURES", tmp_path / "disc.csv.gz")
-    for k in ("PENNY_DISCOVERY", "PROXY_DISCOVERY", "LEVELS_DISCOVERY", "EARNINGS_FILE"):  # never the committed files
+    for k in ("PENNY_DISCOVERY", "PROXY_DISCOVERY", "LEVELS_DISCOVERY", "EVENTS_DISCOVERY", "EARNINGS_FILE"):  # never the committed files
         monkeypatch.setattr(config, k, tmp_path / f"{k.lower()}.csv")
     monkeypatch.setattr(config, "DAILY_DISCOVERY", tmp_path / "daily.csv.gz")
     monkeypatch.setattr(config, "DAILY_CONTROL", tmp_path / "control.csv.gz")
