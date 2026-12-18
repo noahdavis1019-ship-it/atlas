@@ -58,6 +58,9 @@ class EdgeRsi2Metals(QCAlgorithm):
         self.held = {}    # etf -> [contract, age]
         self.target = {}  # etf -> contract to use today (subscribed in the morning)
         self.rolls = self.roll_fails = 0
+        self.no_target = 0   # signals skipped for want of a priced contract (else silent)
+        self.same_day = 0    # days history already held today's bar (dropped so it is not counted twice)
+        self.shown = {}      # etf -> contracts printed, to confirm the deadline arithmetic
         spy = self.pairs[0][0]
         self.schedule.on(self.date_rules.every_day(spy), self.time_rules.after_market_open(spy, 5), self.pick)
         self.schedule.on(self.date_rules.every_day(spy), self.time_rules.before_market_close(spy, 15), self.decide)
@@ -70,8 +73,14 @@ class EdgeRsi2Metals(QCAlgorithm):
                   and (ACTIVE_MONTHS is None or c.id.date.month in ACTIVE_MONTHS[e.value])]
             if ok:
                 c = min(ok, key=lambda s: s.id.date)
+                old = self.target.get(e)
+                if old is not None and old != c and not any(h[0] == old for h in self.held.values()):
+                    self.remove_security(old)  # keep subscriptions to held + today's contracts
                 self.add_future_contract(c, Resolution.MINUTE)
                 self.target[e] = c
+                if old != c and self.shown.get(e, 0) < 3:
+                    self.shown[e] = self.shown.get(e, 0) + 1
+                    self.debug(f"{e.value} -> {c.value} expiry {c.id.date:%Y-%m-%d} deadline {deadline(c):%Y-%m-%d}")
 
     def decide(self):
         self._year_mark()
@@ -80,6 +89,9 @@ class EdgeRsi2Metals(QCAlgorithm):
             hist = self.history(e, TREND + 5, Resolution.DAILY)
             if px <= 0 or len(hist) < TREND:
                 continue
+            if hist.index[-1][-1].date() == self.time.date():
+                hist = hist.iloc[:-1]
+                self.same_day += 1
             c = np.append(hist["close"].values, px)
             if e in self.held:
                 contract, age = self.held[e]
@@ -103,11 +115,10 @@ class EdgeRsi2Metals(QCAlgorithm):
                 self.held[e] = [contract, age]
             elif px > c[-TREND:].mean() and rsi(c, 2) < RSI_IN:
                 ct = self.target.get(e)
-                if ct is None:
+                if ct is None or self.securities[ct].price <= 0:
+                    self.no_target += 1
                     continue
                 sec = self.securities[ct]
-                if sec.price <= 0:
-                    continue
                 q = int(self.portfolio.total_portfolio_value * NOTIONAL_PER_SIGNAL
                         / (sec.price * sec.symbol_properties.contract_multiplier))
                 if q > 0:
@@ -128,3 +139,5 @@ class EdgeRsi2Metals(QCAlgorithm):
         self.set_runtime_statistic(f"Y{self._y}", f"{(v / self._v0 - 1) * 100:+.1f}%")
         self.set_runtime_statistic("Rolls", str(self.rolls))
         self.set_runtime_statistic("RollFails", str(self.roll_fails))
+        self.set_runtime_statistic("NoTarget", str(self.no_target))
+        self.set_runtime_statistic("SameDayBars", str(self.same_day))
