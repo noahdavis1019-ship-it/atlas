@@ -197,14 +197,14 @@ def replay_broad(rows: List[Dict]) -> List[Dict]:
 
 
 def benchmark(daily: pd.DataFrame, start: str) -> float:
-    """0.42x equal-weight SPY/QQQ/IWM/DIA from the close before `start`, in percent.
+    """0.42x equal-weight SPY/QQQ/IWM/DIA from the close of `start` (the first decision day), in percent.
 
     Held at constant weights without monthly rebalancing: over a few months the difference
     is small; the report says so.
     """
     px = daily.pivot_table(index=daily["t"].dt.strftime("%Y-%m-%d"), columns="symbol", values="c")
     px = px[[e for e in ETFS if e in px]].dropna()
-    base = px[px.index < start]
+    base = px[px.index <= start]  # the first decision is at 15:45 that day: its move before then is not ours
     if base.empty or px.empty:
         return float("nan")
     gross = (px.iloc[-1] / base.iloc[-1] - 1).mean()

@@ -158,3 +158,11 @@ def test_broad_variant_enters_only_when_two_dip_and_keeps_its_own_positions():
                     ("2027-01-05", "SPY", "enter"), ("2027-01-05", "QQQ", "enter"),
                     ("2027-01-06", "SPY", "exit"), ("2027-01-06", "QQQ", "hold")]
     assert "Variant F2" in F.report(rows, None)
+
+
+def test_benchmark_starts_at_the_first_decision_day_close_not_the_day_before():
+    # The forward test starts deciding at 15:45 on its first day; the benchmark must not
+    # collect that day's move from the prior close (first run, 2026-12-18: +0.43% on day 0).
+    daily = pd.DataFrame([{"symbol": e, "t": pd.Timestamp(d).tz_localize(NY), "c": c}
+                          for e in F.ETFS for d, c in (("2027-01-01", 100), ("2027-01-04", 110))])
+    assert F.benchmark(daily, "2027-01-04") == pytest.approx(0.0)
