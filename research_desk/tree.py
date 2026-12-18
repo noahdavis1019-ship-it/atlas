@@ -315,6 +315,10 @@ def evaluate(tree: Dict, df: pd.DataFrame, which: str, today: Optional[date] = N
             skip("too_few_outcomes"); continue
         res["window"] = which
         res["evaluated"] = (today or date.today()).isoformat()
+        prev = node["results"].get(which)
+        same = lambda r: {k: v for k, v in (r or {}).items() if k != "evaluated"}
+        if prev and node["results"].get("spec_hash") == h and same(prev) == same(res):
+            res["evaluated"] = prev.get("evaluated", res["evaluated"])  # unchanged: keep the first date
         node["results"]["spec_hash"] = h
         node["results"][which] = res
         s = res["node"]

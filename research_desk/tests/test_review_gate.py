@@ -54,3 +54,14 @@ def test_cli_review(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "_tree_path", lambda stage: p)
     assert cli.main(["review", "R", "--approve", "--note", "ok"]) == 0
     assert T.load(p)["nodes"][0]["review"]["decision"] == "approved"
+
+
+def test_rescoring_unchanged_discovery_keeps_its_date():
+    """Intraday desk 2026-12-18: a nightly re-run re-stamped every node's evaluated date even
+    when nothing changed, which reads as an edit to an evaluated node."""
+    from datetime import date
+    tree = {"nodes": []}
+    T.add_node(tree, id="R", filter="True", side="long", decision="open", hold="eod", rationale="r")
+    T.evaluate(tree, _table(), "discovery", today=date(2026, 12, 1))
+    T.evaluate(tree, _table(), "discovery", today=date(2026, 12, 18))
+    assert tree["nodes"][0]["results"]["discovery"]["evaluated"] == "2026-12-01"
