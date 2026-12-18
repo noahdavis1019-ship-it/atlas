@@ -17,7 +17,7 @@
 # SCHEDULED ONLY (rerun 2026-12-18 after the swing-desk audit): a 2.02 followed by another from the
 # same name within 50 days is an off-cycle filing (pre-announcement) and is not in this list, so it
 # is neither an entry nor one of the 'last 8 moves'. Source with the flag: catalysts/earnings_202.csv
-# (edgar_events.scheduled_202). Per-event rows are emitted as runtime statistics ev.NNN.
+# (edgar_events.scheduled_202). Per-event rows are logged as EV,... lines.
 # Research only: runs on QuantConnect, never on the Atlas account.
 from AlgorithmImports import *
 import math, statistics
@@ -347,13 +347,7 @@ class EvEarningsIV(QCAlgorithm):
         lines = [",".join([r["sym"], r["d"].strftime("%y%m%d"), r["dec"].strftime("%y%m%d"), f(r["R"]),
                            f(r["ic"]), f(r["cal"]), f(r["str"])]
                           + [str(r["fb"].get(k, "")) for k in ("ic", "cal", "str")]) for r in self.rows]
-        chunks, cur = [], []
+        # one log line per event ("EV," prefix); run_qc.py saves the log as reports/qc/<date>-<algo>.log.txt.gz
         for ln in lines:
-            if cur and sum(len(x) + 1 for x in cur) + len(ln) > 195:  # QC truncates a value at 200 chars
-                chunks.append("|".join(cur)); cur = []
-            cur.append(ln)
-        if cur:
-            chunks.append("|".join(cur))
-        for i, c in enumerate(chunks):
-            self.set_runtime_statistic(f"ev.{i:03d}", c)
-        self.set_runtime_statistic("ev_chunks", f"{len(chunks)} chunks, {len(lines)} rows")
+            self.log("EV," + ln)
+        self.set_runtime_statistic("ev_rows", str(len(lines)))

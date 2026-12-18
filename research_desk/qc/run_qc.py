@@ -76,6 +76,22 @@ def orders(qc: QC, pid, bid) -> list:
         start += ORDER_PAGE
 
 
+LOG_PAGE = 250  # backtests/read/log returns at most 250 lines per call
+
+
+def logs(qc: QC, pid, bid) -> list:
+    """Every line the algorithm logged (self.log), paged by 250. Runtime statistics cannot carry
+    per-event rows: QC truncates each value at 200 characters and kept 58 of ~200 keys (run 50278507738)."""
+    out, start = [], 0
+    while True:
+        page = qc.post("backtests/read/log", format="json", projectId=pid, backtestId=bid,
+                       start=start, end=start + LOG_PAGE, query=" ").get("logs") or []
+        out.extend(page)
+        if len(page) < LOG_PAGE:
+            return out
+        start += LOG_PAGE
+
+
 def latest(algo: Path, qc: QC, sleep=time.sleep) -> dict:
     """Wait for and collect the newest backtest of this algorithm's newest project, without
     starting one. QC keeps running a backtest after the runner stops waiting, and the account
@@ -158,7 +174,12 @@ def _collect(qc: QC, pid, bid, algo: Path, sleep, waited: int) -> dict:
         ords = orders(qc, pid, bid)
     except QCError as e:  # the statistics still stand without the order list
         ords, meta["orders_error"] = [], str(e)
+    try:
+        lines = logs(qc, pid, bid)
+    except QCError as e:  # likewise: a missing log does not void the statistics
+        lines, meta["logs_error"] = [], str(e)
     return {"algorithm": algo.name, "project_id": pid, "backtest_id": bid, "backtest": meta, "orders": ords,
+            "logs": lines,
             "statistics": bt.get("statistics", {}), "runtime_statistics": bt.get("runtimeStatistics", {})}
 
 
@@ -177,6 +198,7 @@ def main(argv=None) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     p = OUT / f"{time.strftime('%Y-%m-%d')}-{algo.stem}.json"
     ords = res.pop("orders")
+    lines = res.pop("logs", [])
     p.write_text(json.dumps(res, indent=1, sort_keys=True))
     if ords:
         import csv
@@ -190,6 +212,11 @@ def main(argv=None) -> int:
             w.writeheader()
             w.writerows(rows)
         print(f"orders saved: {len(rows)}")
+    if lines:
+        import gzip
+        with gzip.open(p.with_suffix(".log.txt.gz"), "wt") as fh:
+            fh.write("\n".join(str(x) for x in lines) + "\n")
+        print(f"log lines saved: {len(lines)}")
     print(json.dumps(res["statistics"], indent=1))
     b = res["backtest"]
     print(json.dumps({k: b.get(k) for k in ("error", "stacktrace", "progress", "backtestStart", "backtestEnd",
