@@ -4220,7 +4220,7 @@
    "rationale": "Gap-up after a 20-day run-up of >= 7% (top tercile of gap-ups): the gap is the late leg of an extended move. Late buyers chasing attention are the marginal holders, so when the attention fades the giveback vs SPY is larger than for a gap out of a flat base. Discovery: +185.3 t_day 3.88 vs parent +104.3; ex-crash +176.8 t_day 3.61; halves +224.7/+146.9. QC liquid set (ADV 00M, ): +166.9 t_day 2.62 n=2649 on 336 of 372 signal days, vs parent +83.7. Unhedged +77.7 t_day 0.96, so the edge is partly absolute here; check option spreads. Caveat: the parent spent validation and holdout, so this child's validation is not independent. This cycle's one gap-fade family node.",
    "origin": "loop",
    "created": "2026-12-18T00:23:24+00:00",
-   "status": "promising",
+   "status": "holdout_pass",
    "results": {
     "spec_hash": "95013eeba00c",
     "discovery": {
@@ -4290,7 +4290,141 @@
      "window": "discovery",
      "evaluated": "2026-12-18"
     },
-    "rules": "2026-12-11 xret+t_day+ex_crash"
+    "rules": "2026-12-11 xret+t_day+ex_crash",
+    "validation": {
+     "node": {
+      "n": 2706,
+      "mean_bps": 182.6,
+      "median_bps": 188.3,
+      "hit": 0.574,
+      "t": 5.33,
+      "days": 27,
+      "t_day": 1.2
+     },
+     "node_raw": {
+      "n": 2706,
+      "mean_bps": 130.7,
+      "median_bps": 124.8,
+      "hit": 0.545,
+      "t": 3.79,
+      "days": 27,
+      "t_day": 0.97
+     },
+     "control": {
+      "n": 10831,
+      "mean_bps": -6.2,
+      "median_bps": 22.1,
+      "hit": 0.511,
+      "t": -0.36,
+      "days": 27,
+      "t_day": -0.16
+     },
+     "parent": {
+      "n": 6029,
+      "mean_bps": 124.3,
+      "median_bps": 162.8,
+      "hit": 0.573,
+      "t": 5.14,
+      "days": 27,
+      "t_day": 1.48
+     },
+     "half1": {
+      "n": 1597,
+      "mean_bps": 5.5,
+      "median_bps": 38.0,
+      "hit": 0.512,
+      "t": 0.12,
+      "days": 16,
+      "t_day": 0.03
+     },
+     "half2": {
+      "n": 1109,
+      "mean_bps": 437.8,
+      "median_bps": 360.5,
+      "hit": 0.663,
+      "t": 8.21,
+      "days": 12,
+      "t_day": 2.23
+     },
+     "ex_crash": {
+      "n": 2706,
+      "mean_bps": 182.6,
+      "median_bps": 188.3,
+      "hit": 0.574,
+      "t": 5.33,
+      "days": 27,
+      "t_day": 1.2
+     },
+     "window": "validation",
+     "evaluated": "2026-12-18"
+    },
+    "holdout": {
+     "node": {
+      "n": 5759,
+      "mean_bps": 95.9,
+      "median_bps": 102.5,
+      "hit": 0.543,
+      "t": 3.56,
+      "days": 50,
+      "t_day": 1.38
+     },
+     "node_raw": {
+      "n": 5759,
+      "mean_bps": 56.1,
+      "median_bps": 89.8,
+      "hit": 0.535,
+      "t": 2.06,
+      "days": 50,
+      "t_day": 0.7
+     },
+     "control": {
+      "n": 37481,
+      "mean_bps": 45.5,
+      "median_bps": 42.8,
+      "hit": 0.522,
+      "t": 6.11,
+      "days": 50,
+      "t_day": 2.27
+     },
+     "parent": {
+      "n": 19328,
+      "mean_bps": 76.1,
+      "median_bps": 97.6,
+      "hit": 0.552,
+      "t": 7.52,
+      "days": 50,
+      "t_day": 1.67
+     },
+     "half1": {
+      "n": 3895,
+      "mean_bps": 39.0,
+      "median_bps": 83.7,
+      "hit": 0.534,
+      "t": 1.07,
+      "days": 27,
+      "t_day": 0.42
+     },
+     "half2": {
+      "n": 1864,
+      "mean_bps": 214.7,
+      "median_bps": 131.7,
+      "hit": 0.562,
+      "t": 6.38,
+      "days": 24,
+      "t_day": 2.38
+     },
+     "ex_crash": {
+      "n": 5759,
+      "mean_bps": 95.9,
+      "median_bps": 102.5,
+      "hit": 0.543,
+      "t": 3.56,
+      "days": 50,
+      "t_day": 1.38
+     },
+     "window": "holdout",
+     "evaluated": "2026-12-18"
+    }
    },
    "review": {
     "decision": "approved",

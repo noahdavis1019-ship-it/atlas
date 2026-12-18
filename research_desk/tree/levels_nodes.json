@@ -1,0 +1,374 @@
+{
+ "nodes": [
+  {
+   "id": "L-dlimit-eod",
+   "parent": null,
+   "filter": "True",
+   "side": "long",
+   "decision": "dlimit",
+   "hold": "eod",
+   "rationale": "Baseline discount buy: a resting limit at the best confluence of support levels below the open, filled when the dip trades through it, exit eod. Splits (confluence count, depth, trend, market) look for where buying the discount has a consistent edge.",
+   "origin": "seed",
+   "created": "2026-12-18T02:07:01+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "8a4653d6e966",
+    "discovery": {
+     "node": {
+      "n": 53513,
+      "mean_bps": -11.2,
+      "median_bps": -8.2,
+      "hit": 0.463,
+      "t": -17.59,
+      "days": 374,
+      "t_day": -2.59
+     },
+     "node_raw": {
+      "n": 53513,
+      "mean_bps": -11.2,
+      "median_bps": -8.2,
+      "hit": 0.463,
+      "t": -17.59,
+      "days": 374,
+      "t_day": -2.59
+     },
+     "control": {
+      "n": 53513,
+      "mean_bps": -11.2,
+      "median_bps": -8.2,
+      "hit": 0.463,
+      "t": -17.59,
+      "days": 374,
+      "t_day": -2.59
+     },
+     "half1": {
+      "n": 26713,
+      "mean_bps": -11.2,
+      "median_bps": -7.7,
+      "hit": 0.465,
+      "t": -14.52,
+      "days": 188,
+      "t_day": -2.54
+     },
+     "half2": {
+      "n": 26800,
+      "mean_bps": -11.2,
+      "median_bps": -8.8,
+      "hit": 0.462,
+      "t": -11.05,
+      "days": 186,
+      "t_day": -1.5
+     },
+     "ex_crash": {
+      "n": 47454,
+      "mean_bps": -13.3,
+      "median_bps": -8.9,
+      "hit": 0.459,
+      "t": -22.1,
+      "days": 332,
+      "t_day": -3.6
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "L-dlimit-d1",
+   "parent": null,
+   "filter": "True",
+   "side": "long",
+   "decision": "dlimit",
+   "hold": "d1",
+   "rationale": "Baseline discount buy: a resting limit at the best confluence of support levels below the open, filled when the dip trades through it, exit d1. Splits (confluence count, depth, trend, market) look for where buying the discount has a consistent edge.",
+   "origin": "seed",
+   "created": "2026-12-18T02:07:01+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "71edd0c45d0b",
+    "discovery": {
+     "node": {
+      "n": 53513,
+      "mean_bps": -1.2,
+      "median_bps": 1.5,
+      "hit": 0.503,
+      "t": -1.07,
+      "days": 374,
+      "t_day": -0.16
+     },
+     "node_raw": {
+      "n": 53513,
+      "mean_bps": -1.2,
+      "median_bps": 1.5,
+      "hit": 0.503,
+      "t": -1.07,
+      "days": 374,
+      "t_day": -0.16
+     },
+     "control": {
+      "n": 53513,
+      "mean_bps": -1.2,
+      "median_bps": 1.5,
+      "hit": 0.503,
+      "t": -1.07,
+      "days": 374,
+      "t_day": -0.16
+     },
+     "half1": {
+      "n": 26713,
+      "mean_bps": -0.8,
+      "median_bps": 2.8,
+      "hit": 0.508,
+      "t": -0.58,
+      "days": 188,
+      "t_day": -0.1
+     },
+     "half2": {
+      "n": 26800,
+      "mean_bps": -1.6,
+      "median_bps": -0.7,
+      "hit": 0.498,
+      "t": -0.92,
+      "days": 186,
+      "t_day": -0.12
+     },
+     "ex_crash": {
+      "n": 47454,
+      "mean_bps": -4.5,
+      "median_bps": -0.9,
+      "hit": 0.498,
+      "t": -4.08,
+      "days": 332,
+      "t_day": -0.72
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "L-dlimit-d2",
+   "parent": null,
+   "filter": "True",
+   "side": "long",
+   "decision": "dlimit",
+   "hold": "d2",
+   "rationale": "Baseline discount buy: a resting limit at the best confluence of support levels below the open, filled when the dip trades through it, exit d2. Splits (confluence count, depth, trend, market) look for where buying the discount has a consistent edge.",
+   "origin": "seed",
+   "created": "2026-12-18T02:07:01+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "731c8ba1814d",
+    "discovery": {
+     "node": {
+      "n": 53513,
+      "mean_bps": 5.9,
+      "median_bps": 6.4,
+      "hit": 0.511,
+      "t": 4.17,
+      "days": 374,
+      "t_day": 0.67
+     },
+     "node_raw": {
+      "n": 53513,
+      "mean_bps": 5.9,
+      "median_bps": 6.4,
+      "hit": 0.511,
+      "t": 4.17,
+      "days": 374,
+      "t_day": 0.67
+     },
+     "control": {
+      "n": 53513,
+      "mean_bps": 5.9,
+      "median_bps": 6.4,
+      "hit": 0.511,
+      "t": 4.17,
+      "days": 374,
+      "t_day": 0.67
+     },
+     "half1": {
+      "n": 26713,
+      "mean_bps": 10.2,
+      "median_bps": 11.8,
+      "hit": 0.522,
+      "t": 5.52,
+      "days": 188,
+      "t_day": 0.92
+     },
+     "half2": {
+      "n": 26800,
+      "mean_bps": 1.7,
+      "median_bps": 0.3,
+      "hit": 0.5,
+      "t": 0.77,
+      "days": 186,
+      "t_day": 0.12
+     },
+     "ex_crash": {
+      "n": 47454,
+      "mean_bps": 4.7,
+      "median_bps": 4.5,
+      "hit": 0.508,
+      "t": 3.26,
+      "days": 332,
+      "t_day": 0.57
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "L-dlimit-d5",
+   "parent": null,
+   "filter": "True",
+   "side": "long",
+   "decision": "dlimit",
+   "hold": "d5",
+   "rationale": "Baseline discount buy: a resting limit at the best confluence of support levels below the open, filled when the dip trades through it, exit d5. Splits (confluence count, depth, trend, market) look for where buying the discount has a consistent edge.",
+   "origin": "seed",
+   "created": "2026-12-18T02:07:01+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "bb1f3129775c",
+    "discovery": {
+     "node": {
+      "n": 53513,
+      "mean_bps": 25.1,
+      "median_bps": 26.7,
+      "hit": 0.529,
+      "t": 11.92,
+      "days": 374,
+      "t_day": 1.81
+     },
+     "node_raw": {
+      "n": 53513,
+      "mean_bps": 25.1,
+      "median_bps": 26.7,
+      "hit": 0.529,
+      "t": 11.92,
+      "days": 374,
+      "t_day": 1.81
+     },
+     "control": {
+      "n": 53513,
+      "mean_bps": 25.1,
+      "median_bps": 26.7,
+      "hit": 0.529,
+      "t": 11.92,
+      "days": 374,
+      "t_day": 1.81
+     },
+     "half1": {
+      "n": 26713,
+      "mean_bps": 42.5,
+      "median_bps": 39.1,
+      "hit": 0.545,
+      "t": 15.65,
+      "days": 188,
+      "t_day": 2.83
+     },
+     "half2": {
+      "n": 26800,
+      "mean_bps": 7.8,
+      "median_bps": 13.4,
+      "hit": 0.514,
+      "t": 2.43,
+      "days": 186,
+      "t_day": 0.34
+     },
+     "ex_crash": {
+      "n": 47454,
+      "mean_bps": 30.1,
+      "median_bps": 25.2,
+      "hit": 0.529,
+      "t": 14.15,
+      "days": 332,
+      "t_day": 2.49
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "L-dlimit-d10",
+   "parent": null,
+   "filter": "True",
+   "side": "long",
+   "decision": "dlimit",
+   "hold": "d10",
+   "rationale": "Baseline discount buy: a resting limit at the best confluence of support levels below the open, filled when the dip trades through it, exit d10. Splits (confluence count, depth, trend, market) look for where buying the discount has a consistent edge.",
+   "origin": "seed",
+   "created": "2026-12-18T02:07:01+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "1bb771e1a3f4",
+    "discovery": {
+     "node": {
+      "n": 53513,
+      "mean_bps": 59.0,
+      "median_bps": 54.8,
+      "hit": 0.545,
+      "t": 20.24,
+      "days": 374,
+      "t_day": 3.07
+     },
+     "node_raw": {
+      "n": 53513,
+      "mean_bps": 59.0,
+      "median_bps": 54.8,
+      "hit": 0.545,
+      "t": 20.24,
+      "days": 374,
+      "t_day": 3.07
+     },
+     "control": {
+      "n": 53513,
+      "mean_bps": 59.0,
+      "median_bps": 54.8,
+      "hit": 0.545,
+      "t": 20.24,
+      "days": 374,
+      "t_day": 3.07
+     },
+     "half1": {
+      "n": 26713,
+      "mean_bps": 93.7,
+      "median_bps": 74.6,
+      "hit": 0.564,
+      "t": 24.98,
+      "days": 188,
+      "t_day": 4.63
+     },
+     "half2": {
+      "n": 26800,
+      "mean_bps": 24.5,
+      "median_bps": 34.2,
+      "hit": 0.526,
+      "t": 5.49,
+      "days": 186,
+      "t_day": 0.75
+     },
+     "ex_crash": {
+      "n": 47454,
+      "mean_bps": 58.8,
+      "median_bps": 52.7,
+      "hit": 0.544,
+      "t": 19.74,
+      "days": 332,
+      "t_day": 3.32
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  }
+ ]
+}
