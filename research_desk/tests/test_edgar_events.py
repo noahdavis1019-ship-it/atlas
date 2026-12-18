@@ -85,3 +85,16 @@ def test_shortint_is_stamped_after_publication_never_at_settlement():
     # 8 business days after Fri 2024-01-12, skipping MLK day (Mon 01-15): Thu 2024-01-25, 23:00 ET
     assert d["accepted_utc"] == "2024-01-26T04:00:00Z"
     assert d["ev_dtc"] == 5.0
+
+
+def test_event_seed_filter_on_family_is_known_at_evopen():
+    """The events seeds filter on `family` (which filing it is), known when the filing is public."""
+    from research_desk import tree
+    node = {"id": "E-x", "filter": "family == 'nt'", "side": "short", "decision": "evopen", "hold": "d1"}
+    tree.validate_spec(node, ["symbol", "date", "family", "ev_nt_10k", "out_evopen_d1"])
+    bad = dict(node, filter="out_evopen_d1 > 0")
+    try:
+        tree.validate_spec(bad, ["symbol", "date", "family", "out_evopen_d1"])
+        raise AssertionError("an outcome column must not be usable in a filter")
+    except tree.TreeError:
+        pass

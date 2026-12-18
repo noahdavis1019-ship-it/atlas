@@ -10,9 +10,68 @@
    "rationale": "SEC catalyst 8k_101: long at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_101-eod-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "d99a5ef10726",
+    "discovery": {
+     "node": {
+      "n": 4087,
+      "mean_bps": -5.4,
+      "median_bps": -30.8,
+      "hit": 0.43,
+      "t": -0.23,
+      "days": 374,
+      "t_day": -0.24
+     },
+     "node_raw": {
+      "n": 4087,
+      "mean_bps": -4.1,
+      "median_bps": -30.0,
+      "hit": 0.438,
+      "t": -0.17,
+      "days": 374,
+      "t_day": -0.17
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -22.0,
+      "median_bps": -26.1,
+      "hit": 0.441,
+      "t": -3.74,
+      "days": 374,
+      "t_day": -2.78
+     },
+     "half1": {
+      "n": 2055,
+      "mean_bps": -40.9,
+      "median_bps": -21.6,
+      "hit": 0.44,
+      "t": -3.15,
+      "days": 194,
+      "t_day": -2.57
+     },
+     "half2": {
+      "n": 2032,
+      "mean_bps": 30.5,
+      "median_bps": -38.7,
+      "hit": 0.42,
+      "t": 0.67,
+      "days": 180,
+      "t_day": 0.72
+     },
+     "ex_crash": {
+      "n": 3632,
+      "mean_bps": -16.5,
+      "median_bps": -32.2,
+      "hit": 0.425,
+      "t": -0.75,
+      "days": 332,
+      "t_day": -0.73
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -25,9 +84,68 @@
    "rationale": "SEC catalyst 8k_101: short at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_101-eod-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "7d0e9f9b5910",
+    "discovery": {
+     "node": {
+      "n": 4087,
+      "mean_bps": -14.6,
+      "median_bps": 10.8,
+      "hit": 0.522,
+      "t": -0.62,
+      "days": 374,
+      "t_day": -0.65
+     },
+     "node_raw": {
+      "n": 4087,
+      "mean_bps": -15.9,
+      "median_bps": 10.0,
+      "hit": 0.521,
+      "t": -0.67,
+      "days": 374,
+      "t_day": -0.66
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 2.0,
+      "median_bps": 6.1,
+      "hit": 0.514,
+      "t": 0.34,
+      "days": 374,
+      "t_day": 0.25
+     },
+     "half1": {
+      "n": 2055,
+      "mean_bps": 20.9,
+      "median_bps": 1.6,
+      "hit": 0.504,
+      "t": 1.61,
+      "days": 194,
+      "t_day": 1.31
+     },
+     "half2": {
+      "n": 2032,
+      "mean_bps": -50.5,
+      "median_bps": 18.7,
+      "hit": 0.54,
+      "t": -1.11,
+      "days": 180,
+      "t_day": -1.19
+     },
+     "ex_crash": {
+      "n": 3632,
+      "mean_bps": -3.5,
+      "median_bps": 12.2,
+      "hit": 0.525,
+      "t": -0.16,
+      "days": 332,
+      "t_day": -0.16
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -40,9 +158,68 @@
    "rationale": "SEC catalyst 8k_101: long at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_101-d1-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "a7e8e494cbc3",
+    "discovery": {
+     "node": {
+      "n": 4087,
+      "mean_bps": 52.4,
+      "median_bps": -53.5,
+      "hit": 0.421,
+      "t": 0.76,
+      "days": 374,
+      "t_day": 0.78
+     },
+     "node_raw": {
+      "n": 4087,
+      "mean_bps": 63.6,
+      "median_bps": -36.8,
+      "hit": 0.444,
+      "t": 0.92,
+      "days": 374,
+      "t_day": 0.94
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -14.8,
+      "median_bps": -38.7,
+      "hit": 0.439,
+      "t": -1.07,
+      "days": 374,
+      "t_day": -0.89
+     },
+     "half1": {
+      "n": 2055,
+      "mean_bps": -57.5,
+      "median_bps": -52.2,
+      "hit": 0.418,
+      "t": -2.93,
+      "days": 194,
+      "t_day": -2.44
+     },
+     "half2": {
+      "n": 2032,
+      "mean_bps": 163.6,
+      "median_bps": -55.7,
+      "hit": 0.424,
+      "t": 1.19,
+      "days": 180,
+      "t_day": 1.24
+     },
+     "ex_crash": {
+      "n": 3632,
+      "mean_bps": 16.3,
+      "median_bps": -53.5,
+      "hit": 0.421,
+      "t": 0.26,
+      "days": 332,
+      "t_day": 0.26
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -55,9 +232,68 @@
    "rationale": "SEC catalyst 8k_101: short at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_101-d1-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "a5bc082fe017",
+    "discovery": {
+     "node": {
+      "n": 4087,
+      "mean_bps": -72.4,
+      "median_bps": 33.5,
+      "hit": 0.547,
+      "t": -1.05,
+      "days": 374,
+      "t_day": -1.08
+     },
+     "node_raw": {
+      "n": 4087,
+      "mean_bps": -83.6,
+      "median_bps": 16.8,
+      "hit": 0.521,
+      "t": -1.22,
+      "days": 374,
+      "t_day": -1.24
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -5.2,
+      "median_bps": 18.7,
+      "hit": 0.528,
+      "t": -0.38,
+      "days": 374,
+      "t_day": -0.31
+     },
+     "half1": {
+      "n": 2055,
+      "mean_bps": 37.5,
+      "median_bps": 32.2,
+      "hit": 0.544,
+      "t": 1.91,
+      "days": 194,
+      "t_day": 1.59
+     },
+     "half2": {
+      "n": 2032,
+      "mean_bps": -183.6,
+      "median_bps": 35.7,
+      "hit": 0.549,
+      "t": -1.34,
+      "days": 180,
+      "t_day": -1.39
+     },
+     "ex_crash": {
+      "n": 3632,
+      "mean_bps": -36.3,
+      "median_bps": 33.5,
+      "hit": 0.546,
+      "t": -0.57,
+      "days": 332,
+      "t_day": -0.57
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -70,9 +306,68 @@
    "rationale": "SEC catalyst 8k_101: long at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_101-d2-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "910e5b03a131",
+    "discovery": {
+     "node": {
+      "n": 4087,
+      "mean_bps": 19.6,
+      "median_bps": -60.4,
+      "hit": 0.433,
+      "t": 0.33,
+      "days": 374,
+      "t_day": 0.33
+     },
+     "node_raw": {
+      "n": 4087,
+      "mean_bps": 38.6,
+      "median_bps": -42.3,
+      "hit": 0.453,
+      "t": 0.64,
+      "days": 374,
+      "t_day": 0.64
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -25.2,
+      "median_bps": -46.8,
+      "hit": 0.443,
+      "t": -2.11,
+      "days": 374,
+      "t_day": -1.72
+     },
+     "half1": {
+      "n": 2055,
+      "mean_bps": -64.8,
+      "median_bps": -65.9,
+      "hit": 0.423,
+      "t": -2.55,
+      "days": 194,
+      "t_day": -2.18
+     },
+     "half2": {
+      "n": 2032,
+      "mean_bps": 105.1,
+      "median_bps": -52.9,
+      "hit": 0.443,
+      "t": 0.89,
+      "days": 180,
+      "t_day": 0.9
+     },
+     "ex_crash": {
+      "n": 3632,
+      "mean_bps": 14.1,
+      "median_bps": -62.5,
+      "hit": 0.432,
+      "t": 0.21,
+      "days": 332,
+      "t_day": 0.21
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -85,9 +380,68 @@
    "rationale": "SEC catalyst 8k_101: short at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_101-d2-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "2046602c39c7",
+    "discovery": {
+     "node": {
+      "n": 4087,
+      "mean_bps": -39.6,
+      "median_bps": 40.4,
+      "hit": 0.545,
+      "t": -0.66,
+      "days": 374,
+      "t_day": -0.66
+     },
+     "node_raw": {
+      "n": 4087,
+      "mean_bps": -58.6,
+      "median_bps": 22.3,
+      "hit": 0.522,
+      "t": -0.98,
+      "days": 374,
+      "t_day": -0.97
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 5.2,
+      "median_bps": 26.8,
+      "hit": 0.531,
+      "t": 0.44,
+      "days": 374,
+      "t_day": 0.35
+     },
+     "half1": {
+      "n": 2055,
+      "mean_bps": 44.8,
+      "median_bps": 45.9,
+      "hit": 0.555,
+      "t": 1.77,
+      "days": 194,
+      "t_day": 1.51
+     },
+     "half2": {
+      "n": 2032,
+      "mean_bps": -125.1,
+      "median_bps": 32.9,
+      "hit": 0.536,
+      "t": -1.06,
+      "days": 180,
+      "t_day": -1.07
+     },
+     "ex_crash": {
+      "n": 3632,
+      "mean_bps": -34.1,
+      "median_bps": 42.5,
+      "hit": 0.546,
+      "t": -0.52,
+      "days": 332,
+      "t_day": -0.51
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -100,9 +454,68 @@
    "rationale": "SEC catalyst 8k_101: long at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_101-d5-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "b0d5c9fd6152",
+    "discovery": {
+     "node": {
+      "n": 4087,
+      "mean_bps": 39.5,
+      "median_bps": -95.4,
+      "hit": 0.416,
+      "t": 0.47,
+      "days": 374,
+      "t_day": 0.47
+     },
+     "node_raw": {
+      "n": 4087,
+      "mean_bps": 88.9,
+      "median_bps": -49.6,
+      "hit": 0.46,
+      "t": 1.06,
+      "days": 374,
+      "t_day": 1.04
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -18.8,
+      "median_bps": -71.7,
+      "hit": 0.439,
+      "t": -0.86,
+      "days": 374,
+      "t_day": -0.55
+     },
+     "half1": {
+      "n": 2055,
+      "mean_bps": -129.6,
+      "median_bps": -106.6,
+      "hit": 0.401,
+      "t": -4.47,
+      "days": 194,
+      "t_day": -4.16
+     },
+     "half2": {
+      "n": 2032,
+      "mean_bps": 210.5,
+      "median_bps": -88.6,
+      "hit": 0.431,
+      "t": 1.26,
+      "days": 180,
+      "t_day": 1.27
+     },
+     "ex_crash": {
+      "n": 3632,
+      "mean_bps": 34.7,
+      "median_bps": -102.2,
+      "hit": 0.409,
+      "t": 0.37,
+      "days": 332,
+      "t_day": 0.37
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -115,9 +528,68 @@
    "rationale": "SEC catalyst 8k_101: short at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_101-d5-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "b4b66b08b6e6",
+    "discovery": {
+     "node": {
+      "n": 4087,
+      "mean_bps": -59.5,
+      "median_bps": 75.4,
+      "hit": 0.569,
+      "t": -0.71,
+      "days": 374,
+      "t_day": -0.71
+     },
+     "node_raw": {
+      "n": 4087,
+      "mean_bps": -108.9,
+      "median_bps": 29.6,
+      "hit": 0.521,
+      "t": -1.29,
+      "days": 374,
+      "t_day": -1.28
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -1.2,
+      "median_bps": 51.7,
+      "hit": 0.544,
+      "t": -0.06,
+      "days": 374,
+      "t_day": -0.03
+     },
+     "half1": {
+      "n": 2055,
+      "mean_bps": 109.6,
+      "median_bps": 86.6,
+      "hit": 0.581,
+      "t": 3.78,
+      "days": 194,
+      "t_day": 3.52
+     },
+     "half2": {
+      "n": 2032,
+      "mean_bps": -230.5,
+      "median_bps": 68.6,
+      "hit": 0.557,
+      "t": -1.38,
+      "days": 180,
+      "t_day": -1.39
+     },
+     "ex_crash": {
+      "n": 3632,
+      "mean_bps": -54.7,
+      "median_bps": 82.2,
+      "hit": 0.574,
+      "t": -0.59,
+      "days": 332,
+      "t_day": -0.58
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -130,9 +602,68 @@
    "rationale": "SEC catalyst 8k_101: long at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_101-d10-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "a95f30927278",
+    "discovery": {
+     "node": {
+      "n": 4087,
+      "mean_bps": 375.3,
+      "median_bps": -149.7,
+      "hit": 0.406,
+      "t": 0.95,
+      "days": 374,
+      "t_day": 0.95
+     },
+     "node_raw": {
+      "n": 4087,
+      "mean_bps": 462.7,
+      "median_bps": -70.2,
+      "hit": 0.459,
+      "t": 1.17,
+      "days": 374,
+      "t_day": 1.17
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 68.5,
+      "median_bps": -118.0,
+      "hit": 0.425,
+      "t": 0.76,
+      "days": 374,
+      "t_day": 0.54
+     },
+     "half1": {
+      "n": 2055,
+      "mean_bps": -200.0,
+      "median_bps": -165.1,
+      "hit": 0.392,
+      "t": -5.0,
+      "days": 194,
+      "t_day": -4.56
+     },
+     "half2": {
+      "n": 2032,
+      "mean_bps": 957.2,
+      "median_bps": -132.0,
+      "hit": 0.42,
+      "t": 1.21,
+      "days": 180,
+      "t_day": 1.21
+     },
+     "ex_crash": {
+      "n": 3632,
+      "mean_bps": 426.7,
+      "median_bps": -159.8,
+      "hit": 0.4,
+      "t": 0.96,
+      "days": 332,
+      "t_day": 0.96
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -145,9 +676,68 @@
    "rationale": "SEC catalyst 8k_101: short at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_101-d10-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "9454c3f2f4e6",
+    "discovery": {
+     "node": {
+      "n": 4087,
+      "mean_bps": -395.3,
+      "median_bps": 129.7,
+      "hit": 0.581,
+      "t": -1.0,
+      "days": 374,
+      "t_day": -1.0
+     },
+     "node_raw": {
+      "n": 4087,
+      "mean_bps": -482.7,
+      "median_bps": 50.2,
+      "hit": 0.528,
+      "t": -1.22,
+      "days": 374,
+      "t_day": -1.22
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -88.5,
+      "median_bps": 98.0,
+      "hit": 0.563,
+      "t": -0.98,
+      "days": 374,
+      "t_day": -0.69
+     },
+     "half1": {
+      "n": 2055,
+      "mean_bps": 180.0,
+      "median_bps": 145.1,
+      "hit": 0.591,
+      "t": 4.5,
+      "days": 194,
+      "t_day": 4.1
+     },
+     "half2": {
+      "n": 2032,
+      "mean_bps": -977.2,
+      "median_bps": 112.0,
+      "hit": 0.57,
+      "t": -1.23,
+      "days": 180,
+      "t_day": -1.23
+     },
+     "ex_crash": {
+      "n": 3632,
+      "mean_bps": -446.7,
+      "median_bps": 139.8,
+      "hit": 0.586,
+      "t": -1.01,
+      "days": 332,
+      "t_day": -1.0
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -160,9 +750,68 @@
    "rationale": "SEC catalyst 8k_502: long at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_502-eod-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "11fb1c0b075b",
+    "discovery": {
+     "node": {
+      "n": 6284,
+      "mean_bps": -25.5,
+      "median_bps": -27.5,
+      "hit": 0.436,
+      "t": -3.93,
+      "days": 373,
+      "t_day": -3.46
+     },
+     "node_raw": {
+      "n": 6284,
+      "mean_bps": -23.2,
+      "median_bps": -23.8,
+      "hit": 0.44,
+      "t": -3.5,
+      "days": 373,
+      "t_day": -2.46
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -22.0,
+      "median_bps": -26.1,
+      "hit": 0.441,
+      "t": -3.74,
+      "days": 374,
+      "t_day": -2.78
+     },
+     "half1": {
+      "n": 3145,
+      "mean_bps": -37.7,
+      "median_bps": -32.6,
+      "hit": 0.424,
+      "t": -5.33,
+      "days": 194,
+      "t_day": -4.56
+     },
+     "half2": {
+      "n": 3139,
+      "mean_bps": -13.3,
+      "median_bps": -22.1,
+      "hit": 0.447,
+      "t": -1.22,
+      "days": 179,
+      "t_day": -1.1
+     },
+     "ex_crash": {
+      "n": 5544,
+      "mean_bps": -26.4,
+      "median_bps": -29.2,
+      "hit": 0.432,
+      "t": -4.13,
+      "days": 331,
+      "t_day": -3.64
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -175,9 +824,68 @@
    "rationale": "SEC catalyst 8k_502: short at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_502-eod-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "744870d926ae",
+    "discovery": {
+     "node": {
+      "n": 6284,
+      "mean_bps": 5.5,
+      "median_bps": 7.5,
+      "hit": 0.518,
+      "t": 0.85,
+      "days": 373,
+      "t_day": 0.75
+     },
+     "node_raw": {
+      "n": 6284,
+      "mean_bps": 3.2,
+      "median_bps": 3.8,
+      "hit": 0.508,
+      "t": 0.48,
+      "days": 373,
+      "t_day": 0.34
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 2.0,
+      "median_bps": 6.1,
+      "hit": 0.514,
+      "t": 0.34,
+      "days": 374,
+      "t_day": 0.25
+     },
+     "half1": {
+      "n": 3145,
+      "mean_bps": 17.7,
+      "median_bps": 12.6,
+      "hit": 0.531,
+      "t": 2.5,
+      "days": 194,
+      "t_day": 2.14
+     },
+     "half2": {
+      "n": 3139,
+      "mean_bps": -6.7,
+      "median_bps": 2.1,
+      "hit": 0.505,
+      "t": -0.61,
+      "days": 179,
+      "t_day": -0.55
+     },
+     "ex_crash": {
+      "n": 5544,
+      "mean_bps": 6.4,
+      "median_bps": 9.2,
+      "hit": 0.521,
+      "t": 1.0,
+      "days": 331,
+      "t_day": 0.88
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -190,9 +898,68 @@
    "rationale": "SEC catalyst 8k_502: long at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_502-d1-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "4d593467be1a",
+    "discovery": {
+     "node": {
+      "n": 6284,
+      "mean_bps": -36.8,
+      "median_bps": -35.8,
+      "hit": 0.439,
+      "t": -4.43,
+      "days": 373,
+      "t_day": -3.54
+     },
+     "node_raw": {
+      "n": 6284,
+      "mean_bps": -25.4,
+      "median_bps": -25.0,
+      "hit": 0.465,
+      "t": -2.97,
+      "days": 373,
+      "t_day": -1.86
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -14.8,
+      "median_bps": -38.7,
+      "hit": 0.439,
+      "t": -1.07,
+      "days": 374,
+      "t_day": -0.89
+     },
+     "half1": {
+      "n": 3145,
+      "mean_bps": -55.0,
+      "median_bps": -46.0,
+      "hit": 0.425,
+      "t": -5.65,
+      "days": 194,
+      "t_day": -4.13
+     },
+     "half2": {
+      "n": 3139,
+      "mean_bps": -18.6,
+      "median_bps": -27.0,
+      "hit": 0.453,
+      "t": -1.38,
+      "days": 179,
+      "t_day": -1.18
+     },
+     "ex_crash": {
+      "n": 5544,
+      "mean_bps": -39.2,
+      "median_bps": -37.5,
+      "hit": 0.435,
+      "t": -4.6,
+      "days": 331,
+      "t_day": -3.52
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -205,9 +972,68 @@
    "rationale": "SEC catalyst 8k_502: short at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_502-d1-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "38cb174afed2",
+    "discovery": {
+     "node": {
+      "n": 6284,
+      "mean_bps": 16.8,
+      "median_bps": 15.8,
+      "hit": 0.527,
+      "t": 2.03,
+      "days": 373,
+      "t_day": 1.62
+     },
+     "node_raw": {
+      "n": 6284,
+      "mean_bps": 5.4,
+      "median_bps": 5.0,
+      "hit": 0.508,
+      "t": 0.63,
+      "days": 373,
+      "t_day": 0.4
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -5.2,
+      "median_bps": 18.7,
+      "hit": 0.528,
+      "t": -0.38,
+      "days": 374,
+      "t_day": -0.31
+     },
+     "half1": {
+      "n": 3145,
+      "mean_bps": 35.0,
+      "median_bps": 26.0,
+      "hit": 0.543,
+      "t": 3.59,
+      "days": 194,
+      "t_day": 2.63
+     },
+     "half2": {
+      "n": 3139,
+      "mean_bps": -1.4,
+      "median_bps": 7.0,
+      "hit": 0.511,
+      "t": -0.1,
+      "days": 179,
+      "t_day": -0.09
+     },
+     "ex_crash": {
+      "n": 5544,
+      "mean_bps": 19.2,
+      "median_bps": 17.5,
+      "hit": 0.53,
+      "t": 2.26,
+      "days": 331,
+      "t_day": 1.73
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -220,9 +1046,68 @@
    "rationale": "SEC catalyst 8k_502: long at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_502-d2-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "8e33bfa9d277",
+    "discovery": {
+     "node": {
+      "n": 6284,
+      "mean_bps": -38.6,
+      "median_bps": -47.5,
+      "hit": 0.439,
+      "t": -3.09,
+      "days": 373,
+      "t_day": -2.46
+     },
+     "node_raw": {
+      "n": 6284,
+      "mean_bps": -15.2,
+      "median_bps": -30.4,
+      "hit": 0.467,
+      "t": -1.2,
+      "days": 373,
+      "t_day": -0.78
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -25.2,
+      "median_bps": -46.8,
+      "hit": 0.443,
+      "t": -2.11,
+      "days": 374,
+      "t_day": -1.72
+     },
+     "half1": {
+      "n": 3145,
+      "mean_bps": -63.4,
+      "median_bps": -61.8,
+      "hit": 0.424,
+      "t": -4.82,
+      "days": 194,
+      "t_day": -3.42
+     },
+     "half2": {
+      "n": 3139,
+      "mean_bps": -13.7,
+      "median_bps": -36.1,
+      "hit": 0.454,
+      "t": -0.65,
+      "days": 179,
+      "t_day": -0.54
+     },
+     "ex_crash": {
+      "n": 5544,
+      "mean_bps": -37.5,
+      "median_bps": -50.7,
+      "hit": 0.435,
+      "t": -2.77,
+      "days": 331,
+      "t_day": -2.16
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -235,9 +1120,68 @@
    "rationale": "SEC catalyst 8k_502: short at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_502-d2-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "539d230ff4ca",
+    "discovery": {
+     "node": {
+      "n": 6284,
+      "mean_bps": 18.6,
+      "median_bps": 27.5,
+      "hit": 0.533,
+      "t": 1.49,
+      "days": 373,
+      "t_day": 1.18
+     },
+     "node_raw": {
+      "n": 6284,
+      "mean_bps": -4.8,
+      "median_bps": 10.4,
+      "hit": 0.511,
+      "t": -0.37,
+      "days": 373,
+      "t_day": -0.24
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 5.2,
+      "median_bps": 26.8,
+      "hit": 0.531,
+      "t": 0.44,
+      "days": 374,
+      "t_day": 0.35
+     },
+     "half1": {
+      "n": 3145,
+      "mean_bps": 43.4,
+      "median_bps": 41.8,
+      "hit": 0.548,
+      "t": 3.3,
+      "days": 194,
+      "t_day": 2.34
+     },
+     "half2": {
+      "n": 3139,
+      "mean_bps": -6.3,
+      "median_bps": 16.1,
+      "hit": 0.517,
+      "t": -0.3,
+      "days": 179,
+      "t_day": -0.25
+     },
+     "ex_crash": {
+      "n": 5544,
+      "mean_bps": 17.5,
+      "median_bps": 30.7,
+      "hit": 0.537,
+      "t": 1.29,
+      "days": 331,
+      "t_day": 1.01
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -250,9 +1194,68 @@
    "rationale": "SEC catalyst 8k_502: long at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_502-d5-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "e9133d73295f",
+    "discovery": {
+     "node": {
+      "n": 6284,
+      "mean_bps": -42.6,
+      "median_bps": -73.0,
+      "hit": 0.44,
+      "t": -1.94,
+      "days": 373,
+      "t_day": -1.61
+     },
+     "node_raw": {
+      "n": 6284,
+      "mean_bps": 6.8,
+      "median_bps": -15.9,
+      "hit": 0.485,
+      "t": 0.31,
+      "days": 373,
+      "t_day": 0.21
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -18.8,
+      "median_bps": -71.7,
+      "hit": 0.439,
+      "t": -0.86,
+      "days": 374,
+      "t_day": -0.55
+     },
+     "half1": {
+      "n": 3145,
+      "mean_bps": -97.0,
+      "median_bps": -91.1,
+      "hit": 0.425,
+      "t": -5.8,
+      "days": 194,
+      "t_day": -4.14
+     },
+     "half2": {
+      "n": 3139,
+      "mean_bps": 11.9,
+      "median_bps": -53.3,
+      "hit": 0.455,
+      "t": 0.29,
+      "days": 179,
+      "t_day": 0.25
+     },
+     "ex_crash": {
+      "n": 5544,
+      "mean_bps": -47.4,
+      "median_bps": -76.2,
+      "hit": 0.436,
+      "t": -2.02,
+      "days": 331,
+      "t_day": -1.64
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -265,9 +1268,68 @@
    "rationale": "SEC catalyst 8k_502: short at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_502-d5-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "56b24f456d62",
+    "discovery": {
+     "node": {
+      "n": 6284,
+      "mean_bps": 22.6,
+      "median_bps": 53.0,
+      "hit": 0.544,
+      "t": 1.03,
+      "days": 373,
+      "t_day": 0.86
+     },
+     "node_raw": {
+      "n": 6284,
+      "mean_bps": -26.8,
+      "median_bps": -4.1,
+      "hit": 0.498,
+      "t": -1.2,
+      "days": 373,
+      "t_day": -0.83
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -1.2,
+      "median_bps": 51.7,
+      "hit": 0.544,
+      "t": -0.06,
+      "days": 374,
+      "t_day": -0.03
+     },
+     "half1": {
+      "n": 3145,
+      "mean_bps": 77.0,
+      "median_bps": 71.1,
+      "hit": 0.559,
+      "t": 4.61,
+      "days": 194,
+      "t_day": 3.29
+     },
+     "half2": {
+      "n": 3139,
+      "mean_bps": -31.9,
+      "median_bps": 33.3,
+      "hit": 0.528,
+      "t": -0.79,
+      "days": 179,
+      "t_day": -0.68
+     },
+     "ex_crash": {
+      "n": 5544,
+      "mean_bps": 27.4,
+      "median_bps": 56.2,
+      "hit": 0.548,
+      "t": 1.17,
+      "days": 331,
+      "t_day": 0.95
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -280,9 +1342,68 @@
    "rationale": "SEC catalyst 8k_502: long at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_502-d10-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "766e214ccf03",
+    "discovery": {
+     "node": {
+      "n": 6284,
+      "mean_bps": 175.0,
+      "median_bps": -106.9,
+      "hit": 0.432,
+      "t": 0.7,
+      "days": 373,
+      "t_day": 0.69
+     },
+     "node_raw": {
+      "n": 6284,
+      "mean_bps": 260.5,
+      "median_bps": -22.6,
+      "hit": 0.485,
+      "t": 1.04,
+      "days": 373,
+      "t_day": 1.02
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 68.5,
+      "median_bps": -118.0,
+      "hit": 0.425,
+      "t": 0.76,
+      "days": 374,
+      "t_day": 0.54
+     },
+     "half1": {
+      "n": 3145,
+      "mean_bps": -126.9,
+      "median_bps": -121.0,
+      "hit": 0.42,
+      "t": -5.3,
+      "days": 194,
+      "t_day": -3.87
+     },
+     "half2": {
+      "n": 3139,
+      "mean_bps": 477.5,
+      "median_bps": -95.9,
+      "hit": 0.443,
+      "t": 0.95,
+      "days": 179,
+      "t_day": 0.94
+     },
+     "ex_crash": {
+      "n": 5544,
+      "mean_bps": 203.6,
+      "median_bps": -114.0,
+      "hit": 0.426,
+      "t": 0.71,
+      "days": 331,
+      "t_day": 0.71
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -295,9 +1416,68 @@
    "rationale": "SEC catalyst 8k_502: short at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_502-d10-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "bdcb24346b9f",
+    "discovery": {
+     "node": {
+      "n": 6284,
+      "mean_bps": -195.0,
+      "median_bps": 86.9,
+      "hit": 0.558,
+      "t": -0.77,
+      "days": 373,
+      "t_day": -0.77
+     },
+     "node_raw": {
+      "n": 6284,
+      "mean_bps": -280.5,
+      "median_bps": 2.6,
+      "hit": 0.501,
+      "t": -1.11,
+      "days": 373,
+      "t_day": -1.1
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -88.5,
+      "median_bps": 98.0,
+      "hit": 0.563,
+      "t": -0.98,
+      "days": 374,
+      "t_day": -0.69
+     },
+     "half1": {
+      "n": 3145,
+      "mean_bps": 106.9,
+      "median_bps": 101.0,
+      "hit": 0.569,
+      "t": 4.47,
+      "days": 194,
+      "t_day": 3.26
+     },
+     "half2": {
+      "n": 3139,
+      "mean_bps": -497.5,
+      "median_bps": 75.9,
+      "hit": 0.547,
+      "t": -0.99,
+      "days": 179,
+      "t_day": -0.98
+     },
+     "ex_crash": {
+      "n": 5544,
+      "mean_bps": -223.6,
+      "median_bps": 94.0,
+      "hit": 0.563,
+      "t": -0.78,
+      "days": 331,
+      "t_day": -0.78
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -310,9 +1490,68 @@
    "rationale": "SEC catalyst 8k_801: long at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_801-eod-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "f272a4cd9708",
+    "discovery": {
+     "node": {
+      "n": 7928,
+      "mean_bps": -25.5,
+      "median_bps": -26.9,
+      "hit": 0.439,
+      "t": -2.19,
+      "days": 374,
+      "t_day": -2.18
+     },
+     "node_raw": {
+      "n": 7928,
+      "mean_bps": -26.3,
+      "median_bps": -26.2,
+      "hit": 0.441,
+      "t": -2.25,
+      "days": 374,
+      "t_day": -2.03
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -22.0,
+      "median_bps": -26.1,
+      "hit": 0.441,
+      "t": -3.74,
+      "days": 374,
+      "t_day": -2.78
+     },
+     "half1": {
+      "n": 3980,
+      "mean_bps": -22.7,
+      "median_bps": -22.4,
+      "hit": 0.446,
+      "t": -2.2,
+      "days": 194,
+      "t_day": -1.9
+     },
+     "half2": {
+      "n": 3948,
+      "mean_bps": -28.4,
+      "median_bps": -32.2,
+      "hit": 0.432,
+      "t": -1.35,
+      "days": 180,
+      "t_day": -1.4
+     },
+     "ex_crash": {
+      "n": 7083,
+      "mean_bps": -34.0,
+      "median_bps": -27.7,
+      "hit": 0.435,
+      "t": -3.22,
+      "days": 332,
+      "t_day": -3.12
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -325,9 +1564,68 @@
    "rationale": "SEC catalyst 8k_801: short at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_801-eod-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "11a1f652848c",
+    "discovery": {
+     "node": {
+      "n": 7928,
+      "mean_bps": 5.5,
+      "median_bps": 6.9,
+      "hit": 0.515,
+      "t": 0.47,
+      "days": 374,
+      "t_day": 0.47
+     },
+     "node_raw": {
+      "n": 7928,
+      "mean_bps": 6.3,
+      "median_bps": 6.2,
+      "hit": 0.513,
+      "t": 0.54,
+      "days": 374,
+      "t_day": 0.49
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 2.0,
+      "median_bps": 6.1,
+      "hit": 0.514,
+      "t": 0.34,
+      "days": 374,
+      "t_day": 0.25
+     },
+     "half1": {
+      "n": 3980,
+      "mean_bps": 2.7,
+      "median_bps": 2.4,
+      "hit": 0.506,
+      "t": 0.26,
+      "days": 194,
+      "t_day": 0.22
+     },
+     "half2": {
+      "n": 3948,
+      "mean_bps": 8.4,
+      "median_bps": 12.2,
+      "hit": 0.524,
+      "t": 0.4,
+      "days": 180,
+      "t_day": 0.41
+     },
+     "ex_crash": {
+      "n": 7083,
+      "mean_bps": 14.0,
+      "median_bps": 7.7,
+      "hit": 0.518,
+      "t": 1.33,
+      "days": 332,
+      "t_day": 1.28
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -340,9 +1638,68 @@
    "rationale": "SEC catalyst 8k_801: long at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_801-d1-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "441112e543c0",
+    "discovery": {
+     "node": {
+      "n": 7928,
+      "mean_bps": -26.2,
+      "median_bps": -39.6,
+      "hit": 0.434,
+      "t": -1.18,
+      "days": 374,
+      "t_day": -1.19
+     },
+     "node_raw": {
+      "n": 7928,
+      "mean_bps": -16.4,
+      "median_bps": -27.1,
+      "hit": 0.459,
+      "t": -0.74,
+      "days": 374,
+      "t_day": -0.68
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -14.8,
+      "median_bps": -38.7,
+      "hit": 0.439,
+      "t": -1.07,
+      "days": 374,
+      "t_day": -0.89
+     },
+     "half1": {
+      "n": 3980,
+      "mean_bps": -35.1,
+      "median_bps": -37.8,
+      "hit": 0.435,
+      "t": -2.72,
+      "days": 194,
+      "t_day": -2.28
+     },
+     "half2": {
+      "n": 3948,
+      "mean_bps": -17.2,
+      "median_bps": -44.5,
+      "hit": 0.433,
+      "t": -0.4,
+      "days": 180,
+      "t_day": -0.42
+     },
+     "ex_crash": {
+      "n": 7083,
+      "mean_bps": -49.1,
+      "median_bps": -38.6,
+      "hit": 0.436,
+      "t": -4.81,
+      "days": 332,
+      "t_day": -4.01
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -355,9 +1712,68 @@
    "rationale": "SEC catalyst 8k_801: short at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_801-d1-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "c2b6ba85fae4",
+    "discovery": {
+     "node": {
+      "n": 7928,
+      "mean_bps": 6.2,
+      "median_bps": 19.6,
+      "hit": 0.531,
+      "t": 0.28,
+      "days": 374,
+      "t_day": 0.28
+     },
+     "node_raw": {
+      "n": 7928,
+      "mean_bps": -3.6,
+      "median_bps": 7.1,
+      "hit": 0.51,
+      "t": -0.16,
+      "days": 374,
+      "t_day": -0.15
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -5.2,
+      "median_bps": 18.7,
+      "hit": 0.528,
+      "t": -0.38,
+      "days": 374,
+      "t_day": -0.31
+     },
+     "half1": {
+      "n": 3980,
+      "mean_bps": 15.1,
+      "median_bps": 17.8,
+      "hit": 0.529,
+      "t": 1.17,
+      "days": 194,
+      "t_day": 0.98
+     },
+     "half2": {
+      "n": 3948,
+      "mean_bps": -2.8,
+      "median_bps": 24.5,
+      "hit": 0.533,
+      "t": -0.07,
+      "days": 180,
+      "t_day": -0.07
+     },
+     "ex_crash": {
+      "n": 7083,
+      "mean_bps": 29.1,
+      "median_bps": 18.6,
+      "hit": 0.531,
+      "t": 2.85,
+      "days": 332,
+      "t_day": 2.38
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -370,9 +1786,68 @@
    "rationale": "SEC catalyst 8k_801: long at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_801-d2-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "38ba7e9d28a1",
+    "discovery": {
+     "node": {
+      "n": 7928,
+      "mean_bps": -45.5,
+      "median_bps": -43.6,
+      "hit": 0.442,
+      "t": -3.62,
+      "days": 374,
+      "t_day": -3.09
+     },
+     "node_raw": {
+      "n": 7928,
+      "mean_bps": -27.1,
+      "median_bps": -30.1,
+      "hit": 0.466,
+      "t": -2.12,
+      "days": 374,
+      "t_day": -1.46
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -25.2,
+      "median_bps": -46.8,
+      "hit": 0.443,
+      "t": -2.11,
+      "days": 374,
+      "t_day": -1.72
+     },
+     "half1": {
+      "n": 3980,
+      "mean_bps": -47.2,
+      "median_bps": -49.1,
+      "hit": 0.435,
+      "t": -3.08,
+      "days": 194,
+      "t_day": -2.55
+     },
+     "half2": {
+      "n": 3948,
+      "mean_bps": -43.8,
+      "median_bps": -37.5,
+      "hit": 0.45,
+      "t": -2.2,
+      "days": 180,
+      "t_day": -1.9
+     },
+     "ex_crash": {
+      "n": 7083,
+      "mean_bps": -51.8,
+      "median_bps": -46.3,
+      "hit": 0.438,
+      "t": -4.13,
+      "days": 332,
+      "t_day": -3.35
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -385,9 +1860,68 @@
    "rationale": "SEC catalyst 8k_801: short at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_801-d2-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "ac55da1cd4cf",
+    "discovery": {
+     "node": {
+      "n": 7928,
+      "mean_bps": 25.5,
+      "median_bps": 23.6,
+      "hit": 0.528,
+      "t": 2.03,
+      "days": 374,
+      "t_day": 1.73
+     },
+     "node_raw": {
+      "n": 7928,
+      "mean_bps": 7.1,
+      "median_bps": 10.1,
+      "hit": 0.512,
+      "t": 0.55,
+      "days": 374,
+      "t_day": 0.38
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 5.2,
+      "median_bps": 26.8,
+      "hit": 0.531,
+      "t": 0.44,
+      "days": 374,
+      "t_day": 0.35
+     },
+     "half1": {
+      "n": 3980,
+      "mean_bps": 27.2,
+      "median_bps": 29.1,
+      "hit": 0.535,
+      "t": 1.78,
+      "days": 194,
+      "t_day": 1.47
+     },
+     "half2": {
+      "n": 3948,
+      "mean_bps": 23.8,
+      "median_bps": 17.5,
+      "hit": 0.52,
+      "t": 1.19,
+      "days": 180,
+      "t_day": 1.03
+     },
+     "ex_crash": {
+      "n": 7083,
+      "mean_bps": 31.8,
+      "median_bps": 26.3,
+      "hit": 0.531,
+      "t": 2.53,
+      "days": 332,
+      "t_day": 2.06
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -400,9 +1934,68 @@
    "rationale": "SEC catalyst 8k_801: long at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_801-d5-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "0903f80349fc",
+    "discovery": {
+     "node": {
+      "n": 7928,
+      "mean_bps": -39.3,
+      "median_bps": -59.2,
+      "hit": 0.442,
+      "t": -1.07,
+      "days": 374,
+      "t_day": -1.04
+     },
+     "node_raw": {
+      "n": 7928,
+      "mean_bps": 11.0,
+      "median_bps": -18.7,
+      "hit": 0.484,
+      "t": 0.3,
+      "days": 374,
+      "t_day": 0.27
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -18.8,
+      "median_bps": -71.7,
+      "hit": 0.439,
+      "t": -0.86,
+      "days": 374,
+      "t_day": -0.55
+     },
+     "half1": {
+      "n": 3980,
+      "mean_bps": -90.6,
+      "median_bps": -73.9,
+      "hit": 0.427,
+      "t": -4.55,
+      "days": 194,
+      "t_day": -3.77
+     },
+     "half2": {
+      "n": 3948,
+      "mean_bps": 12.4,
+      "median_bps": -41.0,
+      "hit": 0.457,
+      "t": 0.18,
+      "days": 180,
+      "t_day": 0.17
+     },
+     "ex_crash": {
+      "n": 7083,
+      "mean_bps": -49.8,
+      "median_bps": -65.2,
+      "hit": 0.435,
+      "t": -1.25,
+      "days": 332,
+      "t_day": -1.21
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -415,9 +2008,68 @@
    "rationale": "SEC catalyst 8k_801: short at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_801-d5-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "b9b1deb5cf97",
+    "discovery": {
+     "node": {
+      "n": 7928,
+      "mean_bps": 19.3,
+      "median_bps": 39.2,
+      "hit": 0.538,
+      "t": 0.53,
+      "days": 374,
+      "t_day": 0.51
+     },
+     "node_raw": {
+      "n": 7928,
+      "mean_bps": -31.0,
+      "median_bps": -1.3,
+      "hit": 0.499,
+      "t": -0.85,
+      "days": 374,
+      "t_day": -0.77
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -1.2,
+      "median_bps": 51.7,
+      "hit": 0.544,
+      "t": -0.06,
+      "days": 374,
+      "t_day": -0.03
+     },
+     "half1": {
+      "n": 3980,
+      "mean_bps": 70.6,
+      "median_bps": 53.9,
+      "hit": 0.553,
+      "t": 3.54,
+      "days": 194,
+      "t_day": 2.93
+     },
+     "half2": {
+      "n": 3948,
+      "mean_bps": -32.4,
+      "median_bps": 21.0,
+      "hit": 0.522,
+      "t": -0.46,
+      "days": 180,
+      "t_day": -0.45
+     },
+     "ex_crash": {
+      "n": 7083,
+      "mean_bps": 29.8,
+      "median_bps": 45.2,
+      "hit": 0.543,
+      "t": 0.75,
+      "days": 332,
+      "t_day": 0.72
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -430,9 +2082,68 @@
    "rationale": "SEC catalyst 8k_801: long at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_801-d10-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "524362d5b07f",
+    "discovery": {
+     "node": {
+      "n": 7928,
+      "mean_bps": -65.8,
+      "median_bps": -114.0,
+      "hit": 0.42,
+      "t": -1.58,
+      "days": 374,
+      "t_day": -1.54
+     },
+     "node_raw": {
+      "n": 7928,
+      "mean_bps": 29.3,
+      "median_bps": -29.4,
+      "hit": 0.481,
+      "t": 0.7,
+      "days": 374,
+      "t_day": 0.63
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 68.5,
+      "median_bps": -118.0,
+      "hit": 0.425,
+      "t": 0.76,
+      "days": 374,
+      "t_day": 0.54
+     },
+     "half1": {
+      "n": 3980,
+      "mean_bps": -134.9,
+      "median_bps": -130.7,
+      "hit": 0.406,
+      "t": -5.14,
+      "days": 194,
+      "t_day": -4.18
+     },
+     "half2": {
+      "n": 3948,
+      "mean_bps": 3.8,
+      "median_bps": -100.1,
+      "hit": 0.433,
+      "t": 0.05,
+      "days": 180,
+      "t_day": 0.05
+     },
+     "ex_crash": {
+      "n": 7083,
+      "mean_bps": -67.7,
+      "median_bps": -117.6,
+      "hit": 0.417,
+      "t": -1.48,
+      "days": 332,
+      "t_day": -1.44
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -445,9 +2156,68 @@
    "rationale": "SEC catalyst 8k_801: short at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-8k_801-d10-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "c6da7d446556",
+    "discovery": {
+     "node": {
+      "n": 7928,
+      "mean_bps": 45.8,
+      "median_bps": 94.0,
+      "hit": 0.566,
+      "t": 1.1,
+      "days": 374,
+      "t_day": 1.07
+     },
+     "node_raw": {
+      "n": 7928,
+      "mean_bps": -49.3,
+      "median_bps": 9.4,
+      "hit": 0.506,
+      "t": -1.18,
+      "days": 374,
+      "t_day": -1.06
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -88.5,
+      "median_bps": 98.0,
+      "hit": 0.563,
+      "t": -0.98,
+      "days": 374,
+      "t_day": -0.69
+     },
+     "half1": {
+      "n": 3980,
+      "mean_bps": 114.9,
+      "median_bps": 110.7,
+      "hit": 0.58,
+      "t": 4.38,
+      "days": 194,
+      "t_day": 3.56
+     },
+     "half2": {
+      "n": 3948,
+      "mean_bps": -23.8,
+      "median_bps": 80.1,
+      "hit": 0.552,
+      "t": -0.3,
+      "days": 180,
+      "t_day": -0.3
+     },
+     "ex_crash": {
+      "n": 7083,
+      "mean_bps": 47.7,
+      "median_bps": 97.6,
+      "hit": 0.568,
+      "t": 1.04,
+      "days": 332,
+      "t_day": 1.02
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -460,9 +2230,68 @@
    "rationale": "SEC catalyst form4_buy: long at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-form4_buy-eod-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "d3f65f7d5cb1",
+    "discovery": {
+     "node": {
+      "n": 3755,
+      "mean_bps": 11.0,
+      "median_bps": -10.4,
+      "hit": 0.48,
+      "t": 1.57,
+      "days": 371,
+      "t_day": 1.31
+     },
+     "node_raw": {
+      "n": 3755,
+      "mean_bps": 16.9,
+      "median_bps": -5.9,
+      "hit": 0.487,
+      "t": 2.33,
+      "days": 371,
+      "t_day": 1.61
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -22.0,
+      "median_bps": -26.1,
+      "hit": 0.441,
+      "t": -3.74,
+      "days": 374,
+      "t_day": -2.78
+     },
+     "half1": {
+      "n": 1800,
+      "mean_bps": 2.1,
+      "median_bps": -18.4,
+      "hit": 0.463,
+      "t": 0.21,
+      "days": 193,
+      "t_day": 0.19
+     },
+     "half2": {
+      "n": 1955,
+      "mean_bps": 19.2,
+      "median_bps": -2.3,
+      "hit": 0.496,
+      "t": 1.97,
+      "days": 178,
+      "t_day": 1.53
+     },
+     "ex_crash": {
+      "n": 3165,
+      "mean_bps": 6.3,
+      "median_bps": -14.4,
+      "hit": 0.471,
+      "t": 0.81,
+      "days": 329,
+      "t_day": 0.67
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -475,9 +2304,68 @@
    "rationale": "SEC catalyst form4_buy: short at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-form4_buy-eod-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "06ecd9462a01",
+    "discovery": {
+     "node": {
+      "n": 3755,
+      "mean_bps": -31.0,
+      "median_bps": -9.6,
+      "hit": 0.479,
+      "t": -4.42,
+      "days": 371,
+      "t_day": -3.68
+     },
+     "node_raw": {
+      "n": 3755,
+      "mean_bps": -36.9,
+      "median_bps": -14.1,
+      "hit": 0.464,
+      "t": -5.09,
+      "days": 371,
+      "t_day": -3.52
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 2.0,
+      "median_bps": 6.1,
+      "hit": 0.514,
+      "t": 0.34,
+      "days": 374,
+      "t_day": 0.25
+     },
+     "half1": {
+      "n": 1800,
+      "mean_bps": -22.1,
+      "median_bps": -1.6,
+      "hit": 0.499,
+      "t": -2.19,
+      "days": 193,
+      "t_day": -2.0
+     },
+     "half2": {
+      "n": 1955,
+      "mean_bps": -39.2,
+      "median_bps": -17.7,
+      "hit": 0.46,
+      "t": -4.02,
+      "days": 178,
+      "t_day": -3.13
+     },
+     "ex_crash": {
+      "n": 3165,
+      "mean_bps": -26.3,
+      "median_bps": -5.6,
+      "hit": 0.49,
+      "t": -3.38,
+      "days": 329,
+      "t_day": -2.78
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -490,9 +2378,68 @@
    "rationale": "SEC catalyst form4_buy: long at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-form4_buy-d1-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "8679950b06f9",
+    "discovery": {
+     "node": {
+      "n": 3755,
+      "mean_bps": 42.6,
+      "median_bps": -14.2,
+      "hit": 0.479,
+      "t": 1.8,
+      "days": 371,
+      "t_day": 1.76
+     },
+     "node_raw": {
+      "n": 3755,
+      "mean_bps": 60.1,
+      "median_bps": 7.0,
+      "hit": 0.508,
+      "t": 2.51,
+      "days": 371,
+      "t_day": 2.29
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -14.8,
+      "median_bps": -38.7,
+      "hit": 0.439,
+      "t": -1.07,
+      "days": 374,
+      "t_day": -0.89
+     },
+     "half1": {
+      "n": 1800,
+      "mean_bps": 51.5,
+      "median_bps": -31.2,
+      "hit": 0.455,
+      "t": 1.09,
+      "days": 193,
+      "t_day": 1.11
+     },
+     "half2": {
+      "n": 1955,
+      "mean_bps": 34.5,
+      "median_bps": 0.4,
+      "hit": 0.5,
+      "t": 2.46,
+      "days": 178,
+      "t_day": 1.84
+     },
+     "ex_crash": {
+      "n": 3165,
+      "mean_bps": 37.6,
+      "median_bps": -25.5,
+      "hit": 0.464,
+      "t": 1.35,
+      "days": 329,
+      "t_day": 1.32
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -505,9 +2452,68 @@
    "rationale": "SEC catalyst form4_buy: short at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-form4_buy-d1-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "6eafc3c4f148",
+    "discovery": {
+     "node": {
+      "n": 3755,
+      "mean_bps": -62.6,
+      "median_bps": -5.8,
+      "hit": 0.492,
+      "t": -2.64,
+      "days": 371,
+      "t_day": -2.58
+     },
+     "node_raw": {
+      "n": 3755,
+      "mean_bps": -80.1,
+      "median_bps": -27.0,
+      "hit": 0.465,
+      "t": -3.35,
+      "days": 371,
+      "t_day": -3.06
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -5.2,
+      "median_bps": 18.7,
+      "hit": 0.528,
+      "t": -0.38,
+      "days": 374,
+      "t_day": -0.31
+     },
+     "half1": {
+      "n": 1800,
+      "mean_bps": -71.5,
+      "median_bps": 11.2,
+      "hit": 0.512,
+      "t": -1.52,
+      "days": 193,
+      "t_day": -1.54
+     },
+     "half2": {
+      "n": 1955,
+      "mean_bps": -54.5,
+      "median_bps": -20.4,
+      "hit": 0.473,
+      "t": -3.89,
+      "days": 178,
+      "t_day": -2.91
+     },
+     "ex_crash": {
+      "n": 3165,
+      "mean_bps": -57.6,
+      "median_bps": 5.5,
+      "hit": 0.505,
+      "t": -2.07,
+      "days": 329,
+      "t_day": -2.03
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -520,9 +2526,68 @@
    "rationale": "SEC catalyst form4_buy: long at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-form4_buy-d2-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "efaf1ddba620",
+    "discovery": {
+     "node": {
+      "n": 3755,
+      "mean_bps": 56.6,
+      "median_bps": -19.1,
+      "hit": 0.48,
+      "t": 2.4,
+      "days": 371,
+      "t_day": 2.3
+     },
+     "node_raw": {
+      "n": 3755,
+      "mean_bps": 80.1,
+      "median_bps": 14.8,
+      "hit": 0.516,
+      "t": 3.36,
+      "days": 371,
+      "t_day": 2.89
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -25.2,
+      "median_bps": -46.8,
+      "hit": 0.443,
+      "t": -2.11,
+      "days": 374,
+      "t_day": -1.72
+     },
+     "half1": {
+      "n": 1800,
+      "mean_bps": 63.2,
+      "median_bps": -25.5,
+      "hit": 0.469,
+      "t": 1.43,
+      "days": 193,
+      "t_day": 1.42
+     },
+     "half2": {
+      "n": 1955,
+      "mean_bps": 50.5,
+      "median_bps": -11.8,
+      "hit": 0.49,
+      "t": 2.54,
+      "days": 178,
+      "t_day": 2.12
+     },
+     "ex_crash": {
+      "n": 3165,
+      "mean_bps": 44.1,
+      "median_bps": -29.8,
+      "hit": 0.467,
+      "t": 1.67,
+      "days": 329,
+      "t_day": 1.6
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -535,9 +2600,68 @@
    "rationale": "SEC catalyst form4_buy: short at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-form4_buy-d2-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "96f75896112c",
+    "discovery": {
+     "node": {
+      "n": 3755,
+      "mean_bps": -76.6,
+      "median_bps": -0.9,
+      "hit": 0.498,
+      "t": -3.25,
+      "days": 371,
+      "t_day": -3.11
+     },
+     "node_raw": {
+      "n": 3755,
+      "mean_bps": -100.1,
+      "median_bps": -34.8,
+      "hit": 0.464,
+      "t": -4.2,
+      "days": 371,
+      "t_day": -3.61
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 5.2,
+      "median_bps": 26.8,
+      "hit": 0.531,
+      "t": 0.44,
+      "days": 374,
+      "t_day": 0.35
+     },
+     "half1": {
+      "n": 1800,
+      "mean_bps": -83.2,
+      "median_bps": 5.5,
+      "hit": 0.508,
+      "t": -1.88,
+      "days": 193,
+      "t_day": -1.87
+     },
+     "half2": {
+      "n": 1955,
+      "mean_bps": -70.5,
+      "median_bps": -8.2,
+      "hit": 0.489,
+      "t": -3.55,
+      "days": 178,
+      "t_day": -2.96
+     },
+     "ex_crash": {
+      "n": 3165,
+      "mean_bps": -64.1,
+      "median_bps": 9.8,
+      "hit": 0.51,
+      "t": -2.42,
+      "days": 329,
+      "t_day": -2.33
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -550,9 +2674,68 @@
    "rationale": "SEC catalyst form4_buy: long at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-form4_buy-d5-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "d33d8db8e5ff",
+    "discovery": {
+     "node": {
+      "n": 3755,
+      "mean_bps": 55.8,
+      "median_bps": -28.6,
+      "hit": 0.48,
+      "t": 2.23,
+      "days": 371,
+      "t_day": 2.04
+     },
+     "node_raw": {
+      "n": 3755,
+      "mean_bps": 107.4,
+      "median_bps": 36.9,
+      "hit": 0.528,
+      "t": 4.22,
+      "days": 371,
+      "t_day": 3.34
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -18.8,
+      "median_bps": -71.7,
+      "hit": 0.439,
+      "t": -0.86,
+      "days": 374,
+      "t_day": -0.55
+     },
+     "half1": {
+      "n": 1800,
+      "mean_bps": 32.7,
+      "median_bps": -41.5,
+      "hit": 0.466,
+      "t": 0.78,
+      "days": 193,
+      "t_day": 0.73
+     },
+     "half2": {
+      "n": 1955,
+      "mean_bps": 77.2,
+      "median_bps": -10.6,
+      "hit": 0.493,
+      "t": 2.7,
+      "days": 178,
+      "t_day": 2.36
+     },
+     "ex_crash": {
+      "n": 3165,
+      "mean_bps": 32.0,
+      "median_bps": -38.9,
+      "hit": 0.47,
+      "t": 1.2,
+      "days": 329,
+      "t_day": 1.1
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -565,9 +2748,68 @@
    "rationale": "SEC catalyst form4_buy: short at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-form4_buy-d5-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "7b60d2a1aed3",
+    "discovery": {
+     "node": {
+      "n": 3755,
+      "mean_bps": -75.8,
+      "median_bps": 8.6,
+      "hit": 0.507,
+      "t": -3.03,
+      "days": 371,
+      "t_day": -2.77
+     },
+     "node_raw": {
+      "n": 3755,
+      "mean_bps": -127.4,
+      "median_bps": -56.9,
+      "hit": 0.458,
+      "t": -5.01,
+      "days": 371,
+      "t_day": -3.96
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -1.2,
+      "median_bps": 51.7,
+      "hit": 0.544,
+      "t": -0.06,
+      "days": 374,
+      "t_day": -0.03
+     },
+     "half1": {
+      "n": 1800,
+      "mean_bps": -52.7,
+      "median_bps": 21.5,
+      "hit": 0.519,
+      "t": -1.25,
+      "days": 193,
+      "t_day": -1.18
+     },
+     "half2": {
+      "n": 1955,
+      "mean_bps": -97.2,
+      "median_bps": -9.4,
+      "hit": 0.495,
+      "t": -3.4,
+      "days": 178,
+      "t_day": -2.97
+     },
+     "ex_crash": {
+      "n": 3165,
+      "mean_bps": -52.0,
+      "median_bps": 18.9,
+      "hit": 0.516,
+      "t": -1.95,
+      "days": 329,
+      "t_day": -1.79
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -580,9 +2822,68 @@
    "rationale": "SEC catalyst form4_buy: long at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-form4_buy-d10-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "8ad28d9faca9",
+    "discovery": {
+     "node": {
+      "n": 3755,
+      "mean_bps": 34.8,
+      "median_bps": -55.9,
+      "hit": 0.468,
+      "t": 1.44,
+      "days": 371,
+      "t_day": 1.19
+     },
+     "node_raw": {
+      "n": 3755,
+      "mean_bps": 122.4,
+      "median_bps": 47.6,
+      "hit": 0.524,
+      "t": 4.93,
+      "days": 371,
+      "t_day": 3.49
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 68.5,
+      "median_bps": -118.0,
+      "hit": 0.425,
+      "t": 0.76,
+      "days": 374,
+      "t_day": 0.54
+     },
+     "half1": {
+      "n": 1800,
+      "mean_bps": -42.5,
+      "median_bps": -106.5,
+      "hit": 0.431,
+      "t": -1.09,
+      "days": 193,
+      "t_day": -0.98
+     },
+     "half2": {
+      "n": 1955,
+      "mean_bps": 105.9,
+      "median_bps": 2.4,
+      "hit": 0.501,
+      "t": 3.63,
+      "days": 178,
+      "t_day": 2.77
+     },
+     "ex_crash": {
+      "n": 3165,
+      "mean_bps": 5.9,
+      "median_bps": -84.5,
+      "hit": 0.449,
+      "t": 0.22,
+      "days": 329,
+      "t_day": 0.18
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -595,9 +2896,68 @@
    "rationale": "SEC catalyst form4_buy: short at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-form4_buy-d10-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "1a705c16150c",
+    "discovery": {
+     "node": {
+      "n": 3755,
+      "mean_bps": -54.8,
+      "median_bps": 35.9,
+      "hit": 0.522,
+      "t": -2.27,
+      "days": 371,
+      "t_day": -1.88
+     },
+     "node_raw": {
+      "n": 3755,
+      "mean_bps": -142.4,
+      "median_bps": -67.6,
+      "hit": 0.463,
+      "t": -5.73,
+      "days": 371,
+      "t_day": -4.06
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -88.5,
+      "median_bps": 98.0,
+      "hit": 0.563,
+      "t": -0.98,
+      "days": 374,
+      "t_day": -0.69
+     },
+     "half1": {
+      "n": 1800,
+      "mean_bps": 22.5,
+      "median_bps": 86.5,
+      "hit": 0.56,
+      "t": 0.58,
+      "days": 193,
+      "t_day": 0.52
+     },
+     "half2": {
+      "n": 1955,
+      "mean_bps": -125.9,
+      "median_bps": -22.4,
+      "hit": 0.486,
+      "t": -4.32,
+      "days": 178,
+      "t_day": -3.3
+     },
+     "ex_crash": {
+      "n": 3165,
+      "mean_bps": -25.9,
+      "median_bps": 64.5,
+      "hit": 0.541,
+      "t": -0.95,
+      "days": 329,
+      "t_day": -0.8
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -610,9 +2970,68 @@
    "rationale": "SEC catalyst nt: long at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-nt-eod-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "ce8ad854978e",
+    "discovery": {
+     "node": {
+      "n": 387,
+      "mean_bps": -174.2,
+      "median_bps": -69.4,
+      "hit": 0.411,
+      "t": -2.81,
+      "days": 78,
+      "t_day": -1.85
+     },
+     "node_raw": {
+      "n": 387,
+      "mean_bps": -143.1,
+      "median_bps": -50.8,
+      "hit": 0.424,
+      "t": -2.3,
+      "days": 78,
+      "t_day": -1.51
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -22.0,
+      "median_bps": -26.1,
+      "hit": 0.441,
+      "t": -3.74,
+      "days": 374,
+      "t_day": -2.78
+     },
+     "half1": {
+      "n": 194,
+      "mean_bps": -23.4,
+      "median_bps": -33.7,
+      "hit": 0.428,
+      "t": -0.3,
+      "days": 39,
+      "t_day": -0.27
+     },
+     "half2": {
+      "n": 193,
+      "mean_bps": -325.9,
+      "median_bps": -127.8,
+      "hit": 0.394,
+      "t": -3.41,
+      "days": 39,
+      "t_day": -1.98
+     },
+     "ex_crash": {
+      "n": 303,
+      "mean_bps": -159.9,
+      "median_bps": -53.8,
+      "hit": 0.413,
+      "t": -2.19,
+      "days": 67,
+      "t_day": -1.38
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -625,9 +3044,68 @@
    "rationale": "SEC catalyst nt: short at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-nt-eod-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "7b93e039afdb",
+    "discovery": {
+     "node": {
+      "n": 387,
+      "mean_bps": 154.2,
+      "median_bps": 49.4,
+      "hit": 0.545,
+      "t": 2.49,
+      "days": 78,
+      "t_day": 1.64
+     },
+     "node_raw": {
+      "n": 387,
+      "mean_bps": 123.1,
+      "median_bps": 30.8,
+      "hit": 0.514,
+      "t": 1.98,
+      "days": 78,
+      "t_day": 1.3
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 2.0,
+      "median_bps": 6.1,
+      "hit": 0.514,
+      "t": 0.34,
+      "days": 374,
+      "t_day": 0.25
+     },
+     "half1": {
+      "n": 194,
+      "mean_bps": 3.4,
+      "median_bps": 13.7,
+      "hit": 0.515,
+      "t": 0.04,
+      "days": 39,
+      "t_day": 0.04
+     },
+     "half2": {
+      "n": 193,
+      "mean_bps": 305.9,
+      "median_bps": 107.8,
+      "hit": 0.575,
+      "t": 3.2,
+      "days": 39,
+      "t_day": 1.86
+     },
+     "ex_crash": {
+      "n": 303,
+      "mean_bps": 139.9,
+      "median_bps": 33.8,
+      "hit": 0.535,
+      "t": 1.91,
+      "days": 67,
+      "t_day": 1.21
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -640,9 +3118,68 @@
    "rationale": "SEC catalyst nt: long at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-nt-d1-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "7b45dd6ff1a3",
+    "discovery": {
+     "node": {
+      "n": 387,
+      "mean_bps": -99.7,
+      "median_bps": -64.7,
+      "hit": 0.442,
+      "t": -1.19,
+      "days": 78,
+      "t_day": -0.82
+     },
+     "node_raw": {
+      "n": 387,
+      "mean_bps": -86.9,
+      "median_bps": -37.4,
+      "hit": 0.439,
+      "t": -1.03,
+      "days": 78,
+      "t_day": -0.69
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -14.8,
+      "median_bps": -38.7,
+      "hit": 0.439,
+      "t": -1.07,
+      "days": 374,
+      "t_day": -0.89
+     },
+     "half1": {
+      "n": 194,
+      "mean_bps": 99.9,
+      "median_bps": -10.2,
+      "hit": 0.464,
+      "t": 0.94,
+      "days": 39,
+      "t_day": 0.78
+     },
+     "half2": {
+      "n": 193,
+      "mean_bps": -300.4,
+      "median_bps": -88.9,
+      "hit": 0.42,
+      "t": -2.33,
+      "days": 39,
+      "t_day": -1.44
+     },
+     "ex_crash": {
+      "n": 303,
+      "mean_bps": -118.6,
+      "median_bps": -81.8,
+      "hit": 0.442,
+      "t": -1.22,
+      "days": 67,
+      "t_day": -0.81
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -655,9 +3192,68 @@
    "rationale": "SEC catalyst nt: short at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-nt-d1-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "e92b0d2445dc",
+    "discovery": {
+     "node": {
+      "n": 387,
+      "mean_bps": 79.7,
+      "median_bps": 44.7,
+      "hit": 0.53,
+      "t": 0.95,
+      "days": 78,
+      "t_day": 0.65
+     },
+     "node_raw": {
+      "n": 387,
+      "mean_bps": 66.9,
+      "median_bps": 17.4,
+      "hit": 0.514,
+      "t": 0.79,
+      "days": 78,
+      "t_day": 0.53
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -5.2,
+      "median_bps": 18.7,
+      "hit": 0.528,
+      "t": -0.38,
+      "days": 374,
+      "t_day": -0.31
+     },
+     "half1": {
+      "n": 194,
+      "mean_bps": -119.9,
+      "median_bps": -9.8,
+      "hit": 0.49,
+      "t": -1.13,
+      "days": 39,
+      "t_day": -0.93
+     },
+     "half2": {
+      "n": 193,
+      "mean_bps": 280.4,
+      "median_bps": 68.9,
+      "hit": 0.57,
+      "t": 2.18,
+      "days": 39,
+      "t_day": 1.35
+     },
+     "ex_crash": {
+      "n": 303,
+      "mean_bps": 98.6,
+      "median_bps": 61.8,
+      "hit": 0.525,
+      "t": 1.01,
+      "days": 67,
+      "t_day": 0.67
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -670,9 +3266,68 @@
    "rationale": "SEC catalyst nt: long at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-nt-d2-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "311f5954f882",
+    "discovery": {
+     "node": {
+      "n": 387,
+      "mean_bps": 38.2,
+      "median_bps": -39.5,
+      "hit": 0.447,
+      "t": 0.37,
+      "days": 78,
+      "t_day": 0.28
+     },
+     "node_raw": {
+      "n": 387,
+      "mean_bps": -48.7,
+      "median_bps": -112.4,
+      "hit": 0.413,
+      "t": -0.47,
+      "days": 78,
+      "t_day": -0.37
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -25.2,
+      "median_bps": -46.8,
+      "hit": 0.443,
+      "t": -2.11,
+      "days": 374,
+      "t_day": -1.72
+     },
+     "half1": {
+      "n": 194,
+      "mean_bps": 88.1,
+      "median_bps": -38.8,
+      "hit": 0.433,
+      "t": 0.73,
+      "days": 39,
+      "t_day": 0.69
+     },
+     "half2": {
+      "n": 193,
+      "mean_bps": -11.9,
+      "median_bps": -44.9,
+      "hit": 0.461,
+      "t": -0.07,
+      "days": 39,
+      "t_day": -0.05
+     },
+     "ex_crash": {
+      "n": 303,
+      "mean_bps": -37.6,
+      "median_bps": -63.8,
+      "hit": 0.439,
+      "t": -0.29,
+      "days": 67,
+      "t_day": -0.23
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -685,9 +3340,68 @@
    "rationale": "SEC catalyst nt: short at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-nt-d2-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "3ffcd9af9c29",
+    "discovery": {
+     "node": {
+      "n": 387,
+      "mean_bps": -58.2,
+      "median_bps": 19.5,
+      "hit": 0.525,
+      "t": -0.56,
+      "days": 78,
+      "t_day": -0.42
+     },
+     "node_raw": {
+      "n": 387,
+      "mean_bps": 28.7,
+      "median_bps": 92.4,
+      "hit": 0.561,
+      "t": 0.28,
+      "days": 78,
+      "t_day": 0.22
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 5.2,
+      "median_bps": 26.8,
+      "hit": 0.531,
+      "t": 0.44,
+      "days": 374,
+      "t_day": 0.35
+     },
+     "half1": {
+      "n": 194,
+      "mean_bps": -108.1,
+      "median_bps": 18.8,
+      "hit": 0.526,
+      "t": -0.9,
+      "days": 39,
+      "t_day": -0.85
+     },
+     "half2": {
+      "n": 193,
+      "mean_bps": -8.1,
+      "median_bps": 24.9,
+      "hit": 0.523,
+      "t": -0.05,
+      "days": 39,
+      "t_day": -0.03
+     },
+     "ex_crash": {
+      "n": 303,
+      "mean_bps": 17.6,
+      "median_bps": 43.8,
+      "hit": 0.535,
+      "t": 0.14,
+      "days": 67,
+      "t_day": 0.11
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -700,9 +3414,68 @@
    "rationale": "SEC catalyst nt: long at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-nt-d5-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "3609b3bb9c2f",
+    "discovery": {
+     "node": {
+      "n": 387,
+      "mean_bps": -53.9,
+      "median_bps": -217.6,
+      "hit": 0.424,
+      "t": -0.4,
+      "days": 78,
+      "t_day": -0.45
+     },
+     "node_raw": {
+      "n": 387,
+      "mean_bps": -191.8,
+      "median_bps": -311.7,
+      "hit": 0.37,
+      "t": -1.41,
+      "days": 78,
+      "t_day": -1.41
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -18.8,
+      "median_bps": -71.7,
+      "hit": 0.439,
+      "t": -0.86,
+      "days": 374,
+      "t_day": -0.55
+     },
+     "half1": {
+      "n": 194,
+      "mean_bps": -54.1,
+      "median_bps": -171.5,
+      "hit": 0.397,
+      "t": -0.34,
+      "days": 39,
+      "t_day": -0.35
+     },
+     "half2": {
+      "n": 193,
+      "mean_bps": -53.7,
+      "median_bps": -238.4,
+      "hit": 0.451,
+      "t": -0.25,
+      "days": 39,
+      "t_day": -0.29
+     },
+     "ex_crash": {
+      "n": 303,
+      "mean_bps": -70.2,
+      "median_bps": -236.6,
+      "hit": 0.413,
+      "t": -0.43,
+      "days": 67,
+      "t_day": -0.54
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -715,9 +3488,68 @@
    "rationale": "SEC catalyst nt: short at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-nt-d5-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "301f376c15d7",
+    "discovery": {
+     "node": {
+      "n": 387,
+      "mean_bps": 33.9,
+      "median_bps": 197.6,
+      "hit": 0.556,
+      "t": 0.25,
+      "days": 78,
+      "t_day": 0.28
+     },
+     "node_raw": {
+      "n": 387,
+      "mean_bps": 171.8,
+      "median_bps": 291.7,
+      "hit": 0.605,
+      "t": 1.26,
+      "days": 78,
+      "t_day": 1.27
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -1.2,
+      "median_bps": 51.7,
+      "hit": 0.544,
+      "t": -0.06,
+      "days": 374,
+      "t_day": -0.03
+     },
+     "half1": {
+      "n": 194,
+      "mean_bps": 34.1,
+      "median_bps": 151.5,
+      "hit": 0.567,
+      "t": 0.22,
+      "days": 39,
+      "t_day": 0.22
+     },
+     "half2": {
+      "n": 193,
+      "mean_bps": 33.7,
+      "median_bps": 218.4,
+      "hit": 0.544,
+      "t": 0.15,
+      "days": 39,
+      "t_day": 0.18
+     },
+     "ex_crash": {
+      "n": 303,
+      "mean_bps": 50.2,
+      "median_bps": 216.6,
+      "hit": 0.561,
+      "t": 0.31,
+      "days": 67,
+      "t_day": 0.39
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -730,9 +3562,68 @@
    "rationale": "SEC catalyst nt: long at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-nt-d10-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "0d92432cc3ea",
+    "discovery": {
+     "node": {
+      "n": 387,
+      "mean_bps": -90.5,
+      "median_bps": -271.4,
+      "hit": 0.411,
+      "t": -0.49,
+      "days": 78,
+      "t_day": -0.41
+     },
+     "node_raw": {
+      "n": 387,
+      "mean_bps": -156.9,
+      "median_bps": -407.2,
+      "hit": 0.411,
+      "t": -0.84,
+      "days": 78,
+      "t_day": -0.66
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 68.5,
+      "median_bps": -118.0,
+      "hit": 0.425,
+      "t": 0.76,
+      "days": 374,
+      "t_day": 0.54
+     },
+     "half1": {
+      "n": 194,
+      "mean_bps": -145.1,
+      "median_bps": -452.1,
+      "hit": 0.345,
+      "t": -0.52,
+      "days": 39,
+      "t_day": -0.43
+     },
+     "half2": {
+      "n": 193,
+      "mean_bps": -35.6,
+      "median_bps": -56.4,
+      "hit": 0.477,
+      "t": -0.15,
+      "days": 39,
+      "t_day": -0.13
+     },
+     "ex_crash": {
+      "n": 303,
+      "mean_bps": -68.0,
+      "median_bps": -376.6,
+      "hit": 0.389,
+      "t": -0.3,
+      "days": 67,
+      "t_day": -0.24
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -745,9 +3636,68 @@
    "rationale": "SEC catalyst nt: short at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-nt-d10-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "e0ea7185042c",
+    "discovery": {
+     "node": {
+      "n": 387,
+      "mean_bps": 70.5,
+      "median_bps": 251.4,
+      "hit": 0.576,
+      "t": 0.38,
+      "days": 78,
+      "t_day": 0.32
+     },
+     "node_raw": {
+      "n": 387,
+      "mean_bps": 136.9,
+      "median_bps": 387.2,
+      "hit": 0.574,
+      "t": 0.74,
+      "days": 78,
+      "t_day": 0.58
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -88.5,
+      "median_bps": 98.0,
+      "hit": 0.563,
+      "t": -0.98,
+      "days": 374,
+      "t_day": -0.69
+     },
+     "half1": {
+      "n": 194,
+      "mean_bps": 125.1,
+      "median_bps": 432.1,
+      "hit": 0.634,
+      "t": 0.45,
+      "days": 39,
+      "t_day": 0.37
+     },
+     "half2": {
+      "n": 193,
+      "mean_bps": 15.6,
+      "median_bps": 36.4,
+      "hit": 0.518,
+      "t": 0.07,
+      "days": 39,
+      "t_day": 0.06
+     },
+     "ex_crash": {
+      "n": 303,
+      "mean_bps": 48.0,
+      "median_bps": 356.6,
+      "hit": 0.594,
+      "t": 0.21,
+      "days": 67,
+      "t_day": 0.17
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -760,9 +3710,68 @@
    "rationale": "SEC catalyst offering: long at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-offering-eod-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "fced10725626",
+    "discovery": {
+     "node": {
+      "n": 2685,
+      "mean_bps": -55.3,
+      "median_bps": -36.3,
+      "hit": 0.418,
+      "t": -3.94,
+      "days": 369,
+      "t_day": -3.67
+     },
+     "node_raw": {
+      "n": 2685,
+      "mean_bps": -53.6,
+      "median_bps": -33.1,
+      "hit": 0.424,
+      "t": -3.77,
+      "days": 369,
+      "t_day": -3.46
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -22.0,
+      "median_bps": -26.1,
+      "hit": 0.441,
+      "t": -3.74,
+      "days": 374,
+      "t_day": -2.78
+     },
+     "half1": {
+      "n": 1362,
+      "mean_bps": -51.9,
+      "median_bps": -32.2,
+      "hit": 0.421,
+      "t": -3.13,
+      "days": 193,
+      "t_day": -2.95
+     },
+     "half2": {
+      "n": 1323,
+      "mean_bps": -58.8,
+      "median_bps": -39.0,
+      "hit": 0.414,
+      "t": -2.58,
+      "days": 176,
+      "t_day": -2.38
+     },
+     "ex_crash": {
+      "n": 2445,
+      "mean_bps": -57.9,
+      "median_bps": -38.1,
+      "hit": 0.413,
+      "t": -4.0,
+      "days": 327,
+      "t_day": -3.72
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -775,9 +3784,68 @@
    "rationale": "SEC catalyst offering: short at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "promising",
    "results": {
-    "error": "node E-offering-eod-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "51572cfe9cbe",
+    "discovery": {
+     "node": {
+      "n": 2685,
+      "mean_bps": 35.3,
+      "median_bps": 16.3,
+      "hit": 0.536,
+      "t": 2.51,
+      "days": 369,
+      "t_day": 2.34
+     },
+     "node_raw": {
+      "n": 2685,
+      "mean_bps": 33.6,
+      "median_bps": 13.1,
+      "hit": 0.528,
+      "t": 2.36,
+      "days": 369,
+      "t_day": 2.16
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 2.0,
+      "median_bps": 6.1,
+      "hit": 0.514,
+      "t": 0.34,
+      "days": 374,
+      "t_day": 0.25
+     },
+     "half1": {
+      "n": 1362,
+      "mean_bps": 31.9,
+      "median_bps": 12.2,
+      "hit": 0.529,
+      "t": 1.92,
+      "days": 193,
+      "t_day": 1.81
+     },
+     "half2": {
+      "n": 1323,
+      "mean_bps": 38.8,
+      "median_bps": 19.0,
+      "hit": 0.544,
+      "t": 1.7,
+      "days": 176,
+      "t_day": 1.57
+     },
+     "ex_crash": {
+      "n": 2445,
+      "mean_bps": 37.9,
+      "median_bps": 18.1,
+      "hit": 0.54,
+      "t": 2.62,
+      "days": 327,
+      "t_day": 2.44
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -790,9 +3858,68 @@
    "rationale": "SEC catalyst offering: long at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-offering-d1-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "cbdb7fde83c7",
+    "discovery": {
+     "node": {
+      "n": 2685,
+      "mean_bps": -96.1,
+      "median_bps": -50.1,
+      "hit": 0.424,
+      "t": -4.65,
+      "days": 369,
+      "t_day": -4.41
+     },
+     "node_raw": {
+      "n": 2685,
+      "mean_bps": -86.0,
+      "median_bps": -38.9,
+      "hit": 0.442,
+      "t": -4.14,
+      "days": 369,
+      "t_day": -3.81
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -14.8,
+      "median_bps": -38.7,
+      "hit": 0.439,
+      "t": -1.07,
+      "days": 374,
+      "t_day": -0.89
+     },
+     "half1": {
+      "n": 1362,
+      "mean_bps": -79.4,
+      "median_bps": -40.2,
+      "hit": 0.425,
+      "t": -3.0,
+      "days": 193,
+      "t_day": -2.82
+     },
+     "half2": {
+      "n": 1323,
+      "mean_bps": -113.4,
+      "median_bps": -63.7,
+      "hit": 0.423,
+      "t": -3.55,
+      "days": 176,
+      "t_day": -3.39
+     },
+     "ex_crash": {
+      "n": 2445,
+      "mean_bps": -94.2,
+      "median_bps": -50.0,
+      "hit": 0.423,
+      "t": -4.42,
+      "days": 327,
+      "t_day": -4.22
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -805,9 +3932,68 @@
    "rationale": "SEC catalyst offering: short at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "promising",
    "results": {
-    "error": "node E-offering-d1-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "af88107d3e02",
+    "discovery": {
+     "node": {
+      "n": 2685,
+      "mean_bps": 76.1,
+      "median_bps": 30.1,
+      "hit": 0.541,
+      "t": 3.68,
+      "days": 369,
+      "t_day": 3.49
+     },
+     "node_raw": {
+      "n": 2685,
+      "mean_bps": 66.0,
+      "median_bps": 18.9,
+      "hit": 0.529,
+      "t": 3.17,
+      "days": 369,
+      "t_day": 2.92
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -5.2,
+      "median_bps": 18.7,
+      "hit": 0.528,
+      "t": -0.38,
+      "days": 374,
+      "t_day": -0.31
+     },
+     "half1": {
+      "n": 1362,
+      "mean_bps": 59.4,
+      "median_bps": 20.2,
+      "hit": 0.532,
+      "t": 2.24,
+      "days": 193,
+      "t_day": 2.11
+     },
+     "half2": {
+      "n": 1323,
+      "mean_bps": 93.4,
+      "median_bps": 43.7,
+      "hit": 0.551,
+      "t": 2.92,
+      "days": 176,
+      "t_day": 2.79
+     },
+     "ex_crash": {
+      "n": 2445,
+      "mean_bps": 74.2,
+      "median_bps": 30.0,
+      "hit": 0.542,
+      "t": 3.48,
+      "days": 327,
+      "t_day": 3.32
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -820,9 +4006,68 @@
    "rationale": "SEC catalyst offering: long at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-offering-d2-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "c0418f3182f3",
+    "discovery": {
+     "node": {
+      "n": 2685,
+      "mean_bps": -133.2,
+      "median_bps": -76.3,
+      "hit": 0.415,
+      "t": -4.71,
+      "days": 369,
+      "t_day": -4.45
+     },
+     "node_raw": {
+      "n": 2685,
+      "mean_bps": -117.4,
+      "median_bps": -57.3,
+      "hit": 0.439,
+      "t": -4.12,
+      "days": 369,
+      "t_day": -3.76
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -25.2,
+      "median_bps": -46.8,
+      "hit": 0.443,
+      "t": -2.11,
+      "days": 374,
+      "t_day": -1.72
+     },
+     "half1": {
+      "n": 1362,
+      "mean_bps": -130.0,
+      "median_bps": -73.4,
+      "hit": 0.414,
+      "t": -3.92,
+      "days": 193,
+      "t_day": -3.39
+     },
+     "half2": {
+      "n": 1323,
+      "mean_bps": -136.5,
+      "median_bps": -84.3,
+      "hit": 0.416,
+      "t": -2.96,
+      "days": 176,
+      "t_day": -2.94
+     },
+     "ex_crash": {
+      "n": 2445,
+      "mean_bps": -128.6,
+      "median_bps": -75.5,
+      "hit": 0.414,
+      "t": -4.26,
+      "days": 327,
+      "t_day": -4.01
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -835,9 +4080,68 @@
    "rationale": "SEC catalyst offering: short at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "promising",
    "results": {
-    "error": "node E-offering-d2-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "79226b003e96",
+    "discovery": {
+     "node": {
+      "n": 2685,
+      "mean_bps": 113.2,
+      "median_bps": 56.3,
+      "hit": 0.562,
+      "t": 4.0,
+      "days": 369,
+      "t_day": 3.78
+     },
+     "node_raw": {
+      "n": 2685,
+      "mean_bps": 97.4,
+      "median_bps": 37.3,
+      "hit": 0.539,
+      "t": 3.41,
+      "days": 369,
+      "t_day": 3.12
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 5.2,
+      "median_bps": 26.8,
+      "hit": 0.531,
+      "t": 0.44,
+      "days": 374,
+      "t_day": 0.35
+     },
+     "half1": {
+      "n": 1362,
+      "mean_bps": 110.0,
+      "median_bps": 53.4,
+      "hit": 0.565,
+      "t": 3.32,
+      "days": 193,
+      "t_day": 2.87
+     },
+     "half2": {
+      "n": 1323,
+      "mean_bps": 116.5,
+      "median_bps": 64.3,
+      "hit": 0.56,
+      "t": 2.53,
+      "days": 176,
+      "t_day": 2.51
+     },
+     "ex_crash": {
+      "n": 2445,
+      "mean_bps": 108.6,
+      "median_bps": 55.5,
+      "hit": 0.563,
+      "t": 3.6,
+      "days": 327,
+      "t_day": 3.39
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -850,9 +4154,68 @@
    "rationale": "SEC catalyst offering: long at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-offering-d5-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "dd3eae81c489",
+    "discovery": {
+     "node": {
+      "n": 2685,
+      "mean_bps": -80.4,
+      "median_bps": -118.2,
+      "hit": 0.403,
+      "t": -0.77,
+      "days": 369,
+      "t_day": -0.76
+     },
+     "node_raw": {
+      "n": 2685,
+      "mean_bps": -36.7,
+      "median_bps": -63.5,
+      "hit": 0.453,
+      "t": -0.35,
+      "days": 369,
+      "t_day": -0.34
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -18.8,
+      "median_bps": -71.7,
+      "hit": 0.439,
+      "t": -0.86,
+      "days": 374,
+      "t_day": -0.55
+     },
+     "half1": {
+      "n": 1362,
+      "mean_bps": -214.8,
+      "median_bps": -107.8,
+      "hit": 0.395,
+      "t": -4.36,
+      "days": 193,
+      "t_day": -4.39
+     },
+     "half2": {
+      "n": 1323,
+      "mean_bps": 58.0,
+      "median_bps": -127.9,
+      "hit": 0.411,
+      "t": 0.28,
+      "days": 176,
+      "t_day": 0.28
+     },
+     "ex_crash": {
+      "n": 2445,
+      "mean_bps": -68.9,
+      "median_bps": -117.8,
+      "hit": 0.401,
+      "t": -0.6,
+      "days": 327,
+      "t_day": -0.59
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -865,9 +4228,68 @@
    "rationale": "SEC catalyst offering: short at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-offering-d5-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "69af66d6ed31",
+    "discovery": {
+     "node": {
+      "n": 2685,
+      "mean_bps": 60.4,
+      "median_bps": 98.2,
+      "hit": 0.579,
+      "t": 0.58,
+      "days": 369,
+      "t_day": 0.57
+     },
+     "node_raw": {
+      "n": 2685,
+      "mean_bps": 16.7,
+      "median_bps": 43.5,
+      "hit": 0.531,
+      "t": 0.16,
+      "days": 369,
+      "t_day": 0.16
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -1.2,
+      "median_bps": 51.7,
+      "hit": 0.544,
+      "t": -0.06,
+      "days": 374,
+      "t_day": -0.03
+     },
+     "half1": {
+      "n": 1362,
+      "mean_bps": 194.8,
+      "median_bps": 87.8,
+      "hit": 0.582,
+      "t": 3.96,
+      "days": 193,
+      "t_day": 3.98
+     },
+     "half2": {
+      "n": 1323,
+      "mean_bps": -78.0,
+      "median_bps": 107.9,
+      "hit": 0.575,
+      "t": -0.38,
+      "days": 176,
+      "t_day": -0.37
+     },
+     "ex_crash": {
+      "n": 2445,
+      "mean_bps": 48.9,
+      "median_bps": 97.8,
+      "hit": 0.58,
+      "t": 0.43,
+      "days": 327,
+      "t_day": 0.42
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -880,9 +4302,68 @@
    "rationale": "SEC catalyst offering: long at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-offering-d10-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "22f9526d3b2a",
+    "discovery": {
+     "node": {
+      "n": 2685,
+      "mean_bps": -159.3,
+      "median_bps": -184.4,
+      "hit": 0.395,
+      "t": -1.78,
+      "days": 369,
+      "t_day": -1.78
+     },
+     "node_raw": {
+      "n": 2685,
+      "mean_bps": -72.8,
+      "median_bps": -117.0,
+      "hit": 0.441,
+      "t": -0.81,
+      "days": 369,
+      "t_day": -0.8
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 68.5,
+      "median_bps": -118.0,
+      "hit": 0.425,
+      "t": 0.76,
+      "days": 374,
+      "t_day": 0.54
+     },
+     "half1": {
+      "n": 1362,
+      "mean_bps": -272.9,
+      "median_bps": -191.8,
+      "hit": 0.391,
+      "t": -2.44,
+      "days": 193,
+      "t_day": -2.45
+     },
+     "half2": {
+      "n": 1323,
+      "mean_bps": -42.4,
+      "median_bps": -174.5,
+      "hit": 0.399,
+      "t": -0.3,
+      "days": 176,
+      "t_day": -0.3
+     },
+     "ex_crash": {
+      "n": 2445,
+      "mean_bps": -131.1,
+      "median_bps": -187.8,
+      "hit": 0.393,
+      "t": -1.34,
+      "days": 327,
+      "t_day": -1.34
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -895,9 +4376,68 @@
    "rationale": "SEC catalyst offering: short at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-offering-d10-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "98df3f1187f4",
+    "discovery": {
+     "node": {
+      "n": 2685,
+      "mean_bps": 139.3,
+      "median_bps": 164.4,
+      "hit": 0.592,
+      "t": 1.56,
+      "days": 369,
+      "t_day": 1.55
+     },
+     "node_raw": {
+      "n": 2685,
+      "mean_bps": 52.8,
+      "median_bps": 97.0,
+      "hit": 0.547,
+      "t": 0.59,
+      "days": 369,
+      "t_day": 0.58
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -88.5,
+      "median_bps": 98.0,
+      "hit": 0.563,
+      "t": -0.98,
+      "days": 374,
+      "t_day": -0.69
+     },
+     "half1": {
+      "n": 1362,
+      "mean_bps": 252.9,
+      "median_bps": 171.8,
+      "hit": 0.597,
+      "t": 2.26,
+      "days": 193,
+      "t_day": 2.27
+     },
+     "half2": {
+      "n": 1323,
+      "mean_bps": 22.4,
+      "median_bps": 154.5,
+      "hit": 0.587,
+      "t": 0.16,
+      "days": 176,
+      "t_day": 0.16
+     },
+     "ex_crash": {
+      "n": 2445,
+      "mean_bps": 111.1,
+      "median_bps": 167.8,
+      "hit": 0.595,
+      "t": 1.14,
+      "days": 327,
+      "t_day": 1.14
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -910,9 +4450,68 @@
    "rationale": "SEC catalyst sc13d: long at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-sc13d-eod-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "1409b3d5bab5",
+    "discovery": {
+     "node": {
+      "n": 432,
+      "mean_bps": -5.7,
+      "median_bps": -17.7,
+      "hit": 0.477,
+      "t": -0.14,
+      "days": 237,
+      "t_day": -0.13
+     },
+     "node_raw": {
+      "n": 432,
+      "mean_bps": 10.0,
+      "median_bps": -10.0,
+      "hit": 0.481,
+      "t": 0.24,
+      "days": 237,
+      "t_day": 0.22
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -22.0,
+      "median_bps": -26.1,
+      "hit": 0.441,
+      "t": -3.74,
+      "days": 374,
+      "t_day": -2.78
+     },
+     "half1": {
+      "n": 215,
+      "mean_bps": 16.4,
+      "median_bps": 15.0,
+      "hit": 0.516,
+      "t": 0.31,
+      "days": 117,
+      "t_day": 0.31
+     },
+     "half2": {
+      "n": 217,
+      "mean_bps": -27.6,
+      "median_bps": -41.2,
+      "hit": 0.438,
+      "t": -0.43,
+      "days": 120,
+      "t_day": -0.41
+     },
+     "ex_crash": {
+      "n": 393,
+      "mean_bps": -7.8,
+      "median_bps": -18.6,
+      "hit": 0.476,
+      "t": -0.2,
+      "days": 210,
+      "t_day": -0.19
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -925,9 +4524,68 @@
    "rationale": "SEC catalyst sc13d: short at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-sc13d-eod-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "2580415980f9",
+    "discovery": {
+     "node": {
+      "n": 432,
+      "mean_bps": -14.3,
+      "median_bps": -2.3,
+      "hit": 0.491,
+      "t": -0.34,
+      "days": 237,
+      "t_day": -0.33
+     },
+     "node_raw": {
+      "n": 432,
+      "mean_bps": -30.0,
+      "median_bps": -10.0,
+      "hit": 0.484,
+      "t": -0.71,
+      "days": 237,
+      "t_day": -0.67
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 2.0,
+      "median_bps": 6.1,
+      "hit": 0.514,
+      "t": 0.34,
+      "days": 374,
+      "t_day": 0.25
+     },
+     "half1": {
+      "n": 215,
+      "mean_bps": -36.4,
+      "median_bps": -35.0,
+      "hit": 0.451,
+      "t": -0.68,
+      "days": 117,
+      "t_day": -0.68
+     },
+     "half2": {
+      "n": 217,
+      "mean_bps": 7.6,
+      "median_bps": 21.2,
+      "hit": 0.53,
+      "t": 0.12,
+      "days": 120,
+      "t_day": 0.11
+     },
+     "ex_crash": {
+      "n": 393,
+      "mean_bps": -12.2,
+      "median_bps": -1.4,
+      "hit": 0.494,
+      "t": -0.32,
+      "days": 210,
+      "t_day": -0.3
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -940,9 +4598,68 @@
    "rationale": "SEC catalyst sc13d: long at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-sc13d-d1-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "1bdf5480d988",
+    "discovery": {
+     "node": {
+      "n": 432,
+      "mean_bps": -38.8,
+      "median_bps": -29.3,
+      "hit": 0.463,
+      "t": -0.7,
+      "days": 237,
+      "t_day": -0.67
+     },
+     "node_raw": {
+      "n": 432,
+      "mean_bps": -16.6,
+      "median_bps": -10.0,
+      "hit": 0.491,
+      "t": -0.3,
+      "days": 237,
+      "t_day": -0.28
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -14.8,
+      "median_bps": -38.7,
+      "hit": 0.439,
+      "t": -1.07,
+      "days": 374,
+      "t_day": -0.89
+     },
+     "half1": {
+      "n": 215,
+      "mean_bps": 22.0,
+      "median_bps": -0.6,
+      "hit": 0.498,
+      "t": 0.31,
+      "days": 117,
+      "t_day": 0.3
+     },
+     "half2": {
+      "n": 217,
+      "mean_bps": -99.1,
+      "median_bps": -67.7,
+      "hit": 0.429,
+      "t": -1.18,
+      "days": 120,
+      "t_day": -1.12
+     },
+     "ex_crash": {
+      "n": 393,
+      "mean_bps": -9.2,
+      "median_bps": -27.6,
+      "hit": 0.468,
+      "t": -0.17,
+      "days": 210,
+      "t_day": -0.17
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -955,9 +4672,68 @@
    "rationale": "SEC catalyst sc13d: short at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-sc13d-d1-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "e622860b0bad",
+    "discovery": {
+     "node": {
+      "n": 432,
+      "mean_bps": 18.8,
+      "median_bps": 9.3,
+      "hit": 0.512,
+      "t": 0.34,
+      "days": 237,
+      "t_day": 0.32
+     },
+     "node_raw": {
+      "n": 432,
+      "mean_bps": -3.4,
+      "median_bps": -10.0,
+      "hit": 0.488,
+      "t": -0.06,
+      "days": 237,
+      "t_day": -0.06
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -5.2,
+      "median_bps": 18.7,
+      "hit": 0.528,
+      "t": -0.38,
+      "days": 374,
+      "t_day": -0.31
+     },
+     "half1": {
+      "n": 215,
+      "mean_bps": -42.0,
+      "median_bps": -19.4,
+      "hit": 0.474,
+      "t": -0.59,
+      "days": 117,
+      "t_day": -0.57
+     },
+     "half2": {
+      "n": 217,
+      "mean_bps": 79.1,
+      "median_bps": 47.7,
+      "hit": 0.548,
+      "t": 0.94,
+      "days": 120,
+      "t_day": 0.9
+     },
+     "ex_crash": {
+      "n": 393,
+      "mean_bps": -10.8,
+      "median_bps": 7.6,
+      "hit": 0.506,
+      "t": -0.2,
+      "days": 210,
+      "t_day": -0.2
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -970,9 +4746,68 @@
    "rationale": "SEC catalyst sc13d: long at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-sc13d-d2-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "a7dbee0066cc",
+    "discovery": {
+     "node": {
+      "n": 432,
+      "mean_bps": 19.6,
+      "median_bps": -47.5,
+      "hit": 0.456,
+      "t": 0.24,
+      "days": 237,
+      "t_day": 0.23
+     },
+     "node_raw": {
+      "n": 432,
+      "mean_bps": 48.0,
+      "median_bps": -22.3,
+      "hit": 0.477,
+      "t": 0.59,
+      "days": 237,
+      "t_day": 0.56
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -25.2,
+      "median_bps": -46.8,
+      "hit": 0.443,
+      "t": -2.11,
+      "days": 374,
+      "t_day": -1.72
+     },
+     "half1": {
+      "n": 215,
+      "mean_bps": 104.1,
+      "median_bps": -22.4,
+      "hit": 0.47,
+      "t": 0.8,
+      "days": 117,
+      "t_day": 0.78
+     },
+     "half2": {
+      "n": 217,
+      "mean_bps": -64.2,
+      "median_bps": -82.9,
+      "hit": 0.442,
+      "t": -0.66,
+      "days": 120,
+      "t_day": -0.63
+     },
+     "ex_crash": {
+      "n": 393,
+      "mean_bps": 48.5,
+      "median_bps": -42.9,
+      "hit": 0.458,
+      "t": 0.58,
+      "days": 210,
+      "t_day": 0.56
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -985,9 +4820,68 @@
    "rationale": "SEC catalyst sc13d: short at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-sc13d-d2-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "8a0d72d62f88",
+    "discovery": {
+     "node": {
+      "n": 432,
+      "mean_bps": -39.6,
+      "median_bps": 27.5,
+      "hit": 0.525,
+      "t": -0.49,
+      "days": 237,
+      "t_day": -0.47
+     },
+     "node_raw": {
+      "n": 432,
+      "mean_bps": -68.0,
+      "median_bps": 2.3,
+      "hit": 0.502,
+      "t": -0.83,
+      "days": 237,
+      "t_day": -0.79
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 5.2,
+      "median_bps": 26.8,
+      "hit": 0.531,
+      "t": 0.44,
+      "days": 374,
+      "t_day": 0.35
+     },
+     "half1": {
+      "n": 215,
+      "mean_bps": -124.1,
+      "median_bps": 2.4,
+      "hit": 0.502,
+      "t": -0.95,
+      "days": 117,
+      "t_day": -0.93
+     },
+     "half2": {
+      "n": 217,
+      "mean_bps": 44.2,
+      "median_bps": 62.9,
+      "hit": 0.548,
+      "t": 0.45,
+      "days": 120,
+      "t_day": 0.43
+     },
+     "ex_crash": {
+      "n": 393,
+      "mean_bps": -68.5,
+      "median_bps": 22.9,
+      "hit": 0.522,
+      "t": -0.82,
+      "days": 210,
+      "t_day": -0.8
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -1000,9 +4894,68 @@
    "rationale": "SEC catalyst sc13d: long at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-sc13d-d5-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "794524521478",
+    "discovery": {
+     "node": {
+      "n": 432,
+      "mean_bps": -82.2,
+      "median_bps": -181.3,
+      "hit": 0.444,
+      "t": -0.82,
+      "days": 237,
+      "t_day": -0.77
+     },
+     "node_raw": {
+      "n": 432,
+      "mean_bps": -33.0,
+      "median_bps": -73.1,
+      "hit": 0.454,
+      "t": -0.32,
+      "days": 237,
+      "t_day": -0.3
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -18.8,
+      "median_bps": -71.7,
+      "hit": 0.439,
+      "t": -0.86,
+      "days": 374,
+      "t_day": -0.55
+     },
+     "half1": {
+      "n": 215,
+      "mean_bps": -147.7,
+      "median_bps": -245.9,
+      "hit": 0.423,
+      "t": -1.31,
+      "days": 117,
+      "t_day": -1.3
+     },
+     "half2": {
+      "n": 217,
+      "mean_bps": -17.2,
+      "median_bps": -107.3,
+      "hit": 0.465,
+      "t": -0.1,
+      "days": 120,
+      "t_day": -0.1
+     },
+     "ex_crash": {
+      "n": 393,
+      "mean_bps": -71.1,
+      "median_bps": -191.0,
+      "hit": 0.443,
+      "t": -0.71,
+      "days": 210,
+      "t_day": -0.67
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -1015,9 +4968,68 @@
    "rationale": "SEC catalyst sc13d: short at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-sc13d-d5-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "ac133fbb94e9",
+    "discovery": {
+     "node": {
+      "n": 432,
+      "mean_bps": 62.2,
+      "median_bps": 161.3,
+      "hit": 0.551,
+      "t": 0.62,
+      "days": 237,
+      "t_day": 0.58
+     },
+     "node_raw": {
+      "n": 432,
+      "mean_bps": 13.0,
+      "median_bps": 53.1,
+      "hit": 0.542,
+      "t": 0.13,
+      "days": 237,
+      "t_day": 0.12
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -1.2,
+      "median_bps": 51.7,
+      "hit": 0.544,
+      "t": -0.06,
+      "days": 374,
+      "t_day": -0.03
+     },
+     "half1": {
+      "n": 215,
+      "mean_bps": 127.7,
+      "median_bps": 225.9,
+      "hit": 0.567,
+      "t": 1.13,
+      "days": 117,
+      "t_day": 1.13
+     },
+     "half2": {
+      "n": 217,
+      "mean_bps": -2.8,
+      "median_bps": 87.3,
+      "hit": 0.535,
+      "t": -0.02,
+      "days": 120,
+      "t_day": -0.02
+     },
+     "ex_crash": {
+      "n": 393,
+      "mean_bps": 51.1,
+      "median_bps": 171.0,
+      "hit": 0.552,
+      "t": 0.51,
+      "days": 210,
+      "t_day": 0.48
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -1030,9 +5042,68 @@
    "rationale": "SEC catalyst sc13d: long at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-sc13d-d10-L: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "813e428e4685",
+    "discovery": {
+     "node": {
+      "n": 432,
+      "mean_bps": -64.4,
+      "median_bps": -180.4,
+      "hit": 0.426,
+      "t": -0.44,
+      "days": 237,
+      "t_day": -0.42
+     },
+     "node_raw": {
+      "n": 432,
+      "mean_bps": 25.6,
+      "median_bps": -99.2,
+      "hit": 0.438,
+      "t": 0.17,
+      "days": 237,
+      "t_day": 0.17
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 68.5,
+      "median_bps": -118.0,
+      "hit": 0.425,
+      "t": 0.76,
+      "days": 374,
+      "t_day": 0.54
+     },
+     "half1": {
+      "n": 215,
+      "mean_bps": -77.7,
+      "median_bps": -125.3,
+      "hit": 0.447,
+      "t": -0.5,
+      "days": 117,
+      "t_day": -0.5
+     },
+     "half2": {
+      "n": 217,
+      "mean_bps": -51.3,
+      "median_bps": -254.1,
+      "hit": 0.406,
+      "t": -0.21,
+      "days": 120,
+      "t_day": -0.2
+     },
+     "ex_crash": {
+      "n": 393,
+      "mean_bps": 8.1,
+      "median_bps": -129.0,
+      "hit": 0.44,
+      "t": 0.05,
+      "days": 210,
+      "t_day": 0.05
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   },
   {
@@ -1045,10 +5116,900 @@
    "rationale": "SEC catalyst sc13d: short at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "invalid",
+   "status": "pruned",
    "results": {
-    "error": "node E-sc13d-d10-S: filter uses columns not known at decision 'evopen' (or not in the table): ['family']"
+    "spec_hash": "8e891b71f0b2",
+    "discovery": {
+     "node": {
+      "n": 432,
+      "mean_bps": 44.4,
+      "median_bps": 160.4,
+      "hit": 0.569,
+      "t": 0.3,
+      "days": 237,
+      "t_day": 0.29
+     },
+     "node_raw": {
+      "n": 432,
+      "mean_bps": -45.6,
+      "median_bps": 79.2,
+      "hit": 0.549,
+      "t": -0.31,
+      "days": 237,
+      "t_day": -0.3
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -88.5,
+      "median_bps": 98.0,
+      "hit": 0.563,
+      "t": -0.98,
+      "days": 374,
+      "t_day": -0.69
+     },
+     "half1": {
+      "n": 215,
+      "mean_bps": 57.7,
+      "median_bps": 105.3,
+      "hit": 0.544,
+      "t": 0.37,
+      "days": 117,
+      "t_day": 0.37
+     },
+     "half2": {
+      "n": 217,
+      "mean_bps": 31.3,
+      "median_bps": 234.1,
+      "hit": 0.594,
+      "t": 0.13,
+      "days": 120,
+      "t_day": 0.12
+     },
+     "ex_crash": {
+      "n": 393,
+      "mean_bps": -28.1,
+      "median_bps": 109.0,
+      "hit": 0.555,
+      "t": -0.18,
+      "days": 210,
+      "t_day": -0.17
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "E-offering-d2-S.1",
+   "parent": "E-offering-d2-S",
+   "filter": "(family == 'offering') and (pre_dist_hi252 < -0.5)",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d2",
+   "rationale": "Event desk (2026-12-18), one added condition vs E-offering-d2-S: the issuer is already more than 50% below its 52-week high. Mechanism: a priced deal from a broken stock is need-based survival financing, not opportunistic; the new float lands on a holder base that is already underwater, the underwriter's stabilization bid ends within days, and buyers of the deal flip it, so supply keeps hitting the tape for two sessions. Discovery (scripted check, SPY-adjusted, net 10bps): n=853 mean +343bps median +402 hit 0.64 t_day 5.14; ex-crash +327 median +405 t_day 4.51. Short side: borrow on these names may be hard/expensive (not modelled).",
+   "origin": "loop",
+   "created": "2026-12-18T08:53:52+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "43fde246a064",
+    "discovery": {
+     "node": {
+      "n": 853,
+      "mean_bps": 343.3,
+      "median_bps": 401.8,
+      "hit": 0.638,
+      "t": 5.77,
+      "days": 320,
+      "t_day": 5.14
+     },
+     "node_raw": {
+      "n": 853,
+      "mean_bps": 323.5,
+      "median_bps": 371.0,
+      "hit": 0.627,
+      "t": 5.42,
+      "days": 320,
+      "t_day": 4.78
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 5.2,
+      "median_bps": 26.8,
+      "hit": 0.531,
+      "t": 0.44,
+      "days": 374,
+      "t_day": 0.35
+     },
+     "parent": {
+      "n": 2685,
+      "mean_bps": 113.2,
+      "median_bps": 56.3,
+      "hit": 0.562,
+      "t": 4.0,
+      "days": 369,
+      "t_day": 3.78
+     },
+     "half1": {
+      "n": 385,
+      "mean_bps": 376.6,
+      "median_bps": 447.1,
+      "hit": 0.657,
+      "t": 4.37,
+      "days": 159,
+      "t_day": 4.06
+     },
+     "half2": {
+      "n": 468,
+      "mean_bps": 315.8,
+      "median_bps": 334.0,
+      "hit": 0.622,
+      "t": 3.85,
+      "days": 161,
+      "t_day": 3.33
+     },
+     "ex_crash": {
+      "n": 762,
+      "mean_bps": 326.7,
+      "median_bps": 405.4,
+      "hit": 0.639,
+      "t": 5.09,
+      "days": 283,
+      "t_day": 4.51
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "E-offering-d2-S.2",
+   "parent": "E-offering-d2-S",
+   "filter": "(family == 'offering') and (pre_gap_pct < -0.005)",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d2",
+   "rationale": "Event desk (2026-12-18), one added condition vs E-offering-d2-S: the entry session opens at least 0.5% below the prior close (the deal's discount is visible at the open). Mechanism: an overnight bought deal priced at a discount resets the clearing price; deal allocations bought at the discount are flipped into the open and over the next session, and the open gap shows how much the syndicate had to give up, i.e. how weak demand for the paper was. Discovery: n=924 mean +200bps median +94 hit 0.57 t_day 4.46; ex-crash +211 median +115 t_day 4.50.",
+   "origin": "loop",
+   "created": "2026-12-18T08:53:53+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "5ca50f0c643e",
+    "discovery": {
+     "node": {
+      "n": 924,
+      "mean_bps": 199.7,
+      "median_bps": 94.1,
+      "hit": 0.569,
+      "t": 4.54,
+      "days": 316,
+      "t_day": 4.46
+     },
+     "node_raw": {
+      "n": 924,
+      "mean_bps": 183.5,
+      "median_bps": 82.8,
+      "hit": 0.555,
+      "t": 4.12,
+      "days": 316,
+      "t_day": 3.94
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 5.2,
+      "median_bps": 26.8,
+      "hit": 0.531,
+      "t": 0.44,
+      "days": 374,
+      "t_day": 0.35
+     },
+     "parent": {
+      "n": 2685,
+      "mean_bps": 113.2,
+      "median_bps": 56.3,
+      "hit": 0.562,
+      "t": 4.0,
+      "days": 369,
+      "t_day": 3.78
+     },
+     "half1": {
+      "n": 435,
+      "mean_bps": 115.4,
+      "median_bps": 105.9,
+      "hit": 0.582,
+      "t": 1.85,
+      "days": 162,
+      "t_day": 1.9
+     },
+     "half2": {
+      "n": 489,
+      "mean_bps": 274.7,
+      "median_bps": 76.1,
+      "hit": 0.558,
+      "t": 4.45,
+      "days": 154,
+      "t_day": 4.23
+     },
+     "ex_crash": {
+      "n": 821,
+      "mean_bps": 211.1,
+      "median_bps": 115.3,
+      "hit": 0.586,
+      "t": 4.57,
+      "days": 280,
+      "t_day": 4.5
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "E-offering-d2-S.3",
+   "parent": "E-offering-d2-S",
+   "filter": "(family == 'offering') and (pre_above_ema50 == 0)",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d2",
+   "rationale": "Event desk (2026-12-18), one added condition vs E-offering-d2-S: issuer below its 50-day EMA. Mechanism: issuing into a downtrend means the company could not wait for a better price (need, not opportunity), so the offering confirms the bearish information already in the trend; trend followers and the flipping deal holders sell together. Discovery: n=1,332 mean +165bps median +86 hit 0.57 t_day 4.07; ex-crash +172 median +90 t_day 3.82.",
+   "origin": "loop",
+   "created": "2026-12-18T08:53:54+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "80d0d2fcbff7",
+    "discovery": {
+     "node": {
+      "n": 1332,
+      "mean_bps": 165.0,
+      "median_bps": 85.8,
+      "hit": 0.571,
+      "t": 4.33,
+      "days": 350,
+      "t_day": 4.07
+     },
+     "node_raw": {
+      "n": 1332,
+      "mean_bps": 145.8,
+      "median_bps": 68.6,
+      "hit": 0.546,
+      "t": 3.81,
+      "days": 350,
+      "t_day": 3.62
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 5.2,
+      "median_bps": 26.8,
+      "hit": 0.531,
+      "t": 0.44,
+      "days": 374,
+      "t_day": 0.35
+     },
+     "parent": {
+      "n": 2685,
+      "mean_bps": 113.2,
+      "median_bps": 56.3,
+      "hit": 0.562,
+      "t": 4.0,
+      "days": 369,
+      "t_day": 3.78
+     },
+     "half1": {
+      "n": 625,
+      "mean_bps": 148.9,
+      "median_bps": 117.3,
+      "hit": 0.594,
+      "t": 2.49,
+      "days": 181,
+      "t_day": 2.26
+     },
+     "half2": {
+      "n": 707,
+      "mean_bps": 179.3,
+      "median_bps": 64.3,
+      "hit": 0.552,
+      "t": 3.69,
+      "days": 169,
+      "t_day": 3.61
+     },
+     "ex_crash": {
+      "n": 1147,
+      "mean_bps": 172.0,
+      "median_bps": 90.2,
+      "hit": 0.576,
+      "t": 4.1,
+      "days": 309,
+      "t_day": 3.82
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "E-sc13d-d5-S.1",
+   "parent": "E-sc13d-d5-S",
+   "filter": "(family == 'sc13d') and (pre_above_ema20 == 0)",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d5",
+   "rationale": "Event desk (2026-12-18), one added condition vs E-sc13d-d5-S (root pruned): first 13D on a stock below its 20-day EMA. Mechanism: the textbook 13D is an activist pop, but on a falling stock an original 13D is more often a lender, a creditor group or an insider crossing 5% during a restructuring or a financing (warrants, converts), i.e. a sign of balance-sheet stress rather than a value campaign; the stock keeps falling over the week. Discovery: n=220 mean +356bps median +199 hit 0.56 t_day 3.45/160d; ex-crash +299 median +191 t_day 2.85. Small n; outliers checked via median.",
+   "origin": "loop",
+   "created": "2026-12-18T08:53:54+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "c9f156f4f78a",
+    "discovery": {
+     "node": {
+      "n": 220,
+      "mean_bps": 356.4,
+      "median_bps": 199.2,
+      "hit": 0.555,
+      "t": 3.45,
+      "days": 160,
+      "t_day": 3.45
+     },
+     "node_raw": {
+      "n": 220,
+      "mean_bps": 321.9,
+      "median_bps": 99.8,
+      "hit": 0.55,
+      "t": 3.0,
+      "days": 160,
+      "t_day": 2.86
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -1.2,
+      "median_bps": 51.7,
+      "hit": 0.544,
+      "t": -0.06,
+      "days": 374,
+      "t_day": -0.03
+     },
+     "parent": {
+      "n": 432,
+      "mean_bps": 62.2,
+      "median_bps": 161.3,
+      "hit": 0.551,
+      "t": 0.62,
+      "days": 237,
+      "t_day": 0.58
+     },
+     "half1": {
+      "n": 117,
+      "mean_bps": 409.4,
+      "median_bps": 275.7,
+      "hit": 0.598,
+      "t": 2.8,
+      "days": 86,
+      "t_day": 2.8
+     },
+     "half2": {
+      "n": 103,
+      "mean_bps": 296.1,
+      "median_bps": 8.6,
+      "hit": 0.505,
+      "t": 2.03,
+      "days": 74,
+      "t_day": 2.04
+     },
+     "ex_crash": {
+      "n": 192,
+      "mean_bps": 298.8,
+      "median_bps": 191.1,
+      "hit": 0.552,
+      "t": 2.89,
+      "days": 137,
+      "t_day": 2.85
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "E-8k_801-d2-S.1",
+   "parent": "E-8k_801-d2-S",
+   "filter": "(family == '8k_801') and (pre_ema20_vs_50 < -0.01)",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d2",
+   "rationale": "Event desk (2026-12-18), one added condition vs E-8k_801-d2-S: 8-K Item 8.01 (other events) from a stock whose 20-day EMA is below its 50-day. Mechanism: for weak stocks 8.01 is where offering closings, reverse-split notices, exchange deficiency notices and ATM updates are disclosed; in a downtrend these are financing/compliance news, and the filing gives sellers a fresh reason. Discovery: n=2,655 mean +80bps median +54 hit 0.55 t_day 3.03; ex-crash +105 median +68 t_day 3.54.",
+   "origin": "loop",
+   "created": "2026-12-18T08:53:55+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "d5918011565b",
+    "discovery": {
+     "node": {
+      "n": 2655,
+      "mean_bps": 80.3,
+      "median_bps": 53.6,
+      "hit": 0.549,
+      "t": 3.25,
+      "days": 370,
+      "t_day": 3.03
+     },
+     "node_raw": {
+      "n": 2655,
+      "mean_bps": 55.6,
+      "median_bps": 27.0,
+      "hit": 0.524,
+      "t": 2.22,
+      "days": 370,
+      "t_day": 1.82
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": 5.2,
+      "median_bps": 26.8,
+      "hit": 0.531,
+      "t": 0.44,
+      "days": 374,
+      "t_day": 0.35
+     },
+     "parent": {
+      "n": 7928,
+      "mean_bps": 25.5,
+      "median_bps": 23.6,
+      "hit": 0.528,
+      "t": 2.03,
+      "days": 374,
+      "t_day": 1.73
+     },
+     "half1": {
+      "n": 1142,
+      "mean_bps": 117.8,
+      "median_bps": 78.3,
+      "hit": 0.579,
+      "t": 3.1,
+      "days": 192,
+      "t_day": 3.01
+     },
+     "half2": {
+      "n": 1513,
+      "mean_bps": 51.9,
+      "median_bps": 31.3,
+      "hit": 0.526,
+      "t": 1.6,
+      "days": 178,
+      "t_day": 1.46
+     },
+     "ex_crash": {
+      "n": 2100,
+      "mean_bps": 105.2,
+      "median_bps": 67.9,
+      "hit": 0.56,
+      "t": 3.76,
+      "days": 328,
+      "t_day": 3.54
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "E-8k_502-d1-S.1",
+   "parent": "E-8k_502-d1-S",
+   "filter": "(family == '8k_502') and (pre_beta >= 1.3)",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d1",
+   "rationale": "Event desk (2026-12-18), one added condition vs E-8k_502-d1-S: 8-K Item 5.02 (officer/director change) at a high-beta stock (pre_beta >= 1.3). Mechanism: a management change adds uncertainty about strategy and guidance; in high-beta names, holders are momentum/growth money with little tolerance for uncertainty, so they sell the next session before the new team says anything. Discovery: n=2,124 mean +49bps median +54 hit 0.56 t_day 2.90; ex-crash +51 median +55 t_day 2.89.",
+   "origin": "loop",
+   "created": "2026-12-18T08:53:56+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "95ad4f6027f5",
+    "discovery": {
+     "node": {
+      "n": 2124,
+      "mean_bps": 48.7,
+      "median_bps": 53.5,
+      "hit": 0.561,
+      "t": 3.15,
+      "days": 368,
+      "t_day": 2.9
+     },
+     "node_raw": {
+      "n": 2124,
+      "mean_bps": 25.0,
+      "median_bps": 32.6,
+      "hit": 0.534,
+      "t": 1.56,
+      "days": 368,
+      "t_day": 1.23
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -5.2,
+      "median_bps": 18.7,
+      "hit": 0.528,
+      "t": -0.38,
+      "days": 374,
+      "t_day": -0.31
+     },
+     "parent": {
+      "n": 6284,
+      "mean_bps": 16.8,
+      "median_bps": 15.8,
+      "hit": 0.527,
+      "t": 2.03,
+      "days": 373,
+      "t_day": 1.62
+     },
+     "half1": {
+      "n": 1132,
+      "mean_bps": 78.7,
+      "median_bps": 79.8,
+      "hit": 0.591,
+      "t": 4.26,
+      "days": 192,
+      "t_day": 3.8
+     },
+     "half2": {
+      "n": 992,
+      "mean_bps": 14.5,
+      "median_bps": 21.8,
+      "hit": 0.527,
+      "t": 0.57,
+      "days": 176,
+      "t_day": 0.54
+     },
+     "ex_crash": {
+      "n": 1890,
+      "mean_bps": 51.3,
+      "median_bps": 54.6,
+      "hit": 0.565,
+      "t": 3.2,
+      "days": 327,
+      "t_day": 2.89
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "E-form4_buy-d5-L.1",
+   "parent": "E-form4_buy-d5-L",
+   "filter": "(family == 'form4_buy') and (ev_cluster == 1)",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d5",
+   "rationale": "Event desk (2026-12-18), head-of-desk requested test, pre-registered: cluster insider buying (2+ distinct insiders with open-market Form 4 purchases within 10 days). Mechanism: several insiders buying with their own money is a stronger information signal than one. Expect weak: scripted check n=1,480 mean +86bps but median +14 hit 0.51 t_day 1.87; ex-crash +72 median 0 t_day 1.33 (mean driven by a few large winners).",
+   "origin": "loop",
+   "created": "2026-12-18T08:53:56+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "1b8d55a4abae",
+    "discovery": {
+     "node": {
+      "n": 1480,
+      "mean_bps": 85.7,
+      "median_bps": 13.5,
+      "hit": 0.511,
+      "t": 1.81,
+      "days": 356,
+      "t_day": 1.87
+     },
+     "node_raw": {
+      "n": 1480,
+      "mean_bps": 140.2,
+      "median_bps": 69.7,
+      "hit": 0.557,
+      "t": 2.94,
+      "days": 356,
+      "t_day": 2.85
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -18.8,
+      "median_bps": -71.7,
+      "hit": 0.439,
+      "t": -0.86,
+      "days": 374,
+      "t_day": -0.55
+     },
+     "parent": {
+      "n": 3755,
+      "mean_bps": 55.8,
+      "median_bps": -28.6,
+      "hit": 0.48,
+      "t": 2.23,
+      "days": 371,
+      "t_day": 2.04
+     },
+     "half1": {
+      "n": 707,
+      "mean_bps": 74.8,
+      "median_bps": 8.3,
+      "hit": 0.508,
+      "t": 0.82,
+      "days": 184,
+      "t_day": 0.85
+     },
+     "half2": {
+      "n": 773,
+      "mean_bps": 95.5,
+      "median_bps": 26.9,
+      "hit": 0.515,
+      "t": 2.69,
+      "days": 172,
+      "t_day": 2.74
+     },
+     "ex_crash": {
+      "n": 1224,
+      "mean_bps": 72.3,
+      "median_bps": 0.3,
+      "hit": 0.501,
+      "t": 1.29,
+      "days": 314,
+      "t_day": 1.33
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "E-form4_buy-d5-L.2",
+   "parent": "E-form4_buy-d5-L",
+   "filter": "(family == 'form4_buy') and (ev_cluster == 0)",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d5",
+   "rationale": "Event desk (2026-12-18), head-of-desk requested comparison to .1: single-insider open-market buy. Mechanism: one insider buy is a weaker signal (could be a token or reputational purchase). Scripted check n=2,275 mean +36bps median -43 hit 0.46 t_day 1.18; ex-crash +7 t_day 0.23. Recorded so the cluster vs single comparison sits in the tree.",
+   "origin": "loop",
+   "created": "2026-12-18T08:53:57+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "69b4a5fc63f0",
+    "discovery": {
+     "node": {
+      "n": 2275,
+      "mean_bps": 36.4,
+      "median_bps": -42.9,
+      "hit": 0.46,
+      "t": 1.32,
+      "days": 362,
+      "t_day": 1.18
+     },
+     "node_raw": {
+      "n": 2275,
+      "mean_bps": 86.0,
+      "median_bps": 12.8,
+      "hit": 0.509,
+      "t": 3.05,
+      "days": 362,
+      "t_day": 2.41
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -18.8,
+      "median_bps": -71.7,
+      "hit": 0.439,
+      "t": -0.86,
+      "days": 374,
+      "t_day": -0.55
+     },
+     "parent": {
+      "n": 3755,
+      "mean_bps": 55.8,
+      "median_bps": -28.6,
+      "hit": 0.48,
+      "t": 2.23,
+      "days": 371,
+      "t_day": 2.04
+     },
+     "half1": {
+      "n": 1093,
+      "mean_bps": 5.4,
+      "median_bps": -63.3,
+      "hit": 0.439,
+      "t": 0.15,
+      "days": 186,
+      "t_day": 0.13
+     },
+     "half2": {
+      "n": 1182,
+      "mean_bps": 65.1,
+      "median_bps": -26.7,
+      "hit": 0.479,
+      "t": 1.58,
+      "days": 176,
+      "t_day": 1.43
+     },
+     "ex_crash": {
+      "n": 1941,
+      "mean_bps": 6.5,
+      "median_bps": -50.5,
+      "hit": 0.451,
+      "t": 0.26,
+      "days": 320,
+      "t_day": 0.23
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "E-nt-d5-S.1",
+   "parent": "E-nt-d5-S",
+   "filter": "(family == 'nt') and (ev_nt_10k == 1)",
+   "side": "short",
+   "decision": "evopen",
+   "hold": "d5",
+   "rationale": "Event desk (2026-12-18), head-of-desk requested test: NT 10-K (late annual report) as a short. Mechanism: a late 10-K often precedes an audit problem, a restatement or a going-concern opinion. Expect weak: n=192 mean +22bps median +135 hit 0.56 t_day 0.12; ex-crash +69 t_day 0.34 (mean dragged by a few squeezes; median positive).",
+   "origin": "loop",
+   "created": "2026-12-18T08:53:57+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "730ed28642c9",
+    "discovery": {
+     "node": {
+      "n": 192,
+      "mean_bps": 21.6,
+      "median_bps": 134.7,
+      "hit": 0.562,
+      "t": 0.14,
+      "days": 44,
+      "t_day": 0.12
+     },
+     "node_raw": {
+      "n": 192,
+      "mean_bps": 351.3,
+      "median_bps": 331.3,
+      "hit": 0.667,
+      "t": 2.25,
+      "days": 44,
+      "t_day": 1.83
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -1.2,
+      "median_bps": 51.7,
+      "hit": 0.544,
+      "t": -0.06,
+      "days": 374,
+      "t_day": -0.03
+     },
+     "parent": {
+      "n": 387,
+      "mean_bps": 33.9,
+      "median_bps": 197.6,
+      "hit": 0.556,
+      "t": 0.25,
+      "days": 78,
+      "t_day": 0.28
+     },
+     "half1": {
+      "n": 97,
+      "mean_bps": -159.9,
+      "median_bps": 115.0,
+      "hit": 0.577,
+      "t": -0.71,
+      "days": 20,
+      "t_day": -0.8
+     },
+     "half2": {
+      "n": 95,
+      "mean_bps": 206.9,
+      "median_bps": 212.9,
+      "hit": 0.547,
+      "t": 1.0,
+      "days": 24,
+      "t_day": 0.61
+     },
+     "ex_crash": {
+      "n": 111,
+      "mean_bps": 68.6,
+      "median_bps": 152.4,
+      "hit": 0.595,
+      "t": 0.3,
+      "days": 33,
+      "t_day": 0.34
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "E-sc13d-d5-L.1",
+   "parent": "E-sc13d-d5-L",
+   "filter": "(family == 'sc13d') and (pre_above_ema20 == 1)",
+   "side": "long",
+   "decision": "evopen",
+   "hold": "d5",
+   "rationale": "Event desk (2026-12-18), head-of-desk requested test: first 13D (activist stake) long, on stocks above their 20-day EMA (the classic activist pop, measured from the next open after filing). Mechanism: an activist campaign promises a catalyst (buyback, sale, board change). Expect weak: n=210 mean +225bps median -163 hit 0.45 t_day 1.22; ex-crash +167 t_day 0.92: the pop happens on the filing day, before a next-open entry.",
+   "origin": "loop",
+   "created": "2026-12-18T08:53:58+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "2d22f2367be2",
+    "discovery": {
+     "node": {
+      "n": 210,
+      "mean_bps": 225.4,
+      "median_bps": -163.0,
+      "hit": 0.448,
+      "t": 1.3,
+      "days": 147,
+      "t_day": 1.22
+     },
+     "node_raw": {
+      "n": 210,
+      "mean_bps": 291.6,
+      "median_bps": -49.4,
+      "hit": 0.471,
+      "t": 1.68,
+      "days": 147,
+      "t_day": 1.58
+     },
+     "control": {
+      "n": 25558,
+      "mean_bps": -18.8,
+      "median_bps": -71.7,
+      "hit": 0.439,
+      "t": -0.86,
+      "days": 374,
+      "t_day": -0.55
+     },
+     "parent": {
+      "n": 432,
+      "mean_bps": -82.2,
+      "median_bps": -181.3,
+      "hit": 0.444,
+      "t": -0.82,
+      "days": 237,
+      "t_day": -0.77
+     },
+     "half1": {
+      "n": 98,
+      "mean_bps": 188.6,
+      "median_bps": -59.4,
+      "hit": 0.459,
+      "t": 1.11,
+      "days": 67,
+      "t_day": 1.12
+     },
+     "half2": {
+      "n": 112,
+      "mean_bps": 257.6,
+      "median_bps": -201.4,
+      "hit": 0.438,
+      "t": 0.89,
+      "days": 80,
+      "t_day": 0.82
+     },
+     "ex_crash": {
+      "n": 199,
+      "mean_bps": 167.3,
+      "median_bps": -170.6,
+      "hit": 0.442,
+      "t": 0.99,
+      "days": 137,
+      "t_day": 0.92
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   }
- ]
+ ],
+ "scans": 330
 }

@@ -56,7 +56,7 @@ FEATURE_PREFIX_ALLOWED = {
     **{f"pb_{lv}": ("pre_", "or15_") for lv in LEVELS},
     # Stage 1 (bias.py), daily bars: at the gap day's open only pre_*; at its close d0_*.
     "dopen": ("pre_",),
-    "evopen": ("pre_", "ev_"),  # catalyst_stage.py: filing details known at acceptance
+    "evopen": ("pre_", "ev_", "family"),  # catalyst_stage.py: which filing it is and its details, known at acceptance
     # Scalp stage (scalp.py): every decision time sees only sc_* (bars closed by T).
     **{d: ("sc_",) for d in ("t0945", "t1000", "t1030", "t1100", "t1400", "t1500", "t1530")},
     "dclose": ("pre_", "d0_"),
