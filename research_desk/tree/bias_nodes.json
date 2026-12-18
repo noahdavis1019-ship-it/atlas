@@ -4597,7 +4597,7 @@
    "rationale": "Gap-up in a name whose 20-day dollar volume is high relative to its market cap (turnover top tercile, >= 0.02285/day): the float turns over fast, i.e. the name is an attention / retail-flow stock, and gaps in such names carry more chasing than information, so the giveback is larger. Pre-registered screen (61765ee, bar in header): +202.0 t_day 3.26 n=4096, halves +226.1/+178.8, ex-crash +190.0 (2.64) vs parent +104.3. QC liquid set (00M ADV, ): +201.7 t_day 2.79 n=2068 on 323 signal days vs parent +83.7; unhedged +129.7, so part of the edge is absolute (options may fit). Overlaps R20 (run-up). Parent spent validation/holdout: this validation is not independent. This cycle's one gap-fade family node.",
    "origin": "loop",
    "created": "2026-12-18T08:52:42+00:00",
-   "status": "promising",
+   "status": "holdout_pass",
    "results": {
     "spec_hash": "6c2f7d7d2cae",
     "discovery": {
@@ -4667,7 +4667,141 @@
      "window": "discovery",
      "evaluated": "2026-12-18"
     },
-    "rules": "2026-12-11 xret+t_day+ex_crash"
+    "rules": "2026-12-11 xret+t_day+ex_crash",
+    "validation": {
+     "node": {
+      "n": 2582,
+      "mean_bps": 184.4,
+      "median_bps": 258.5,
+      "hit": 0.581,
+      "t": 5.16,
+      "days": 27,
+      "t_day": 1.26
+     },
+     "node_raw": {
+      "n": 2582,
+      "mean_bps": 108.8,
+      "median_bps": 134.3,
+      "hit": 0.545,
+      "t": 2.99,
+      "days": 27,
+      "t_day": 0.71
+     },
+     "control": {
+      "n": 10831,
+      "mean_bps": -6.2,
+      "median_bps": 22.1,
+      "hit": 0.511,
+      "t": -0.36,
+      "days": 27,
+      "t_day": -0.16
+     },
+     "parent": {
+      "n": 6029,
+      "mean_bps": 124.3,
+      "median_bps": 162.8,
+      "hit": 0.573,
+      "t": 5.14,
+      "days": 27,
+      "t_day": 1.48
+     },
+     "half1": {
+      "n": 1314,
+      "mean_bps": -73.7,
+      "median_bps": -0.7,
+      "hit": 0.499,
+      "t": -1.29,
+      "days": 16,
+      "t_day": -0.39
+     },
+     "half2": {
+      "n": 1268,
+      "mean_bps": 451.9,
+      "median_bps": 438.5,
+      "hit": 0.665,
+      "t": 10.97,
+      "days": 12,
+      "t_day": 2.96
+     },
+     "ex_crash": {
+      "n": 2582,
+      "mean_bps": 184.4,
+      "median_bps": 258.5,
+      "hit": 0.581,
+      "t": 5.16,
+      "days": 27,
+      "t_day": 1.26
+     },
+     "window": "validation",
+     "evaluated": "2026-12-18"
+    },
+    "holdout": {
+     "node": {
+      "n": 6400,
+      "mean_bps": 126.8,
+      "median_bps": 173.8,
+      "hit": 0.562,
+      "t": 4.99,
+      "days": 50,
+      "t_day": 1.94
+     },
+     "node_raw": {
+      "n": 6400,
+      "mean_bps": 58.3,
+      "median_bps": 138.6,
+      "hit": 0.542,
+      "t": 2.22,
+      "days": 50,
+      "t_day": 0.58
+     },
+     "control": {
+      "n": 37481,
+      "mean_bps": 45.5,
+      "median_bps": 42.8,
+      "hit": 0.522,
+      "t": 6.11,
+      "days": 50,
+      "t_day": 2.27
+     },
+     "parent": {
+      "n": 19328,
+      "mean_bps": 76.1,
+      "median_bps": 97.6,
+      "hit": 0.552,
+      "t": 7.52,
+      "days": 50,
+      "t_day": 1.67
+     },
+     "half1": {
+      "n": 3569,
+      "mean_bps": -7.8,
+      "median_bps": 112.5,
+      "hit": 0.534,
+      "t": -0.2,
+      "days": 27,
+      "t_day": -0.1
+     },
+     "half2": {
+      "n": 2831,
+      "mean_bps": 296.5,
+      "median_bps": 237.3,
+      "hit": 0.597,
+      "t": 10.95,
+      "days": 24,
+      "t_day": 2.61
+     },
+     "ex_crash": {
+      "n": 6400,
+      "mean_bps": 126.8,
+      "median_bps": 173.8,
+      "hit": 0.562,
+      "t": 4.99,
+      "days": 50,
+      "t_day": 1.94
+     },
+     "window": "holdout",
+     "evaluated": "2026-12-18"
+    }
    },
    "review": {
     "decision": "approved",

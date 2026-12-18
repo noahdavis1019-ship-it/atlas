@@ -6,6 +6,7 @@ Net mean bps per trade / t (daily-clustered) / trades. Discovery 2024-01 to 2025
 
 | stage | node | trade | condition | discovery | validation | holdout |
 |---|---|---|---|---|---|---|
+| bias | B-dopen-d5.F.1.TO | against_gap dopen d5 | `(gap_dir > 0) and (pre_turnover20 >= 0.02285)` | +202.0 / 3.26 / 4096 | +184.4 / 1.26 / 2582 | +126.8 / 1.94 / 6400 |
 | bias | B-dopen-d5.F.1 | against_gap dopen d5 | `gap_dir > 0` | +104.3 / 4.35 / 16504 | +124.3 / 1.48 / 6029 | +76.2 / 1.66 / 19276 |
 | bias | B-dopen-d5.F.1.R20 | against_gap dopen d5 | `(gap_dir > 0) and (pre_ret20 >= 0.0701)` | +185.2 / 3.88 / 5500 | +182.6 / 1.20 / 2706 | +95.9 / 1.38 / 5759 |
 | bias | B-dclose-d5.F.1 | against_gap dclose d5 | `gap_dir > 0` | +85.7 / 3.95 / 16504 | +103.9 / 1.24 / 6029 | +59.1 / 1.36 / 19276 |
@@ -228,3 +229,33 @@ P2 = 2025-07-01..2026-11-30.
   - The gain rests on 19 trades.
   - Forward test: F2 is replayed from the recorded forward rows as a parallel variant. The v2
     record is unchanged (head of desk).
+
+### RSI(2) exit variant X-RSI70 (pre-registered 2026-12-18, 35e7d1a): FAILS
+
+`qc/edge_rsi2_futures_x_rsi70.py`: v2 with one change, exit when RSI(2) > 70 instead of the close
+above SMA5 (10-session cap kept). QC run 50275230868; numbers read from
+`reports/qc/2026-12-18-edge_rsi2_futures_x_rsi70.json`.
+
+| Item (bar) | v2 (f_none) | X-RSI70 | |
+|---|---|---|---|
+| 1. CAGR/DD >= 1.167 | 14.005% / 12.0% = 1.167 | 16.315% / 14.6% = 1.117 | fail |
+| 2. P2 mean/trade >= +0.806% | +0.806% (69) | +0.951% (66) | pass |
+| 3. max DD <= 13.0% | 12.0% | 14.6% | fail |
+| 4. not 2026-only (Y2023..25 not all worse) | +1.8 / +17.0 / +8.5 | +0.5 / +25.4 / +9.2 | pass |
+| Mean hold, sessions (exposure) | 3.53 | 4.58 (13 cap exits) | +30% trigger 4.59 not reached |
+
+- It earns more by holding longer (158 trades, mean +0.618% vs +0.528%), but its drawdown grows
+  faster than its return. Closed. The SMA5 exit stays.
+
+### Short-horizon index-futures ideas: well dry for now (swing desk, 2026-12-18)
+
+After RSI(2) v2 (+ F2), every short-horizon index/futures idea tried on 2026-12-18 failed. Most
+were the same dip-reversion trade rearranged. Do not reopen without a new mechanism.
+
+| Idea | Where | Why it failed (one line) |
+|---|---|---|
+| RSI(2) on metal micros | `qc/edge_rsi2_metals.py`, QC | CAGR 0.6%, DD 22.2%; 2023 and 2026 negative. Metals do not revert on a 2-day dip |
+| IWM–QQQ relative value (z of 5-day spread) | `reports/2026-12-18-iwm_qqq_rv_precheck.py` | 6 round trips, −5.73% on discovery. The spread trends, it does not snap back |
+| Broad dip, buy least-fallen index | `reports/2026-12-18-broad_dip_least_fallen_precheck.py` | 3 signals; pick lags same-day basket by 0.63%. Least-fallen rebounds least |
+| RSI(2) exit on RSI > 70 | `qc/edge_rsi2_futures_x_rsi70.py`, QC | CAGR/DD 1.117 < 1.167, DD 14.6%. Longer holds add drawdown faster than return |
+| Turn of month | `qc/edge_tom.py`, QC (earlier; the swing desk re-proposed it, not knowing) | +4.2%/yr, DD 12.4%, 2024 −5.6%. A textbook anomaly, mostly gone |

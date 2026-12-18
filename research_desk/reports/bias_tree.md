@@ -2,7 +2,7 @@
 
 Nodes: 42 · tested in discovery: 42 · slices scanned by `split`: 345 · expected false 'promising' by chance at t>=2.0: ~8.9 (validation and holdout exist to catch these)
 
-Status counts: failed_validation 4, holdout_fail 1, holdout_pass 7, parked 1, promising 2, pruned 27
+Status counts: failed_validation 4, holdout_fail 1, holdout_pass 8, parked 2, pruned 27
 
 ```
 B-dclose-d1 [pruned] with_gap dclose->d1 n=33677 mean=-33.8bps t=-10.56 t_day=-2.67/374d hit=0.455 :: True
@@ -40,9 +40,9 @@ B-dopen-d5 [pruned] with_gap dopen->d5 n=33677 mean=-45.1bps t=-6.69 t_day=-3.31
     B-dopen-d5.F.1 [holdout_pass] against_gap dopen->d5 n=16504 mean=104.3bps t=10.76 t_day=4.35/79d hit=0.575 | val n=6029 124.3bps :: gap_dir > 0
       B-dopen-d5.F.1.E0 [holdout_pass] against_gap dopen->d5 n=9747 mean=141.6bps t=10.53 t_day=4.19/79d hit=0.605 | val n=3365 143.3bps :: (gap_dir > 0) and (earn_8k == 0)
       B-dopen-d5.F.1.H52 [failed_validation] against_gap dopen->d5 n=764 mean=126.2bps t=3.53 t_day=2.7/78d hit=0.555 | val n=424 -83.5bps :: (gap_dir > 0) and (((1 + gap_pct) * (1 + pre_dist_hi252) < 1) and ((1 + gap_pct) * (1 + pre_dist_hi252) >= 0.97))
-      B-dopen-d5.F.1.HC [promising] against_gap dopen->d5 n=1650 mean=194.8bps t=5.11 t_day=3.53/79d hit=0.589 :: (gap_dir > 0) and (sector == 'XLV')
+      B-dopen-d5.F.1.HC [parked] against_gap dopen->d5 n=1650 mean=194.8bps t=5.11 t_day=3.53/79d hit=0.589 :: (gap_dir > 0) and (sector == 'XLV')
       B-dopen-d5.F.1.R20 [holdout_pass] against_gap dopen->d5 n=5500 mean=185.2bps t=8.19 t_day=3.88/79d hit=0.605 | val n=2706 182.6bps :: (gap_dir > 0) and (pre_ret20 >= 0.0701)
-      B-dopen-d5.F.1.TO [promising] against_gap dopen->d5 n=4096 mean=202.0bps t=6.82 t_day=3.26/79d hit=0.606 :: (gap_dir > 0) and (pre_turnover20 >= 0.02285)
+      B-dopen-d5.F.1.TO [holdout_pass] against_gap dopen->d5 n=4096 mean=202.0bps t=6.82 t_day=3.26/79d hit=0.606 | val n=2582 184.4bps :: (gap_dir > 0) and (pre_turnover20 >= 0.02285)
 B-dopen-eod [pruned] with_gap dopen->eod n=33677 mean=-24.0bps t=-7.74 t_day=-1.71/374d hit=0.45 :: True
   B-dopen-eod.F [pruned] against_gap dopen->eod n=33677 mean=4.0bps t=1.3 t_day=0.29/374d hit=0.518 :: True
     B-dopen-eod.F.1 [pruned] against_gap dopen->eod n=16504 mean=8.1bps t=1.75 t_day=0.83/374d hit=0.528 :: gap_dir > 0
