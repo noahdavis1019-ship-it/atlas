@@ -69,7 +69,7 @@
       "t_day": -1.09
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -143,7 +143,7 @@
       "t_day": -2.25
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -217,7 +217,7 @@
       "t_day": -2.82
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -291,7 +291,7 @@
       "t_day": -2.61
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -365,7 +365,7 @@
       "t_day": -1.14
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -439,7 +439,7 @@
       "t_day": -0.27
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -513,7 +513,7 @@
       "t_day": -3.41
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -587,7 +587,7 @@
       "t_day": -3.46
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -661,7 +661,7 @@
       "t_day": -2.64
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -735,7 +735,7 @@
       "t_day": -0.78
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -809,7 +809,7 @@
       "t_day": -0.05
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -892,7 +892,7 @@
       "t_day": 1.29
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -975,7 +975,7 @@
       "t_day": -0.22
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -1058,7 +1058,7 @@
       "t_day": -0.76
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -1141,7 +1141,7 @@
       "t_day": -0.45
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -1224,7 +1224,7 @@
       "t_day": 0.88
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -1307,7 +1307,7 @@
       "t_day": 1.36
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -1390,7 +1390,7 @@
       "t_day": 1.37
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -1907,7 +1907,7 @@
       "t_day": 1.84
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -1990,7 +1990,7 @@
       "t_day": -0.14
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -2290,7 +2290,7 @@
       "t_day": 1.84
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -2373,7 +2373,7 @@
       "t_day": 1.63
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -2456,7 +2456,7 @@
       "t_day": 0.27
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -2539,7 +2539,7 @@
       "t_day": -0.61
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -3273,7 +3273,7 @@
       "t_day": 1.54
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -4122,7 +4122,7 @@
       "t_day": -2.28
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
@@ -4205,11 +4205,94 @@
       "t_day": -1.24
      },
      "window": "discovery",
-     "evaluated": "2026-12-17"
+     "evaluated": "2026-12-18"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "B-dopen-d5.F.1.R20",
+   "parent": "B-dopen-d5.F.1",
+   "filter": "(gap_dir > 0) and (pre_ret20 >= 0.0701)",
+   "side": "against_gap",
+   "decision": "dopen",
+   "hold": "d5",
+   "rationale": "Gap-up after a 20-day run-up of >= 7% (top tercile of gap-ups): the gap is the late leg of an extended move. Late buyers chasing attention are the marginal holders, so when the attention fades the giveback vs SPY is larger than for a gap out of a flat base. Discovery: +185.3 t_day 3.88 vs parent +104.3; ex-crash +176.8 t_day 3.61; halves +224.7/+146.9. QC liquid set (ADV 00M, ): +166.9 t_day 2.62 n=2649 on 336 of 372 signal days, vs parent +83.7. Unhedged +77.7 t_day 0.96, so the edge is partly absolute here; check option spreads. Caveat: the parent spent validation and holdout, so this child's validation is not independent. This cycle's one gap-fade family node.",
+   "origin": "loop",
+   "created": "2026-12-18T00:23:24+00:00",
+   "status": "promising",
+   "results": {
+    "spec_hash": "95013eeba00c",
+    "discovery": {
+     "node": {
+      "n": 5500,
+      "mean_bps": 185.2,
+      "median_bps": 188.0,
+      "hit": 0.605,
+      "t": 8.19,
+      "days": 79,
+      "t_day": 3.88
+     },
+     "node_raw": {
+      "n": 5500,
+      "mean_bps": 94.1,
+      "median_bps": 63.7,
+      "hit": 0.532,
+      "t": 4.1,
+      "days": 79,
+      "t_day": 1.29
+     },
+     "control": {
+      "n": 33677,
+      "mean_bps": 25.1,
+      "median_bps": 27.0,
+      "hit": 0.517,
+      "t": 3.72,
+      "days": 79,
+      "t_day": 1.84
+     },
+     "parent": {
+      "n": 16504,
+      "mean_bps": 104.3,
+      "median_bps": 117.0,
+      "hit": 0.575,
+      "t": 10.76,
+      "days": 79,
+      "t_day": 4.35
+     },
+     "half1": {
+      "n": 3007,
+      "mean_bps": 200.0,
+      "median_bps": 192.8,
+      "hit": 0.594,
+      "t": 6.36,
+      "days": 55,
+      "t_day": 2.93
+     },
+     "half2": {
+      "n": 2493,
+      "mean_bps": 167.3,
+      "median_bps": 182.8,
+      "hit": 0.619,
+      "t": 5.16,
+      "days": 25,
+      "t_day": 2.59
+     },
+     "ex_crash": {
+      "n": 5222,
+      "mean_bps": 176.7,
+      "median_bps": 182.0,
+      "hit": 0.605,
+      "t": 7.65,
+      "days": 71,
+      "t_day": 3.61
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-18"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
   }
  ],
- "scans": 288
+ "scans": 306
 }
