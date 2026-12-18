@@ -97,7 +97,11 @@ def latest(algo: Path, qc: QC, sleep=time.sleep) -> dict:
     starting one. QC keeps running a backtest after the runner stops waiting, and the account
     has one node (2026-12-16: 'no spare nodes' until the timed-out run finished)."""
     name = f"atlas-desk/{algo.stem}"
-    projs = [p for p in qc.post("projects/read").get("projects", []) if p.get("name") == name]
+    allp = qc.post("projects/read").get("projects", [])
+    similar = sorted((p for p in allp if algo.stem in str(p.get("name"))), key=lambda p: p["projectId"])[-5:]
+    print(f"projects returned: {len(allp)}; newest containing {algo.stem!r}: "
+          + ", ".join(f"{p['projectId']}={p.get('name')!r}" for p in similar), flush=True)
+    projs = [p for p in allp if p.get("name") == name]
     if not projs:
         raise QCError(f"no project named {name}")
     # Newest project = highest id: QC ids increase with every create (41219837 -> 41224040 on
