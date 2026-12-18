@@ -1,0 +1,77 @@
+"""edgar_events: Form 4 open-market purchase flags, no network."""
+import pandas as pd
+
+from research_desk import edgar_events as ee
+
+
+def _sub(rows):
+    return pd.DataFrame(rows, columns=["ACCESSION_NUMBER", "FILING_DATE", "DOCUMENT_TYPE", "ISSUERTRADINGSYMBOL"])
+
+
+def _tr(rows):
+    return pd.DataFrame(rows, columns=["ACCESSION_NUMBER", "TRANS_CODE", "TRANS_SHARES",
+                                       "TRANS_PRICEPERSHARE", "TRANS_ACQUIRED_DISP_CD"])
+
+
+def _own(rows):
+    return pd.DataFrame(rows, columns=["ACCESSION_NUMBER", "RPTOWNERCIK", "RPTOWNER_RELATIONSHIP"])
+
+
+def test_only_open_market_buys_on_form4_count():
+    sub = _sub([["a1", "02-JAN-2024", "4", "abc"], ["a2", "02-JAN-2024", "4/A", "ABC"],
+                ["a3", "02-JAN-2024", "4", "ABC"], ["a4", "02-JAN-2024", "4", "ABC"]])
+    tr = _tr([["a1", "P", "100", "10", "A"],   # counts
+              ["a2", "P", "100", "10", "A"],   # amendment: excluded
+              ["a3", "S", "100", "10", "D"],   # sale: excluded
+              ["a4", "M", "100", "0", "A"]])   # option exercise at no price: excluded
+    own = _own([["a1", "1", "Officer"], ["a2", "2", "Director"], ["a3", "3", "Director"], ["a4", "4", "Officer"]])
+    p = ee.purchases(sub, tr, own)
+    assert list(p["accession"]) == ["a1"]
+    assert p["symbol"].iloc[0] == "ABC" and p["value_usd"].iloc[0] == 1000.0
+
+
+def test_cluster_counts_distinct_buyers_in_trailing_10_days_only():
+    p = pd.DataFrame({
+        "accession": ["x1", "x2", "x3", "x4"],
+        "filed": pd.to_datetime(["2024-01-01", "2024-01-05", "2024-01-20", "2024-01-05"]),
+        "symbol": ["ABC", "ABC", "ABC", "XYZ"],
+        "owner": ["o1", "o2", "o3", "o9"],
+        "officer": [1, 0, 0, 0], "director": [0, 1, 1, 1], "ten_pct": [0, 0, 0, 0],
+        "value_usd": [100.0, 200.0, 300.0, 50.0]})
+    f = ee.flags(p).set_index(["symbol", "filed"])
+    assert f.loc[("ABC", pd.Timestamp("2024-01-01")), "cluster"] == 0
+    assert f.loc[("ABC", pd.Timestamp("2024-01-05")), "n_buyers_10d"] == 2   # o1 four days earlier
+    assert f.loc[("ABC", pd.Timestamp("2024-01-05")), "cluster"] == 1
+    assert f.loc[("ABC", pd.Timestamp("2024-01-20")), "n_buyers_10d"] == 1   # o2 is 15 days back
+    assert f.loc[("XYZ", pd.Timestamp("2024-01-05")), "cluster"] == 0        # other issuer not counted
+
+
+def test_form_idx_parse_and_family_flags_keep_listed_party_and_originals():
+    lines = [
+        "SC 13D           ACME CORP                                    111         2024-01-02  edgar/data/111/a1.txt\n",
+        "SC 13D           ACTIVIST FUND LP                             999         2024-01-02  edgar/data/999/a1.txt\n",
+        "SC 13D/A         ACME CORP                                    111         2024-01-03  edgar/data/111/a2.txt\n",
+        "NT 10-K          BETA INC                                     222         2024-03-01  edgar/data/222/b1.txt\n",
+        "424B2            ACME CORP                                    111         2024-01-04  edgar/data/111/n1.txt\n",
+    ]
+    idx = ee.parse_form_idx(lines)
+    assert len(idx) == 5 and idx["cik"].tolist()[0] == 111
+    tick = {111: "ACME", 222: "BETA"}            # the fund (999) is not listed
+    d = ee.index_flags(idx, tick, "sc13d")
+    assert d[["symbol", "filed"]].values.tolist() == [["ACME", "2024-01-02"]]   # amendment excluded
+    assert ee.index_flags(idx, tick, "nt")["symbol"].tolist() == ["BETA"]
+    assert ee.index_flags(idx, tick, "offering").empty                        # 424B2 notes excluded
+
+
+def test_items_flags_keep_tracked_items_on_original_8k_only():
+    t = pd.Timestamp
+    fl = {"ACME": [
+        {"accepted": t("2024-02-01T21:05:00Z"), "form": "8-K", "items": "5.02,9.01"},
+        {"accepted": t("2024-02-02T12:00:00Z"), "form": "8-K/A", "items": "5.02"},    # amendment
+        {"accepted": t("2024-02-03T12:00:00Z"), "form": "8-K", "items": "2.02,9.01"}, # untracked
+        {"accepted": t("2024-02-04T13:00:00Z"), "form": "8-K", "items": "1.01,8.01"}]}
+    d = ee.items_flags(fl)
+    assert len(d) == 2
+    first = d.iloc[0]
+    assert first["item_502"] == 1 and first["item_101"] == 0 and first["filed"] == "2024-02-01"
+    assert d.iloc[1][["item_101", "item_801"]].tolist() == [1, 1]
