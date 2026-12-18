@@ -70,3 +70,13 @@ show('D', 'gap-up fade, days-to-cover bottom tercile', up[up.pre_dtc <= dq.iloc[
 show('D', 'gap-up fade, short interest rising (si_chg top tercile)', up[up.pre_si_chg_pct >= up.pre_si_chg_pct.quantile(2 / 3)], 'against_gap', 'dopen', 'd5', bf)
 show('D', 'gap-up fade, short interest falling (si_chg bottom tercile)', up[up.pre_si_chg_pct <= up.pre_si_chg_pct.quantile(1 / 3)], 'against_gap', 'dopen', 'd5', bf)
 print(f'slices {len(ROWS)}, winners {sum(r[2] for r in ROWS)}:', [r[1] for r in ROWS if r[2]])
+
+# Follow-up on the winners (family rule, 2026-12-17: a gap-fade cut counts only if it beats the
+# parent on the QC liquid set, ADV >= $100M and price >= $5).
+liq = up[(up.pre_avgvol20 * up.prev_c >= 100e6) & (up.prev_c >= 5)]
+bl = T.rstats(liq, 'against_gap', 'dopen', 'd5')
+print(f"liquid-set parent: n={bl['n']} {bl['mean_bps']} t_day {bl['t_day']}")
+for tag, m in [('XLE', liq.sector == 'XLE'), ('XLV', liq.sector == 'XLV'), ('XLY', liq.sector == 'XLY'),
+               ('mcap bottom tercile', liq.pre_mcap <= mq.iloc[0]), ('turnover top tercile', liq.pre_turnover20 >= up.pre_turnover20.quantile(2 / 3))]:
+    s = T.rstats(liq[m], 'against_gap', 'dopen', 'd5'); u = T.rstats(liq[m], 'against_gap', 'dopen', 'd5', adjusted=False)
+    print(f"liquid {tag:22s} n={s.get('n', 0):5d} {s.get('mean_bps', float('nan')):7.1f} t_day {s.get('t_day', float('nan')):5.2f} | unhedged {u.get('mean_bps', float('nan')):6.1f} | signal days {liq[m].date.nunique()}")
