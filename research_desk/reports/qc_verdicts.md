@@ -55,3 +55,25 @@ gives the pre-registered bar, the windows, and the verdict.
   Large "edges" came only from the 2025-03/04 crash, such as buying flushes on news volume.
 - **Closed.** Timing alone does not pay on these liquid names at 15–60 minute holds. The desk
   moves to event-conditioned intraday trades with longer holds.
+
+### Event desk: offering short is real but not tradeable by Noah (2026-12-18)
+
+- **What was screened.** The events stage (SEC filings, `catalysts/ev_*.csv`), discovery data
+  (2024-01..2025-06), entry at the first open after the filing is public, SPY-adjusted, 10 bps
+  cost. The data guard from 09c837a is applied: $5 floor, 3x prior-close jump, ±10-session
+  split window.
+- **Finding.** Shorting a stock the session after it prices a 424B1/B4/B5 offering, held 2
+  days, is strong.
+  - `E-offering-d2-S.1`, issuer more than 50% below its 52-week high: n=680, +409 bps, median
+    +419, t_day 5.86, ex-crash t_day 5.26.
+  - `.2`, opens down at least 0.5%, and `.3`, below its EMA50: about +190–230 bps,
+    t_day around 5.
+- **Tradeability.** The edge lives in sub-$10 / illiquid names, which are hard to borrow and
+  have no usable options. On price >= $10 and ADV20 >= $20M:
+  - The root is n=1,376, +54 bps, median +20, t_day 2.53.
+  - `.2` is +97 bps, median +19, t_day 2.00.
+  - `.3` is +27 bps, t_day 1.05.
+  - `.1` has n=84 (too few to judge).
+- **Verdict: real, not tradeable by Noah.** A 2-day put hold would not clear the option spread
+  on a +20 bps median. No liquid child was added: it would be a cut chosen after looking. The
+  small-cap children are not sent to validation, to save the window.
