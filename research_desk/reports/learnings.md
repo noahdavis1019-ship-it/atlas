@@ -92,3 +92,22 @@ gives the pre-registered bar, the windows, and the verdict.
   0.42x benchmark from the same start date.
 - **Closed at this rule.** Metals: `qc/edge_rsi2_metals.py` v2 made CAGR 0.6% with DD 22.2%,
   failing the bar.
+
+### Intraday desk: 15–60 minute timing families closed at 44 scans (2026-12-18)
+
+- **What was screened.** Discovery data (2024-01..2025-06) on the scalp table, cost 3 bps, every
+  bar set before the run. Tables are in `reports/scalp_screen_2026-12-18.md`. The families:
+  - flush-buying (liquidity provision)
+  - SPY/QQQ lead-lag
+  - prior-day high/low sweeps
+  - two-day gap runs
+  - first hour → rest of day
+  - TLT/GLD/USO → SPY
+  - first half-hour → last half-hour momentum (Gao-Han-Li-Zhou)
+  - sector laggard catch-up, spillover and pair reversion
+  - lunch-range breakouts
+- **Verdict.** Nothing reaches the gate. The real effects are about 1–5 bps before cost, the size
+  of the cost itself: cross-asset tells, afternoon reversion and laggards that keep lagging.
+  Large "edges" came only from the 2025-03/04 crash, such as buying flushes on news volume.
+- **Closed.** Timing alone does not pay on these liquid names at 15–60 minute holds. The desk
+  moves to event-conditioned intraday trades with longer holds.
