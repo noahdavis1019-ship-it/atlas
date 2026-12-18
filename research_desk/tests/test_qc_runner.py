@@ -147,3 +147,26 @@ def test_stop_deletes_only_an_unfinished_newest_backtest():
     assert R.stop(Path("x.py"), f) == "b1" and "backtests/delete" in f.calls
     f = Fake(done=True)
     assert R.stop(Path("x.py"), f) is None and "backtests/delete" not in f.calls
+
+
+def test_collect_keeps_polling_through_timeouts():
+    """Run 50192508408 (gap_fade_put_spread): option backtests answer backtests/read slowly; five
+    retries were not enough and the runner died while QC kept running the backtest."""
+    import requests as rq
+    from pathlib import Path
+    from research_desk.qc import run_qc as R
+
+    class Fake:
+        def __init__(self):
+            self.n = 0
+
+        def post(self, path, **body):
+            if path == "backtests/read":
+                self.n += 1
+                if self.n <= 8:
+                    raise rq.exceptions.ReadTimeout("slow")
+                return {"backtest": {"completed": True, "statistics": {"Sharpe Ratio": "1"}}}
+            return {"orders": []}
+
+    res = R._collect(Fake(), 1, "b", Path("x.py"), lambda s: None, 0)
+    assert res["statistics"] == {"Sharpe Ratio": "1"}

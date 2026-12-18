@@ -49,7 +49,7 @@ class QC:
         for i in range(tries):
             auth, headers = self._auth()
             try:
-                r = self.s.post(f"{API}/{path}", json=body, auth=auth, headers=headers, timeout=60)
+                r = self.s.post(f"{API}/{path}", json=body, auth=auth, headers=headers, timeout=180)
                 break
             except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
                 if i == tries - 1:
@@ -134,7 +134,14 @@ def run(algo: Path, qc: QC, sleep=time.sleep, project_name: str = None) -> dict:
 
 def _collect(qc: QC, pid, bid, algo: Path, sleep, waited: int) -> dict:
     while True:
-        bt = qc.post("backtests/read", projectId=pid, backtestId=bid)["backtest"]
+        try:
+            bt = qc.post("backtests/read", projectId=pid, backtestId=bid)["backtest"]
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
+            # option backtests answer reads slowly while running (run 50192508408): keep waiting
+            sleep(POLL_S); waited += POLL_S
+            if waited > MAX_WAIT_S:
+                raise QCError("backtest timed out")
+            continue
         # completed can arrive before QC fills in the statistics (n40 run, 2026-12-16): wait for both
         if bt.get("completed") and (bt.get("statistics") or bt.get("error")):
             break
