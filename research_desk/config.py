@@ -225,6 +225,15 @@ LEVELS_TREE_FILE = PKG_DIR / "tree" / "levels_nodes.json"
 LEVELS_DISCOVERY = PKG_DIR / "data" / "levels_discovery.csv.gz"
 LEVELS_ALL = "levels_all.csv.gz"
 PROXY_DISCOVERY = PKG_DIR / "data" / "daily_proxy_discovery.csv.gz"
+# Every-day stage (everyday.py, swing desk 2026-12-18): one row per liquid S&P 500 name per
+# session, for families that are not gap days (sector laggards, volume shocks).
+EVERY_TREE_FILE = PKG_DIR / "tree" / "every_nodes.json"
+EVERY_DISCOVERY = PKG_DIR / "data" / "every_discovery.csv.gz"
+EVERY_ALL = "every_all.csv.gz"
+# secmeta.py: SIC sector and point-in-time shares outstanding, committed so tables rebuilt
+# without the EDGAR cache keep them (small: one row per symbol / per filing).
+SECTOR_FILE = PKG_DIR / "catalysts" / "sec_sector.csv"
+SHARES_FILE = PKG_DIR / "catalysts" / "sec_shares.csv"
 PROXY_ALL = "daily_proxy_all.csv.gz"
 # Index of each futures proxy's contract, for the QC step.
 FUTURES_PROXY = {"SPY": "ES", "QQQ": "NQ", "IWM": "RTY", "DIA": "YM", "GLD": "GC", "SLV": "SI",

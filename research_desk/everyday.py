@@ -1,0 +1,110 @@
+"""Every-day stage: one row per liquid S&P 500 name per session, not only gap days.
+
+Head of desk (2026-12-18), for the swing desk's new families:
+- industry laggard catch-up: a name lagging its sector ETF over 5 days converges;
+- abnormal volume with no price move, on every day (the control table only had quiet days
+  of gap names);
+- gap fade by sector / float (sector and shares columns, also joined onto the bias table).
+
+Rows are the same shape as the bias table (bias.build_daily_table: pre_* known at the open,
+d0_* known at the close, out_/xout_ outcomes), so the same tree code, gates, validation and
+holdout judge its nodes (tree/every_nodes.json, `--stage every`).
+
+Universe: today's S&P 500 names that pass the liquidity floor (config.LIQ_MIN_DOLLAR_VOL,
+PRICE_MIN on the raw prior close) that day. Survivorship: the list is today's, so names that
+left the index before today are missing (the same caveat as atlas.picker.universe). Holds are
+d1/d2/d5/d10: the families are 1-10 day swings; eod and d20 are dropped to keep the committed
+file small (~190k discovery rows).
+"""
+from __future__ import annotations
+
+from typing import Iterable, Optional
+
+import numpy as np
+import pandas as pd
+
+from research_desk import bias, secmeta
+
+FWD_KEEP = (1, 2, 5, 10)
+SECTOR_RET_DAYS = 5  # the laggard window: a trading week
+
+
+def sessions(daily: pd.DataFrame, symbols: Iterable[str]) -> pd.DataFrame:
+    """Every session after a name's first, in the event shape bias.build_daily_table takes."""
+    d = daily[daily["symbol"].isin(set(symbols))].sort_values(["symbol", "date"]).copy()
+    g = d.groupby("symbol", sort=False)
+    d["prev_c"] = g["c"].shift()
+    d["prev_date"] = g["date"].shift()
+    d = d.dropna(subset=["prev_c"])
+    d["open"] = d["o"]
+    d["gap_pct"] = d["open"] / d["prev_c"] - 1
+    d["gap_dir"] = np.sign(d["gap_pct"]).astype(int)
+    return d[["symbol", "date", "prev_date", "prev_c", "open", "gap_pct", "gap_dir"]].reset_index(drop=True)
+
+
+def _returns(daily: pd.DataFrame, symbols: Iterable[str]) -> pd.DataFrame:
+    """symbol, date, r1 (close-to-close that day), r5 (5 sessions through that day's close)."""
+    d = daily[daily["symbol"].isin(set(symbols))].sort_values(["symbol", "date"])
+    g = d.groupby("symbol", sort=False)["c"]
+    return pd.DataFrame({"symbol": d["symbol"].to_numpy(), "date": d["date"].to_numpy(),
+                         "r1": (d["c"] / g.shift(1) - 1).to_numpy(),
+                         "r5": (d["c"] / g.shift(SECTOR_RET_DAYS) - 1).to_numpy()})
+
+
+def build_every_table(daily: pd.DataFrame, symbols: Iterable[str], spy_close: Optional[pd.Series],
+                      spy_open: Optional[pd.Series], sectors: Optional[pd.DataFrame] = None,
+                      shares: Optional[pd.DataFrame] = None,
+                      raw_factor: Optional[pd.Series] = None) -> pd.DataFrame:
+    """sectors: symbol, sic, sector (secmeta.load_sic). shares: symbol, filed, shares
+    (secmeta.load_shares). raw_factor: per row of sessions(), the factor that turns the
+    split-adjusted prior close into the price it traded at (build.raw_prev_close / prev_c);
+    used only for pre_mcap, since shares are reported unadjusted."""
+    symbols = [s for s in set(symbols) if s not in secmeta.SECTORS]
+    ev = sessions(daily, symbols)
+    if ev.empty:
+        return ev
+    tab = bias.build_daily_table(ev, daily[daily["symbol"].isin(symbols)], spy_close, spy_open)
+    drop = [c for c in tab.columns if c.endswith("_eod") or c.endswith("_d20")]
+    tab = tab.drop(columns=drop)
+
+    own = _returns(daily, symbols)
+    tab = tab.merge(own.rename(columns={"r1": "d0_ret", "r5": "d0_ret5"}), on=["symbol", "date"], how="left")
+    tab = tab.sort_values(["symbol", "date"]).reset_index(drop=True)
+    tab["pre_ret1"] = tab.groupby("symbol")["d0_ret"].shift()  # yesterday's close-to-close
+
+    sec = (sectors if sectors is not None else pd.DataFrame(columns=["symbol", "sic", "sector"]))
+    tab = tab.merge(sec[["symbol", "sic", "sector"]].drop_duplicates("symbol"), on="symbol", how="left")
+    etf = _returns(daily, secmeta.SECTORS).rename(columns={"symbol": "sector", "r1": "d0_sector_ret",
+                                                           "r5": "d0_sector_ret5"})
+    tab = tab.merge(etf, on=["sector", "date"], how="left")
+    # pre_: the sector's 5-day return through the PRIOR close (the stock's pre_ret5 matches it)
+    tab = tab.sort_values(["symbol", "date"]).reset_index(drop=True)
+    tab["pre_sector_ret5"] = tab.groupby("symbol")["d0_sector_ret5"].shift()
+    tab["pre_rel_sector5"] = tab["pre_ret5"] - tab["pre_sector_ret5"]
+    tab["d0_rel_sector"] = tab["d0_ret"] - tab["d0_sector_ret"]
+    tab["d0_rel_sector5"] = tab["d0_ret5"] - tab["d0_sector_ret5"]
+
+    sh = secmeta.shares_asof(shares, tab["symbol"], tab["date"])
+    tab["pre_shares"] = sh
+    if raw_factor is not None:
+        fac = ev.assign(_f=np.asarray(raw_factor, float))[["symbol", "date", "_f"]]
+        tab = tab.merge(fac, on=["symbol", "date"], how="left")
+        raw_pc = tab["prev_c"] * tab["_f"].fillna(1.0)
+        tab = tab.drop(columns=["_f"])
+    else:
+        raw_pc = tab["prev_c"]
+    tab["pre_mcap"] = raw_pc * tab["pre_shares"]
+    # dollar volume is the same adjusted or not (price x volume), so turnover needs no factor
+    tab["pre_turnover20"] = tab["pre_avgvol20"] * tab["prev_c"] / tab["pre_mcap"]
+    return tab
+
+
+def seeds():
+    out = []
+    for dec in ("dopen", "dclose"):
+        for k in FWD_KEEP:
+            out.append({"id": f"E-{dec}-d{k}", "filter": "True", "side": "long", "decision": dec,
+                        "hold": f"d{k}", "rationale": f"Baseline: every liquid S&P 500 name, every "
+                        f"session, long from the {dec[1:]} for {k} sessions, SPY-adjusted. Splits "
+                        "(sector-relative return, volume shock, size) look for an edge."})
+    return out

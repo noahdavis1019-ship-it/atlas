@@ -468,6 +468,81 @@ def penny_stage(c, home: Path, today: date) -> (pd.DataFrame, Dict):
     return ev, out
 
 
+def load_sec_meta() -> (pd.DataFrame, pd.DataFrame):
+    """Committed sector and shares files (secmeta.py); empty frames when absent."""
+    sec = pd.read_csv(config.SECTOR_FILE, keep_default_na=False, na_values=[""]) \
+        if config.SECTOR_FILE.exists() else pd.DataFrame(columns=["symbol", "sic", "sector"])
+    sh = pd.read_csv(config.SHARES_FILE, parse_dates=["filed"], keep_default_na=False, na_values=[""]) \
+        if config.SHARES_FILE.exists() else pd.DataFrame(columns=["symbol", "filed", "shares"])
+    return sec, sh
+
+
+def add_sec_meta(tab: pd.DataFrame, splits: Optional[pd.DataFrame] = None) -> pd.DataFrame:
+    """sector, sic, pre_shares, pre_mcap, pre_turnover20 on an event-shaped table (bias,
+    control). pre_mcap uses the prior close as it traded (raw_prev_close): shares are
+    reported unadjusted. Unknown issuer: NaN, never a guess."""
+    from research_desk import secmeta
+    if tab.empty:
+        return tab
+    sec, sh = load_sec_meta()
+    tab = tab.drop(columns=[c for c in ("sic", "sector") if c in tab.columns])
+    tab = tab.merge(sec[["symbol", "sic", "sector"]].drop_duplicates("symbol"), on="symbol", how="left")
+    tab["pre_shares"] = secmeta.shares_asof(sh, tab["symbol"], tab["date"])
+    tab["pre_mcap"] = raw_prev_close(tab, splits).to_numpy() * tab["pre_shares"].to_numpy()
+    tab["pre_turnover20"] = tab["pre_avgvol20"] * tab["prev_c"] / tab["pre_mcap"]
+    return tab
+
+
+def write_secmeta(symbols: List[str], home: Path, today: date) -> Dict:
+    """Sector (SIC) and shares outstanding for `symbols` (secmeta.py). Fetches only with
+    config.EDGAR_ON; always rewrites the committed files from the cache when it has rows."""
+    from research_desk import earnings, secmeta
+    out = {}
+    if config.EDGAR_ON:
+        stub = pd.DataFrame({"symbol": sorted(set(symbols)), "date": pd.Timestamp(config.DISCOVERY[0])})
+        out["submissions"] = earnings.update(stub, home, today, since=config.DISCOVERY[0] - timedelta(days=31))
+        out["shares_fetch"] = secmeta.update_shares(symbols, home, today)
+    sec = secmeta.load_sic(home, symbols)
+    sh = secmeta.load_shares(home, symbols)
+    config.SECTOR_FILE.parent.mkdir(parents=True, exist_ok=True)
+    if len(sec):
+        sec.sort_values("symbol").to_csv(config.SECTOR_FILE, index=False)
+    if len(sh):
+        sh.sort_values(["symbol", "filed"]).to_csv(config.SHARES_FILE, index=False, date_format="%Y-%m-%d")
+    out.update({"symbols": len(set(symbols)), "with_sector": int(sec["sector"].notna().sum()) if len(sec) else 0,
+                "with_shares": int(sh["symbol"].nunique()) if len(sh) else 0})
+    return out
+
+
+def write_every_table(daily: pd.DataFrame, symbols: List[str], home: Path,
+                      splits: Optional[pd.DataFrame] = None) -> Dict:
+    """Every-day stage table (everyday.py): liquid S&P 500 names, every session."""
+    from research_desk import earnings, everyday
+    syms = sorted(set(symbols) & set(daily["symbol"]))
+    ev = everyday.sessions(daily, syms)
+    if ev.empty:
+        return {"rows": 0, "symbols": 0}
+    kept, dropped = liquid_events(ev, daily, splits)
+    fac = raw_prev_close(ev, splits) / ev["prev_c"].astype(float)
+    sec, sh = load_sec_meta()
+    tab = everyday.build_every_table(daily, syms, load_spy_daily(home), load_spy_open(home),
+                                     sec, sh, raw_factor=fac.to_numpy())
+    tab = tab.merge(kept[["symbol", "date"]], on=["symbol", "date"], how="inner")
+    fl = earnings.flag(tab[["symbol", "date", "prev_date"]].assign(
+        date=pd.to_datetime(tab["date"]), prev_date=pd.to_datetime(tab["prev_date"])),
+        earnings.load_cached(home, syms))
+    tab = tab.merge(fl, on=["symbol", "date"], how="left")
+    tab = tab[pd.to_datetime(tab["date"]) >= pd.Timestamp(config.DISCOVERY[0])]
+    _write_gz(tab, home / config.EVERY_ALL)
+    disc = tab[pd.to_datetime(tab["date"]) <= pd.Timestamp(config.DISCOVERY[1])]
+    config.EVERY_DISCOVERY.parent.mkdir(parents=True, exist_ok=True)
+    _write_gz(disc, config.EVERY_DISCOVERY)
+    return {"symbols": len(syms), "rows": int(len(tab)), "dropped_illiquid": int(dropped),
+            "discovery_rows_committed": int(len(disc)),
+            "with_sector": int(tab["sector"].notna().sum()), "with_shares": int(tab["pre_shares"].notna().sum()),
+            "earn_known": int(tab["earn_8k"].notna().sum())}
+
+
 def write_proxy_table(daily: pd.DataFrame, home: Path) -> Dict:
     """Futures-proxy stage table (proxy.py) from the daily bars of the 9 tracking ETFs."""
     from research_desk import proxy
@@ -523,12 +598,14 @@ def write_levels_table(daily: pd.DataFrame, syms, home: Path) -> Dict:
             "symbols": int(tab["symbol"].nunique()), "discovery_rows_committed": int(len(disc))}
 
 
-def write_daily_table(ev: pd.DataFrame, daily: pd.DataFrame, home: Path) -> Dict[str, int]:
+def write_daily_table(ev: pd.DataFrame, daily: pd.DataFrame, home: Path,
+                      splits: Optional[pd.DataFrame] = None) -> Dict[str, int]:
     """Stage 1 table (bias.py) for every event, minute file or not. Written before the
     minute step so a later failure still leaves the bias table for the night."""
     tab = bias.build_daily_table(ev, daily, load_spy_daily(home), load_spy_open(home))
     if tab.empty:
         return {"rows": 0}
+    tab = add_sec_meta(tab, splits)
     _write_gz(tab, home / config.DAILY_ALL)
     disc = tab[pd.to_datetime(tab["date"]) <= pd.Timestamp(config.DISCOVERY[1])]
     config.DAILY_DISCOVERY.parent.mkdir(parents=True, exist_ok=True)
@@ -791,8 +868,12 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
     gaps = (dd["o"] / dd.groupby("symbol")["c"].shift(1) - 1).abs().dropna()
     summary["abs_gap_quantiles"] = {q: round(float(gaps.quantile(q)), 4) for q in (0.5, 0.9, 0.95, 0.99)}
 
+    try:  # rule 7: sector / shares are labels, never the build
+        summary["secmeta"] = write_secmeta(sorted(set(sp) | set(ev["symbol"])), home, today)
+    except Exception as e:  # noqa: BLE001
+        summary["secmeta"] = {"error": f"{type(e).__name__}: {e}"}
     try:
-        summary["daily_table"] = write_daily_table(ev, daily, home)
+        summary["daily_table"] = write_daily_table(ev, daily, home, splits)
     except Exception as e:  # noqa: BLE001 - rule 7: the entry stage still runs
         summary["daily_table"] = {"error": f"{type(e).__name__}: {e}"}
     try:  # rule 7: the events stage never stops the others
@@ -803,6 +884,10 @@ def run(max_events: int = config.MAX_EVENTS_PER_RUN, today: Optional[date] = Non
         summary["levels_table"] = write_levels_table(daily, sp, home)
     except Exception as e:  # noqa: BLE001
         summary["levels_table"] = {"error": f"{type(e).__name__}: {e}"}
+    try:  # rule 7: the every-day stage never stops the gap stages
+        summary["every_table"] = write_every_table(daily, sp, home, splits)
+    except Exception as e:  # noqa: BLE001
+        summary["every_table"] = {"error": f"{type(e).__name__}: {e}"}
     try:  # rule 7: the proxy stage never stops the gap stages
         summary["proxy_table"] = write_proxy_table(daily, home)
     except Exception as e:  # noqa: BLE001
@@ -962,6 +1047,10 @@ def load_table(full: bool, stage: str = "entry") -> pd.DataFrame:
     if stage == "levels":
         p = config.rd_home() / config.LEVELS_ALL if full else config.LEVELS_DISCOVERY
         return pd.read_csv(p, parse_dates=["date"]) if p.exists() else pd.DataFrame()
+    if stage == "every":
+        p = config.rd_home() / config.EVERY_ALL if full else config.EVERY_DISCOVERY
+        return pd.read_csv(p, parse_dates=["date", "prev_date"], keep_default_na=False,
+                           na_values=[""]) if p.exists() else pd.DataFrame()
     if stage == "proxy":
         p = config.rd_home() / config.PROXY_ALL if full else config.PROXY_DISCOVERY
         return pd.read_csv(p, parse_dates=["date", "prev_date"]) if p.exists() else pd.DataFrame()

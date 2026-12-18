@@ -115,8 +115,20 @@ def fetch(s, cik: int, since: date) -> dict:
         rr.raise_for_status()
         older.append(rr.json())
         oldest = f.get("filingFrom", oldest)
-    return {"filings": {"recent": {k: rec.get(k, []) for k in ("form", "acceptanceDateTime", "items")}},
+    # sic / sicDescription: the company's industry code, read by secmeta.py for the sector
+    # column (head of desk 2026-12-18); same request, no extra fetch.
+    return {"sic": sub.get("sic"), "sicDescription": sub.get("sicDescription"),
+            "filings": {"recent": {k: rec.get(k, []) for k in ("form", "acceptanceDateTime", "items")}},
             "_older": [{k: o.get(k, []) for k in ("form", "acceptanceDateTime", "items")} for o in older]}
+
+
+def _has_sic(p: Path) -> bool:
+    """Cached before 2026-12-18 = written without the "sic" key: refetch it once."""
+    try:
+        with gzip.open(p, "rt") as f:
+            return "sic" in json.load(f)
+    except Exception:  # noqa: BLE001 - unreadable: refetch
+        return False
 
 
 FTS_URL = "https://efts.sec.gov/LATEST/search-index"
@@ -185,7 +197,7 @@ def update(ev: pd.DataFrame, home: Path, today: date, since: date, budget: int =
         if cik is None:
             skip("no_cik"); continue
         p = d / f"{sec_ticker(sym)}.json.gz"
-        if p.exists() and sym not in recent:
+        if p.exists() and sym not in recent and _has_sic(p):
             skip("cached"); continue
         if cnt["attempted"] >= budget:
             skip("budget"); continue

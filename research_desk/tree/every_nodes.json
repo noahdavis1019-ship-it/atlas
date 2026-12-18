@@ -1,0 +1,108 @@
+{
+ "nodes": [
+  {
+   "id": "E-dopen-d1",
+   "parent": null,
+   "filter": "True",
+   "side": "long",
+   "decision": "dopen",
+   "hold": "d1",
+   "rationale": "Baseline: every liquid S&P 500 name, every session, long from the open for 1 sessions, SPY-adjusted. Splits (sector-relative return, volume shock, size) look for an edge.",
+   "origin": "seed",
+   "created": "2026-12-18T00:35:18+00:00",
+   "status": "proposed",
+   "results": {}
+  },
+  {
+   "id": "E-dopen-d2",
+   "parent": null,
+   "filter": "True",
+   "side": "long",
+   "decision": "dopen",
+   "hold": "d2",
+   "rationale": "Baseline: every liquid S&P 500 name, every session, long from the open for 2 sessions, SPY-adjusted. Splits (sector-relative return, volume shock, size) look for an edge.",
+   "origin": "seed",
+   "created": "2026-12-18T00:35:18+00:00",
+   "status": "proposed",
+   "results": {}
+  },
+  {
+   "id": "E-dopen-d5",
+   "parent": null,
+   "filter": "True",
+   "side": "long",
+   "decision": "dopen",
+   "hold": "d5",
+   "rationale": "Baseline: every liquid S&P 500 name, every session, long from the open for 5 sessions, SPY-adjusted. Splits (sector-relative return, volume shock, size) look for an edge.",
+   "origin": "seed",
+   "created": "2026-12-18T00:35:18+00:00",
+   "status": "proposed",
+   "results": {}
+  },
+  {
+   "id": "E-dopen-d10",
+   "parent": null,
+   "filter": "True",
+   "side": "long",
+   "decision": "dopen",
+   "hold": "d10",
+   "rationale": "Baseline: every liquid S&P 500 name, every session, long from the open for 10 sessions, SPY-adjusted. Splits (sector-relative return, volume shock, size) look for an edge.",
+   "origin": "seed",
+   "created": "2026-12-18T00:35:18+00:00",
+   "status": "proposed",
+   "results": {}
+  },
+  {
+   "id": "E-dclose-d1",
+   "parent": null,
+   "filter": "True",
+   "side": "long",
+   "decision": "dclose",
+   "hold": "d1",
+   "rationale": "Baseline: every liquid S&P 500 name, every session, long from the close for 1 sessions, SPY-adjusted. Splits (sector-relative return, volume shock, size) look for an edge.",
+   "origin": "seed",
+   "created": "2026-12-18T00:35:18+00:00",
+   "status": "proposed",
+   "results": {}
+  },
+  {
+   "id": "E-dclose-d2",
+   "parent": null,
+   "filter": "True",
+   "side": "long",
+   "decision": "dclose",
+   "hold": "d2",
+   "rationale": "Baseline: every liquid S&P 500 name, every session, long from the close for 2 sessions, SPY-adjusted. Splits (sector-relative return, volume shock, size) look for an edge.",
+   "origin": "seed",
+   "created": "2026-12-18T00:35:18+00:00",
+   "status": "proposed",
+   "results": {}
+  },
+  {
+   "id": "E-dclose-d5",
+   "parent": null,
+   "filter": "True",
+   "side": "long",
+   "decision": "dclose",
+   "hold": "d5",
+   "rationale": "Baseline: every liquid S&P 500 name, every session, long from the close for 5 sessions, SPY-adjusted. Splits (sector-relative return, volume shock, size) look for an edge.",
+   "origin": "seed",
+   "created": "2026-12-18T00:35:18+00:00",
+   "status": "proposed",
+   "results": {}
+  },
+  {
+   "id": "E-dclose-d10",
+   "parent": null,
+   "filter": "True",
+   "side": "long",
+   "decision": "dclose",
+   "hold": "d10",
+   "rationale": "Baseline: every liquid S&P 500 name, every session, long from the close for 10 sessions, SPY-adjusted. Splits (sector-relative return, volume shock, size) look for an edge.",
+   "origin": "seed",
+   "created": "2026-12-18T00:35:18+00:00",
+   "status": "proposed",
+   "results": {}
+  }
+ ]
+}
