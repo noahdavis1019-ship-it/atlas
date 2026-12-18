@@ -1,19 +1,20 @@
 """Swing desk pre-screen of the RSI(2) dip family on the futures-proxy discovery table,
 2026-12-18, before the nightly adds the columns. Closes are rebuilt from the table itself:
 a row's prev_c is the previous session's close. The 200-day average needs 200 sessions of
-history, which the discovery file (from 2024-01) only has from about 2024-10. So trend-filtered
-slices cover ~2024-10..2025-06 only, and those numbers are PROVISIONAL until the nightly table.
+history; the committed file starts 2023-01-04 (warm-up rows included), so the averages are built
+on all rows and only then cut to the discovery window. (First version, 942e9d9, cut first and
+lost the 200-day until 2024-10: corrected 2026-12-18.)
 Run: PYTHONPATH=. .venv/bin/python research_desk/reports/2026-12-18-rsi2_proxy_prescreen.py"""
 import pandas as pd
 from research_desk import proxy, tree as T
-d = T.window(pd.read_csv('research_desk/data/daily_proxy_discovery.csv.gz', keep_default_na=False, na_values=[''],
-                         parse_dates=['date']), 'discovery').sort_values(['symbol', 'date'])
+d = pd.read_csv('research_desk/data/daily_proxy_discovery.csv.gz', keep_default_na=False, na_values=[''],
+                parse_dates=['date']).sort_values(['symbol', 'date'])  # from 2023-01: warm-up rows included
 rows = []
 for s, x in d.groupby('symbol'):
     x = x.copy(); c = x['prev_c'].shift(-1)  # this session's close = next row's prior close
     dc = proxy._dip_cols(c.reset_index(drop=True)); dc.index = x.index
     rows.append(pd.concat([x, dc.add_prefix('x_')], axis=1))
-d = pd.concat(rows)
+d = T.window(pd.concat(rows), 'discovery')  # window AFTER the averages are built
 spy = d[d.symbol == 'SPY'].set_index('date')['x_above_sma200']
 d['x_spy_up'] = d['date'].map(spy)
 def show(tag, x, side='long', h='d5'):
