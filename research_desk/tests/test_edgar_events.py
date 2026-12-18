@@ -154,3 +154,11 @@ def test_macro_calendar_opex_is_third_friday_and_moves_off_a_holiday():
     assert mc.last_friday(2025, 6) == date(2025, 6, 27)       # Russell reconstitution
     cal = mc.calendar(["2024-01-11"], [], [], [("2024-01-31", 0)], [2024])
     assert cal.loc[cal["event"] == "fomc", "time_et"].item() == "14:00"
+
+
+def test_scheduled_202_drops_the_earlier_filing_of_a_same_name_pair_under_50_days():
+    # A pre-announcement 20 days before the scheduled report is off-cycle; the report itself
+    # and the next quarter's (91 days later) are scheduled. Another name is untouched.
+    f = pd.DataFrame({"symbol": ["AAA", "AAA", "AAA", "BBB"],
+                      "date": pd.to_datetime(["2024-01-10", "2024-01-30", "2024-04-30", "2024-01-10"])})
+    assert ee.scheduled_202(f).tolist() == [False, True, True, True]

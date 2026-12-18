@@ -201,3 +201,20 @@ def shortint_flags(si: pd.DataFrame) -> pd.DataFrame:
                         "ev_dtc": (q / adv.where(adv > 0)).round(2), "ev_short_qty": q,
                         "ev_si_chg_pct": pd.to_numeric(d["changePercent"], errors="coerce")})
     return out.drop_duplicates(["symbol", "ev_settlement"]).sort_values(["accepted_utc", "symbol"])
+
+
+# 8-K Item 2.02 also carries unscheduled filings (pre-announcements, guidance cuts). Without an
+# earnings calendar, a filing followed by another 2.02 from the same name within SCHEDULED_GAP_DAYS
+# is treated as off-cycle and dropped. Quarterly reports are ~91 days apart, so 50 days admits
+# every regular quarter and rejects a pre-announcement a few weeks before the report (swing-desk
+# audit 2026-12-18: 135 such pairs in 169 names, 11.8% of discovery events). This is a calendar
+# PROXY: it classifies with the later filing's date, so use it to label events, never as a
+# signal known at the earlier filing.
+SCHEDULED_GAP_DAYS = 50
+
+
+def scheduled_202(f: pd.DataFrame, gap: int = SCHEDULED_GAP_DAYS) -> pd.Series:
+    """True where a 2.02 filing is not followed by another from the same symbol within `gap` days."""
+    d = pd.to_datetime(f["date"])
+    nxt = d.groupby(f["symbol"]).transform(lambda s: s.sort_values().shift(-1).reindex(s.index))
+    return ((nxt - d).dt.days >= gap) | nxt.isna()
