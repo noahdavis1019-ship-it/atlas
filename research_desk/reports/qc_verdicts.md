@@ -172,3 +172,20 @@ P2 = 2025-07-01..2026-11-30.
   - The gain rests on 19 trades.
   - Forward test: F2 is replayed from the recorded forward rows as a parallel variant. The v2
     record is unchanged (head of desk).
+
+### RSI(2) exit variant X-RSI70 (pre-registered 2026-12-18, 35e7d1a): FAILS
+
+`qc/edge_rsi2_futures_x_rsi70.py`: v2 with one change, exit when RSI(2) > 70 instead of the close
+above SMA5 (10-session cap kept). QC run 50275230868; numbers read from
+`reports/qc/2026-12-18-edge_rsi2_futures_x_rsi70.json`.
+
+| Item (bar) | v2 (f_none) | X-RSI70 | |
+|---|---|---|---|
+| 1. CAGR/DD >= 1.167 | 14.005% / 12.0% = 1.167 | 16.315% / 14.6% = 1.117 | fail |
+| 2. P2 mean/trade >= +0.806% | +0.806% (69) | +0.951% (66) | pass |
+| 3. max DD <= 13.0% | 12.0% | 14.6% | fail |
+| 4. not 2026-only (Y2023..25 not all worse) | +1.8 / +17.0 / +8.5 | +0.5 / +25.4 / +9.2 | pass |
+| Mean hold, sessions (exposure) | 3.53 | 4.58 (13 cap exits) | +30% trigger 4.59 not reached |
+
+- It earns more by holding longer (158 trades, mean +0.618% vs +0.528%), but its drawdown grows
+  faster than its return. Closed. The SMA5 exit stays.
