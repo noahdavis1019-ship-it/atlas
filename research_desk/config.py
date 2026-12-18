@@ -217,6 +217,10 @@ PENNY_ALL = "penny_all.csv.gz"
 # Discount-levels stage (levels.py): S&P 500 names only. The whole liquid universe would be
 # ~1M filled limits a year, too big to commit; the S&P names are the ones with tight
 # spreads and liquid options, which is where Noah would place these orders.
+# FINRA short interest (event desk, ev_shortint.csv.gz): as-of feature, not an event. Each row is
+# stamped when FINRA publishes it (8 business days after settlement), so a join on that time
+# uses only what was public before the open.
+SHORTINT_FILE = PKG_DIR / "catalysts" / "ev_shortint.csv.gz"
 # Events stage (catalyst_stage.py): SEC-filing catalysts from the event desk's flag tables
 EVENTS_TREE_FILE = PKG_DIR / "tree" / "events_nodes.json"
 EVENTS_DISCOVERY = PKG_DIR / "data" / "events_discovery.csv.gz"

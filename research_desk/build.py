@@ -1013,6 +1013,28 @@ def apply_earnings(df: pd.DataFrame) -> pd.DataFrame:
     return df.merge(e[["symbol", "date", "earn_8k"]], on=["symbol", "date"], how="left")
 
 
+def apply_shortint(df: pd.DataFrame) -> pd.DataFrame:
+    """Add pre_dtc (days to cover) and pre_si_chg_pct from the latest FINRA short-interest
+    row published before the session's 09:30 ET open. NaN where none: unknown."""
+    df = df.drop(columns=["pre_dtc", "pre_si_chg_pct"], errors="ignore")
+    p = config.SHORTINT_FILE
+    if df.empty or not Path(p).exists():
+        return df.assign(pre_dtc=np.nan, pre_si_chg_pct=np.nan)
+    s = pd.read_csv(p, usecols=["symbol", "accepted_utc", "ev_dtc", "ev_si_chg_pct"])
+    s["t"] = pd.to_datetime(s["accepted_utc"], utc=True).dt.tz_localize(None)
+    s = s.rename(columns={"ev_dtc": "pre_dtc", "ev_si_chg_pct": "pre_si_chg_pct"}).sort_values("t")
+    x = df[["symbol", "date"]].copy()
+    x["_i"] = np.arange(len(x))
+    opens = (pd.to_datetime(x["date"]) + pd.Timedelta(hours=9, minutes=30)).dt.tz_localize("America/New_York")
+    x["t"] = opens.dt.tz_convert("UTC").dt.tz_localize(None)
+    m = pd.merge_asof(x.sort_values("t"), s[["symbol", "t", "pre_dtc", "pre_si_chg_pct"]],
+                      on="t", by="symbol", allow_exact_matches=False).sort_values("_i")
+    out = df.copy()
+    out["pre_dtc"] = m["pre_dtc"].to_numpy()
+    out["pre_si_chg_pct"] = m["pre_si_chg_pct"].to_numpy()
+    return out
+
+
 def apply_web_tags(df: pd.DataFrame) -> pd.DataFrame:
     """Add web_cat from research_desk/catalysts/web_tags.csv ('unchecked' where absent).
 
@@ -1043,14 +1065,14 @@ def load_table(full: bool, stage: str = "entry") -> pd.DataFrame:
                                                          keep_default_na=False, na_values=[""])))
     if stage == "events":
         p = config.rd_home() / config.EVENTS_ALL if full else config.EVENTS_DISCOVERY
-        return pd.read_csv(p, parse_dates=["date"]) if p.exists() else pd.DataFrame()
+        return apply_shortint(pd.read_csv(p, parse_dates=["date"])) if p.exists() else pd.DataFrame()
     if stage == "levels":
         p = config.rd_home() / config.LEVELS_ALL if full else config.LEVELS_DISCOVERY
         return pd.read_csv(p, parse_dates=["date"]) if p.exists() else pd.DataFrame()
     if stage == "every":
         p = config.rd_home() / config.EVERY_ALL if full else config.EVERY_DISCOVERY
-        return pd.read_csv(p, parse_dates=["date", "prev_date"], keep_default_na=False,
-                           na_values=[""]) if p.exists() else pd.DataFrame()
+        return apply_shortint(pd.read_csv(p, parse_dates=["date", "prev_date"], keep_default_na=False,
+                                          na_values=[""])) if p.exists() else pd.DataFrame()
     if stage == "proxy":
         p = config.rd_home() / config.PROXY_ALL if full else config.PROXY_DISCOVERY
         return pd.read_csv(p, parse_dates=["date", "prev_date"]) if p.exists() else pd.DataFrame()
@@ -1061,4 +1083,4 @@ def load_table(full: bool, stage: str = "entry") -> pd.DataFrame:
     if not p.exists():
         return pd.DataFrame()
     df = pd.read_csv(p, parse_dates=["date", "prev_date"])
-    return apply_earnings(apply_web_tags(df))
+    return apply_shortint(apply_earnings(apply_web_tags(df)))

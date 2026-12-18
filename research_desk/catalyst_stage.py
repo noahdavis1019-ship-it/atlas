@@ -51,7 +51,15 @@ def load_flags(folder: Path = None) -> pd.DataFrame:
                 x = t[t[col] == 1][["symbol", "accepted_utc"]].copy()
                 x["family"] = fam
                 parts.append(x)
-    parts += [_prefix(pd.read_csv(p)) for p in sorted(folder.glob("ev_*.csv"))]
+    for p in sorted(folder.glob("ev_*.csv")):
+        t = _prefix(pd.read_csv(p))
+        if "ev_item_502" in t.columns:  # one 8-K row can carry several items: one family each
+            for col, fam in (("ev_item_502", "8k_502"), ("ev_item_101", "8k_101"), ("ev_item_801", "8k_801")):
+                x = t[t[col] == 1][["symbol", "accepted_utc"]].copy()
+                x["family"] = fam
+                parts.append(x)
+        else:
+            parts.append(t)
     parts = [p for p in parts if len(p)]
     return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
 
