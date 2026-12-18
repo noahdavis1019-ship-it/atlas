@@ -119,9 +119,9 @@ def test_hold_count_carries_across_days_and_exits_on_time_stop(tmp_path):
 
 def test_report_pairs_trades_and_compares_to_benchmark(tmp_path):
     rows = [
-        {"date": "2027-01-04", "etf": "SPY", "price": "100", "action": "enter", "late": "0"},
-        {"date": "2027-01-05", "etf": "SPY", "price": "102", "action": "exit", "late": "0"},
-        {"date": "2027-01-05", "etf": "QQQ", "price": "200", "action": "enter", "late": "1"},
+        _row("2027-01-04", "SPY", 100, 50, action="enter"),
+        _row("2027-01-05", "SPY", 102, 50, action="exit"),
+        dict(_row("2027-01-05", "QQQ", 200, 50, action="enter"), late="1"),
     ]
     t = F.trades(rows)
     assert list(t["move_pct"].round(2)) == [2.0, 0.0] and list(t["open"]) == [False, True]
@@ -137,3 +137,24 @@ def test_alert_names_the_future_and_the_reason():
          "sma200": "125.0", "sma5": "146", "held_sessions": "", "late": 0}
     text = F.alert([a])
     assert "BUY MES" in text and "RSI(2) 3.10" in text
+
+
+def _row(date, etf, price, rsi2, sma200=50.0, sma5=1e9, action="none"):
+    return {"date": date, "etf": etf, "price": str(price), "rsi2": str(rsi2), "sma200": str(sma200),
+            "sma5": str(sma5), "action": action, "late": "0"}
+
+
+def test_broad_variant_enters_only_when_two_dip_and_keeps_its_own_positions():
+    rows = [
+        # day 1: only SPY dips -> v2 would enter, F2 does not
+        _row("2027-01-04", "SPY", 100, 5), _row("2027-01-04", "QQQ", 100, 50),
+        # day 2: SPY and QQQ dip -> F2 enters both
+        _row("2027-01-05", "SPY", 99, 4), _row("2027-01-05", "QQQ", 98, 6),
+        # day 3: SPY back above its 5-day average -> exit; QQQ holds
+        _row("2027-01-06", "SPY", 101, 60, sma5=100), _row("2027-01-06", "QQQ", 97, 3),
+    ]
+    acts = [(r["date"], r["etf"], r["action"]) for r in F.replay_broad(rows)]
+    assert acts == [("2027-01-04", "SPY", "none"), ("2027-01-04", "QQQ", "none"),
+                    ("2027-01-05", "SPY", "enter"), ("2027-01-05", "QQQ", "enter"),
+                    ("2027-01-06", "SPY", "exit"), ("2027-01-06", "QQQ", "hold")]
+    assert "Variant F2" in F.report(rows, None)

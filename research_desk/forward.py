@@ -162,8 +162,38 @@ def trades(rows: List[Dict]) -> pd.DataFrame:
         out.append({"etf": etf, "entered": e["date"], "exited": d, "entry": float(e["price"]),
                     "exit": px, "open": True})
     t = pd.DataFrame(out, columns=["etf", "entered", "exited", "entry", "exit", "open"])
-    t["move_pct"] = (t["exit"] / t["entry"] - 1) * 100
+    t["open"] = t["open"].astype(bool)  # an empty frame is object dtype; ~ on it breaks the report
+    t["move_pct"] = (t["exit"].astype(float) / t["entry"].astype(float) - 1) * 100
     return t
+
+
+BROAD_MIN = 2  # F2 "broad dip": >= 2 of the 4 ETFs at RSI(2) < 10 that day. Pre-registered by the
+               # swing desk (2026-12-18) and passed in QC (edge_rsi2_futures_f_broad.py): CAGR/DD 1.21
+               # vs 1.17, +0.62% vs +0.53% a trade, 148 of 166 trades kept.
+
+
+def replay_broad(rows: List[Dict]) -> List[Dict]:
+    """The F2 variant, replayed from the recorded rows (they hold price, averages and RSI for
+    every ETF every day, whatever the v2 position was), with its own positions."""
+    out, held = [], {}
+    by_day: Dict[str, List[Dict]] = {}
+    for r in rows:
+        by_day.setdefault(r["date"], []).append(r)
+    for day in sorted(by_day):
+        dips = sum(1 for r in by_day[day] if float(r["rsi2"]) < RSI_IN)
+        for r in by_day[day]:
+            e, px = r["etf"], float(r["price"])
+            if e in held:
+                held[e] += 1
+                act = "exit" if (px > float(r["sma5"]) or held[e] >= MAX_HOLD) else "hold"
+                if act == "exit":
+                    del held[e]
+            elif px > float(r["sma200"]) and float(r["rsi2"]) < RSI_IN and dips >= BROAD_MIN:
+                act, held[e] = "enter", 0
+            else:
+                act = "none"
+            out.append(dict(r, action=act))
+    return out
 
 
 def benchmark(daily: pd.DataFrame, start: str) -> float:
@@ -190,6 +220,8 @@ def report(rows: List[Dict], daily: Optional[pd.DataFrame]) -> str:
     # Strategy: each trade moves the account by 0.75 x the ETF move (simple sum; the backtest
     # compounded, which matters little over a few months).
     strat = float((NOTIONAL * t["move_pct"]).sum())
+    tb = trades(replay_broad(rows))
+    broad = float((NOTIONAL * tb["move_pct"]).sum())
     bench = benchmark(daily, start) if daily is not None else float("nan")
     days = sorted({r["date"] for r in rows})
     late = sum(1 for r in rows if r["late"] == "1")
@@ -201,6 +233,7 @@ def report(rows: List[Dict], daily: Optional[pd.DataFrame]) -> str:
         "| | value |",
         "|---|---|",
         f"| Strategy, sum of 0.75 x ETF move per trade | {strat:+.2f}% |",
+        f"| Variant F2 (enter only when >= {BROAD_MIN} of 4 dip), same sum | {broad:+.2f}% ({len(tb)} trades) |",
         f"| Benchmark, 0.42x equal-weight SPY/QQQ/IWM/DIA held | {bench:+.2f}% |",
         f"| Closed trades | {len(done)} |",
         f"| Closed trades up | {int((done['move_pct'] > 0).sum())} |",
