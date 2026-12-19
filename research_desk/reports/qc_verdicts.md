@@ -354,3 +354,26 @@ run 50544329544, backtest a8a4af6b…, window 2025-07-01..2025-12-31. Source:
 - **Quoted spreads at 14:00:** ATM median $0.10 (p90 $0.20). Wings median $0.00 (p90 $0.05), which looks like locked or stale QC wing quotes, so the fill sensitivity understates wing costs.
 - **Skips:** early_close 3, strikes 11.
 - **Verdict:** both fail the t ≥ 2 bar. This matches the 2023 non-replication (+0.8%, t 0.70): the discovery settle effect (+9.1%, t 3.93) was noise. The SPX settle line is closed. No reruns, no variants.
+### M6 pre-earnings IV-ramp straddle: validation fail, IV-ramp line closed (2026-12-19)
+
+`qc/ev_iv_ramp_val.py`, QC run 50543974559, numbers read from
+`reports/qc/2026-12-19-ev_iv_ramp_val.json`. Same rule and bar as discovery, report dates 2025-07..12.
+The windows came from `research_desk/ivramp_windows.py` in CI (495 events, 469 controls; 743 measured).
+
+| Cell | n | mean | median | t_wk | halves |
+|---|---|---|---|---|---|
+| Event, 10% fills | 379 | -6.17% | -9.43% | -6.84 | -5.63 / -6.77 |
+| Event, 25% fills | 379 | -9.15% | -12.43% | -10.66 | |
+| Control, 10% fills | 364 | -5.41% | -11.54% | -3.13 | |
+| Event, delta-hedged at entry (mid) | 379 | -4.10% | -6.16% | -3.76 | |
+| Event, underlying up | 200 | -3.31% | | -2.28 | |
+| Event, underlying down | 179 | -9.38% | | -7.76 | |
+
+- **Bar: FAIL.** Mean is negative and Welch t vs the control is -0.45.
+- **Decomposition** (now with every event, since the exit IV only needs a bid): dIV +8.22 vol points,
+  vega +20.14%, theta -25.70%, residual +1.68%. Same as discovery: IV rises into the report but does
+  not pay for theta. Without discovery's up-drift (62% of windows rose then, 53% now), it loses.
+- **Median entry spread** 5.98% of the straddle mid (p25 3.64%, p75 10.36%). That is consistent with
+  the ~8%-per-side spread derived from the discovery fill slope.
+- **Closed. No variants.** The discovery pass came from the price path (up-drift and gamma), not the
+  vol ramp. This result is context for PREK's validation (nightly), not evidence either way.
