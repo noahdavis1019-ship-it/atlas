@@ -19,7 +19,8 @@
 # signal); exits = open of bar k+30 / k+60, or the last regular bar's close (eod).
 # QC keeps only 100 KB of log per backtest and per day (2026-12-19), so the rows stay in memory
 # and the pre-registered analysis (research_desk/scalp_flow_stats.py, uploaded beside this file
-# by run_qc) runs here at the end; only its ~20 summary lines are logged.
+# by run_qc) runs here at the end; its ~20 verdict lines go to runtime statistics (and the log),
+# and the rows to the ObjectStore.
 # Research only: runs on QuantConnect, never on the Atlas account.
 from AlgorithmImports import *
 import math
@@ -149,7 +150,15 @@ class ScalpFlow(QCAlgorithm):
             self._flush()
         self.set_runtime_statistic("rows", str(len(self.rows)))
         if self.rows:
-            for line in analyze(pd.DataFrame(self.rows), COSTS):
+            df = pd.DataFrame(self.rows)
+            try:  # rows for later checks: ObjectStore, not the log (100 KB cap)
+                self.object_store.save("atlas-desk/scalp_flow_rows.csv", df.to_csv(index=False))
+            except Exception as ex:
+                self.set_runtime_statistic("object_store", f"failed: {ex}"[:190])
+            # verdicts: runtime statistics land in the backtest JSON and are not counted against
+            # the log cap; logged too. One statistic per line, under QC's ~200-character limit.
+            for i, line in enumerate(analyze(df, COSTS)):
                 self.log(line)
+                self.set_runtime_statistic(f"L{i:02d}", line[:190])
         self.set_runtime_statistic("greek_fail", str(self.greek_fail))
         self.set_runtime_statistic("skips", ",".join(f"{k}={v}" for k, v in sorted(self.skips.items())) or "none")
