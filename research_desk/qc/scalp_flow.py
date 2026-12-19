@@ -2,7 +2,7 @@
 # flow candidates C1 / C9 / C13 / C14 (reports/scalp_options_bias_prereg_2026-12-19.md, approved
 # by head of desk 2026-12-19 with edits). Logs one row per underlying per session; all deciles,
 # power checks, gates and controls are computed locally from those rows
-# (reports/qc/scalp_flow_analysis.py), so the window can be split month by month.
+# (research_desk/scalp_flow_stats.py, the same code locally and in QC).
 #
 # Universe: SPY and QQQ options, expiries 0-7 days, strikes +-20 listed strikes around spot,
 # minute trade and quote bars. Short-dated near strikes carry most of the day's option volume;
@@ -17,9 +17,14 @@
 # Prices: underlying minute bars, raw. Bar k = minutes after 09:30 of the bar's START; a signal
 # at decision k uses bars k' < k (closed by T); entry = open of bar k (the next bar after the
 # signal); exits = open of bar k+30 / k+60, or the last regular bar's close (eod).
+# QC keeps only 100 KB of log per backtest and per day (2026-12-19), so the rows stay in memory
+# and the pre-registered analysis (research_desk/scalp_flow_stats.py, uploaded beside this file
+# by run_qc) runs here at the end; only its ~20 summary lines are logged.
 # Research only: runs on QuantConnect, never on the Atlas account.
 from AlgorithmImports import *
 import math
+import pandas as pd
+from scalp_flow_stats import analyze
 
 START, END = (2024, 1, 2), (2025, 6, 30)
 UNDS = ("SPY", "QQQ")
@@ -27,6 +32,7 @@ DECS = (30, 60, 90, 270, 330)   # 10:00, 10:30, 11:00, 14:00, 15:00: the scalp t
 STRIKES, MAX_DTE = 20, 7
 N = 390
 NAN = float("nan")
+COSTS = {"SPY": 0.9, "QQQ": 0.5}  # config.MICRO_COST_BPS (MES / MNQ round trip); a test pins it
 
 
 def _f(x, nd=4):
@@ -47,7 +53,7 @@ class ScalpFlow(QCAlgorithm):
             self.eq[t] = e.symbol
             self.canon[o.symbol] = t
         self.day = None
-        self.rows = 0
+        self.rows = []
         self.skips = {}
         self.greek_fail = 0
         self._reset()
@@ -122,25 +128,28 @@ class ScalpFlow(QCAlgorithm):
             pc60 = pv60 / cv60 if cv60 > 0 else NAN
             pcd = pvd / cvd if cvd > 0 else NAN
             s0 = S("v0", 0, 90) / tot90 if tot90 > 0 else NAN
-            parts = [f"R|{d:%Y%m%d}|{t}|pc60={_f(pc60)}|pcd={_f(pcd)}|s0={_f(s0)}|v0d={S('v0', 0, N):.0f}",
-                     f"oc={_f((last / o[0] - 1) * 1e4, 1)}",
-                     f"tr90={_f((c[89] / o[0] - 1) * 1e4, 1) if c[89] == c[89] else 'nan'}"]
+            r = {"date": pd.Timestamp(d), "sym": t, "pc60": pc60, "pcd": pcd, "s0": s0,
+                 "oc": (last / o[0] - 1) * 1e4 if last == last else NAN,
+                 "tr90": (c[89] / o[0] - 1) * 1e4 if c[89] == c[89] else NAN}
             for k in DECS:
                 ad = S("adv", k - 30, k)
-                ag = S("agg", k - 30, k) / ad if ad > 0 else NAN
                 ref = c[k - 31] if k >= 31 else o[0]
-                mom = (c[k - 1] / ref - 1) * 1e4 if c[k - 1] == c[k - 1] and ref == ref else NAN
                 e = o[k]
-                r = lambda h: (o[k + h] / e - 1) * 1e4 if k + h < N and e == e and o[k + h] == o[k + h] else NAN
-                eod = (last / e - 1) * 1e4 if e == e else NAN
-                parts.append(f"k{k}={_f(ag)},{_f(mom, 1)},{_f(r(30), 1)},{_f(r(60), 1)},{_f(eod, 1)}")
-            self.log("|".join(parts))
-            self.rows += 1
+                r[f"ag{k}"] = S("agg", k - 30, k) / ad if ad > 0 else NAN
+                r[f"mom{k}"] = (c[k - 1] / ref - 1) * 1e4 if c[k - 1] == c[k - 1] and ref == ref else NAN
+                for h in (30, 60):
+                    x = o[k + h] if k + h < N else NAN
+                    r[f"r{h}_{k}"] = (x / e - 1) * 1e4 if e == e and x == x else NAN
+                r[f"eod{k}"] = (last / e - 1) * 1e4 if e == e and last == last else NAN
+            self.rows.append(r)
         self._reset()
 
     def on_end_of_algorithm(self):
         if self.day is not None:
             self._flush()
-        self.set_runtime_statistic("rows", str(self.rows))
+        self.set_runtime_statistic("rows", str(len(self.rows)))
+        if self.rows:
+            for line in analyze(pd.DataFrame(self.rows), COSTS):
+                self.log(line)
         self.set_runtime_statistic("greek_fail", str(self.greek_fail))
         self.set_runtime_statistic("skips", ",".join(f"{k}={v}" for k, v in sorted(self.skips.items())) or "none")
