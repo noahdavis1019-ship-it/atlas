@@ -442,3 +442,34 @@ ex-crash > 0, and beats its control by Welch t ≥ 2.
 - **2023 pre-check:** no cell has |t| > 1.5.
 - **Item 7:** no SPY cell reached t ≥ 2 with Welch ≥ 1.5. QQQ / IWM are "not run, SPY cell failed" for every mechanism.
 - **Still to run:** the single names (RS-P / RS-W, 1DTE), which run regardless.
+
+## 2026-12-19: 0DTE single names (RS-P, RS-W, 1DTE): underpowered, not run. The 0DTE line is closed.
+
+Power check, counts only with no returns, per the coordinator's rule (pooled n ≥ 80 or the cell is
+not run): run 50547707413, `reports/qc/2026-12-19-sn_power.json`, code 0bbfa96. Discovery
+Thursdays, AAPL / MSFT / NVDA / TSLA / AMZN / META, into Friday expiry.
+
+**Funnel (each name the same):** 78 Thursdays → 6 earnings weeks skipped → 2 Good Friday weeks (no Friday expiry) → 4 Thursdays with no ATM quote → **66 measured**.
+
+| Name | RS-P: pin within 0.5 IM | RS-P: strikes ok | RS-P: qualify | RS-W: walls in band | RS-W: strikes ok | RS-W: qualify |
+|---|---|---|---|---|---|---|
+| AAPL | 5 | 0 | 0 | 7 | 0 | 0 |
+| AMZN | 4 | 1 | 1 | 3 | 0 | 0 |
+| META | 5 | 3 | 3 | 2 | 1 | 1 |
+| MSFT | 4 | 4 | 4 | 5 | 5 | 5 |
+| NVDA | 9 | 3 | 3 | 2 | 2 | 2 |
+| TSLA | 9 | 3 | 3 | 1 | 0 | 0 |
+| **Pooled (396 measured)** | 36 | 14 | **14** | 20 | 8 | **8** |
+
+- **Verdict:** both cells are far below n = 80: "underpowered, not run". No returns were computed.
+- **Earnings calendar:** `catalysts/earnings_202.csv` was checked complete for these names (4 scheduled 2.02 filings a year, on the real report dates). It does not have `earnings_8k.csv`'s gap-day-only gap. TSLA's quarterly delivery 2.02s are off-cycle and were not skipped, per the scheduled-only rule.
+
+**0DTE line, closed.** Every pre-registered branch has failed or is underpowered:
+- v1 SPY (24 cells);
+- v1 expiry sensitivity, which became the SPX settle test and failed validation;
+- v2 RS-G;
+- v2 SPY RS-P / W / V / I and BO-G / V;
+- QQQ / IWM not run (item 7);
+- single names underpowered.
+
+The one consistent effect across all of it is the ordinary short-dated variance premium on SPY afternoons (the IFLY 14:00 control, t ≈ 1–1.4 at 10% fills). It is too thin to clear the bar, and no tested reason sharpened it.
