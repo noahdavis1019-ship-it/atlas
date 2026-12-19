@@ -148,6 +148,7 @@ SHARED = {"market_levels": Path(__file__).resolve().parent.parent / "market_leve
           "scalp_flow_stats": Path(__file__).resolve().parent.parent / "scalp_flow_stats.py",
           "scalp_chain_stats": Path(__file__).resolve().parent.parent / "scalp_chain_stats.py",
           "scalp_profile_stats": Path(__file__).resolve().parent.parent / "scalp_profile_stats.py",
+          "futures_event_stats": Path(__file__).resolve().parent.parent / "futures_event_stats.py",
           # odte_core: v1's 0DTE fills / risk / cell statistics, shared by the event desk's v2 algorithms
           "odte_core": Path(__file__).resolve().parent.parent / "odte_core.py",
           # ev_iv_ramp_win_a/_b: the swing desk's M6 window lists, plain text, split to stay < 64k chars
