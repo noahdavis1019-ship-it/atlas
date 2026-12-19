@@ -377,3 +377,30 @@ The windows came from `research_desk/ivramp_windows.py` in CI (495 events, 469 c
   the ~8%-per-side spread derived from the discovery fill slope.
 - **Closed. No variants.** The discovery pass came from the price path (up-drift and gamma), not the
   vol ramp. This result is context for PREK's validation (nightly), not evidence either way.
+
+### RSI(2) index signal through SPY/QQQ/IWM/DIA spreads: vehicle test FAIL at pooled t >= 2 (2026-12-19)
+
+`qc/edge_rsi2_options.py` (6feb719), QC run 50545590488, numbers read from
+`reports/qc/2026-12-19-edge_rsi2_options.json`. The futures v2 signal, unchanged: 166 signals, the same
+as the futures run; no raw-history fallback; no exit leg priced at intrinsic. Window 2022-12..2026-11.
+14-30 DTE, one spread = 1 unit of risk. Fills at 10% of the spread unless stated.
+
+| Vehicle | n | RoR mean | median | t_wk | halves | 25% fills | maxDD | ETF ret / option notional-eq per trade | capital per spread (median) |
+|---|---|---|---|---|---|---|---|---|---|
+| V1 call debit ATM/+3% | 160 | +8.55% | +21.82% | 1.79 | +7.81 / +9.26 | +7.68% | -5.33u | +0.556% / +0.307% | IWM $281 .. SPY $701 |
+| V2 put credit ~30-delta, x0.97 | 163 | +3.61% | +8.26% | 1.70 | +4.35 / +2.89 | +3.35% | -2.81u | +0.577% / +0.613% | IWM $510 .. SPY $1,445 |
+| N1 call debit $5 ($2 IWM), context | 161 | +5.08% | +17.44% | 1.26 | +4.29 / +5.84 | +2.66% | -4.38u | +0.564% / +0.245% | IWM $106 .. SPY $281 |
+| N2 put credit $5 ($2 IWM), context | 154 | +2.73% | +10.01% | 0.97 | +3.36 / +2.08 | +1.83% | -3.68u | +0.542% / +0.386% | IWM $154 .. SPY $401 |
+
+- **Verdict: FAIL at pooled t >= 2.** The signal is positive in every pooled vehicle and in both halves.
+  The put credit spread preserves the edge in notional-equivalent terms; the call debit spread loses
+  about 45% of it (0.307 / 0.556).
+- **Caveat on "preserves".** Notional-equivalent = P&L / (entry spread delta x spot). For a 30-delta
+  credit spread the delta is small, and the P&L includes theta, so a ratio above 100% is a
+  normalization effect, not evidence of zero cost. Return on risk (+3.61%, t 1.70) is the cleaner number.
+- **Fills.** Both 3% vehicles barely move from 10% to 25% fills (index option spreads are tight), unlike
+  the single-name straddles in M6.
+- **Per-ETF cells are post hoc** (16 cells; e.g. V2 QQQ t 3.75, V1 SPY t 2.21): not promoted.
+- **Small size.** Only the IWM narrow spreads fit under $200 per spread (N1 $106, N2 $154; 100% of
+  trades). Every 3%-wide spread needs $281-$1,867.
+- **Closed. No variants.** The futures vehicle (`qc/edge_rsi2_futures.py`) stays the tested one.
