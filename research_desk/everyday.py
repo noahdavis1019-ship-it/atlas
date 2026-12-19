@@ -159,6 +159,52 @@ def add_spy_ret(tab: pd.DataFrame, proxy: Optional[pd.DataFrame]) -> pd.DataFram
         r.rename_axis("date").reset_index(), on="date", how="left")
 
 
+# Expected next earnings date for M2 (pre-earnings run-up, pre-registered 2026-12-19), from PAST
+# reports only (8-K 2.02 dates strictly before the row's date):
+#   E = last prior report + median gap (calendar days) between prior reports; needs EARN_MIN_PRIOR
+#   (3: two gaps, the least that gives a median of more than one quarter's spacing).
+#   Two prior reports < EARN_PAIR_DAYS apart: keep only the later (a pre-announcement or guidance 8-K
+#   precedes the scheduled report; swing audit 10f1105 found 11.8% of discovery events in such pairs).
+#   pre_earn_k = number of sessions in (date, first session on/after E]; NaN when unknown, when E is
+#   on/before the date (overdue) or past the end of the calendar. pre_earn_n = prior reports kept.
+EARN_MIN_PRIOR = 3
+EARN_PAIR_DAYS = 50
+
+
+def _clean_pairs(d: np.ndarray) -> np.ndarray:
+    keep = []
+    for x in d:
+        if keep and (x - keep[-1]) < np.timedelta64(EARN_PAIR_DAYS, "D"):
+            keep[-1] = x  # the later one replaces the earlier
+        else:
+            keep.append(x)
+    return np.array(keep, dtype="datetime64[ns]")
+
+
+def add_expected_earnings(tab: pd.DataFrame, earn: pd.DataFrame, sessions) -> pd.DataFrame:
+    """earn: symbol, date of each known report (earn_8k == 1). sessions: the market calendar."""
+    sess = np.sort(pd.DatetimeIndex(sessions).to_numpy(dtype="datetime64[ns]"))
+    by = {s: np.sort(g["date"].to_numpy(dtype="datetime64[ns]")) for s, g in earn.groupby("symbol")}
+    k = np.full(len(tab), np.nan)
+    n = np.full(len(tab), np.nan)
+    syms, dates = tab["symbol"].to_numpy(), tab["date"].to_numpy(dtype="datetime64[ns]")
+    for i, (s, t) in enumerate(zip(syms, dates)):
+        d = by.get(s)
+        if d is None:
+            continue
+        prior = _clean_pairs(d[: np.searchsorted(d, t, side="left")])
+        n[i] = len(prior)
+        if len(prior) < EARN_MIN_PRIOR:
+            continue
+        gap = np.median(np.diff(prior).astype("timedelta64[D]").astype(float))
+        e = prior[-1] + np.timedelta64(int(round(gap)), "D")
+        j = np.searchsorted(sess, e, side="left")
+        if j >= len(sess) or sess[j] <= t:
+            continue
+        k[i] = j - np.searchsorted(sess, t, side="right") + 1
+    return tab.assign(pre_earn_k=k, pre_earn_n=n)
+
+
 def seeds():
     out = []
     for dec in ("dopen", "dclose"):

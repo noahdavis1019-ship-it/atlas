@@ -203,3 +203,84 @@ def test_spy_day_return_comes_from_consecutive_proxy_closes():
     s = everyday.spy_day_returns(px)
     assert np.isclose(s.iloc[0], 0.01) and np.isclose(s.iloc[1], 99 / 101 - 1) and np.isclose(s.iloc[2], 99.99 / 99 - 1)
     assert np.isnan(s.iloc[3])  # no next row: unknown, not zero
+
+
+def _earn_setup():
+    sess = pd.bdate_range("2024-01-02", "2025-06-30")
+    sess = sess[sess != pd.Timestamp("2024-07-04")]  # a holiday: not a session
+    dates = [pd.Timestamp("2024-01-25") + pd.Timedelta(days=91 * i) for i in range(6)]
+    dates = [sess[sess.searchsorted(d)] for d in dates]  # report on a session
+    earn = pd.DataFrame({"symbol": "AAA", "date": dates})
+    return sess, earn, dates
+
+
+def _k(tab, sess, earn, sym, day):
+    out = everyday.add_expected_earnings(tab, earn, sess)
+    return out[(out.symbol == sym) & (out.date == day)].iloc[0]
+
+
+def test_expected_earnings_counts_sessions_to_last_plus_median_gap():
+    # One reason to fail: pre_earn_k at date t is not the number of sessions in (t, E], where E is the
+    # first session on/after (last prior report + median gap between prior reports).
+    sess, earn, dates = _earn_setup()
+    tab = pd.DataFrame({"symbol": "AAA", "date": sess})
+    gaps = np.diff(np.array(dates[:3], dtype="datetime64[D]")).astype(int)
+    e_sess = sess[sess.searchsorted(dates[2] + pd.Timedelta(days=int(np.median(gaps))))]
+    t = sess[sess.searchsorted(e_sess) - 6]
+    row = _k(tab, sess, earn.iloc[:3], "AAA", t)  # only three reports exist, all before t
+    assert row["pre_earn_n"] == 3 and row["pre_earn_k"] == 6
+
+
+def test_expected_earnings_needs_three_prior_reports_and_ignores_today_and_future():
+    # One reason to fail: a report dated today or later changes today's value (look-ahead), or fewer
+    # than 3 prior reports still give a value.
+    sess, earn, dates = _earn_setup()
+    tab = pd.DataFrame({"symbol": ["AAA"] * len(sess) + ["BBB"] * len(sess), "date": list(sess) * 2})
+    t = sess[sess.searchsorted(dates[3]) - 10]  # before the 4th report: 3 prior
+    base = _k(tab, sess, earn.iloc[:3], "AAA", t)
+    assert base["pre_earn_n"] == 3 and base["pre_earn_k"] > 0
+    extra = pd.DataFrame({"symbol": ["AAA", "AAA"], "date": [t, t + pd.Timedelta(days=3)]})  # today + future
+    got = _k(tab, sess, pd.concat([earn, extra]), "AAA", t)
+    assert got["pre_earn_k"] == base["pre_earn_k"] and got["pre_earn_n"] == 3
+    assert np.isnan(_k(tab, sess, earn, "AAA", dates[2])["pre_earn_k"])  # only 2 prior at dates[2]
+    assert np.isnan(_k(tab, sess, earn, "BBB", t)["pre_earn_k"])  # another name's reports don't leak
+
+
+def test_expected_earnings_keeps_the_later_of_a_close_pair_using_only_past_dates():
+    # One reason to fail: a pre-announcement < 50 days before the real report shortens the median gap.
+    sess, earn, dates = _earn_setup()
+    pre = pd.DataFrame({"symbol": ["AAA"], "date": [sess[sess.searchsorted(dates[2] - pd.Timedelta(days=20))]]})
+    t = dates[4] - pd.Timedelta(days=30)
+    t = sess[sess.searchsorted(t)]
+    tab = pd.DataFrame({"symbol": "AAA", "date": sess})
+    clean = _k(tab, sess, earn, "AAA", t)
+    noisy = _k(tab, sess, pd.concat([earn, pre]), "AAA", t)
+    assert noisy["pre_earn_k"] == clean["pre_earn_k"] and noisy["pre_earn_n"] == clean["pre_earn_n"]
+
+
+def test_expected_earnings_skips_non_sessions():
+    # One reason to fail: the count includes a holiday (2024-07-04 is not in the session calendar).
+    sess = pd.bdate_range("2024-01-02", "2024-12-31")
+    sess = sess[sess != pd.Timestamp("2024-07-04")]
+    earn = pd.DataFrame({"symbol": "AAA", "date": pd.to_datetime(["2024-01-05", "2024-03-08", "2024-05-10"])})
+    tab = pd.DataFrame({"symbol": "AAA", "date": sess})
+    # median gap 63 days -> E = 2024-07-12 (a Friday session); from 2024-07-01: 07-02,03,05,08,09,10,11,12 = 8
+    assert _k(tab, sess, earn, "AAA", pd.Timestamp("2024-07-01"))["pre_earn_k"] == 8
+
+
+def test_load_table_every_takes_report_dates_from_its_own_earn_8k(tmp_path, monkeypatch):
+    # One reason to fail: load_table reads report dates from somewhere other than the table's own
+    # earn_8k (catalysts/earnings_8k.csv holds only gap-event days and has no 'ZZQ').
+    from research_desk import build, config
+    sess = pd.bdate_range("2024-01-02", "2024-12-31")
+    rep = pd.to_datetime(["2024-01-25", "2024-04-25", "2024-07-25"])
+    tab = pd.DataFrame({"symbol": "ZZQ", "date": sess, "prev_date": sess - pd.Timedelta(days=1),
+                        "prev_c": 30.0, "pre_avgvol20": 5e6, "d0_ret": 0.0, "pre_atr_pct": 0.02,
+                        "earn_8k": [1 if d in set(rep) else 0 for d in sess]})
+    p = tmp_path / "every.csv.gz"
+    tab.to_csv(p, index=False)
+    monkeypatch.setattr(config, "EVERY_DISCOVERY", p)
+    monkeypatch.setattr(config, "PROXY_DISCOVERY", tmp_path / "none.csv.gz")
+    got = build.load_table(False, "every").set_index("date")
+    assert got.loc["2024-08-01", "pre_earn_n"] == 3
+    assert got.loc["2024-08-01", "pre_earn_k"] > 0  # E = 2024-07-25 + 91 days = 2024-10-24
