@@ -17,6 +17,7 @@ Futures are tracked by their ETF (corr 0.992 per trade in the backtest, swing de
 from __future__ import annotations
 
 import csv
+import math
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -41,6 +42,151 @@ TOO_LATE = pd.Timedelta(minutes=3)
 
 COLUMNS = ["date", "etf", "future", "decided_at", "late", "price", "sma200", "sma5", "rsi2",
            "held_sessions", "action"]
+
+
+# ---- V2 put credit spread beside each signal (head of desk 2026-12-19): what the vehicle tested in
+# qc/edge_rsi2_options.py would have done on the same forward signals. Same rules as V2: nearest
+# listed expiry with 14..30 calendar days; short put with Black-Scholes delta nearest -0.30 (IV from
+# the mid, r = 5%, no dividends, legs with a bid, an ask and a spread <= 20% of mid); long put at the
+# listed strike nearest short x 0.97; fills mid -/+ 10% of the bid-ask, $0.65/contract/side; return
+# on risk = P&L / (width - credit). Quotes: Alpaca's latest option quotes at the decision run. When
+# the account has no option quotes (or anything fails) the row says "not priced", with the reason.
+# Facts only (contracts, bids, asks, spot) go to v2_spreads.csv; the report computes the rest. The
+# futures decision logic and decisions.csv are untouched: pricing runs after the decisions are written.
+V2_FILE = "v2_spreads.csv"
+V2_COLUMNS = ["date", "etf", "leg", "status", "expiry", "short", "long", "short_bid", "short_ask",
+              "long_bid", "long_ask", "spot", "note"]
+V2_DTE = (14, 30)
+V2_DELTA = -0.30
+V2_WIDTH = 0.97
+V2_BAND = 0.88        # puts from spot x 0.88 to spot, as V2's subscription band
+V2_R = 0.05
+V2_MAX_SPR = 0.20
+V2_SLIP = 0.10
+V2_COMM = 0.65 / 100  # per share, per contract per side
+
+
+def _ncdf(x: float) -> float:
+    return 0.5 * (1 + math.erf(x / math.sqrt(2)))
+
+
+def _bs_put(S: float, K: float, T: float, v: float) -> float:
+    if T <= 0 or v <= 0:
+        return max(K - S, 0.0)
+    d1 = (math.log(S / K) + (V2_R + 0.5 * v * v) * T) / (v * math.sqrt(T))
+    d2 = d1 - v * math.sqrt(T)
+    return K * math.exp(-V2_R * T) * _ncdf(-d2) - S * _ncdf(-d1)
+
+
+def _bs_put_delta(S: float, K: float, T: float, v: float) -> float:
+    d1 = (math.log(S / K) + (V2_R + 0.5 * v * v) * T) / (v * math.sqrt(T))
+    return _ncdf(d1) - 1.0
+
+
+def _put_iv(price: float, S: float, K: float, T: float) -> Optional[float]:
+    lo, hi = 1e-4, 5.0
+    if T <= 0 or price <= _bs_put(S, K, T, lo) or price >= _bs_put(S, K, T, hi):
+        return None
+    for _ in range(80):
+        m = 0.5 * (lo + hi)
+        if _bs_put(S, K, T, m) > price:
+            hi = m
+        else:
+            lo = m
+    return 0.5 * (lo + hi)
+
+
+def _v2_row(day: str, etf: str, leg: str, status: str, note: str = "", **kw) -> Dict:
+    r = {c: "" for c in V2_COLUMNS}
+    r.update({"date": day, "etf": etf, "leg": leg, "status": status, "note": note}, **{k: str(v) for k, v in kw.items()})
+    return r
+
+
+def price_v2_open(client, etf: str, spot: float, now: pd.Timestamp) -> Dict:
+    """The V2 spread V2 would have opened on this signal, priced from the latest quotes."""
+    day = now.strftime("%Y-%m-%d")
+    try:
+        today = now.tz_convert("America/New_York").normalize().tz_localize(None)
+        k = client.option_contracts(etf, today + pd.Timedelta(days=V2_DTE[0]), today + pd.Timedelta(days=V2_DTE[1]),
+                                    round(spot * V2_BAND, 2), round(spot, 2), "active")
+        k = k[k["type"] == "put"]
+        if k.empty:
+            return _v2_row(day, etf, "open", "not priced", "no listed put 14-30 days out", spot=spot)
+        exp = min(k["expiration"])
+        k = k[k["expiration"] == exp]
+        q = client.option_quotes_latest(list(k["symbol"])).set_index("symbol")
+        T = max((pd.Timestamp(exp) - today).days, 0) / 365.0
+        best = None
+        for sym, strike in zip(k["symbol"], k["strike"]):
+            if sym not in q.index:
+                continue
+            b, a = float(q.at[sym, "bid"]), float(q.at[sym, "ask"])
+            m = (a + b) / 2
+            if not (b > 0 and a > 0 and m > 0 and (a - b) / m <= V2_MAX_SPR):
+                continue
+            v = _put_iv(m, spot, float(strike), T)
+            if v is None:
+                continue
+            dd = abs(_bs_put_delta(spot, float(strike), T, v) - V2_DELTA)
+            if best is None or dd < best[0]:
+                best = (dd, sym, float(strike))
+        if best is None:
+            return _v2_row(day, etf, "open", "not priced", "no put with a usable quote", spot=spot, expiry=exp)
+        _, s_sym, ks = best
+        strikes = dict(zip(k["strike"].astype(float), k["symbol"]))
+        kl = min(strikes, key=lambda x: abs(x - ks * V2_WIDTH))
+        l_sym = strikes[kl]
+        if l_sym not in q.index:
+            return _v2_row(day, etf, "open", "not priced", "no quote on the long leg", spot=spot, expiry=exp)
+        return _v2_row(day, etf, "open", "priced", spot=spot, expiry=exp, short=ks, long=kl,
+                       short_bid=q.at[s_sym, "bid"], short_ask=q.at[s_sym, "ask"],
+                       long_bid=q.at[l_sym, "bid"], long_ask=q.at[l_sym, "ask"],
+                       short_sym=s_sym, long_sym=l_sym)
+    except Exception as ex:  # no options data on the account, or anything else: recorded, never fatal
+        return _v2_row(day, etf, "open", "not priced", f"{type(ex).__name__}: {ex}"[:120], spot=spot)
+
+
+def price_v2_close(client, opened: Dict, spot: float, now: pd.Timestamp) -> Dict:
+    """Quotes, at the exit signal, on the two contracts the open row recorded."""
+    day = now.strftime("%Y-%m-%d")
+    base = {k: opened.get(k, "") for k in ("expiry", "short", "long", "short_sym", "long_sym")}
+    if opened.get("status") != "priced":
+        return _v2_row(day, opened["etf"], "close", "not priced", "the open leg was not priced", spot=spot, **base)
+    try:
+        q = client.option_quotes_latest([opened["short_sym"], opened["long_sym"]]).set_index("symbol")
+        return _v2_row(day, opened["etf"], "close", "priced", spot=spot, **base,
+                       short_bid=q.at[opened["short_sym"], "bid"], short_ask=q.at[opened["short_sym"], "ask"],
+                       long_bid=q.at[opened["long_sym"], "bid"], long_ask=q.at[opened["long_sym"], "ask"])
+    except Exception as ex:
+        return _v2_row(day, opened["etf"], "close", "not priced", f"{type(ex).__name__}: {ex}"[:120], spot=spot, **base)
+
+
+def v2_trades(v2: List[Dict]) -> List[Dict]:
+    """Pair open / close rows; return on risk at 10% fills, as V2."""
+    out, open_ = [], {}
+    for r in v2:
+        if r["leg"] == "open":
+            open_[r["etf"]] = r
+        elif r["etf"] in open_:
+            o = open_.pop(r["etf"])
+            t = {"etf": r["etf"], "entered": o["date"], "exited": r["date"], "expiry": o.get("expiry", ""),
+                 "short": o.get("short", ""), "long": o.get("long", ""), "ror": None,
+                 "status": "priced" if o["status"] == r["status"] == "priced" else "not priced",
+                 "note": o.get("note") or r.get("note", "")}
+            if t["status"] == "priced":
+                f = lambda x, k: float(x[k])  # noqa: E731
+                spr = lambda x, side: f(x, f"{side}_ask") - f(x, f"{side}_bid")  # noqa: E731
+                mid = lambda x, side: (f(x, f"{side}_ask") + f(x, f"{side}_bid")) / 2  # noqa: E731
+                credit = (mid(o, "short") - V2_SLIP * spr(o, "short")) - (mid(o, "long") + V2_SLIP * spr(o, "long"))
+                debit = (mid(r, "short") + V2_SLIP * spr(r, "short")) - (mid(r, "long") - V2_SLIP * spr(r, "long"))
+                risk = float(o["short"]) - float(o["long"]) - credit
+                t["ror"] = (credit - debit - 4 * V2_COMM) / risk * 100 if risk > 0 else None
+            out.append(t)
+    for e, o in open_.items():
+        out.append({"etf": e, "entered": o["date"], "exited": "open", "expiry": o.get("expiry", ""),
+                    "short": o.get("short", ""), "long": o.get("long", ""), "ror": None,
+                    "status": o["status"], "note": o.get("note", "")})
+    return out
 
 
 def rsi(x: np.ndarray, n: int = 2) -> float:
@@ -142,7 +288,39 @@ def step(client, now: pd.Timestamp, root: Path) -> Dict:
             if first:
                 w.writeheader()
             w.writerows(new)
+        _record_v2(client, out["actions"], now, root, out)
     return out
+
+
+V2_EXTRA = ["short_sym", "long_sym"]  # contract symbols, so the close prices the same two puts
+
+
+def _record_v2(client, actions: List[Dict], now: pd.Timestamp, root: Path, out: Dict) -> None:
+    """V2 spread rows for today's enter / exit signals. Never touches decisions; never raises."""
+    if not actions:
+        return
+    vpath = root / V2_FILE
+    prior = read_rows(vpath) if vpath.exists() else []
+    rows = []
+    for a in actions:
+        try:
+            if a["action"] == "enter":
+                rows.append(price_v2_open(client, a["etf"], float(a["price"]), now))
+            else:
+                opened = [r for r in prior + rows if r["etf"] == a["etf"] and r["leg"] == "open"]
+                closed = [r for r in prior + rows if r["etf"] == a["etf"] and r["leg"] == "close"]
+                if len(opened) > len(closed):
+                    rows.append(price_v2_close(client, opened[-1], float(a["price"]), now))
+            out["skipped"].update({f"v2 {a['etf']}: not priced": 1} if rows and rows[-1]["status"] != "priced" else {})
+        except Exception as ex:  # rule 7: the vehicle record never stops the futures record
+            out["skipped"][f"v2 {a['etf']}: {type(ex).__name__}"] = 1
+    if rows:
+        first = not vpath.exists()
+        with vpath.open("a", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=V2_COLUMNS + V2_EXTRA, extrasaction="ignore")
+            if first:
+                w.writeheader()
+            w.writerows(rows)
 
 
 def trades(rows: List[Dict]) -> pd.DataFrame:
@@ -211,7 +389,7 @@ def benchmark(daily: pd.DataFrame, start: str) -> float:
     return float(BENCH * gross * 100)
 
 
-def report(rows: List[Dict], daily: Optional[pd.DataFrame]) -> str:
+def report(rows: List[Dict], daily: Optional[pd.DataFrame], v2: Optional[List[Dict]] = None) -> str:
     if not rows:
         return "# RSI(2) forward test\n\nNo decisions recorded yet.\n"
     start, last = rows[0]["date"], rows[-1]["date"]
@@ -249,6 +427,20 @@ def report(rows: List[Dict], daily: Optional[pd.DataFrame]) -> str:
     for r in t.itertuples():
         lines.append(f"| {r.etf} | {FUTURE[r.etf]} | {r.entered} | {'open' if r.open else r.exited} | "
                      f"{r.entry:.2f} | {r.exit:.2f} | {r.move_pct:+.2f}% |")
+    if v2:
+        vt = v2_trades(v2)
+        done_v = [x for x in vt if x["ror"] is not None]
+        mean = sum(x["ror"] for x in done_v) / len(done_v) if done_v else float("nan")
+        lines += ["", "## V2 put credit spread on the same signals (vehicle check, qc/edge_rsi2_options.py rules)", "",
+                  f"Closed and priced: {len(done_v)}, mean return on risk {mean:+.2f}% at 10% fills; "
+                  f"not priced: {sum(1 for x in vt if x['status'] != 'priced')}. Quotes: Alpaca's indicative "
+                  "option feed at the decision run (delayed on a paper account, so not the live 15:45 market).", "",
+                  "| ETF | entered | exited | expiry | short / long put | return on risk |", "|---|---|---|---|---|---|"]
+        for x in vt:
+            res = f"{x['ror']:+.2f}%" if x["ror"] is not None else (
+                "not priced" + (f" ({x['note']})" if x["note"] else "") if x["status"] != "priced" else "open")
+            lines.append(f"| {x['etf']} | {x['entered']} | {x['exited']} | {x['expiry']} | "
+                         f"{x['short']} / {x['long']} | {res} |")
     return "\n".join(lines) + "\n"
 
 

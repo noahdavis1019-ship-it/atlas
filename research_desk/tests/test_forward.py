@@ -166,3 +166,93 @@ def test_benchmark_starts_at_the_first_decision_day_close_not_the_day_before():
     daily = pd.DataFrame([{"symbol": e, "t": pd.Timestamp(d).tz_localize(NY), "c": c}
                           for e in F.ETFS for d, c in (("2027-01-01", 100), ("2027-01-04", 110))])
     assert F.benchmark(daily, "2027-01-04") == pytest.approx(0.0)
+
+
+# ---- V2 put credit spread, priced beside each forward signal (head of desk 2026-12-19) ----
+
+
+class OptClient(FakeClient):
+    """FakeClient plus a put chain priced by Black-Scholes at one vol, quotes = price -/+ 1%."""
+
+    def __init__(self, *a, vol=0.20, expiries=(7, 21, 28), quotes=True, **kw):
+        super().__init__(*a, **kw)
+        self.vol, self.expiries, self.quotes_ok = vol, expiries, quotes
+        self.today = None
+
+    def option_contracts(self, underlying, exp_gte, exp_lte, strike_gte, strike_lte, status):
+        base = pd.Timestamp(self.today)
+        rows = []
+        for dte in self.expiries:
+            exp = (base + pd.Timedelta(days=dte)).strftime("%Y-%m-%d")
+            if not (pd.Timestamp(exp_gte).normalize() <= pd.Timestamp(exp) <= pd.Timestamp(exp_lte).normalize()):
+                continue
+            k = 1.0
+            while k <= strike_lte:
+                if k >= strike_gte:
+                    rows.append({"symbol": f"{underlying}{exp}P{k:.0f}", "type": "put", "strike": k, "expiration": exp})
+                k += 1.0
+        return pd.DataFrame(rows, columns=["symbol", "type", "strike", "expiration"])
+
+    def option_quotes_latest(self, symbols):
+        if not self.quotes_ok:
+            raise RuntimeError("no options market data on this account")
+        rows = []
+        for s in symbols:
+            und = s[:3]
+            exp = pd.Timestamp(s[3:13])
+            k = float(s[14:])
+            spot = self.minute_px[und]
+            T = max((exp - pd.Timestamp(self.today)).days, 1) / 365
+            p = F._bs_put(spot, k, T, self.vol)
+            rows.append({"symbol": s, "bid": round(p * 0.99, 4), "ask": round(p * 1.01, 4)})
+        return pd.DataFrame(rows, columns=["symbol", "bid", "ask"])
+
+
+def test_v2_pick_nearest_14_30_expiry_30_delta_short_and_097_long():
+    cl = client(dip_etfs=("SPY",), price=143.0)
+    oc = OptClient(cl.closes, cl.minute_px)
+    oc.today = "2027-01-05"
+    r = F.price_v2_open(oc, "SPY", 143.0, at("2027-01-05 15:46"))
+    assert r["status"] == "priced" and r["expiry"] == "2027-01-26"        # 21 DTE, not 7 or 28
+    T = 21 / 365
+    deltas = {k: F._bs_put_delta(143.0, k, T, 0.20) for k in range(110, 144)}
+    assert float(r["short"]) == min(deltas, key=lambda k: abs(deltas[k] + 0.30))
+    assert float(r["long"]) == min((k for k in range(110, int(float(r["short"])))),
+                                   key=lambda k: abs(k - float(r["short"]) * 0.97))
+
+
+def test_v2_pricing_does_not_change_the_futures_decisions(tmp_path):
+    a, b = tmp_path / "plain", tmp_path / "opts"
+    cl = client(dip_etfs=("SPY",), price=143.0)
+    F.step(cl, at("2027-01-05 15:46"), a)
+    oc = OptClient(cl.closes, cl.minute_px)
+    oc.today = "2027-01-05"
+    F.step(oc, at("2027-01-05 15:46"), b)
+    assert (a / "decisions.csv").read_text() == (b / "decisions.csv").read_text()
+    v2 = F.read_rows(b / F.V2_FILE)
+    assert [(r["etf"], r["leg"], r["status"]) for r in v2] == [("SPY", "open", "priced")]
+
+
+def test_v2_without_option_quotes_is_recorded_not_priced(tmp_path):
+    cl = client(dip_etfs=("SPY",), price=143.0)
+    oc = OptClient(cl.closes, cl.minute_px, quotes=False)
+    oc.today = "2027-01-05"
+    res = F.step(oc, at("2027-01-05 15:46"), tmp_path)
+    assert res["succeeded"] == 4
+    v2 = F.read_rows(tmp_path / F.V2_FILE)
+    assert v2[0]["status"] == "not priced" and "no options market data" in v2[0]["note"]
+
+
+def test_report_shows_v2_return_on_risk_from_the_recorded_quotes():
+    rows = [_row("2027-01-04", "SPY", 100, 50, action="enter"), _row("2027-01-05", "SPY", 102, 50, action="exit")]
+    v2 = [{"date": "2027-01-04", "etf": "SPY", "leg": "open", "status": "priced", "expiry": "2027-01-25",
+           "short": "97", "long": "94", "short_bid": "1.00", "short_ask": "1.10", "long_bid": "0.40",
+           "long_ask": "0.50", "spot": "100", "note": ""},
+          {"date": "2027-01-05", "etf": "SPY", "leg": "close", "status": "priced", "expiry": "2027-01-25",
+           "short": "97", "long": "94", "short_bid": "0.50", "short_ask": "0.60", "long_bid": "0.20",
+           "long_ask": "0.30", "spot": "102", "note": ""}]
+    # entry credit: (1.05 - 0.01) - (0.45 + 0.01) = 0.58; exit debit: (0.55 + 0.01) - (0.25 - 0.01) = 0.32
+    # P&L = 0.58 - 0.32 - 4 x 0.0065 = 0.234; risk = 3 - 0.58 = 2.42; return on risk = 9.67%
+    text = F.report(rows, None, v2)
+    assert "+9.67%" in text and "V2 put credit spread" in text
+    assert "not priced" in F.report(rows, None, [dict(v2[0], status="not priced", note="x")])

@@ -44,3 +44,20 @@ def test_403_raises_instead_of_switching_feed():
     with pytest.raises(alpaca.DataError, match="not mixing feeds"):
         alpaca.Client(session=s).bars(["AAA"], "1Day", datetime(2024, 1, 2), datetime(2024, 2, 1))
     assert [c["feed"] for c in s.calls] == ["sip"]
+
+
+def test_option_quotes_latest_parses_bid_ask_and_asks_the_indicative_feed():
+    class S:
+        def __init__(self):
+            self.calls = []
+
+        def get(self, url, params=None, headers=None, timeout=None):
+            self.calls.append((url, dict(params)))
+            return FakeResp(200, {"quotes": {"SPY270126P00135000": {"bp": 1.0, "ap": 1.1, "t": "2027-01-05T20:30:00Z"},
+                                             "SPY270126P00131000": {"bp": 0.4, "ap": 0.5, "t": "2027-01-05T20:30:00Z"}}})
+    s = S()
+    q = alpaca.Client(session=s).option_quotes_latest(["SPY270126P00135000", "SPY270126P00131000"])
+    assert sorted(q["symbol"]) == ["SPY270126P00131000", "SPY270126P00135000"]
+    assert q.set_index("symbol").at["SPY270126P00135000", "ask"] == 1.1
+    url, params = s.calls[0]
+    assert url.endswith("/v1beta1/options/quotes/latest") and params["feed"] == "indicative"

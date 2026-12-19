@@ -157,6 +157,15 @@ class Client:
                           columns=["symbol", "type", "strike", "expiration"])
         return df
 
+    def option_quotes_latest(self, symbols: Iterable[str], feed: str = "indicative") -> pd.DataFrame:
+        """Latest option quotes. Columns: symbol, bid, ask, t. 'indicative' is the feed a paper /
+        free account gets (OPRA needs a subscription); it is delayed, so a quote read at the 15:45
+        decision is not the live 15:45 market (forward.py says so in its report)."""
+        js = self._get("/v1beta1/options/quotes/latest", {"symbols": ",".join(symbols), "feed": feed})
+        rows = [{"symbol": k, "bid": float(v.get("bp") or 0), "ask": float(v.get("ap") or 0), "t": v.get("t")}
+                for k, v in (js.get("quotes") or {}).items()]
+        return pd.DataFrame(rows, columns=["symbol", "bid", "ask", "t"])
+
     def option_bars(self, symbols: Iterable[str], timeframe: str, start, end) -> pd.DataFrame:
         """Option bars. Columns: symbol, t (NY time), o, h, l, c, v (+ n, vw when sent)."""
         params = {"symbols": ",".join(symbols), "timeframe": timeframe,

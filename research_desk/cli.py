@@ -297,7 +297,8 @@ def main(argv=None) -> int:
         if rows:
             start = pd.Timestamp(rows[0]["date"]).tz_localize("America/New_York")
             daily = cl.bars(forward.ETFS, "1Day", start - pd.Timedelta(days=10), pd.Timestamp.now(tz="UTC"))
-            (root / "report.md").write_text(forward.report(rows, daily))
+            v2 = forward.read_rows(root / forward.V2_FILE) if (root / forward.V2_FILE).exists() else None
+            (root / "report.md").write_text(forward.report(rows, daily, v2))
         if res["actions"] and args.alert_file:
             Path(args.alert_file).write_text(forward.alert(res["actions"]))
         print(json.dumps({k: v for k, v in res.items() if k != "actions"} | {"actions": len(res["actions"])}))
