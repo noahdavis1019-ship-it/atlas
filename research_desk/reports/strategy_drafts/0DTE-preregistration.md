@@ -227,3 +227,40 @@ to v1's lead. Its bar is t ≥ 2.
   mechanism on the expiry day.
 - RS-W and RS-V will often have no qualifying days at 14:00, since walls sit far from spot.
 - BO-G has to beat a control that loses about 15%, so a "pass" there needs care.
+
+## v2.1 amendments (coordinator, 2026-12-19, approving v2)
+
+1. **SPX settle cells, judged on VALIDATION (2025-07-01..2025-12-31) only.** Discovery has been
+   seen twice.
+   - **H1:** SPXW IFLY entered at 14:00 and held to the PM cash settlement. Wings at ±1% of spot,
+     the same as SPY IFLY in v2. Unconditional.
+   - **H2:** the same trade, only when the range ratio is at or below the threshold fixed before
+     validation. The threshold is **2.983**: the 2023 median of (09:30→entry high − low) / IM at
+     14:00, from the v1 SPY run (COND line, `reports/qc/2026-12-19-odte_spy.log.txt.gz`). The
+     coordinator's note says "tercile". No tercile was ever fixed; the median is what v1 fixed,
+     and it is used unchanged. The ratio has no units, so it carries from SPY to SPX.
+   - **Bar:** t_wk ≥ 2 at f = 0.10. H2 must also beat H1 on the same validation days.
+   - **Report:** n, both validation halves, the worst week, max drawdown per 1-lot, the quoted
+     spread per leg at 14:00, and 2023 SPY (+0.8%, t 0.70) beside the result as the main warning.
+   - These cells do not count against the discovery bar. They do count in the tally, which is
+     now **40 cells**.
+   - **Who runs them.** `research_desk/LOOP.md` says research lanes never read or request
+     validation rows; "CI does that, once". This lane will not run them. The head of desk
+     decides how the single validation pass is run. It must not happen through a discovery-style
+     research loop.
+   - **Data.** If QC lacks SPXW 0DTE minute quotes for these dates, H1/H2 stop. SPY is not a
+     proxy. Checked first with `qc/spx_smoke.py` (2024-01 data-existence counts only).
+2. **QQQ and IWM:** only days with a same-day expiry, reported as n per ticker.
+3. **Single names are 1DTE held overnight, and labelled that way.**
+   - Each trade's P&L is split into Thursday 14:00→15:55, Thursday 15:55→Friday 09:31 (the
+     overnight gap), and Friday 09:31→15:55. All three are reported.
+   - A week is skipped if the name has a scheduled 2.02 filing from that Monday through Friday
+     before 09:30.
+4. **Run order:**
+   1. RS-G on SPY at 14:00 (the primary). It is reported as soon as it is in.
+   2. The other SPY cells.
+   3. QQQ and IWM.
+   4. The single names.
+   Year by year if QC needs it.
+5. **Breakout cells** also report the debit paid as a % of IM at entry, and every cell at all
+   three fill levels. A pass that exists only at mid is visible.
