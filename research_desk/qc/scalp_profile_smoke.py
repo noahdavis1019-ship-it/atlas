@@ -11,14 +11,15 @@
 #   stop fills at the bar's open; otherwise out at the last close. Setups whose entry is already
 #   past the POC are skipped (counted). ctl = the same side from the 10:00 open to the close.
 # C11: open outside the prior session's value; minutes of 09:30-10:30 closing back inside value.
-# Bias (C10b-d): the prior session's whole-chain put/call volume ratio, read from the flow screen's
-# saved rows (ObjectStore atlas-desk/scalp_flow_rows.csv, run 50534666064).
+# Bias (C10b-d): the prior session's put/call volume ratio, computed here exactly as qc/scalp_flow.py
+# does (options expiring within 7 days, +-20 listed strikes, minute trade-bar volume summed by right).
+# Reading the flow run's ObjectStore rows returned nothing (smoke 50539557559: run_qc makes a new
+# QC project per run, and the stored rows were not visible to it).
 # Analysis: research_desk/scalp_profile_stats.py (uploaded by run_qc) runs at the end; verdicts go
 # to runtime statistics and the log, rows to the ObjectStore. Prices are raw minute bars; bar k =
 # minutes after 09:30 of the bar's START.
 # Research only: runs on QuantConnect, never on the Atlas account.
 from AlgorithmImports import *
-import io
 import math
 import pandas as pd
 from market_levels import value_area
@@ -34,7 +35,7 @@ STOP_ATR = 0.25     # stop distance beyond the touched level, in daily ATR
 SWING_ATR = 1.0     # a daily reversal of 1 ATR confirms a pivot
 SWING_MAX = 60      # sessions; a swing profile older than this is cut to the last 60
 ENTRY_FIRST, ENTRY_LAST = 30, 330  # signal bars from 10:00 to 15:00
-FLOW_KEY = "atlas-desk/scalp_flow_rows.csv"
+STRIKES, MAX_DTE = 20, 7  # same chain as qc/scalp_flow.py's P/C
 
 
 class ScalpProfile(QCAlgorithm):
@@ -45,15 +46,11 @@ class ScalpProfile(QCAlgorithm):
         self.eq = {t: self.add_equity(t, Resolution.MINUTE, data_normalization_mode=DataNormalizationMode.RAW).symbol
                    for t in UNDS}
         self.hist = {t: [] for t in UNDS}   # past sessions: dict(d, o, h, l, c, v lists)
-        self.pcd = {}
-        try:
-            if self.object_store.contains_key(FLOW_KEY):
-                f = pd.read_csv(io.StringIO(self.object_store.read(FLOW_KEY)))
-                for d, s, p in zip(f["date"], f["sym"], f["pcd"]):
-                    self.pcd[(pd.Timestamp(d).date(), s)] = float(p)
-        except Exception as ex:
-            self.debug(f"flow rows: {ex}")
-        self.set_runtime_statistic("pcd_rows", str(len(self.pcd)))
+        self.canon = {}
+        for t in UNDS:
+            o = self.add_option(t, Resolution.MINUTE)
+            o.set_filter(lambda u: u.include_weeklys().strikes(-STRIKES, STRIKES).expiration(0, MAX_DTE))
+            self.canon[o.symbol] = t
         self.day = None
         self.trades, self.days = [], []
         self.cnt = {}
@@ -64,6 +61,8 @@ class ScalpProfile(QCAlgorithm):
 
     def _reset(self):
         self.a = {t: {x: [NAN] * N for x in ("o", "h", "l", "c")} | {"v": [0.0] * N} for t in UNDS}
+        self.cv = {t: 0.0 for t in UNDS}
+        self.pv = {t: 0.0 for t in UNDS}
 
     def on_data(self, slice):
         d = self.time.date()
@@ -78,6 +77,17 @@ class ScalpProfile(QCAlgorithm):
                     A = self.a[t]
                     A["o"][k], A["h"][k], A["l"][k], A["c"][k] = float(b.open), float(b.high), float(b.low), float(b.close)
                     A["v"][k] = float(b.volume)
+        for kv in slice.option_chains:
+            t = self.canon.get(kv.key)
+            if t is None:
+                continue
+            for sym, tb in kv.value.trade_bars.items():
+                k = tb.time.hour * 60 + tb.time.minute - 570
+                if 0 <= k < N and tb.volume > 0:
+                    if sym.id.option_right == OptionRight.CALL:
+                        self.cv[t] += float(tb.volume)
+                    else:
+                        self.pv[t] += float(tb.volume)
 
     # ------------------------------------------------------------------ anchors
     @staticmethod
@@ -188,7 +198,7 @@ class ScalpProfile(QCAlgorithm):
                     side = 1 if o[0] > va_prior["vah"] else (-1 if o[0] < va_prior["val"] else 0)
                     inside = sum(1 for k in range(60) if c[k] == c[k] and va_prior["val"] <= c[k] <= va_prior["vah"])
                     self.days.append({"date": pd.Timestamp(d), "sym": t, "oc": (last / o[0] - 1) * 1e4,
-                                      "pcd": self.pcd.get((d, t), NAN), "open_side": side, "inside60": inside,
+                                      "pcd": self.pv[t] / self.cv[t] if self.cv[t] > 0 else NAN, "open_side": side, "inside60": inside,
                                       "r60c": (last / o[60] - 1) * 1e4 if o[60] == o[60] else NAN})
             else:
                 self._c("warmup")
