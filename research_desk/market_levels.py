@@ -175,3 +175,19 @@ def value_area(bars: Sequence[Tuple[float, float, float, float]], prior_close: f
     lvn = [centre(j) for j in range(1, len(prof) - 1) if prof[j] < prof[j - 1] and prof[j] < prof[j + 1]]
     return {"width": w, "poc": centre(p), "val": (lo_i + a) * w, "vah": (lo_i + b + 1) * w,
             "hvn": hvn, "lvn": lvn, "volume": total}
+
+
+GAMMA_FLAG = 0.02         # a session whose snapshot gamma misses QC's by > 2% is flagged
+
+
+def gamma_quality(rows: Sequence[Dict], spot: float, n: int = 20) -> Optional[float]:
+    """Median |bs_gamma(spot, strike, t, iv) / qc_gamma - 1| over the n contracts nearest spot.
+    rows: dicts with strike, t, iv, qc_gamma (QC's published gamma). A session above GAMMA_FLAG
+    is flagged and kept out of GEX-conditioned cells (0DTE pre-registration, item 6)."""
+    ok = [r for r in rows if r.get("iv") and r.get("qc_gamma") and r["qc_gamma"] > 0 and r["t"] > 0]
+    near = sorted(ok, key=lambda r: abs(r["strike"] - spot))[:n]
+    if not near:
+        return None
+    errs = sorted(abs(bs_gamma(spot, r["strike"], r["t"], r["iv"]) / r["qc_gamma"] - 1) for r in near)
+    m = len(errs)
+    return errs[m // 2] if m % 2 else (errs[m // 2 - 1] + errs[m // 2]) / 2

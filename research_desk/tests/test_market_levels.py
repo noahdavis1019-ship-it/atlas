@@ -92,3 +92,18 @@ def test_value_area_tie_adds_the_upper_bin():
     va = lv.value_area([(p, p, p, v) for p, v in vols.items()], prior_close=1000.0)
     # POC 100 of 160 (62.5%); 20 below ties 20 above -> upper first -> 120 (75%) >= 70%
     assert (va["val"], va["vah"]) == (pytest.approx(1001.0), pytest.approx(1002.0))
+
+
+def test_gamma_quality_is_the_median_mismatch_over_the_contracts_nearest_spot():
+    s = 500.0
+    rows = []
+    for k in (498.0, 499.0, 500.0, 501.0, 502.0):
+        rows.append({"strike": k, "t": T1, "iv": 0.15, "qc_gamma": lv.bs_gamma(s, k, T1, 0.15)})
+    rows[0]["qc_gamma"] *= 1.10  # one bad contract: the median ignores it
+    assert lv.gamma_quality(rows, s, n=5) == pytest.approx(0.0, abs=1e-12)
+    far = [{"strike": k, "t": T1, "iv": 0.15, "qc_gamma": 1.0} for k in (560.0, 561.0, 562.0)]  # outside the nearest n
+    assert lv.gamma_quality(rows + far, s, n=5) == pytest.approx(0.0, abs=1e-12)
+    for r in rows:
+        r["qc_gamma"] *= 1.05
+    assert lv.gamma_quality(rows, s, n=5) == pytest.approx(1 - 1 / 1.05)  # QC 5% high everywhere
+    assert lv.gamma_quality([], s) is None
