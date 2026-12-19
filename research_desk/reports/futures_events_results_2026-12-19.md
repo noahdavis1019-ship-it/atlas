@@ -44,3 +44,14 @@ Pre-registration: `futures_events_prereg_2026-12-19.md`, approved 2026-12-19.
   (t -2.07). Under the desk's rule, a loser is not flipped.
 
 Scans 159 -> 166.
+
+## E1v: the one validation test (head of desk, 2026-12-19)
+
+- **Verdict:** E1 is recorded as a discovery FAIL (t 1.98).
+- **E1v:** E1 frozen exactly, run once on VALIDATION 2025-07-01..2025-12-31 only, with the holdout
+  untouched.
+- **File:** `qc/fut_eia_val.py`. Dates are hard-coded, there is no discovery path, and the verdict
+  goes to runtime statistics.
+- **Bar, one-sided:** n >= 20, net > 0, t_day >= 1.7, and beats the same-clock control.
+- **Outcomes:** a fail closes E1 for good; a pass earns a paper / holdout look only.
+- **Dispatch:** by the head of desk, once. It counts as 1 test in the tally (scans 166 -> 167).

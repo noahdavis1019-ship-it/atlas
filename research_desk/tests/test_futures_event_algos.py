@@ -112,3 +112,44 @@ def test_algorithm_costs_match_config():
     assert re.search(r"^LEG = ([\d.]+)", src["fut_roll"], re.M).group(1) == str(c["CL"])
     for n, s in src.items():
         assert run_qc.shared_imports(s) == ["futures_event_stats"], n
+
+
+def _eia_bars(move_up, out_up):
+    """One session's four bars: the 10:30-10:35 move up/down, then 10:35 -> 11:30 up/down 0.5%."""
+    c34 = 80.4 if move_up else 79.6
+    return {(10, 29): (80.0, 80.0), (10, 34): (80.0, c34), (10, 35): (c34, c34),
+            (11, 30): (c34 * (1.005 if out_up else 0.995), c34)}
+
+
+def test_e1v_row_is_e1s_row_and_the_window_is_validation_only():
+    val, vns = _load("fut_eia_val", "FutEiaVal")
+    disc, _ = _load("fut_eia", "FutEia")
+    d = date(2025, 7, 9)
+    for mu in (True, False):
+        for ou in (True, False):
+            p = _eia_bars(mu, ou)
+            disc.px = {("CL", d): p}
+            assert abs(vns["e1_gross"](p) - disc._row("CL", d, "E1", 1, False)["gross"]) < 1e-9
+    src = (QC / "fut_eia_val.py").read_text()
+    assert vns["START"] == (2025, 7, 1) and vns["END"] == (2025, 12, 31)
+    assert not re.search(r"date\(2024|date\(2026|\(2024,|\(2026,", src)
+    assert vns["COST"] == config.FUTURES_EVENT_COST_BPS["MCL"]
+    assert run_qc.shared_imports(src) == []
+
+
+def test_e1v_verdict_passes_a_planted_edge_and_fails_one_below_its_control():
+    import random
+    rnd = random.Random(0)
+    days = [d.date() for d in pd.bdate_range("2025-07-01", "2025-12-31")]
+
+    def run(event_right, ctl_right):
+        a, _ = _load("fut_eia_val", "FutEiaVal")
+        a.px = {}
+        for d in days:
+            right = rnd.random() < (event_right if d.weekday() == 2 else ctl_right)
+            up = rnd.random() < 0.5
+            a.px[d] = _eia_bars(up, up if right else not up)
+        a.on_end_of_algorithm()
+        return a.stats["E1v"]
+    assert run(0.85, 0.5).endswith("PASS")
+    assert run(0.85, 0.97).endswith("FAIL")  # the control days follow-through even more
