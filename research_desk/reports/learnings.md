@@ -44,16 +44,16 @@ Net mean bps per trade / t (daily-clustered) / trades. Discovery 2024-01 to 2025
 
 | stage | node | trade | condition | discovery | validation | holdout |
 |---|---|---|---|---|---|---|
-| penny | N-dopen-eod | with_gap dopen eod | `True` | -368.4 / -7.61 / 1681 | - | - |
+| penny | N-dopen-eod | with_gap dopen eod | `True` | -367.3 / -7.57 / 1680 | - | - |
+| events | E-8k_502-eod-L | long evopen eod | `family == '8k_502'` | -31.0 / -5.88 / 5787 | - | - |
+| events | E-8k_801-d10-L | long evopen d10 | `family == '8k_801'` | -104.0 / -5.70 / 7057 | - | - |
 | scalp | S-t1400-m15 | with_gap t1400 m15 | `True` | -2.6 / -5.16 / 17270 | - | - |
 | every | E-dclose-d1 | long dclose d1 | `True` | -10.4 / -5.06 / 185942 | - | - |
-| penny | N-dclose-d1 | with_gap dclose d1 | `True` | -194.0 / -4.70 / 1681 | - | - |
-| events | E-offering-d2-L | long evopen d2 | `family == 'offering'` | -133.2 / -4.45 / 2685 | - | - |
-| events | E-offering-d1-L | long evopen d1 | `family == 'offering'` | -96.1 / -4.41 / 2685 | - | - |
-| penny | N-dopen-d1 | with_gap dopen d1 | `True` | -270.0 / -4.40 / 1681 | - | - |
-| scalp | S-t1530-eod.1 | with_gap t1530 eod | `symbol in ['SPY','QQQ','IWM','DIA']` | -5.2 / -4.35 / 1486 | - | - |
-| scalp | S-t1530-eod | with_gap t1530 eod | `True` | -3.7 / -4.32 / 17386 | - | - |
-| scalp | S-t1530-m15 | with_gap t1530 m15 | `True` | -2.8 / -4.32 / 17377 | - | - |
+| events | E-8k_502-d10-L | long evopen d10 | `family == '8k_502'` | -87.2 / -5.03 / 5787 | - | - |
+| events | E-8k_502-d1-L | long evopen d1 | `family == '8k_502'` | -38.6 / -4.70 / 5787 | - | - |
+| penny | N-dclose-d1 | with_gap dclose d1 | `True` | -193.8 / -4.70 / 1680 | - | - |
+| events | E-8k_101-d10-L | long evopen d10 | `family == '8k_101'` | -140.2 / -4.59 / 3503 | - | - |
+| events | E-8k_502-d5-L | long evopen d5 | `family == '8k_502'` | -61.2 / -4.56 / 5787 | - | - |
 
 ## QuantConnect verdicts (strategies tested on the real vehicle)
 
@@ -259,3 +259,27 @@ were the same dip-reversion trade rearranged. Do not reopen without a new mechan
 | Broad dip, buy least-fallen index | `reports/2026-12-18-broad_dip_least_fallen_precheck.py` | 3 signals; pick lags same-day basket by 0.63%. Least-fallen rebounds least |
 | RSI(2) exit on RSI > 70 | `qc/edge_rsi2_futures_x_rsi70.py`, QC | CAGR/DD 1.117 < 1.167, DD 14.6%. Longer holds add drawdown faster than return |
 | Turn of month | `qc/edge_tom.py`, QC (earlier; the swing desk re-proposed it, not knowing) | +4.2%/yr, DD 12.4%, 2024 −5.6%. A textbook anomaly, mostly gone |
+
+### 2026-12-18 addendum: test 1 rerun on scheduled earnings only (swing-desk audit 10f1105)
+
+Audit reproduced: 135 same-name 2.02 pairs under 50 days apart, covering 125 of 1,055 discovery events (11.8%). For those events, entering at the prior close was lookahead, and their off-cycle moves also sat in the "last 8".
+
+Fix:
+- `edgar_events.scheduled_202` drops the earlier filing of each such pair. It is a calendar proxy: it uses the later filing's date to label, never as a live signal. Output: `catalysts/earnings_202.csv`, 35,986 filings, 2,775 flagged off-cycle. Embedded list: 2,293 → 2,150.
+- Per-event rows: `reports/qc/2026-12-18-ev_earnings_iv.events.csv` (681 rows, from the backtest log via `run_qc.logs`).
+- Intrinsic-fallback exits: 0 of 236 IC, 0 of 633 CAL, 0 of 617 STR. The counter sits in the only fallback path and has not been exercised by a test.
+
+Rerun (run 50280801833, backtest a217e880…), discovery:
+
+| Cell | n | Mean | Median | t_wk |
+|---|---|---|---|---|
+| IC.rich | 76 | −11.8% | +11.7% | −2.03 |
+| IC.all | 236 | −8.1% | | −2.46 |
+| CAL.all | 633 | −20.9% | | −8.44 |
+| CAL.rich | 240 | −20.9% | | −4.90 |
+| STR.cheap | 39 | +11.1% | −16.5% | 0.62 |
+| STR.all | 617 | +0.1% | | 0.04 |
+
+STR.cheap halved once the off-cycle events left: +36.7% before, +11.1% now. The earlier number was partly the lookahead. The 2023 pre-check now has n=0, because no 2023 event has 8 prior scheduled moves in a list that starts in 2022.
+
+Verdicts unchanged: IC, CAL and STR fail. Test 1 stays closed.
