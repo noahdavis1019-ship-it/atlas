@@ -2347,7 +2347,90 @@
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
+  },
+  {
+   "id": "S-t1000-eod.3",
+   "parent": "S-t1000-eod",
+   "filter": "symbol in ['SPY','QQQ'] and sc_or15_break_atr == sc_or15_break_atr and sc_or15_break_atr != 0 and sc_gap * sc_or15_break_atr < 0 and (sc_gap >= 0.0033 or sc_gap <= -0.0033)",
+   "side": "with_gap",
+   "decision": "t1000",
+   "hold": "eod",
+   "rationale": "Failed gap on the index (MES/MNQ proxy): the overnight gap (|gap| >= its median, 0.33%) is reversed by 10:00 with a break of the 15-minute opening range against it; trade with the break to the close. Mechanism: overnight positioning (the gap) is trapped once the cash session rejects it; their exits plus gap-fill traders push the day further against the gap. At 10:00 the break is in the direction of the open->10:00 move, so with_gap = with the break. CAVEATS: found post hoc on 2026-12-19 as the mirror of pre-registered rule O6 (fade, which lost -28 bps); 15 pre-registered rules + mirrors were looked at, so one pass at t~2.9 is consistent with chance. Script result at micro-futures cost: n=82 (55 days), +27.4 bps, t_day 2.89, halves +12.9/+37.2, ex-crash +18.0 t 2.02. Does NOT replicate on IWM/DIA (+1.4, t 0.36). The tree scores it at 3 bps. Discovery only; needs head-of-desk review before validation.",
+   "origin": "loop",
+   "created": "2026-12-19T19:13:46+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "917092529f30",
+    "discovery": {
+     "node": {
+      "n": 84,
+      "mean_bps": 25.6,
+      "median_bps": 13.4,
+      "hit": 0.607,
+      "t": 3.18,
+      "days": 57,
+      "t_day": 2.44
+     },
+     "node_raw": {
+      "n": 84,
+      "mean_bps": 25.6,
+      "median_bps": 13.4,
+      "hit": 0.607,
+      "t": 3.18,
+      "days": 57,
+      "t_day": 2.44
+     },
+     "control": {
+      "n": 17541,
+      "mean_bps": 1.7,
+      "median_bps": -1.9,
+      "hit": 0.491,
+      "t": 1.6,
+      "days": 374,
+      "t_day": 0.69
+     },
+     "parent": {
+      "n": 17541,
+      "mean_bps": 1.7,
+      "median_bps": -1.9,
+      "hit": 0.491,
+      "t": 1.6,
+      "days": 374,
+      "t_day": 0.69
+     },
+     "half1": {
+      "n": 36,
+      "mean_bps": 13.0,
+      "median_bps": -0.9,
+      "hit": 0.472,
+      "t": 0.99,
+      "days": 26,
+      "t_day": 0.75
+     },
+     "half2": {
+      "n": 48,
+      "mean_bps": 35.1,
+      "median_bps": 29.9,
+      "hit": 0.708,
+      "t": 3.5,
+      "days": 31,
+      "t_day": 2.74
+     },
+     "ex_crash": {
+      "n": 71,
+      "mean_bps": 16.6,
+      "median_bps": 10.7,
+      "hit": 0.577,
+      "t": 2.03,
+      "days": 49,
+      "t_day": 1.57
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-19"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ],
- "scans": 58
+ "scans": 135
 }

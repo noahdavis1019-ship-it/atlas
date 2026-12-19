@@ -1,8 +1,8 @@
 # Hypothesis tree
 
-Nodes: 31 · tested in discovery: 31 · slices scanned by `split`: 58 · expected false 'promising' by chance at t>=2.0: ~2.0 (validation and holdout exist to catch these)
+Nodes: 32 · tested in discovery: 32 · slices scanned by `split`: 135 · expected false 'promising' by chance at t>=2.0: ~3.8 (validation and holdout exist to catch these)
 
-Status counts: pruned 31
+Status counts: pruned 32
 
 ```
 S-t0945-eod [pruned] with_gap t0945->eod n=17541 mean=1.7bps t=1.44 t_day=0.64/374d hit=0.494 :: True
@@ -15,6 +15,7 @@ S-t1000-eod [pruned] with_gap t1000->eod n=17541 mean=1.7bps t=1.6 t_day=0.69/37
   S-t1000-eod.1 [pruned] with_gap t1000->eod n=1028 mean=17.0bps t=2.69 t_day=2.01/296d hit=0.533 :: sc_relvol >= 2.0
     S-t1000-eod.1.1 [pruned] with_gap t1000->eod n=403 mean=25.7bps t=2.56 t_day=1.46/189d hit=0.563 :: (sc_relvol >= 2.0) and (gap_dir * sc_or15_break_atr > 0)
   S-t1000-eod.2 [pruned] with_gap t1000->eod n=6492 mean=2.3bps t=1.37 t_day=0.67/374d hit=0.492 :: gap_dir * sc_or15_break_atr > 0
+  S-t1000-eod.3 [pruned] with_gap t1000->eod n=84 mean=25.6bps t=3.18 t_day=2.44/57d hit=0.607 :: symbol in ['SPY','QQQ'] and sc_or15_break_atr == sc_or15_break_atr and sc_or15_break_atr != 0 and sc_gap * sc_or15_break_atr < 0 and (sc_gap >= 0.0033 or sc_gap <= -0.0033)
 S-t1000-m15 [pruned] with_gap t1000->m15 n=17530 mean=-1.4bps t=-3.82 t_day=-1.42/374d hit=0.462 :: True
 S-t1000-m30 [pruned] with_gap t1000->m30 n=17531 mean=-2.2bps t=-4.89 t_day=-2.56/374d hit=0.475 :: True
 S-t1000-m60 [pruned] with_gap t1000->m60 n=17528 mean=-2.0bps t=-3.51 t_day=-1.84/374d hit=0.475 :: True
