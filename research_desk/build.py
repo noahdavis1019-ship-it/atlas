@@ -1079,9 +1079,12 @@ def load_table(full: bool, stage: str = "entry") -> pd.DataFrame:
         p = config.rd_home() / config.EVERY_ALL if full else config.EVERY_DISCOVERY
         if not p.exists():
             return pd.DataFrame()
-        from research_desk import everyday  # pre_tight is derived at load: older files lack it
-        return everyday.add_pre_tight(apply_shortint(pd.read_csv(
+        from research_desk import everyday  # derived at load: older files lack these columns
+        tab = everyday.add_pre_tight(apply_shortint(pd.read_csv(
             p, parse_dates=["date", "prev_date"], keep_default_na=False, na_values=[""])))
+        px = config.rd_home() / config.PROXY_ALL if full else config.PROXY_DISCOVERY
+        proxy = pd.read_csv(px, usecols=["symbol", "date", "prev_c"], parse_dates=["date"]) if px.exists() else None
+        return everyday.add_spy_ret(everyday.add_price_structure(tab), proxy)
     if stage == "proxy":
         p = config.rd_home() / config.PROXY_ALL if full else config.PROXY_DISCOVERY
         return pd.read_csv(p, parse_dates=["date", "prev_date"]) if p.exists() else pd.DataFrame()

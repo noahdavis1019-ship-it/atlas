@@ -154,3 +154,52 @@ def test_load_table_every_has_pre_tight(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "EVERY_DISCOVERY", p)
     got = build.load_table(False, "every")
     assert "pre_tight" in got.columns and set(got["pre_tight"].unique()) <= {0, 1}
+
+
+def _struct_tab():
+    # two names, 150 sessions; AAA climbs steadily (every close is a 20-session high from row 19),
+    # BBB is flat then jumps once. pre_atr_pct rises for AAA so ranks are predictable.
+    days = pd.bdate_range("2024-01-02", periods=150)
+    a = pd.DataFrame({"symbol": "AAA", "date": days, "d0_ret": 0.01, "pre_atr_pct": np.arange(150) / 1000.0})
+    b_ret = np.zeros(150)
+    b_ret[100] = 0.05
+    b = pd.DataFrame({"symbol": "BBB", "date": days, "d0_ret": b_ret, "pre_atr_pct": 0.02})
+    t = pd.concat([b, a], ignore_index=True)  # out of order on purpose
+    t.loc[t.groupby("symbol").head(1).index, "d0_ret"] = np.nan  # first row has no prior close
+    return t
+
+
+def test_new_20_session_high_flags_are_per_name_and_pre_is_yesterdays():
+    # One reason to fail: d0_hi20 is not "today's close >= the max of the last 20 closes incl. today"
+    # computed per name, or pre_hi20 is not yesterday's d0_hi20 of the same name.
+    out = everyday.add_price_structure(_struct_tab()).sort_values(["symbol", "date"])
+    a, b = out[out.symbol == "AAA"], out[out.symbol == "BBB"]
+    assert a["d0_hi20"].iloc[:19].eq(0).all() and a["d0_hi20"].iloc[19:].eq(1).all()
+    assert a["pre_hi20"].iloc[:20].eq(0).all() and a["pre_hi20"].iloc[20:].eq(1).all()
+    # flat BBB: a tie with the running max is a 20-session high only from row 19; the jump on row 100 is one
+    assert b["d0_hi20"].iloc[100] == 1 and b["pre_hi20"].iloc[101] == 1
+    assert b["pre_hi20"].iloc[100] == b["d0_hi20"].iloc[99]
+
+
+def test_atr_rank_uses_only_the_prior_120_values_of_the_same_name():
+    # One reason to fail: pre_atr_q120 is not the share of the name's PRIOR 120 pre_atr_pct values <= today's.
+    t = _struct_tab()
+    out = everyday.add_price_structure(t).sort_values(["symbol", "date"])
+    a = out[out.symbol == "AAA"]["pre_atr_q120"].to_numpy()
+    assert np.isnan(a[:120]).all()
+    assert (a[120:] == 1.0).all()  # rising series: every prior value is lower
+    t2 = t.copy()
+    t2.loc[(t2.symbol == "AAA") & (t2.date == t2.date.max()), "pre_atr_pct"] = -1.0  # change only the last row
+    a2 = everyday.add_price_structure(t2).sort_values(["symbol", "date"])
+    a2 = a2[a2.symbol == "AAA"]["pre_atr_q120"].to_numpy()
+    assert (a2[120:-1] == 1.0).all() and a2[-1] == 0.0  # earlier rows unchanged: no look-ahead
+
+
+def test_spy_day_return_comes_from_consecutive_proxy_closes():
+    # One reason to fail: d0_spy_ret(t) != SPY close(t) / close(t-1) - 1, with close(t) = next row's prev_c.
+    px = pd.DataFrame({"symbol": ["SPY"] * 4 + ["QQQ"] * 4,
+                       "date": list(pd.bdate_range("2024-01-02", periods=4)) * 2,
+                       "prev_c": [100.0, 101.0, 99.0, 99.99, 1, 2, 3, 4]})
+    s = everyday.spy_day_returns(px)
+    assert np.isclose(s.iloc[0], 0.01) and np.isclose(s.iloc[1], 99 / 101 - 1) and np.isclose(s.iloc[2], 99.99 / 99 - 1)
+    assert np.isnan(s.iloc[3])  # no next row: unknown, not zero

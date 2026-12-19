@@ -115,6 +115,50 @@ def add_pre_tight(tab: pd.DataFrame) -> pd.DataFrame:
     return tab.assign(pre_tight=ok.astype(int))
 
 
+# Price-structure columns for the swing desk's M1/M3/M5 (pre-registered 2026-12-19), derived from the
+# table's own d0_ret chain per name (a close index), so the committed file needs no rebuild.
+# d0_hi20: today's close is a new 20-session closing high (ties count; max over the last 20 closes,
+#   today included; 0 until 20 closes exist). Known at the close only (d0_).
+# pre_hi20: yesterday's d0_hi20 for the same name (known at the open).
+# pre_atr_q120: share of the name's PRIOR 120 pre_atr_pct values that are <= today's (NaN until 120
+#   exist). Low = quiet relative to its own history; M1 admits <= 0.20 (bottom fifth), rejects the rest.
+# Rows are liquid sessions only: 19 of 185,942 discovery rows follow a skipped session (measured
+# 2026-12-19); the chain treats those as adjacent.
+HI_WIN = 20
+ATR_RANK_WIN = 120
+
+
+def add_price_structure(tab: pd.DataFrame) -> pd.DataFrame:
+    t = tab.sort_values(["symbol", "date"]).copy()
+    sym = t["symbol"]
+    c = (1 + t["d0_ret"].fillna(0.0)).groupby(sym).cumprod()
+    hi = c.groupby(sym).transform(lambda s: s.rolling(HI_WIN, min_periods=HI_WIN).max())
+    t["d0_hi20"] = (hi.notna() & (c >= hi - 1e-12)).astype(int)
+    t["pre_hi20"] = t.groupby("symbol")["d0_hi20"].shift().fillna(0).astype(int)
+
+    def _rank(s: pd.Series) -> pd.Series:
+        return s.rolling(ATR_RANK_WIN + 1, min_periods=ATR_RANK_WIN + 1).apply(
+            lambda w: float((w[:-1] <= w[-1]).mean()), raw=True)
+    t["pre_atr_q120"] = t.groupby("symbol")["pre_atr_pct"].transform(_rank)
+    return t
+
+
+def spy_day_returns(proxy: pd.DataFrame) -> pd.Series:
+    """SPY close-to-close return per date from proxy-table rows: close(t) is the next row's prev_c.
+    The last date is NaN (unknown, not zero)."""
+    s = proxy[proxy["symbol"] == "SPY"].sort_values("date")
+    close = s["prev_c"].shift(-1).to_numpy()
+    return pd.Series(close / s["prev_c"].to_numpy() - 1, index=pd.DatetimeIndex(s["date"]), name="d0_spy_ret")
+
+
+def add_spy_ret(tab: pd.DataFrame, proxy: Optional[pd.DataFrame]) -> pd.DataFrame:
+    if proxy is None or proxy.empty:
+        return tab.assign(d0_spy_ret=np.nan)
+    r = spy_day_returns(proxy)
+    return tab.drop(columns=["d0_spy_ret"], errors="ignore").merge(
+        r.rename_axis("date").reset_index(), on="date", how="left")
+
+
 def seeds():
     out = []
     for dec in ("dopen", "dclose"):
