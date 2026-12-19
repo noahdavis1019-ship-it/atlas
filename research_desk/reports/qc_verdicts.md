@@ -404,3 +404,15 @@ as the futures run; no raw-history fallback; no exit leg priced at intrinsic. Wi
 - **Small size.** Only the IWM narrow spreads fit under $200 per spread (N1 $106, N2 $154; 100% of
   trades). Every 3%-wide spread needs $281-$1,867.
 - **Closed. No variants.** The futures vehicle (`qc/edge_rsi2_futures.py`) stays the tested one.
+### Intraday desk: non-equity futures events closed; E1 (EIA crude continuation) closed for good (2026-12-19)
+
+- **Discovery:** 7 pre-registered rules, all powered, 0 pass (`reports/futures_events_results_2026-12-19.md`).
+  - Treasury coupon-supply concession: T1 +3.3 bps, t 0.45; T2 -5.5.
+  - EIA crude continuation E1: +16.5 bps, t 1.98, failed on t alone.
+  - EIA gas N1: -16.5.
+  - LBMA gold fix G1: +0.4.
+  - GSCI roll R1: -3.6, t -2.07, the wrong way.
+  - The FX month-end fix was underpowered (18 events).
+- **E1v**, the one validation test (head of desk; E1 frozen, VALIDATION 2025-07..12 only, run
+  50546220376): n=24, net -9.7 bps, t_day -1.04, control -8.3. FAIL. The discovery t of 1.98 was
+  chance; with 167 scans one near-miss is expected. No variants.

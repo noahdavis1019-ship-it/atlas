@@ -393,3 +393,83 @@ Source: `reports/qc/2026-12-19-odte_v2_rsg.json` (run 50541004289). Pre-registra
   - QC keeps 100 KB of log per backtest and per day, so verdicts go in runtime statistics.
   - ObjectStore rows written by one run_qc project are not visible to the next.
   - CBOE daily data arrives on weekends, so derive the prior trading day from equity bars.
+
+## 2026-12-19: SPX 0DTE settle, H1 / H2: validation fail. The SPX settle line is closed.
+
+The single pre-registered validation pass, dispatched once through CI by the head of desk:
+run 50544329544, backtest a8a4af6b…, window 2025-07-01..2025-12-31. Source:
+`reports/qc/2026-12-19-ev_spx_settle_val.json`. Code `qc/ev_spx_settle_val.py` (f008dfa).
+
+| Cell | n | Mean | t_wk | Halves | Worst week | Max DD (1-lot) |
+|---|---|---|---|---|---|---|
+| H1 at f = 0.10 (IFLY 14:00 held to settle) | 99 days / 27 weeks | +1.8% | 0.99 | +0.1% / +3.6% | −$3,282 | $6,229 |
+| H2 at f = 0.10 (range ratio ≤ 2.983) | 21 | +0.2% | 0.04 | | | $5,766 |
+
+- **H1 at other fills:** mid t 1.01; f = 0.25 +1.8%, t 0.95.
+- **H2 vs H1:** mean difference −1.6%, Welch t −0.32. H2 does not beat H1.
+- **Event days, reported apart:** n=15, +13.1%, t 1.39.
+- **Quoted spreads at 14:00:** ATM median $0.10 (p90 $0.20). Wings median $0.00 (p90 $0.05), which looks like locked or stale QC wing quotes, so the fill sensitivity understates wing costs.
+- **Skips:** early_close 3, strikes 11.
+- **Verdict:** both fail the t ≥ 2 bar. This matches the 2023 non-replication (+0.8%, t 0.70): the discovery settle effect (+9.1%, t 3.93) was noise. The SPX settle line is closed. No reruns, no variants.
+### M6 pre-earnings IV-ramp straddle: validation fail, IV-ramp line closed (2026-12-19)
+
+`qc/ev_iv_ramp_val.py`, QC run 50543974559, numbers read from
+`reports/qc/2026-12-19-ev_iv_ramp_val.json`. Same rule and bar as discovery, report dates 2025-07..12.
+The windows came from `research_desk/ivramp_windows.py` in CI (495 events, 469 controls; 743 measured).
+
+| Cell | n | mean | median | t_wk | halves |
+|---|---|---|---|---|---|
+| Event, 10% fills | 379 | -6.17% | -9.43% | -6.84 | -5.63 / -6.77 |
+| Event, 25% fills | 379 | -9.15% | -12.43% | -10.66 | |
+| Control, 10% fills | 364 | -5.41% | -11.54% | -3.13 | |
+| Event, delta-hedged at entry (mid) | 379 | -4.10% | -6.16% | -3.76 | |
+| Event, underlying up | 200 | -3.31% | | -2.28 | |
+| Event, underlying down | 179 | -9.38% | | -7.76 | |
+
+- **Bar: FAIL.** Mean is negative and Welch t vs the control is -0.45.
+- **Decomposition** (now with every event, since the exit IV only needs a bid): dIV +8.22 vol points,
+  vega +20.14%, theta -25.70%, residual +1.68%. Same as discovery: IV rises into the report but does
+  not pay for theta. Without discovery's up-drift (62% of windows rose then, 53% now), it loses.
+- **Median entry spread** 5.98% of the straddle mid (p25 3.64%, p75 10.36%). That is consistent with
+  the ~8%-per-side spread derived from the discovery fill slope.
+- **Closed. No variants.** The discovery pass came from the price path (up-drift and gamma), not the
+  vol ramp. This result is context for PREK's validation (nightly), not evidence either way.
+
+### RSI(2) index signal through SPY/QQQ/IWM/DIA spreads: vehicle test FAIL at pooled t >= 2 (2026-12-19)
+
+`qc/edge_rsi2_options.py` (6feb719), QC run 50545590488, numbers read from
+`reports/qc/2026-12-19-edge_rsi2_options.json`. The futures v2 signal, unchanged: 166 signals, the same
+as the futures run; no raw-history fallback; no exit leg priced at intrinsic. Window 2022-12..2026-11.
+14-30 DTE, one spread = 1 unit of risk. Fills at 10% of the spread unless stated.
+
+| Vehicle | n | RoR mean | median | t_wk | halves | 25% fills | maxDD | ETF ret / option notional-eq per trade | capital per spread (median) |
+|---|---|---|---|---|---|---|---|---|---|
+| V1 call debit ATM/+3% | 160 | +8.55% | +21.82% | 1.79 | +7.81 / +9.26 | +7.68% | -5.33u | +0.556% / +0.307% | IWM $281 .. SPY $701 |
+| V2 put credit ~30-delta, x0.97 | 163 | +3.61% | +8.26% | 1.70 | +4.35 / +2.89 | +3.35% | -2.81u | +0.577% / +0.613% | IWM $510 .. SPY $1,445 |
+| N1 call debit $5 ($2 IWM), context | 161 | +5.08% | +17.44% | 1.26 | +4.29 / +5.84 | +2.66% | -4.38u | +0.564% / +0.245% | IWM $106 .. SPY $281 |
+| N2 put credit $5 ($2 IWM), context | 154 | +2.73% | +10.01% | 0.97 | +3.36 / +2.08 | +1.83% | -3.68u | +0.542% / +0.386% | IWM $154 .. SPY $401 |
+
+- **Verdict: FAIL at pooled t >= 2.** The signal is positive in every pooled vehicle and in both halves.
+  The put credit spread preserves the edge in notional-equivalent terms; the call debit spread loses
+  about 45% of it (0.307 / 0.556).
+- **Caveat on "preserves".** Notional-equivalent = P&L / (entry spread delta x spot). For a 30-delta
+  credit spread the delta is small, and the P&L includes theta, so a ratio above 100% is a
+  normalization effect, not evidence of zero cost. Return on risk (+3.61%, t 1.70) is the cleaner number.
+- **Fills.** Both 3% vehicles barely move from 10% to 25% fills (index option spreads are tight), unlike
+  the single-name straddles in M6.
+- **Per-ETF cells are post hoc** (16 cells; e.g. V2 QQQ t 3.75, V1 SPY t 2.21): not promoted.
+- **Small size.** Only the IWM narrow spreads fit under $200 per spread (N1 $106, N2 $154; 100% of
+  trades). Every 3%-wide spread needs $281-$1,867.
+- **Closed. No variants.** The futures vehicle (`qc/edge_rsi2_futures.py`) stays the tested one.
+### Intraday desk: non-equity futures events closed; E1 (EIA crude continuation) closed for good (2026-12-19)
+
+- **Discovery:** 7 pre-registered rules, all powered, 0 pass (`reports/futures_events_results_2026-12-19.md`).
+  - Treasury coupon-supply concession: T1 +3.3 bps, t 0.45; T2 -5.5.
+  - EIA crude continuation E1: +16.5 bps, t 1.98, failed on t alone.
+  - EIA gas N1: -16.5.
+  - LBMA gold fix G1: +0.4.
+  - GSCI roll R1: -3.6, t -2.07, the wrong way.
+  - The FX month-end fix was underpowered (18 events).
+- **E1v**, the one validation test (head of desk; E1 frozen, VALIDATION 2025-07..12 only, run
+  50546220376): n=24, net -9.7 bps, t_day -1.04, control -8.3. FAIL. The discovery t of 1.98 was
+  chance; with 167 scans one near-miss is expected. No variants.
