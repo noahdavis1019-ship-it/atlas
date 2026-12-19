@@ -146,7 +146,9 @@ def stop(algo: Path, qc: QC):
 # 100 KB of log per backtest and per day (2026-12-19), too little to log one row per session.
 SHARED = {"market_levels": Path(__file__).resolve().parent.parent / "market_levels.py",
           "scalp_flow_stats": Path(__file__).resolve().parent.parent / "scalp_flow_stats.py",
-          "scalp_chain_stats": Path(__file__).resolve().parent.parent / "scalp_chain_stats.py"}
+          "scalp_chain_stats": Path(__file__).resolve().parent.parent / "scalp_chain_stats.py",
+          # odte_core: v1's 0DTE fills / risk / cell statistics, shared by the event desk's v2 algorithms
+          "odte_core": Path(__file__).resolve().parent.parent / "odte_core.py"}
 
 
 def shared_imports(src: str) -> list:
