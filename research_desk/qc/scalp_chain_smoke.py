@@ -2,9 +2,13 @@
 # chain-state candidates C2-C7 and C8 (reports/scalp_options_bias_prereg_2026-12-19.md, approved
 # with edits 2026-12-19). Definitions are the shared ones in research_desk/market_levels.py
 # (event desk + intraday desk, 2026-12-19), imported, never redefined here:
-#   snapshot  = SPY/QQQ options expiring within 7 days, strikes within +/-5% of spot; IV solved
-#               (market_levels.implied_vol, BS, rate 0) from each contract's mid at the PRIOR
-#               session's 15:59 bar; OI = the figure QC holds at 09:31 (the prior day's end of day)
+#   snapshot  = QC's daily option universe (self.option_chain) at 09:31: open interest and
+#               implied_volatility as of the prior close, spot = underlying_last_price (the prior
+#               close), t = (expiry - prior trading date) / 365; then market_levels' 7-day, +/-5%
+#               universe. Matches QC's own gamma within ~0.5% (event desk, gex_smoke2 run
+#               50534116062). Sessions after a holiday did not match, so GEX / flip / max-OI are
+#               left blank (counted as 'post_holiday') when the prior trading day is not the
+#               previous weekday.
 #   GEX sign  = calls +, puts - (customers long, dealers short: the usual, unobserved assumption)
 #   C2/C5 regime, C3 flip: at the prior close price; C4 max-OI strike: that day's expiry only
 # C6 implied vs realized: at 12:00, 0DTE (else nearest) ATM straddle mid / spot vs the 09:30-12:00
@@ -20,8 +24,9 @@ from datetime import datetime, time as dtime
 import math
 import pandas as pd
 from scalp_chain_stats import analyze
-from market_levels import (implied_vol, bs_delta, net_gex, gamma_flip, max_oi_strike, walls,
-                           GEX_MAX_DAYS, GEX_BAND)
+from datetime import timedelta
+from market_levels import (implied_vol, bs_delta, net_gex, gex_universe, gamma_flip, max_oi_strike,
+                           walls)
 
 START, END = (2024, 1, 2), (2024, 2, 29)
 UNDS = ("SPY", "QQQ")
@@ -48,7 +53,8 @@ class ScalpChain(QCAlgorithm):
         for t in UNDS:
             e = self.add_equity(t, Resolution.MINUTE, data_normalization_mode=DataNormalizationMode.RAW)
             o = self.add_option(t, Resolution.MINUTE)
-            o.set_filter(lambda u: u.include_weeklys().strikes(-40, 40).expiration(0, GEX_MAX_DAYS))
+            # live chain only for C6 (12:00 ATM straddle) and C7 (25-delta skew), nearest expiries
+            o.set_filter(lambda u: u.include_weeklys().strikes(-30, 30).expiration(0, 3))
             self.eq[t] = e.symbol
             self.canon[o.symbol] = t
         self.vix = {}
@@ -58,8 +64,8 @@ class ScalpChain(QCAlgorithm):
             except Exception as ex:
                 self.debug(f"no {name}: {ex}")
         self.vlast = {}
-        self.prev_snap = {t: None for t in UNDS}   # (date, spot, {symbol: dict}) from 15:59
         self.day = None
+        self.prev_day = None
         self.rows = []
         self.cnt = {}
         self._reset()
@@ -87,6 +93,7 @@ class ScalpChain(QCAlgorithm):
         d = self.time.date()
         if self.day is not None and d != self.day:
             self._flush()
+            self.prev_day = self.day
         self.day = d
         for name, sym in self.vix.items():
             if slice.contains_key(sym):
@@ -102,6 +109,7 @@ class ScalpChain(QCAlgorithm):
         if ks == 1:  # VIX / VIX9D as known at the open: the prior session's close
             for t in UNDS:
                 self.r[t]["vix"], self.r[t]["vix9"] = self.vlast.get("VIX", NAN), self.vlast.get("VIX9D", NAN)
+                self._morning(t)
         for kv in slice.option_chains:
             t = self.canon.get(kv.key)
             if t is None:
@@ -110,70 +118,52 @@ class ScalpChain(QCAlgorithm):
             spot = float(self.securities[self.eq[t]].price)
             if not spot:
                 continue
-            if ks == 1:
-                self._morning(t, ch, spot)
             if ks in SKEW_KS:
                 self.r[t][f"sk{ks}"] = self._skew(ch, spot, d)
             if ks == 150:
                 self.r[t]["im150"] = self._straddle(ch, spot, d)
-            if ks == 389:
-                self._evening(t, ch, spot, d)
 
-    def _morning(self, t, ch, spot):
-        """09:31: join the prior close's IV snapshot to today's OI; regime, flip, walls."""
-        ps = self.prev_snap[t]
-        if ps is None:
-            return self._c("no_prev_snapshot")
-        pdate, pspot, snap = ps
+    def _morning(self, t):
+        """09:31: QC's option universe (OI, IV as of the prior close) -> regime, flip, max-OI."""
         today = self.time.date()
+        if self.prev_day is None:
+            return self._c("no_prior_session")
+        prev_wd = today - timedelta(days=3 if today.weekday() == 0 else 1)
+        if self.prev_day != prev_wd:
+            return self._c("post_holiday")
+        try:
+            rows = list(self.option_chain(self.eq[t]))
+        except Exception as ex:
+            return self._c(f"option_chain_error_{type(ex).__name__}")
+        spot = next((float(c.underlying_last_price) for c in rows
+                     if getattr(c, "underlying_last_price", 0)), 0.0)
+        if not spot:
+            return self._c("no_underlying_last_price")
         chain = []
-        for c in ch:
-            s = c.symbol
-            if s not in snap:
+        for c in rows:
+            iv, oi = getattr(c, "implied_volatility", None), getattr(c, "open_interest", None)
+            days = (c.expiry.date() - today).days
+            if not iv or days < 0:
                 continue
-            oi = float(c.open_interest or 0)
-            e = dict(snap[s])
-            e["oi"] = oi
-            e["days"] = (s.id.date.date() - today).days
-            if e["days"] < 0:
-                continue
-            chain.append(e)
-        if not chain:
-            return self._c("empty_join")
+            chain.append({"right": "C" if c.right == OptionRight.CALL else "P", "strike": float(c.strike),
+                          "t": (c.expiry.date() - self.prev_day).days / 365.0, "iv": float(iv),
+                          "oi": float(oi or 0), "days": days})
+        uni = gex_universe(chain, spot)
+        if not uni:
+            return self._c("empty_universe")
         R = self.r[t]
-        R["pc"] = pspot
-        R["gex"] = net_gex(chain, pspot)
-        fl = gamma_flip(chain, pspot)
+        R["pc"] = spot
+        R["gex"] = net_gex(uni, spot)
+        fl = gamma_flip(uni, spot)
         R["flip"] = fl if fl is not None else NAN
         z = [e for e in chain if e["days"] == 0]
         R["n0"] = len(z)
         if z:
-            mx = max_oi_strike(z, pspot)
-            cw, pw = walls(z, pspot)
-            R["mx"], R["cw"], R["pw"] = (mx if mx is not None else NAN), (cw if cw is not None else NAN), (pw if pw is not None else NAN)
-        R["oi_tot"] = sum(e["oi"] for e in chain)
-
-    def _evening(self, t, ch, spot, d):
-        """15:59: IVs from mids for tomorrow's snapshot (expiry within 7 days, +/-5%)."""
-        snap = {}
-        for c in ch:
-            s = c.symbol
-            days = (s.id.date.date() - d).days
-            k = float(s.id.strike_price)
-            if days > GEX_MAX_DAYS or abs(k / spot - 1) > GEX_BAND or s.id.date.date() <= d:
-                continue  # expires today or later than 7 days: not in tomorrow's universe
-            m = self._mid(c)
-            if m is None:
-                continue
-            right = "C" if s.id.option_right == OptionRight.CALL else "P"
-            yrs = self._years(s.id.date)
-            iv = implied_vol(m, right, spot, k, yrs)
-            if iv is None:
-                continue
-            snap[s] = {"right": right, "strike": k, "t": yrs, "iv": iv}
-        self.prev_snap[t] = (d, spot, snap) if snap else None
-        if not snap:
-            self._c("empty_evening_snapshot")
+            mx = max_oi_strike(z, spot)
+            cw, pw = walls(z, spot)
+            R["mx"] = mx if mx is not None else NAN
+            R["cw"] = cw if cw is not None else NAN
+            R["pw"] = pw if pw is not None else NAN
 
     def _front(self, ch, d):
         exps = sorted({c.symbol.id.date.date() for c in ch if c.symbol.id.date.date() >= d})
