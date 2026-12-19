@@ -57,3 +57,14 @@ def test_dry_run_is_the_validation_code_with_only_window_header_and_output_chang
     dry = (qc / "spx_settle_dryrun.py").read_text()
     out = dry[dry.index("def on_end_of_algorithm"):]
     assert "crs" not in out and "pay" not in out  # the dry run logs no returns
+
+
+def test_full_session_accepts_an_index_close_after_16_and_refuses_a_half_day():
+    # dry run 50533930664 skipped all 21 January days as early_close: QC's SPX session does not
+    # close at exactly 16:00, and the check demanded 16:00 exactly
+    from datetime import datetime
+    d = date(2024, 1, 2)
+    assert v.full_session(datetime(2024, 1, 2, 16, 0), d)
+    assert v.full_session(datetime(2024, 1, 2, 16, 15), d)
+    assert not v.full_session(datetime(2024, 1, 2, 13, 0), d)
+    assert not v.full_session(datetime(2024, 1, 3, 16, 0), d)

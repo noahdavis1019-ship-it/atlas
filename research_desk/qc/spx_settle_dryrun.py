@@ -69,6 +69,12 @@ def leg_ok(bid, ask):
     return bid > 0 and ask > 0 and (ask - bid) <= max(SPREAD_ABS, SPREAD_REL * mid)
 
 
+def full_session(close, today):
+    """A full session closes today at 16:00 or later (QC's SPX index session runs past 16:00);
+    a half day closes at 13:00 and has no 16:00 settle to measure."""
+    return close.date() == today and (close.hour, close.minute) >= (16, 0)
+
+
 def intrinsic(right, k, s):
     return max(s - k, 0.0) if right == "C" else max(k - s, 0.0)
 
@@ -160,7 +166,7 @@ class EvSpxSettleVal(QCAlgorithm):
     def enter(self):
         today = self.time.date()
         close = self.securities[self.spx].exchange.hours.get_next_market_close(self.time, False)
-        if close.date() != today or (close.hour, close.minute) != (16, 0):
+        if not full_session(close, today):
             return self._skip("early_close")
         spot = self.securities[self.spx].price
         cs = [c for c in self.chain if c.expiry.date() == today] if self.chain is not None else []
