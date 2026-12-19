@@ -281,3 +281,21 @@ to v1's lead. Its bar is t ≥ 2.
      The flag catches any session where the snapshot is inconsistent, whatever the calendar.
      `qc/gex_smoke3.py` reports which January 2024 sessions it flags. That is a data check, not
      returns.
+7. **Narrowing (coordinator, 2026-12-19, declared after the RS-G result and before any other v2
+   cell was computed).** This only lowers the test count. The bar is unchanged.
+   - **SPY:** the remaining cells (RS-P, RS-W, RS-V, RS-I at 12:00 and 14:00; BO-G and BO-V at
+     10:00) run as one algorithm: `qc/odte_v2_spy.py`.
+   - **QQQ and IWM:** run only for a mechanism whose SPY cell reaches t_wk ≥ 2 at f = 0.10 and
+     beats its control by Welch t ≥ 1.5. Otherwise the cell is recorded as "not run, SPY cell
+     failed".
+   - **Single names (RS-P, RS-W, 1DTE):** run regardless. They are a different market (weekly
+     stock options), not a replicate of SPY.
+   - **Snapshot and level details, fixed now:**
+     - Pin, walls and max-OI come from the 09:35 snapshot's OI on contracts expiring that day.
+     - The value area is the prior session's 1-minute SPY bars, with bin width 0.05% of the close
+       before that session.
+     - RS-I's RV20 is the median |S(15:55) − S(entry)| over the prior 20 sessions at the same
+       entry time. All sessions count; event days are not dropped.
+     - The p67 cut is taken over 2023 sessions at that entry time.
+     - The RS-P / RS-W / RS-V controls are restricted to the days the test cell trades.
+     - BO-G and its control use unflagged days only.
