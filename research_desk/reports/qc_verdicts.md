@@ -416,3 +416,29 @@ as the futures run; no raw-history fallback; no exit leg priced at intrinsic. Wi
 - **E1v**, the one validation test (head of desk; E1 frozen, VALIDATION 2025-07..12 only, run
   50546220376): n=24, net -9.7 bps, t_day -1.04, control -8.3. FAIL. The discovery t of 1.98 was
   chance; with 167 scans one near-miss is expected. No variants.
+
+## 2026-12-19: 0DTE v2 SPY cells RS-P, RS-W, RS-V, RS-I, BO-G, BO-V: all fail. QQQ / IWM not run (item 7).
+
+Source: `reports/qc/2026-12-19-odte_v2_spy.json` (run 50542365102, code 7ff5272). Bar for each cell
+(all secondary), at f = 0.10 on non-event discovery days: n ≥ 80, t_wk ≥ 3, both halves > 0,
+ex-crash > 0, and beats its control by Welch t ≥ 2.
+
+| Cell | n | Mean | t_wk | Control (same days) | Welch | Verdict |
+|---|---|---|---|---|---|---|
+| RS-I 12:00 (IM/RV20 ≥ 1.52) | 152 | −3.4% | −0.88 | −0.7% (all days) | −0.64 | fail |
+| RS-I 14:00 (≥ 1.70) | 169 | +0.5% | 0.21 | +2.1% | −0.58 | fail |
+| RS-P 12:00 (pin fly) | 26 | −0.2% | −0.02 | −6.6% | 0.58 | fail (n) |
+| RS-P 14:00 | 13 | +19.1% | 3.25 | +18.2%, t 3.56 | 0.12 | fail (n; no pin effect over the ATM fly on the same days) |
+| RS-V 12:00 (value-area IC) | 25 | −0.1% | −0.02 | +5.8% | −0.96 | fail |
+| RS-V 14:00 | 20 | −6.4% | −1.05 | −7.1% | 0.07 | fail |
+| RS-W 12:00 (wall IC) | 5 | +5.2% | 1.04 | +6.0% | −0.09 | fail (n) |
+| RS-W 14:00 | 2 | | | | | fail (n) |
+| BO-G 10:00 (straddle, GEX < 0) | 93 | +0.3% | 0.03 | −9.9%, t −2.32 | 1.19 | fail |
+| BO-V 10:00 (debit spread away from value) | 169 | −12.7% | −1.54 | −3.6% | −0.87 | fail |
+
+- **Debit paid as a share of the implied move (median):** BO-G 1.00, BO-V 0.35.
+- **RS-I cuts:** the 2023 p67 thresholds were 1.523 at 12:00 (n=179) and 1.696 at 14:00 (n=174).
+- **Qualifying days were as rare as the prior expected.** Discovery rows: IF_PIN 43, IC_WALL 7, IC_VA 52, against about 670 ATM flies. The heaviest-OI strikes and value-area edges usually sit outside 0.5–2 implied moves.
+- **2023 pre-check:** no cell has |t| > 1.5.
+- **Item 7:** no SPY cell reached t ≥ 2 with Welch ≥ 1.5. QQQ / IWM are "not run, SPY cell failed" for every mechanism.
+- **Still to run:** the single names (RS-P / RS-W, 1DTE), which run regardless.
