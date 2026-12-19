@@ -145,7 +145,8 @@ def stop(algo: Path, qc: QC):
 # scalp_flow_stats: the intraday desk's flow-screen analysis, run inside QC because QC keeps only
 # 100 KB of log per backtest and per day (2026-12-19), too little to log one row per session.
 SHARED = {"market_levels": Path(__file__).resolve().parent.parent / "market_levels.py",
-          "scalp_flow_stats": Path(__file__).resolve().parent.parent / "scalp_flow_stats.py"}
+          "scalp_flow_stats": Path(__file__).resolve().parent.parent / "scalp_flow_stats.py",
+          "scalp_chain_stats": Path(__file__).resolve().parent.parent / "scalp_chain_stats.py"}
 
 
 def shared_imports(src: str) -> list:
