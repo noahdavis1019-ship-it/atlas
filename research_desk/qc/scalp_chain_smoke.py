@@ -6,9 +6,9 @@
 #               implied_volatility as of the prior close, spot = underlying_last_price (the prior
 #               close), t = (expiry - prior trading date) / 365; then market_levels' 7-day, +/-5%
 #               universe. Matches QC's own gamma within ~0.5% (event desk, gex_smoke2 run
-#               50534116062). Sessions after a holiday did not match, so GEX / flip / max-OI are
-#               left blank (counted as 'post_holiday') when the prior trading day is not the
-#               previous weekday.
+#               50534116062). Data-quality flag (head of desk, 0DTE pre-registration item 6):
+#               gflag = 1 when the median |bs_gamma / QC greeks.gamma - 1| over the 20 near-ATM
+#               contracts within 7 days exceeds 2%; flagged sessions are left out of C2-C5.
 #   GEX sign  = calls +, puts - (customers long, dealers short: the usual, unobserved assumption)
 #   C2/C5 regime, C3 flip: at the prior close price; C4 max-OI strike: that day's expiry only
 # C6 implied vs realized: at 12:00, 0DTE (else nearest) ATM straddle mid / spot vs the 09:30-12:00
@@ -25,7 +25,7 @@ import math
 import pandas as pd
 from scalp_chain_stats import analyze
 from datetime import timedelta
-from market_levels import (implied_vol, bs_delta, net_gex, gex_universe, gamma_flip, max_oi_strike,
+from market_levels import (implied_vol, bs_delta, bs_gamma, net_gex, gex_universe, gamma_flip, max_oi_strike,
                            walls)
 
 START, END = (2024, 1, 2), (2024, 2, 29)
@@ -37,6 +37,7 @@ DECS = (30, 60, 90, 270, 330)            # 10:00 10:30 11:00 14:00 15:00
 PRICE_KS = sorted({0, 29, 59, 60, 90, 120, 149, 150, 209, 210, 270, 299, 329, 330} |
                   {k - 1 for k in DECS} | {k - 31 for k in DECS if k >= 31} | set(DECS) |
                   {k + 30 for k in DECS} | {k + 60 for k in DECS if k + 60 < N})
+GAMMA_TOL = 0.02  # agreed data-quality bar: median gamma mismatch vs QC above 2% flags the session
 SKEW_KS = (15, 60, 210)                  # 09:45, 10:30, 13:00 (slice time = end of bar k-1)
 
 
@@ -128,9 +129,6 @@ class ScalpChain(QCAlgorithm):
         today = self.time.date()
         if self.prev_day is None:
             return self._c("no_prior_session")
-        prev_wd = today - timedelta(days=3 if today.weekday() == 0 else 1)
-        if self.prev_day != prev_wd:
-            return self._c("post_holiday")
         try:
             rows = list(self.option_chain(self.eq[t]))
         except Exception as ex:
@@ -148,6 +146,17 @@ class ScalpChain(QCAlgorithm):
             chain.append({"right": "C" if c.right == OptionRight.CALL else "P", "strike": float(c.strike),
                           "t": (c.expiry.date() - self.prev_day).days / 365.0, "iv": float(iv),
                           "oi": float(oi or 0), "days": days})
+        # data-quality check: our gamma vs QC's published gamma on 20 near-ATM, <= 7-day contracts
+        near = sorted((c for c in rows if 0 <= (c.expiry.date() - today).days <= 7
+                       and getattr(c, "implied_volatility", 0) and getattr(c, "greeks", None) is not None
+                       and float(c.greeks.gamma or 0) > 0), key=lambda c: abs(float(c.strike) - spot))[:20]
+        errs = sorted(abs(bs_gamma(spot, float(c.strike), (c.expiry.date() - self.prev_day).days / 365.0,
+                                   float(c.implied_volatility)) / float(c.greeks.gamma) - 1) for c in near)
+        R0 = self.r[t]
+        R0["gerr"] = errs[len(errs) // 2] if errs else NAN
+        R0["gflag"] = 1 if not errs or R0["gerr"] > GAMMA_TOL else 0
+        if R0["gflag"]:
+            self._c("gex_flagged")
         uni = gex_universe(chain, spot)
         if not uni:
             return self._c("empty_universe")
@@ -226,7 +235,8 @@ class ScalpChain(QCAlgorithm):
                    "flip": R.get("flip", NAN), "mx": R.get("mx", NAN), "cw": R.get("cw", NAN),
                    "pw": R.get("pw", NAN), "n0": R.get("n0", 0), "im150": R.get("im150", NAN),
                    "sk15": R.get("sk15", NAN), "sk60": R.get("sk60", NAN), "sk210": R.get("sk210", NAN),
-                   "vix": R.get("vix", NAN), "vix9": R.get("vix9", NAN), "hi12": hi12, "lo12": lo12,
+                   "vix": R.get("vix", NAN), "vix9": R.get("vix9", NAN),
+                   "gflag": R.get("gflag", 1), "gerr": R.get("gerr", NAN), "hi12": hi12, "lo12": lo12,
                    "dh": dh, "dl": dl, "last": last}
             for k in PRICE_KS:
                 row[f"o{k}"], row[f"c{k}"] = o[k], c[k]

@@ -56,3 +56,18 @@ def test_run_qc_uploads_both_modules_and_the_algorithm_charges_config_micro_cost
     ks = re.search(r"^PRICE_KS = (sorted\(.*?\}\))$", src, re.M | re.S)
     have = eval(ks.group(1), {"DECS": (30, 60, 90, 270, 330), "N": 390})
     assert set(KS) <= set(have), set(KS) - set(have)
+
+
+def test_gex_flagged_sessions_are_left_out_of_every_gex_rule_and_counted():
+    df = _rows(390, seed=2, plant=40.0)
+    df["gflag"] = 0
+    base = S.analyze(df, COSTS)
+    df["gflag"] = 1  # every session fails the gamma check: no GEX-conditioned rule has data
+    lines = S.analyze(df, COSTS)
+    assert any(l.startswith("GEX data-quality flag: 390 sessions") for l in lines), lines[:3]
+    for rule in ("C2a", "C2b", "C3", "C4", "C5"):
+        assert any(l.startswith(f"N {rule}") and "n=0 UNDERPOWERED" in l for l in lines), rule
+        assert any(l.startswith(f"N {rule}") and "UNDERPOWERED" not in l for l in base), rule
+    # rules that do not use GEX are untouched
+    pick = lambda ls: [l for l in ls if l.startswith(("N C6", "N C7", "N C8"))]
+    assert pick(lines) == pick(base)

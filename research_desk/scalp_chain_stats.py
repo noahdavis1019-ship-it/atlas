@@ -10,6 +10,10 @@ mx (max-OI strike of that day's expiry), im150 (0DTE straddle / spot at 12:00), 
 sk210 (25-delta put IV - call IV at 09:45 / 10:30 / 13:00), vix and vix9 (prior close), hi12 /
 lo12 (09:30-12:00 range), dh / dl / last (day high, low, last close), and o{k} / c{k}: the open /
 close of minute bar k (minutes after 09:30) for the bars the rules use.
+gflag = 1 marks a session whose GEX snapshot failed the agreed data-quality check (median
+|market_levels.bs_gamma / QC gamma - 1| > 2% over 20 near-ATM contracts within 7 days; head of desk
+2026-12-19, 0DTE pre-registration item 6): such rows are left out of every GEX-conditioned rule
+(C2-C5), selection and control alike, and counted on their own line.
 Step 1 prints trade counts and drops rules under MIN_N before any return; step 2 scores the rest.
 """
 from __future__ import annotations
@@ -71,16 +75,19 @@ def rules(df: pd.DataFrame, costs: Dict[str, float]):
     big = long[long.mom.abs() >= p70]
     fade = big.assign(side=-np.sign(big.mom), ret=big.r30)
     follow = big.assign(side=np.sign(big.mom), ret=big.r30)
+    good = lambda x: x[x.gflag != 1] if "gflag" in x else x  # GEX snapshot passed the gamma check
+    fade, follow = good(fade), good(follow)
     out["C2a GEX>0: fade a 30-min move >= p70, m30"] = (fade[fade.gex > 0], fade)
     out["C2b GEX<0: follow a 30-min move >= p70, m30"] = (follow[follow.gex < 0], follow)
     d60 = long[long.k == 60]
     d60 = d60[d60.mom.abs() >= d60.mom.abs().quantile(.7)].assign(
         side=lambda x: np.sign(x.mom), ret=lambda x: _ret(x, "o60", "o120"))
+    d60 = good(d60)
     out["C3 below gamma flip at 10:30, strong 30-min move -> follow, m60"] = (d60[d60.c59 < d60.flip], d60)
-    pin = df.assign(side=np.sign(df.mx - df.c329), ret=_ret(df, "o330", "last")).dropna(subset=["mx"])
+    pin = good(df.assign(side=np.sign(df.mx - df.c329), ret=_ret(df, "o330", "last")).dropna(subset=["mx"]))
     near = (pin.mx - pin.c329).abs() <= 0.5 * pin.atr_pct * pin.c329
     out["C4 max-OI strike within 0.5 ATR at 15:00 -> toward it, close"] = (pin[near], pin)
-    c5 = df.assign(side=1.0, ret=_ret(df, "o330", "last"))
+    c5 = good(df.assign(side=1.0, ret=_ret(df, "o330", "last")))
     out["C5 GEX>0 -> long 15:00-close"] = (c5[c5.gex > 0], c5)
     r6 = df.assign(ratio=df.im150 / ((df.hi12 - df.lo12) / df.o0), mv=np.sign(df.c149 / df.o0 - 1),
                    ret=_ret(df, "o150", "last")).dropna(subset=["ratio"])
@@ -107,6 +114,8 @@ def rules(df: pd.DataFrame, costs: Dict[str, float]):
 def analyze(df: pd.DataFrame, costs: Dict[str, float]) -> List[str]:
     lines = [f"rows {len(df)} sessions {df.date.nunique()} {df.date.min():%Y-%m-%d}..{df.date.max():%Y-%m-%d}",
              "C12 post-opex: dropped before the run, ~18 sessions (UNDERPOWERED, not dead)"]
+    nflag = int(df.loc[df.gflag == 1, "date"].nunique()) if "gflag" in df else 0
+    lines.append(f"GEX data-quality flag: {nflag} sessions left out of C2-C5 (gamma check > 2%)")
     rs = rules(df, costs)
     lines.append(f"step 1: trade counts (MIN_N = {MIN_N})")
     ok = {}
