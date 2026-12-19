@@ -295,3 +295,22 @@ sessions before the first public session and sold the session before (never held
   generates the windows; the committed val window files are empty placeholders that make the run refuse
   to start. Added context only: median entry spread, delta-hedged-at-entry mid return, decomposition
   without the spread rule at exit.
+
+## 2026-12-19: 0DTE v2 primary RS-G (SPY IFLY 14:00 on positive-GEX days): fails
+
+Source: `reports/qc/2026-12-19-odte_v2_rsg.json` (run 50541004289). Pre-registration v2 / v2.1 / item 6.
+
+**Days:** discovery 319, of which 270 non-event and unflagged; GEX > 0 on 158, GEX < 0 on 112; 0 flagged.
+
+| Cell (f = 0.10) | n | Mean | t_wk | Notes |
+|---|---|---|---|---|
+| **RS-G** (GEX > 0) | 158 | +2.4% | 1.63 | hit 71%, h1 +2.8%, h2 +1.9%, ex-crash +2.7%, maxDD $571 (1.3× risk) |
+| Control (IFLY, all days) | 270 | +1.8% | 1.05 | maxDD $905 (2.2× risk) |
+| GEX < 0 (contrast) | 112 | +0.9% | 0.26 | |
+
+- **RS-G vs control:** mean difference +0.6%, Welch t 0.31. The bar was t ≥ 2.
+- **RS-G at other fills:** mid +2.8%, t 1.90; f = 0.25 +1.9%, t 1.25.
+- **Verdict:** fails at t ≥ 2 and fails to beat its control. Positive GEX shows a smaller drawdown (1.3× risk vs 2.2×), not a measurable edge. This matches the intraday desk's C2a (t −2.18): no dampening on dealer-long-gamma days.
+- **2023 pre-check:** RS-G +2.6%, t 1.26 (n=79); control +0.9%, t 0.69. Three 2023 sessions were flagged.
+- **Skips:** early_close 5, no_quote 42, strikes 4, wide 29.
+- **GEX data check** (gex_smoke3, January 2024): QC's snapshot matches market_levels gamma within ~1% on every session once t uses the real prior trading day. The "post-holiday mismatch" in gex_smoke2 was a convention error.
