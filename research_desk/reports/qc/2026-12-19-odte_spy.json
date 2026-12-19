@@ -23,13 +23,13 @@
    }
   ],
   "backtestEnd": "2025-06-30 23:59:59",
-  "backtestId": "3d77b2d8789cf90d7ed575ffcbdfde5f",
+  "backtestId": "defc82b08c7bec2deb9ae29e71b35ccf",
   "backtestStart": "2023-01-03 00:00:00",
   "completed": true,
-  "created": "2026-12-19 19:19:08",
+  "created": "2026-12-19 19:24:07",
   "error": null,
   "hasInitializeError": false,
-  "name": "odte_spy 2026-12-19 19:19",
+  "name": "odte_spy 2026-12-19 19:24",
   "nodeName": "B2-8 node b41679b7",
   "note": null,
   "optimizationId": null,
@@ -38,27 +38,27 @@
   "outOfSampleMaxEndDate": null,
   "parameterSet": [],
   "progress": 1,
-  "projectId": 41287665,
+  "projectId": 41287843,
   "researchGuide": {
    "backtestCount": 1,
    "minutes": 1,
-   "parameters": 195
+   "parameters": 199
   },
   "serverStatistics": {
-   "CPU Usage": "151.4%",
-   "Hostname": "BACKTESTING-com-3d77b2d8789cf90d7ed575ffcbdfde5f",
+   "CPU Usage": "152.0%",
+   "Hostname": "BACKTESTING-com-defc82b08c7bec2deb9ae29e71b35ccf",
    "LEAN Version": "v2.5.0.0.18351",
    "Total RAM (MB)": "8192",
    "Up Time": "0d 00:02:45",
-   "Used RAM (MB)": "1372"
+   "Used RAM (MB)": "1158"
   },
-  "snapshotId": 41287670,
+  "snapshotId": 41287848,
   "stacktrace": null,
   "status": "Completed.",
   "tradeableDates": 624
  },
- "backtest_id": "3d77b2d8789cf90d7ed575ffcbdfde5f",
- "project_id": 41287665,
+ "backtest_id": "defc82b08c7bec2deb9ae29e71b35ccf",
+ "project_id": 41287843,
  "runtime_statistics": {
   "Equity": "$1,000,000.00",
   "Fees": "-$0.00",
