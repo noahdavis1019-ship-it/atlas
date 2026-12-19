@@ -66,6 +66,7 @@ class ScalpChain(QCAlgorithm):
         self.vlast = {}
         self.day = None
         self.prev_day = None
+        self.last_session = None
         self.rows = []
         self.cnt = {}
         self._reset()
@@ -93,7 +94,9 @@ class ScalpChain(QCAlgorithm):
         d = self.time.date()
         if self.day is not None and d != self.day:
             self._flush()
-            self.prev_day = self.day
+            # the prior TRADING session: CBOE daily data also arrives on weekends, so a calendar
+            # day with slices is not necessarily a session (smoke run 50538330594)
+            self.prev_day = self.last_session
         self.day = d
         for name, sym in self.vix.items():
             if slice.contains_key(sym):
@@ -220,6 +223,10 @@ class ScalpChain(QCAlgorithm):
 
     def _flush(self):
         d = self.day
+        if all(self.a[t]["o"][0] != self.a[t]["o"][0] for t in UNDS):
+            self._reset()  # no regular-session bars: a weekend / holiday slice, not a session
+            return
+        self.last_session = d
         for t in UNDS:
             A, R = self.a[t], self.r[t]
             o, c = A["o"], A["c"]
