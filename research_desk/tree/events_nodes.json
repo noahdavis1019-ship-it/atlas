@@ -232,7 +232,7 @@
    "rationale": "SEC catalyst 8k_101: short at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "promising",
+   "status": "parked",
    "results": {
     "spec_hash": "a5bc082fe017",
     "discovery": {
@@ -294,6 +294,11 @@
      "evaluated": "2026-12-19"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "parked",
+    "on": "2026-12-19T14:21:39+00:00",
+    "reason": "Head of desk 2026-12-19: single-name event shorts. On liquid names (price >= 10, ADV20 >= 20M) the event desk found them thin or gone (offering d2 +54 bps, 8k_502.1 +53 bps over 1 day) and largely a generic post-filing drift vs the random-session control (2b8af17, 4af7d07). Noah trades options and futures, not short stock, and puts cannot carry 50 bps over 1-2 days. Real, not tradeable by Noah; validation is saved."
    }
   },
   {
@@ -380,7 +385,7 @@
    "rationale": "SEC catalyst 8k_101: short at the first open after the filing is accepted, exit d2. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "promising",
+   "status": "parked",
    "results": {
     "spec_hash": "2046602c39c7",
     "discovery": {
@@ -442,6 +447,11 @@
      "evaluated": "2026-12-19"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "parked",
+    "on": "2026-12-19T14:21:40+00:00",
+    "reason": "Head of desk 2026-12-19: single-name event shorts. On liquid names (price >= 10, ADV20 >= 20M) the event desk found them thin or gone (offering d2 +54 bps, 8k_502.1 +53 bps over 1 day) and largely a generic post-filing drift vs the random-session control (2b8af17, 4af7d07). Noah trades options and futures, not short stock, and puts cannot carry 50 bps over 1-2 days. Real, not tradeable by Noah; validation is saved."
    }
   },
   {
@@ -676,7 +686,7 @@
    "rationale": "SEC catalyst 8k_101: short at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "promising",
+   "status": "parked",
    "results": {
     "spec_hash": "9454c3f2f4e6",
     "discovery": {
@@ -738,6 +748,11 @@
      "evaluated": "2026-12-19"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "parked",
+    "on": "2026-12-19T14:21:40+00:00",
+    "reason": "Head of desk 2026-12-19: single-name event shorts. On liquid names (price >= 10, ADV20 >= 20M) the event desk found them thin or gone (offering d2 +54 bps, 8k_502.1 +53 bps over 1 day) and largely a generic post-filing drift vs the random-session control (2b8af17, 4af7d07). Noah trades options and futures, not short stock, and puts cannot carry 50 bps over 1-2 days. Real, not tradeable by Noah; validation is saved."
    }
   },
   {
@@ -824,7 +839,7 @@
    "rationale": "SEC catalyst 8k_502: short at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "promising",
+   "status": "parked",
    "results": {
     "spec_hash": "744870d926ae",
     "discovery": {
@@ -886,6 +901,11 @@
      "evaluated": "2026-12-19"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "parked",
+    "on": "2026-12-19T14:21:40+00:00",
+    "reason": "Head of desk 2026-12-19: single-name event shorts. On liquid names (price >= 10, ADV20 >= 20M) the event desk found them thin or gone (offering d2 +54 bps, 8k_502.1 +53 bps over 1 day) and largely a generic post-filing drift vs the random-session control (2b8af17, 4af7d07). Noah trades options and futures, not short stock, and puts cannot carry 50 bps over 1-2 days. Real, not tradeable by Noah; validation is saved."
    }
   },
   {
@@ -972,7 +992,7 @@
    "rationale": "SEC catalyst 8k_502: short at the first open after the filing is accepted, exit d1. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "promising",
+   "status": "parked",
    "results": {
     "spec_hash": "38cb174afed2",
     "discovery": {
@@ -1034,6 +1054,11 @@
      "evaluated": "2026-12-19"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "parked",
+    "on": "2026-12-19T14:21:40+00:00",
+    "reason": "Head of desk 2026-12-19: single-name event shorts. On liquid names (price >= 10, ADV20 >= 20M) the event desk found them thin or gone (offering d2 +54 bps, 8k_502.1 +53 bps over 1 day) and largely a generic post-filing drift vs the random-session control (2b8af17, 4af7d07). Noah trades options and futures, not short stock, and puts cannot carry 50 bps over 1-2 days. Real, not tradeable by Noah; validation is saved."
    }
   },
   {
@@ -1268,7 +1293,7 @@
    "rationale": "SEC catalyst 8k_502: short at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "promising",
+   "status": "parked",
    "results": {
     "spec_hash": "56b24f456d62",
     "discovery": {
@@ -1330,6 +1355,11 @@
      "evaluated": "2026-12-19"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "parked",
+    "on": "2026-12-19T14:21:41+00:00",
+    "reason": "Head of desk 2026-12-19: single-name event shorts. On liquid names (price >= 10, ADV20 >= 20M) the event desk found them thin or gone (offering d2 +54 bps, 8k_502.1 +53 bps over 1 day) and largely a generic post-filing drift vs the random-session control (2b8af17, 4af7d07). Noah trades options and futures, not short stock, and puts cannot carry 50 bps over 1-2 days. Real, not tradeable by Noah; validation is saved."
    }
   },
   {
@@ -2008,7 +2038,7 @@
    "rationale": "SEC catalyst 8k_801: short at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "promising",
+   "status": "parked",
    "results": {
     "spec_hash": "b9b1deb5cf97",
     "discovery": {
@@ -2070,6 +2100,11 @@
      "evaluated": "2026-12-19"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "parked",
+    "on": "2026-12-19T14:21:41+00:00",
+    "reason": "Head of desk 2026-12-19: single-name event shorts. On liquid names (price >= 10, ADV20 >= 20M) the event desk found them thin or gone (offering d2 +54 bps, 8k_502.1 +53 bps over 1 day) and largely a generic post-filing drift vs the random-session control (2b8af17, 4af7d07). Noah trades options and futures, not short stock, and puts cannot carry 50 bps over 1-2 days. Real, not tradeable by Noah; validation is saved."
    }
   },
   {
@@ -2156,7 +2191,7 @@
    "rationale": "SEC catalyst 8k_801: short at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "promising",
+   "status": "parked",
    "results": {
     "spec_hash": "c6da7d446556",
     "discovery": {
@@ -2218,6 +2253,11 @@
      "evaluated": "2026-12-19"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "parked",
+    "on": "2026-12-19T14:21:41+00:00",
+    "reason": "Head of desk 2026-12-19: single-name event shorts. On liquid names (price >= 10, ADV20 >= 20M) the event desk found them thin or gone (offering d2 +54 bps, 8k_502.1 +53 bps over 1 day) and largely a generic post-filing drift vs the random-session control (2b8af17, 4af7d07). Noah trades options and futures, not short stock, and puts cannot carry 50 bps over 1-2 days. Real, not tradeable by Noah; validation is saved."
    }
   },
   {
@@ -3044,7 +3084,7 @@
    "rationale": "SEC catalyst nt: short at the first open after the filing is accepted, exit eod. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "promising",
+   "status": "parked",
    "results": {
     "spec_hash": "7b93e039afdb",
     "discovery": {
@@ -3106,6 +3146,11 @@
      "evaluated": "2026-12-19"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "parked",
+    "on": "2026-12-19T14:21:42+00:00",
+    "reason": "Head of desk 2026-12-19: single-name event shorts. On liquid names (price >= 10, ADV20 >= 20M) the event desk found them thin or gone (offering d2 +54 bps, 8k_502.1 +53 bps over 1 day) and largely a generic post-filing drift vs the random-session control (2b8af17, 4af7d07). Noah trades options and futures, not short stock, and puts cannot carry 50 bps over 1-2 days. Real, not tradeable by Noah; validation is saved."
    }
   },
   {
@@ -4228,7 +4273,7 @@
    "rationale": "SEC catalyst offering: short at the first open after the filing is accepted, exit d5. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "promising",
+   "status": "parked",
    "results": {
     "spec_hash": "69af66d6ed31",
     "discovery": {
@@ -4290,6 +4335,11 @@
      "evaluated": "2026-12-19"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "parked",
+    "on": "2026-12-19T14:21:42+00:00",
+    "reason": "Head of desk 2026-12-19: single-name event shorts. On liquid names (price >= 10, ADV20 >= 20M) the event desk found them thin or gone (offering d2 +54 bps, 8k_502.1 +53 bps over 1 day) and largely a generic post-filing drift vs the random-session control (2b8af17, 4af7d07). Noah trades options and futures, not short stock, and puts cannot carry 50 bps over 1-2 days. Real, not tradeable by Noah; validation is saved."
    }
   },
   {
@@ -4376,7 +4426,7 @@
    "rationale": "SEC catalyst offering: short at the first open after the filing is accepted, exit d10. Splits on ev_* (filing details) and pre_* (trend, volatility, gap).",
    "origin": "seed",
    "created": "2026-12-18T08:13:51+00:00",
-   "status": "promising",
+   "status": "parked",
    "results": {
     "spec_hash": "98df3f1187f4",
     "discovery": {
@@ -4438,6 +4488,11 @@
      "evaluated": "2026-12-19"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "parked",
+    "on": "2026-12-19T14:21:42+00:00",
+    "reason": "Head of desk 2026-12-19: single-name event shorts. On liquid names (price >= 10, ADV20 >= 20M) the event desk found them thin or gone (offering d2 +54 bps, 8k_502.1 +53 bps over 1 day) and largely a generic post-filing drift vs the random-session control (2b8af17, 4af7d07). Noah trades options and futures, not short stock, and puts cannot carry 50 bps over 1-2 days. Real, not tradeable by Noah; validation is saved."
    }
   },
   {
@@ -5190,7 +5245,7 @@
    "rationale": "Event desk (2026-12-18), one added condition vs E-offering-d2-S: the issuer is already more than 50% below its 52-week high. Mechanism: a priced deal from a broken stock is need-based survival financing, not opportunistic; the new float lands on a holder base that is already underwater, the underwriter's stabilization bid ends within days, and buyers of the deal flip it, so supply keeps hitting the tape for two sessions. Discovery (scripted check, SPY-adjusted, net 10bps): n=853 mean +343bps median +402 hit 0.64 t_day 5.14; ex-crash +327 median +405 t_day 4.51. Short side: borrow on these names may be hard/expensive (not modelled).",
    "origin": "loop",
    "created": "2026-12-18T08:53:52+00:00",
-   "status": "promising",
+   "status": "parked",
    "results": {
     "spec_hash": "43fde246a064",
     "discovery": {
@@ -5261,6 +5316,11 @@
      "evaluated": "2026-12-19"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "parked",
+    "on": "2026-12-19T14:21:42+00:00",
+    "reason": "Head of desk 2026-12-19: single-name event shorts. On liquid names (price >= 10, ADV20 >= 20M) the event desk found them thin or gone (offering d2 +54 bps, 8k_502.1 +53 bps over 1 day) and largely a generic post-filing drift vs the random-session control (2b8af17, 4af7d07). Noah trades options and futures, not short stock, and puts cannot carry 50 bps over 1-2 days. Real, not tradeable by Noah; validation is saved."
    }
   },
   {
@@ -5273,7 +5333,7 @@
    "rationale": "Event desk (2026-12-18), one added condition vs E-offering-d2-S: the entry session opens at least 0.5% below the prior close (the deal's discount is visible at the open). Mechanism: an overnight bought deal priced at a discount resets the clearing price; deal allocations bought at the discount are flipped into the open and over the next session, and the open gap shows how much the syndicate had to give up, i.e. how weak demand for the paper was. Discovery: n=924 mean +200bps median +94 hit 0.57 t_day 4.46; ex-crash +211 median +115 t_day 4.50.",
    "origin": "loop",
    "created": "2026-12-18T08:53:53+00:00",
-   "status": "promising",
+   "status": "parked",
    "results": {
     "spec_hash": "5ca50f0c643e",
     "discovery": {
@@ -5344,6 +5404,11 @@
      "evaluated": "2026-12-19"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "parked",
+    "on": "2026-12-19T14:21:43+00:00",
+    "reason": "Head of desk 2026-12-19: single-name event shorts. On liquid names (price >= 10, ADV20 >= 20M) the event desk found them thin or gone (offering d2 +54 bps, 8k_502.1 +53 bps over 1 day) and largely a generic post-filing drift vs the random-session control (2b8af17, 4af7d07). Noah trades options and futures, not short stock, and puts cannot carry 50 bps over 1-2 days. Real, not tradeable by Noah; validation is saved."
    }
   },
   {
@@ -5605,7 +5670,7 @@
    "rationale": "Event desk (2026-12-18), one added condition vs E-8k_502-d1-S: 8-K Item 5.02 (officer/director change) at a high-beta stock (pre_beta >= 1.3). Mechanism: a management change adds uncertainty about strategy and guidance; in high-beta names, holders are momentum/growth money with little tolerance for uncertainty, so they sell the next session before the new team says anything. Discovery: n=2,124 mean +49bps median +54 hit 0.56 t_day 2.90; ex-crash +51 median +55 t_day 2.89.",
    "origin": "loop",
    "created": "2026-12-18T08:53:56+00:00",
-   "status": "promising",
+   "status": "parked",
    "results": {
     "spec_hash": "95ad4f6027f5",
     "discovery": {
@@ -5676,6 +5741,11 @@
      "evaluated": "2026-12-19"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "parked",
+    "on": "2026-12-19T14:21:43+00:00",
+    "reason": "Head of desk 2026-12-19: single-name event shorts. On liquid names (price >= 10, ADV20 >= 20M) the event desk found them thin or gone (offering d2 +54 bps, 8k_502.1 +53 bps over 1 day) and largely a generic post-filing drift vs the random-session control (2b8af17, 4af7d07). Noah trades options and futures, not short stock, and puts cannot carry 50 bps over 1-2 days. Real, not tradeable by Noah; validation is saved."
    }
   },
   {
