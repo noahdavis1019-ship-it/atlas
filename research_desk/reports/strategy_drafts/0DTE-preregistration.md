@@ -119,3 +119,111 @@ All of these are read at f = 0.10, on non-event discovery days:
 
 The primary fails the bar at f = 0.10 and no secondary cell clears t ≥ 3. Then the 0DTE
 short-premium line is closed for SPY, and SPX is not tried.
+
+---
+
+# v2 (2026-12-19, after the coordinator's direction): conditioned 0DTE structures
+
+v1 above ran and failed (`reports/qc_verdicts.md`, 2026-12-19). Its unconditional cells are now
+the **controls**. Every v2 test is a structure placed for a stated reason that the range should
+hold, or break, using only facts known at entry.
+
+**Already seen, disclosed.** v1 measured these on discovery:
+
+- the 24 unconditional SPY cells;
+- range-ratio and VIX median splits (SPY IFLY, held to 15:55, 3 entry times);
+- IFLY 14:00 on event days.
+
+These are not re-proposed. "Move already spent" is the high range-ratio side. It is excluded
+because v1 measured it, and at 14:00 it went the other way: the low side was better, with
+t_vs_uncond 1.42.
+
+## Shared definitions: `research_desk/levels.py`, agreed with the intraday desk before coding
+
+All of these are known at entry. Open interest is the latest value QC holds at 09:30, which is
+the prior day's end-of-day OI published that morning.
+
+- **Gamma.** Black-Scholes, rate 0, with IV solved from each contract's prior-close mid. Gamma
+  times S·σ√T is fixed by the price, so the year-fraction convention does not change GEX.
+- **Net GEX.** Σ OI × Γ × 100 × S² × 0.01, with calls counted + and puts −: dollars per 1%
+  move, under the standard customers-long / dealers-short assumption, which is not observed.
+  Contracts included: expiries ≤ 7 calendar days, strikes within ±5% of spot. That is a
+  truncation, written down here.
+  - **Regime:** + when net GEX at the prior close is > 0.
+- **Gamma flip.** The nearest level to spot in [0.95 S, 1.05 S], on a 0.1% grid, where net GEX
+  recomputed at that level (each contract's IV held) crosses zero. If none exists, record "no flip".
+- **Max-OI strike, call wall, put wall.** Computed over contracts expiring that day, using
+  call + put OI.
+  - Call wall: the call strike with the largest OI above spot.
+  - Put wall: the put strike with the largest OI below spot.
+- **Value area (prior regular session, 1-minute bars).**
+  - Each bar's volume goes to the bin holding (H + L + C) / 3.
+  - Bin width is 0.05% of the prior close.
+  - POC is the largest bin.
+  - The value area grows from the POC, adding the larger adjacent bin, until it holds ≥ 70% of
+    volume. VAH and VAL are its edges.
+
+## Underlyings
+
+- **SPY, QQQ, IWM:** same-day expiry. A day without one is skipped and counted.
+- **Single names:** AAPL, MSFT, NVDA, TSLA, AMZN, META, with 1–5 DTE (below).
+- **Wings scale with price:**
+  - IFLY wings: the strike nearest ±1.0% of spot. For SPY at 500 that is v1's $5.
+  - IC wings: 0.6% beyond each short.
+- **Tradeability:**
+  - Index ETFs: v1's rule (a quote on every leg, spread ≤ $0.05).
+  - Single names: spread ≤ max($0.05, 10% of mid).
+
+## Tests
+
+Entries at 12:00 and 14:00 hold to 15:55, unless noted. Fills and returns are as in v1. The bar
+is read at f = 0.10.
+
+| id | Reason the range holds or breaks | Structure | Trade only when | Control (same days, same entry) |
+|---|---|---|---|---|
+| RS-G | Dealers long gamma hedge against moves | IFLY at the ATM strike | GEX regime + | IFLY on all days; GEX − days reported as the contrast |
+| RS-P | Pin toward heavy expiring OI | IFLY centred on the max-OI strike | max-OI strike within 0.5 × IM of spot | ATM IFLY on the same days |
+| RS-W | Hedging flows defend the walls | IC, shorts at the call wall / put wall | both walls 0.5–2.0 × IM from spot | IC1 (±1 × IM) on the same days |
+| RS-V | Accepted value rotates inside it | IC, shorts at the first strikes outside the prior VAH / VAL | spot inside the prior value area at entry; both edges 0.5–2.0 × IM away | IC1 on the same days |
+| RS-I | Rich implied vs recent realized: the variance premium is larger | IFLY at ATM | IM / RV20 ≥ 2023 p67, where RV20 = median \|S(15:55) − S(entry)\| over the prior 20 sessions, same entry time | IFLY on all days |
+| BO-G | Dealers short gamma amplify moves | long ATM straddle, entry 10:00 | GEX regime − | long straddle on all days |
+| BO-V | Auction acceptance: price leaves value and trends | debit spread away from value (long ATM, short at 1 × IM), entry 10:00 | spot outside the prior value area at 10:00 | the same debit spread pointed by the 09:30–10:00 move's sign, on all days |
+
+Index family: RS × 2 entries × 3 underlyings (30 cells), plus BO × 3 underlyings (6 cells) = **36 cells**.
+
+**Single names (1–5 DTE).**
+- Structures: RS-P and RS-W only.
+- Entry: Thursday 14:00, into that week's Friday expiry. Exit: Friday 15:55.
+- Weeks with a scheduled 2.02 filing for that name (`catalysts/earnings_202.csv`) are skipped.
+- The six names are pooled per structure, with t clustered by week: 2 cells, plus their controls.
+
+**Primary cell:** RS-G, SPY, 14:00. This is the coordinator's first reason, and the cell closest
+to v1's lead. Its bar is t ≥ 2.
+
+**Every other cell (37):** t ≥ 3.
+
+## Bar for every cell (at f = 0.10, non-event discovery days)
+
+- n ≥ 80
+- mean > 0
+- t_wk at least the cell's bar
+- both halves > 0
+- ex-crash > 0
+- max drawdown reported
+- beats its control on the same days, Welch t ≥ 2
+
+2023 is reported as a pre-check and is where the p67 cutoff is set.
+
+## Considered, not tested now
+
+- **Post-event vol crush** (sell after the 08:30 release on CPI/NFP/PCE days): about 50 release
+  days in discovery cannot reach n ≥ 80.
+- **Dispersion vs index:** it needs single-name IV surfaces every day. Deferred.
+- **Charm / opex roll-off:** the intraday desk has these (C5, C12). Not duplicated here.
+
+## Prior
+
+- RS-G and RS-P are the likeliest to show anything. RS-P most, because pinning has a direct
+  mechanism on the expiry day.
+- RS-W and RS-V will often have no qualifying days at 14:00, since walls sit far from spot.
+- BO-G has to beat a control that loses about 15%, so a "pass" there needs care.
