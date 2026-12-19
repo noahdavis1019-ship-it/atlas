@@ -1255,6 +1255,89 @@
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
+  },
+  {
+   "id": "E-dclose-d5.PRE",
+   "parent": "E-dclose-d5",
+   "filter": "(pre_tight == 1) and (pre_earn_k == 6)",
+   "side": "long",
+   "decision": "dclose",
+   "hold": "d5",
+   "rationale": "M2 pre-earnings run-up (pre-registered 2026-12-19, approved): long from the close 6 sessions before the EXPECTED report date, out at the close the session before it (d5; the registered 5-before/4-session hold moved one session earlier because the tree has no d4, set before any number). Expected date = last prior 8-K 2.02 + median gap of prior reports (past dates only, >= 3, close pairs keep the later). Mechanism: earnings-announcement premium (Frazzini-Lamont; Barber et al.): attention and hedging demand lift names into the event; calls also gain from the IV ramp. Reports that arrive earlier than expected stay in (counted in the report).",
+   "origin": "loop",
+   "created": "2026-12-19T19:31:42+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "9c3504eb5db9",
+    "discovery": {
+     "node": {
+      "n": 1142,
+      "mean_bps": 15.5,
+      "median_bps": 20.7,
+      "hit": 0.528,
+      "t": 1.18,
+      "days": 40,
+      "t_day": 0.81
+     },
+     "node_raw": {
+      "n": 1142,
+      "mean_bps": 82.2,
+      "median_bps": 71.4,
+      "hit": 0.577,
+      "t": 5.66,
+      "days": 40,
+      "t_day": 2.05
+     },
+     "control": {
+      "n": 185942,
+      "mean_bps": -11.6,
+      "median_bps": -15.0,
+      "hit": 0.479,
+      "t": -12.4,
+      "days": 79,
+      "t_day": -1.33
+     },
+     "parent": {
+      "n": 185942,
+      "mean_bps": -11.6,
+      "median_bps": -15.0,
+      "hit": 0.479,
+      "t": -12.4,
+      "days": 79,
+      "t_day": -1.33
+     },
+     "half1": {
+      "n": 9,
+      "mean_bps": -115.4,
+      "median_bps": -92.2,
+      "hit": 0.444,
+      "t": -1.2,
+      "days": 3,
+      "t_day": -2.33
+     },
+     "half2": {
+      "n": 1133,
+      "mean_bps": 16.6,
+      "median_bps": 21.1,
+      "hit": 0.529,
+      "t": 1.26,
+      "days": 37,
+      "t_day": 0.86
+     },
+     "ex_crash": {
+      "n": 933,
+      "mean_bps": 23.3,
+      "median_bps": 26.5,
+      "hit": 0.535,
+      "t": 1.63,
+      "days": 33,
+      "t_day": 1.06
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-19"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ],
  "scans": 9
