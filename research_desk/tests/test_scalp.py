@@ -185,3 +185,15 @@ def test_afternoon_cross_signals_use_only_the_past():
     assert all(before[c] == before[c] for c in new)  # all defined at 14:00
     bad = [c for c in new if not np.isclose(before[c], after[c])]
     assert not bad, bad
+
+
+def test_micro_cost_follows_its_fee_math_and_exceeds_full_size():
+    """MICRO_COST_BPS = one tick / price + round-trip fees / micro notional, rounded up to 0.1 bp.
+    A micro has 1/10 the notional of the full-size contract at a similar fee, so it costs more."""
+    import math
+    from research_desk import config
+    for sym, (tick_pts, price, mult, fees) in config.MICRO_SPECS.items():
+        bps = (tick_pts / price + fees / (mult * price)) * 1e4
+        assert config.MICRO_COST_BPS[sym] == math.ceil(bps * 10) / 10, sym
+        assert config.MICRO_COST_BPS[sym] > config.FUTURES_COST_BPS[sym], sym
+    assert set(config.MICRO_COST_BPS) == {"SPY", "QQQ", "IWM", "DIA"}

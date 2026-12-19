@@ -195,6 +195,16 @@ SCALP_SYMBOLS = ("SPY", "QQQ", "IWM", "DIA", "AAPL", "MSFT", "NVDA", "AMZN", "ME
 # CL 0.01/70 + 2.5/70k; NG 0.001/3 + 2.5/30k; ZB (1/32)/115 + 2.5/115k. Rounded up.
 FUTURES_COST_BPS = {"SPY": 0.5, "QQQ": 0.2, "IWM": 0.7, "DIA": 0.4, "GLD": 0.5, "SLV": 1.9,
                     "USO": 1.8, "UNG": 4.2, "TLT": 2.9}
+# MICRO_COST_BPS: round trip of the MICRO contract in bps of notional (2026-12-19, intraday desk;
+# a $2k account trades micros, not full-size). One tick / price + round-trip fees / notional,
+# rounded up to 0.1 bp. MICRO_SPECS = (tick in index points, typical 2024-26 price, $ per point,
+# $ round-trip fees ~ $0.62/side exchange + clearing + broker). Notional MES $5x6000 = $30k,
+# MNQ $2x21000 = $42k, M2K $5x2300 = $11.5k, MYM $0.5x44000 = $22k. Same tick fraction as the
+# full-size contract, ~same dollar fee on 1/10 the notional, so 1.6-2.5x FUTURES_COST_BPS.
+# Excludes slippage beyond one tick and ETF-proxy basis. Use wherever micros are the vehicle.
+MICRO_SPECS = {"SPY": (0.25, 6000, 5.0, 1.24), "QQQ": (0.25, 21000, 2.0, 1.24),
+               "IWM": (0.1, 2300, 5.0, 1.24), "DIA": (1.0, 44000, 0.5, 1.24)}
+MICRO_COST_BPS = {"SPY": 0.9, "QQQ": 0.5, "IWM": 1.6, "DIA": 0.8}
 PROXY_TREE_FILE = PKG_DIR / "tree" / "proxy_nodes.json"
 # ---- Penny-stock stage (penny.py), Noah 2026-12-17
 # $1 floor: under it many names are near delisting (Nasdaq's $1 bid rule) and sub-penny
