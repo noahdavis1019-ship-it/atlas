@@ -1,0 +1,129 @@
+{
+ "algorithm": "scalp_profile.py",
+ "backtest": {
+  "analysis": [
+   {
+    "issue": "The equity curve is flat for several days in a row.",
+    "name": "FlatEquityCurveAnalysis",
+    "sample": [
+     {
+      "end": "2025-03-08T05:00:00",
+      "start": "2024-01-03T05:00:00Z",
+      "trading_days": 131
+     }
+    ],
+    "solutions": [
+     "Log how often each entry condition passes individually: when several conditions must align (trend, volume, indicator thresholds), it is common that they are never all true at the same time. Relax the single most restrictive condition and re-run, changing one condition per backtest instead of redesigning the strategy.",
+     "Check if you need to warm-up some data structures, including indicators, RollingWindow objects, and training data. Log how many assets pass IsReady or warm-up gates: they can silently exclude most of the universe.",
+     "Check if the algorithm subscribes to any assets. Is the universe selection actually selecting anything? Log the selection count on each rebalance.",
+     "Check custom data sources actually deliver data by logging the first points received: a reader or date-format error can silently produce no data and therefore no signals.",
+     "Check minimum-history or training-window requirements against the history the data source actually provides: if a model requires more history than exists, the trading logic may never activate.",
+     "Check if there is enough cash to satisfy the minimum order sizes."
+    ]
+   },
+   {
+    "issue": "The distribution of the strategy's daily returns in excess of the benchmark's daily returns has a p-value above 0.05. Therefore, we fail to reject the null hypothesis that the mean of this distribution is above zero.",
+    "name": "StatisticalSignificanceOfDailyReturnsAnalysis",
+    "sample": {
+     "pValue": 0.0719594172221032
+    },
+    "solutions": [
+     "Try adjusting the trading rules and/or the universe to get a strategy that outperforms the benchmark."
+    ]
+   }
+  ],
+  "backtestEnd": "2025-06-30 23:59:59",
+  "backtestId": "b64c450481c310f565b1846d84e1b762",
+  "backtestStart": "2024-01-02 00:00:00",
+  "completed": true,
+  "created": "2026-12-19 21:27:06",
+  "error": null,
+  "hasInitializeError": false,
+  "name": "scalp_profile 2026-12-19 21:27",
+  "nodeName": "B2-8 node b41679b7",
+  "note": null,
+  "optimizationId": null,
+  "organizationId": "08b93ebf5572037ba73032bd9ac73412",
+  "outOfSampleDays": null,
+  "outOfSampleMaxEndDate": null,
+  "parameterSet": [],
+  "progress": 1,
+  "projectId": 41292771,
+  "researchGuide": {
+   "backtestCount": 1,
+   "minutes": 2,
+   "parameters": 69
+  },
+  "serverStatistics": {
+   "CPU Usage": "167.1%",
+   "Hostname": "BACKTESTING-com-b64c450481c310f565b1846d84e1b762",
+   "LEAN Version": "v2.5.0.0.18351",
+   "Total RAM (MB)": "8192",
+   "Up Time": "0d 00:17:30",
+   "Used RAM (MB)": "1171"
+  },
+  "snapshotId": 41292773,
+  "stacktrace": null,
+  "status": "Completed.",
+  "tradeableDates": 374
+ },
+ "backtest_id": "b64c450481c310f565b1846d84e1b762",
+ "project_id": 41292771,
+ "runtime_statistics": {
+  "Equity": "$100,000.00",
+  "Fees": "-$0.00",
+  "Holdings": "$0.00",
+  "L00": "days 718 sessions 359 trades 1415",
+  "L01": "step 1: trade counts (MIN_N = 30)",
+  "L02": "N C10a prior-session value levels only (touch -> POC): n=601",
+  "L03": "N C10b prior-session levels + prior-day P/C bias (PRIMARY): n=211",
+  "L04": "N C10c 5-session levels + P/C bias: n=111",
+  "L05": "N C10d swing-anchored levels + P/C bias: n=142",
+  "L06": "N C11a open outside value, rejected by 10:30 -> toward far edge, close: n=64",
+  "L07": "N C11b open outside value, accepted by 10:30 -> follow, close: n=342",
+  "L08": "step 2: net bps, gate n>=30 t_day>=2 halves>0 ex-crash>0&t>=2 beats control",
+  "L09": "S C10a prior-session value levels only (touch -> POC): n=601 net=+1.7 t=+0.26 h=-3.2/+5.9 ex=+0.5 t=-1.12 ctl=-10.8",
+  "L10": "S C10b prior-session levels + prior-day P/C bias (PRIMARY): n=211 net=+1.6 t=+0.68 h=-3.5/+6.0 ex=-0.4 t=-0.62 ctl=+9.9 vs levels +1.7 / bias +9.9",
+  "L11": "S C10c 5-session levels + P/C bias: n=111 net=+1.7 t=+0.69 h=+3.6/+0.2 ex=+1.9 t=+0.43 ctl=+9.9 vs levels -1.7 / bias +9.9",
+  "L12": "S C10d swing-anchored levels + P/C bias: n=142 net=+2.2 t=+0.99 h=+2.2/+2.1 ex=+0.2 t=+0.25 ctl=+9.9 vs levels -0.9 / bias +9.9",
+  "L13": "S C11a open outside value, rejected by 10:30 -> toward far edge, close: n=64 net=+11.1 t=+0.75 h=-29.2/+42.4 ex=-11.1 t=-0.41 ctl=+8.1",
+  "L14": "S C11b open outside value, accepted by 10:30 -> follow, close: n=342 net=-8.3 t=-1.34 h=-2.4/-13.2 ex=-2.9 t=-0.58 ctl=-9.5",
+  "Net Profit": "$0.00",
+  "Probabilistic Sharpe Ratio": "0%",
+  "Return": "0.00 %",
+  "Unrealized": "$0.00",
+  "Volume": "$0.00",
+  "counts": "entry_past_poc=25,warmup=30",
+  "days": "718",
+  "trades": "1415"
+ },
+ "statistics": {
+  "Alpha": "0",
+  "Annual Standard Deviation": "0",
+  "Annual Variance": "0",
+  "Average Loss": "0%",
+  "Average Win": "0%",
+  "Beta": "0",
+  "Compounding Annual Return": "0%",
+  "Drawdown": "0%",
+  "Drawdown Recovery": "0",
+  "End Equity": "100000",
+  "Estimated Strategy Capacity": "$0",
+  "Expectancy": "0",
+  "Information Ratio": "-1.04",
+  "Loss Rate": "0%",
+  "Lowest Capacity Asset": "",
+  "Net Profit": "0%",
+  "Portfolio Turnover": "0%",
+  "Probabilistic Sharpe Ratio": "0%",
+  "Profit-Loss Ratio": "0",
+  "Sharpe Ratio": "0",
+  "Sortino Ratio": "0",
+  "Start Equity": "100000",
+  "Total Fees": "$0.00",
+  "Total Orders": "0",
+  "Tracking Error": "0.148",
+  "Treynor Ratio": "0",
+  "Win Rate": "0%"
+ }
+}
