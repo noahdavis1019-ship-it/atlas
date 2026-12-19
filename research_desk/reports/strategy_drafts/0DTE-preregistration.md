@@ -264,3 +264,20 @@ to v1's lead. Its bar is t ≥ 2.
    Year by year if QC needs it.
 5. **Breakout cells** also report the debit paid as a % of IM at entry, and every cell at all
    three fill levels. A pass that exists only at mid is visible.
+6. **GEX data quality (fixed 2026-12-19, before any v2 return was computed).**
+   - Snapshots come from QC's daily option universe (`option_chain`):
+     - open interest and `implied_volatility` as of the prior close;
+     - spot = `underlying_last_price`;
+     - t = (expiry − prior trading day) / 365.
+   - This IV is QC's, not one we solve from the mid. Solving ~7,800 mids a day is not feasible on
+     QC. The intraday desk was told.
+   - At 09:35, each session gets the median |market_levels gamma / QC gamma − 1| over the 20
+     near-ATM contracts with ≤ 7 days to expiry.
+   - **Flag rule:** a session over 2% is flagged.
+   - Flagged sessions are excluded from every GEX-conditioned cell: RS-G, BO-G, and the intraday
+     desk's C2–C5. They are reported separately.
+   - Why a flag and not "post-holiday": on 2024-01-03 the match was within ~0.5% (gex_smoke2);
+     on 2024-01-02, after New Year, nothing matched. Mondays and other gaps are not yet checked.
+     The flag catches any session where the snapshot is inconsistent, whatever the calendar.
+     `qc/gex_smoke3.py` reports which January 2024 sessions it flags. That is a data check, not
+     returns.
