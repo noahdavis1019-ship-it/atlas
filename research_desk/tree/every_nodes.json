@@ -1503,6 +1503,11 @@
      "evaluated": "2026-12-19"
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
+   },
+   "review": {
+    "decision": "approved",
+    "on": "2026-12-19T19:42:03+00:00",
+    "note": "Head of desk: discovery peeked via M2 diagnostic, so VALIDATION is the real test. Tradeability unproven: date confirmation 5/10 verified, 0 failed; needs point-in-time calendar before any deployment. Vehicle if it validates: calls on tight-weekly names, paired with M6 IV ramp."
    }
   }
  ],
