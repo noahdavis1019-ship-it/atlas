@@ -1,0 +1,140 @@
+{
+ "algorithm": "scalp_chain.py",
+ "backtest": {
+  "analysis": [
+   {
+    "issue": "The equity curve is flat for several days in a row.",
+    "name": "FlatEquityCurveAnalysis",
+    "sample": [
+     {
+      "end": "2025-03-08T05:00:00",
+      "start": "2024-01-03T05:00:00Z",
+      "trading_days": 131
+     }
+    ],
+    "solutions": [
+     "Log how often each entry condition passes individually: when several conditions must align (trend, volume, indicator thresholds), it is common that they are never all true at the same time. Relax the single most restrictive condition and re-run, changing one condition per backtest instead of redesigning the strategy.",
+     "Check if you need to warm-up some data structures, including indicators, RollingWindow objects, and training data. Log how many assets pass IsReady or warm-up gates: they can silently exclude most of the universe.",
+     "Check if the algorithm subscribes to any assets. Is the universe selection actually selecting anything? Log the selection count on each rebalance.",
+     "Check custom data sources actually deliver data by logging the first points received: a reader or date-format error can silently produce no data and therefore no signals.",
+     "Check minimum-history or training-window requirements against the history the data source actually provides: if a model requires more history than exists, the trading logic may never activate.",
+     "Check if there is enough cash to satisfy the minimum order sizes."
+    ]
+   },
+   {
+    "issue": "The distribution of the strategy's daily returns in excess of the benchmark's daily returns has a p-value above 0.05. Therefore, we fail to reject the null hypothesis that the mean of this distribution is above zero.",
+    "name": "StatisticalSignificanceOfDailyReturnsAnalysis",
+    "sample": {
+     "pValue": 0.0719594172221032
+    },
+    "solutions": [
+     "Try adjusting the trading rules and/or the universe to get a strategy that outperforms the benchmark."
+    ]
+   }
+  ],
+  "backtestEnd": "2025-06-30 23:59:59",
+  "backtestId": "7c0a0085c56df9b7f9b536c15dec9bf4",
+  "backtestStart": "2024-01-02 00:00:00",
+  "completed": true,
+  "created": "2026-12-19 21:04:15",
+  "error": null,
+  "hasInitializeError": false,
+  "name": "scalp_chain 2026-12-19 21:04",
+  "nodeName": "B2-8 node b41679b7",
+  "note": null,
+  "optimizationId": null,
+  "organizationId": "08b93ebf5572037ba73032bd9ac73412",
+  "outOfSampleDays": null,
+  "outOfSampleMaxEndDate": null,
+  "parameterSet": [],
+  "progress": 1,
+  "projectId": 41291815,
+  "researchGuide": {
+   "backtestCount": 1,
+   "minutes": 1,
+   "parameters": 69
+  },
+  "serverStatistics": {
+   "CPU Usage": "162.1%",
+   "Hostname": "BACKTESTING-com-7c0a0085c56df9b7f9b536c15dec9bf4",
+   "LEAN Version": "v2.5.0.0.18351",
+   "Total RAM (MB)": "8192",
+   "Up Time": "0d 00:09:45",
+   "Used RAM (MB)": "1046"
+  },
+  "snapshotId": 41291821,
+  "stacktrace": null,
+  "status": "Completed.",
+  "tradeableDates": 546
+ },
+ "backtest_id": "7c0a0085c56df9b7f9b536c15dec9bf4",
+ "project_id": 41291815,
+ "runtime_statistics": {
+  "Equity": "$100,000.00",
+  "Fees": "-$0.00",
+  "Holdings": "$0.00",
+  "L00": "rows 748 sessions 374 2024-01-02..2025-06-30",
+  "L01": "C12 post-opex: dropped before the run, ~18 sessions (UNDERPOWERED, not dead)",
+  "L02": "GEX data-quality flag: 2 sessions left out of C2-C5 (gamma check > 2%)",
+  "L03": "step 1: trade counts (MIN_N = 30)",
+  "L04": "N C2a GEX>0: fade a 30-min move >= p70, m30: n=510",
+  "L05": "N C2b GEX<0: follow a 30-min move >= p70, m30: n=606",
+  "L06": "N C3 below gamma flip at 10:30, strong 30-min move -> follow, m60: n=106",
+  "L07": "N C4 max-OI strike within 0.5 ATR at 15:00 -> toward it, close: n=124",
+  "L08": "N C5 GEX>0 -> long 15:00-close: n=433",
+  "L09": "N C6a implied/realized top tercile at 12:00 -> follow, close: n=247",
+  "L10": "N C6b implied/realized bottom tercile at 12:00 -> fade, close: n=249",
+  "L11": "N C7a skew change 09:45->10:30 tails, m60: n=150",
+  "L12": "N C7b skew change 09:45->13:00 tails, m60: n=149",
+  "L13": "N C8a VIX9D/VIX > 1 (prior close) -> follow 10:30 move, close: n=204",
+  "L14": "N C8b VIX9D/VIX < 0.9 -> fade 10:30 move, close: n=250",
+  "L15": "step 2: net bps, gate n>=30 t_day>=2 halves>0 ex-crash>0&t>=2 beats control",
+  "L16": "S C2a GEX>0: fade a 30-min move >= p70, m30: n=510 net=-1.7 t=-2.18 h=-2.4/-1.3 ex=-1.8 t=-2.23 ctl=-0.9",
+  "L17": "S C2b GEX<0: follow a 30-min move >= p70, m30: n=606 net=-1.1 t=+0.39 h=+2.3/-3.3 ex=+0.6 t=+0.99 ctl=-0.4",
+  "L18": "S C3 below gamma flip at 10:30, strong 30-min move -> follow, m60: n=106 net=-0.9 t=-0.14 h=+4.3/-3.9 ex=-1.7 t=-0.43 ctl=-1.1",
+  "L19": "S C4 max-OI strike within 0.5 ATR at 15:00 -> toward it, close: n=124 net=-5.7 t=-1.26 h=-2.7/-8.4 ex=-2.5 t=-1.36 ctl=-3.3",
+  "L20": "S C5 GEX>0 -> long 15:00-close: n=433 net=-0.8 t=-0.35 h=+0.6/-2.2 ex=-1.2 t=-0.42 ctl=-0.7",
+  "L21": "S C6a implied/realized top tercile at 12:00 -> follow, close: n=247 net=+14.4 t=+1.66 h=+10.9/+18.4 ex=+1.8 t=+0.69 ctl=+5.3",
+  "L22": "S C6b implied/realized bottom tercile at 12:00 -> fade, close: n=249 net=+0.7 t=+0.10 h=+10.3/-5.6 ex=+3.6 t=+0.74 ctl=-6.7",
+  "L23": "S C7a skew change 09:45->10:30 tails, m60: n=150 net=-0.8 t=-0.24 h=-3.1/+0.7 ex=-1.3 t=-0.47 ctl=+0.0",
+  "L24": "S C7b skew change 09:45->13:00 tails, m60: n=149 net=+2.7 t=+0.82 h=+0.9/+3.9 ex=-0.6 t=+0.39 ctl=+0.0",
+  "L25": "S C8a VIX9D/VIX > 1 (prior close) -> follow 10:30 move, close: n=204 net=+11.0 t=+0.79 h=+10.3/+11.7 ex=+7.8 t=+0.94 ctl=+7.1",
+  "L26": "S C8b VIX9D/VIX < 0.9 -> fade 10:30 move, close: n=250 net=-5.6 t=-1.15 h=-14.2/+0.3 ex=-5.6 t=-1.15 ctl=-8.5",
+  "Net Profit": "$0.00",
+  "Probabilistic Sharpe Ratio": "0%",
+  "Return": "0.00 %",
+  "Unrealized": "$0.00",
+  "Volume": "$0.00",
+  "counts": "gex_flagged=1,no_prior_session=2",
+  "rows": "748"
+ },
+ "statistics": {
+  "Alpha": "0",
+  "Annual Standard Deviation": "0",
+  "Annual Variance": "0",
+  "Average Loss": "0%",
+  "Average Win": "0%",
+  "Beta": "0",
+  "Compounding Annual Return": "0%",
+  "Drawdown": "0%",
+  "Drawdown Recovery": "0",
+  "End Equity": "100000",
+  "Estimated Strategy Capacity": "$0",
+  "Expectancy": "0",
+  "Information Ratio": "-1.04",
+  "Loss Rate": "0%",
+  "Lowest Capacity Asset": "",
+  "Net Profit": "0%",
+  "Portfolio Turnover": "0%",
+  "Probabilistic Sharpe Ratio": "0%",
+  "Profit-Loss Ratio": "0",
+  "Sharpe Ratio": "0",
+  "Sortino Ratio": "0",
+  "Start Equity": "100000",
+  "Total Fees": "$0.00",
+  "Total Orders": "0",
+  "Tracking Error": "0.148",
+  "Treynor Ratio": "0",
+  "Win Rate": "0%"
+ }
+}
