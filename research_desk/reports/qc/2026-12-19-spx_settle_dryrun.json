@@ -33,13 +33,13 @@
    }
   ],
   "backtestEnd": "2024-01-31 23:59:59",
-  "backtestId": "14db5d6d408c24918ab189da747182da",
+  "backtestId": "7b3f7c11e64f915b579328970195b4d7",
   "backtestStart": "2024-01-02 00:00:00",
   "completed": true,
-  "created": "2026-12-19 20:11:44",
+  "created": "2026-12-19 20:51:37",
   "error": null,
   "hasInitializeError": false,
-  "name": "spx_settle_dryrun 2026-12-19 20:11",
+  "name": "spx_settle_dryrun 2026-12-19 20:51",
   "nodeName": "B2-8 node b41679b7",
   "note": null,
   "optimizationId": null,
@@ -48,27 +48,27 @@
   "outOfSampleMaxEndDate": null,
   "parameterSet": [],
   "progress": 1,
-  "projectId": 41289756,
+  "projectId": 41291289,
   "researchGuide": {
    "backtestCount": 1,
    "minutes": 1,
-   "parameters": 0
+   "parameters": 115
   },
   "serverStatistics": {
-   "CPU Usage": "192.7%",
-   "Hostname": "BACKTESTING-com-14db5d6d408c24918ab189da747182da",
+   "CPU Usage": "195.8%",
+   "Hostname": "BACKTESTING-com-7b3f7c11e64f915b579328970195b4d7",
    "LEAN Version": "v2.5.0.0.18351",
    "Total RAM (MB)": "8192",
    "Up Time": "0d 00:00:15",
-   "Used RAM (MB)": "569"
+   "Used RAM (MB)": "703"
   },
-  "snapshotId": 41289757,
+  "snapshotId": 41291292,
   "stacktrace": null,
   "status": "Completed.",
   "tradeableDates": 21
  },
- "backtest_id": "14db5d6d408c24918ab189da747182da",
- "project_id": 41289756,
+ "backtest_id": "7b3f7c11e64f915b579328970195b4d7",
+ "project_id": 41291289,
  "runtime_statistics": {
   "Equity": "$1,000,000.00",
   "Fees": "-$0.00",
@@ -76,10 +76,12 @@
   "Net Profit": "$0.00",
   "Probabilistic Sharpe Ratio": "0%",
   "Return": "0.00 %",
+  "SPREAD.1400.atm": "median=$0.10 p90=$0.20 n=42",
+  "SPREAD.1400.wing": "median=$0.00 p90=$0.05 n=42",
   "Unrealized": "$0.00",
   "Volume": "$0.00",
-  "days_traded": "0",
-  "skips": "early_close=21"
+  "days_traded": "21",
+  "skips": "none"
  },
  "statistics": {
   "Alpha": "0",
