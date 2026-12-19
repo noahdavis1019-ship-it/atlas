@@ -96,7 +96,23 @@ def build_every_table(daily: pd.DataFrame, symbols: Iterable[str], spy_close: Op
     tab["pre_mcap"] = raw_pc * tab["pre_shares"]
     # dollar volume is the same adjusted or not (price x volume), so turnover needs no factor
     tab["pre_turnover20"] = tab["pre_avgvol20"] * tab["prev_c"] / tab["pre_mcap"]
-    return tab
+    return add_pre_tight(tab)
+
+
+# pre_tight: proxy for "has tight weekly options" (head of desk, 2026-12-19). Admits a name whose
+# PRIOR close is >= $20 and whose prior 20-day average dollar volume (prev close x pre_avgvol20) is
+# >= $50M; rejects cheaper or thinner names, whose option spreads are wide. Thresholds are the head
+# of desk's, not fitted: on the 2024-01..2025-06 every table they keep 491 of 499 names, 96.5% of
+# rows (measured 2026-12-19). Caveats: prev_c is split-adjusted, so a pre-split price reads low;
+# "a weekly is listed" is not in our data and is checked on quotes in QC.
+TIGHT_PRICE_MIN = 20.0
+TIGHT_ADV_MIN = 50e6
+
+
+def add_pre_tight(tab: pd.DataFrame) -> pd.DataFrame:
+    adv = tab["prev_c"] * tab["pre_avgvol20"]
+    ok = (tab["prev_c"] >= TIGHT_PRICE_MIN) & (adv >= TIGHT_ADV_MIN)  # NaN compares False -> 0
+    return tab.assign(pre_tight=ok.astype(int))
 
 
 def seeds():

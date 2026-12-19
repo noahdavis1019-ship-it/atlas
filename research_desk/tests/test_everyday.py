@@ -133,3 +133,24 @@ def test_sector_is_known_at_the_open_but_day0_columns_are_not():
         raise AssertionError("d0_ column accepted at the open")
     except T.TreeError:
         pass
+
+
+def test_pre_tight_needs_both_price_and_dollar_volume_from_before_the_open():
+    # pre_tight: the tight-weekly-options proxy universe (head of desk, 2026-12-19). One reason to
+    # fail: the flag does not equal (prior close >= $20) & (prior close x 20-day avg volume >= $50M).
+    t = pd.DataFrame({"prev_c": [25.0, 19.99, 25.0, 25.0, np.nan, 20.0],
+                      "pre_avgvol20": [3e6, 3e6, 1.9e6, np.nan, 3e6, 2.5e6]})
+    got = everyday.add_pre_tight(t)["pre_tight"].tolist()
+    assert got == [1, 0, 0, 0, 0, 1]
+    assert everyday.add_pre_tight(t.iloc[:0])["pre_tight"].tolist() == []
+
+
+def test_load_table_every_has_pre_tight(tmp_path, monkeypatch):
+    from research_desk import build, config
+    d = _daily()
+    tab = everyday.build_every_table(d, ["AAA", "BBB"], _spy(d), d[d["symbol"] == "SPY"].set_index("date")["o"], SECT)
+    p = tmp_path / "every.csv.gz"
+    tab.drop(columns=["pre_tight"], errors="ignore").to_csv(p, index=False)
+    monkeypatch.setattr(config, "EVERY_DISCOVERY", p)
+    got = build.load_table(False, "every")
+    assert "pre_tight" in got.columns and set(got["pre_tight"].unique()) <= {0, 1}

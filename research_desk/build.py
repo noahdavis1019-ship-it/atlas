@@ -1077,8 +1077,11 @@ def load_table(full: bool, stage: str = "entry") -> pd.DataFrame:
         return pd.read_csv(p, parse_dates=["date"]) if p.exists() else pd.DataFrame()
     if stage == "every":
         p = config.rd_home() / config.EVERY_ALL if full else config.EVERY_DISCOVERY
-        return apply_shortint(pd.read_csv(p, parse_dates=["date", "prev_date"], keep_default_na=False,
-                                          na_values=[""])) if p.exists() else pd.DataFrame()
+        if not p.exists():
+            return pd.DataFrame()
+        from research_desk import everyday  # pre_tight is derived at load: older files lack it
+        return everyday.add_pre_tight(apply_shortint(pd.read_csv(
+            p, parse_dates=["date", "prev_date"], keep_default_na=False, na_values=[""])))
     if stage == "proxy":
         p = config.rd_home() / config.PROXY_ALL if full else config.PROXY_DISCOVERY
         return pd.read_csv(p, parse_dates=["date", "prev_date"]) if p.exists() else pd.DataFrame()
