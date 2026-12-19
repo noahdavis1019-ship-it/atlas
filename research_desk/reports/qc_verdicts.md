@@ -259,3 +259,39 @@ Source: `reports/qc/2026-12-19-odte_spy.json` and `.log.txt.gz`, runs 5052888461
 - It would need its own pre-registration on SPX (cash-settled, European), and the 2023 non-replication is a warning.
 
 **Verdict:** the pre-registered SPY 0DTE line fails. SPX is not tried under this pre-registration.
+
+### M6 pre-earnings IV-ramp straddle (swing desk, pre-registered 2026-12-19): discovery pass, fill-sensitive, validation pending
+
+`qc/ev_iv_ramp.py` (eb4167c), QC run 50538890180, numbers read from
+`reports/qc/2026-12-19-ev_iv_ramp.json`. Long ATM straddle at the first monthly after the report, bought 10
+sessions before the first public session and sold the session before (never held through the release);
+240 top-ADV tight names; discovery 2024-01..2025-06. Control: same name, 25 sessions earlier, similar DTE.
+
+| Cell | n | mean | median | t_wk | halves | ex-crash |
+|---|---|---|---|---|---|---|
+| Event, 10% fills | 1321 | +3.37% | -2.78% | 2.40 | +5.19 / +1.24 | +3.87% |
+| Event, 25% fills | 1321 | +0.90% | -4.88% | 0.67 | +2.91 / -1.44 | +1.47% |
+| Control, 10% fills | 971 | -1.28% | -11.37% | -0.73 | -1.60 / -0.52 | -1.33% |
+| Control, 25% fills | 971 | -3.35% | -13.22% | -1.96 | | |
+
+- **Bar: PASS** at 10% fills (n, mean, t_wk 2.40, both halves, Welch vs control 3.82; 3.57 at 25%).
+- **Fill-sensitive.** Linear in the fill fraction between 10% and 25%: breakeven at about 30% of the
+  spread (0.10 + 3.37 / (2.47 / 0.15) = 0.305). That slope implies entry + exit spread of about 16.5% of
+  the debit, i.e. a straddle spread near 8% of mid per side. This is DERIVED, not measured: the discovery
+  run did not record spreads. The validation run reports the median entry spread.
+- **Mean from the up-move tail.** Underlying up over the hold: n=817, +6.30% (median +0.10%); down:
+  n=504, -1.39%. 62% of windows rose (the PREK drift). Equal-weighting up and down gives +2.46%.
+- **The decomposition does NOT show the ramp paying for theta.** Events: dIV +9.17 vol points, vega
+  +24.14%, theta -26.39%, residual (delta/gamma path) +2.43% of the entry mid, so vega + theta = -2.25%.
+  It covers only 972 of 1321 events: 349 lacked an exit IV under the 20%-spread rule, mostly large moves,
+  so it leans toward small moves. Read: IV does rise into the report, but theta takes it back; the edge
+  over the control comes from the price path (the up-drift and gamma), not from vol alone. Controls: dIV
+  +0.47 vp, vega +2.46%, theta -17.99%, residual +10.12%.
+- **Same date-known assumption as PREK**: 5 of 10 report dates confirmed public at entry, 0 failed, 5
+  unverified (`reports/2026-12-19-earnings_date_confirmation.md`).
+- **Validation (pending).** `qc/ev_iv_ramp_val.py` uses the same rule and bar, with dates hard-coded to
+  2025-05..12. Its windows come from `research_desk/ivramp_windows.py`, which reproduces the discovery
+  windows exactly (`tests/test_ivramp_windows.py`), with names frozen from discovery. The head of desk
+  generates the windows; the committed val window files are empty placeholders that make the run refuse
+  to start. Added context only: median entry spread, delta-hedged-at-entry mid return, decomposition
+  without the spread rule at exit.
