@@ -37,6 +37,9 @@ IFLY_W, IC_W = 5, 3
 IC_MULT, DELTA = 1.0, 0.15
 BWB_OFF, BWB_UP, BWB_DN = 0.5, 2, 4
 TARGET, STOP = 0.5, 2.0
+# Per-trade rows logged: QC keeps ~100 KB of log (run 50528884619 kept 594 of 5154 rows), so
+# only the primary structure's discovery rows are logged (diagnostic; the cells use every row).
+ROW_FILTER = ("IFLY", 1400, date(2024, 1, 2))
 STRUCTS = ("IFLY", "IC1", "ICD", "BWB")
 PRIMARY = ("IFLY", 1400, "T")
 PRE = (date(2023, 1, 1), date(2023, 12, 31))
@@ -320,7 +323,9 @@ class OdteSpy(QCAlgorithm):
                              "risks": [max_risk(legs, c) for c in credits], "t_in": self.time, "ps": None})
 
     def exit_all(self):
+        s1555 = self.securities[self.spy].price
         for p in self.pos:
+            p["s1555"] = s1555
             qs = {(r, k): self._q(r, k) for _, r, k in p["legs"]}
             if any(q is None for q in qs.values()):
                 self._skip("exit_missing_quote")
@@ -337,6 +342,7 @@ class OdteSpy(QCAlgorithm):
         for p in self.pos:
             if p.get("T") is None:
                 continue
+            p["s_close"] = s
             p["X"] = [sum(q * intrinsic(r, k, s) for q, r, k in p["legs"])] * len(FILLS)
             self.rows.append(p)
         self.pos = []
@@ -409,7 +415,10 @@ class OdteSpy(QCAlgorithm):
         def g(x):
             return "" if x is None else f"{x:.2f}"
         for p in rows:  # per-trade rows: credits / closing cash per share at f = 0, 0.10, 0.25
+            if (p["name"], p["hm"]) != ROW_FILTER[:2] or p["d"] < ROW_FILTER[2]:
+                continue
             self.log("ROW," + ",".join([p["d"].strftime("%y%m%d"), str(p["hm"]), p["name"], p["label"],
+                                        g(p.get("s1555")), g(p.get("s_close")),
                                         g(p["rr"]), g(p["vix"]), g(p["im"]), g(p["credit_mid"])]
                                        + [g(x) for x in p["credits"]] + [g(x) for x in p["risks"]]
                                        + [g(x) for x in p["T"]] + [p["ps"][0]] + [g(x) for x in p["ps"][1]]
