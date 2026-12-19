@@ -205,6 +205,25 @@ def add_expected_earnings(tab: pd.DataFrame, earn: pd.DataFrame, sessions) -> pd
     return tab.assign(pre_earn_k=k, pre_earn_n=n)
 
 
+# pre_earn_conf_k (M2b, head of desk 2026-12-19): sessions from the row's date to the ACTUAL next
+# report (earn_8k) strictly after it. This reads the future: it is valid only under the stated
+# assumption that liquid large caps confirm their report date >= 6 sessions ahead, which the
+# swing desk spot-checks on 10 random name-quarters (reports/2026-12-19-earnings_date_confirmation.md).
+def add_known_earnings(tab: pd.DataFrame, earn: pd.DataFrame, sessions) -> pd.DataFrame:
+    sess = np.sort(pd.DatetimeIndex(sessions).to_numpy(dtype="datetime64[ns]"))
+    by = {s: np.sort(g["date"].to_numpy(dtype="datetime64[ns]")) for s, g in earn.groupby("symbol")}
+    k = np.full(len(tab), np.nan)
+    for i, (s, t) in enumerate(zip(tab["symbol"].to_numpy(), tab["date"].to_numpy(dtype="datetime64[ns]"))):
+        d = by.get(s)
+        if d is None:
+            continue
+        j = np.searchsorted(d, t, side="right")
+        if j >= len(d):
+            continue
+        k[i] = np.searchsorted(sess, d[j], side="right") - np.searchsorted(sess, t, side="right")
+    return tab.assign(pre_earn_conf_k=k)
+
+
 def seeds():
     out = []
     for dec in ("dopen", "dclose"):

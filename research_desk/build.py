@@ -1089,8 +1089,9 @@ def load_table(full: bool, stage: str = "entry") -> pd.DataFrame:
         # catalysts/earnings_8k.csv holds only gap-event days and misses most reports (AAPL 2024-08/10)
         sess = pd.DatetimeIndex(sorted(set(tab["date"]) | (set(proxy["date"]) if proxy is not None else set())))
         if "earn_8k" not in tab.columns:  # unknown, not "no reports"
-            return tab.assign(pre_earn_k=np.nan, pre_earn_n=np.nan)
-        return everyday.add_expected_earnings(tab, tab.loc[tab["earn_8k"] == 1, ["symbol", "date"]], sess)
+            return tab.assign(pre_earn_k=np.nan, pre_earn_n=np.nan, pre_earn_conf_k=np.nan)
+        rep = tab.loc[tab["earn_8k"] == 1, ["symbol", "date"]]
+        return everyday.add_known_earnings(everyday.add_expected_earnings(tab, rep, sess), rep, sess)
     if stage == "proxy":
         p = config.rd_home() / config.PROXY_ALL if full else config.PROXY_DISCOVERY
         return pd.read_csv(p, parse_dates=["date", "prev_date"]) if p.exists() else pd.DataFrame()

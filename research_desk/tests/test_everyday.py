@@ -284,3 +284,19 @@ def test_load_table_every_takes_report_dates_from_its_own_earn_8k(tmp_path, monk
     got = build.load_table(False, "every").set_index("date")
     assert got.loc["2024-08-01", "pre_earn_n"] == 3
     assert got.loc["2024-08-01", "pre_earn_k"] > 0  # E = 2024-07-25 + 91 days = 2024-10-24
+
+
+def test_known_next_report_counts_sessions_to_the_actual_next_report_strictly_after_today():
+    # One reason to fail: pre_earn_conf_k at t is not the number of sessions in (t, next report > t]
+    # for the same name (a report dated t itself, or another name's report, must not count).
+    sess = pd.bdate_range("2024-01-02", "2024-03-29")
+    sess = sess[sess != pd.Timestamp("2024-02-19")]  # holiday
+    earn = pd.DataFrame({"symbol": ["AAA", "AAA", "BBB"],
+                         "date": pd.to_datetime(["2024-01-10", "2024-02-21", "2024-01-05"])})
+    tab = pd.DataFrame({"symbol": ["AAA"] * len(sess) + ["BBB"] * len(sess), "date": list(sess) * 2})
+    out = everyday.add_known_earnings(tab, earn, sess).set_index(["symbol", "date"])["pre_earn_conf_k"]
+    assert out[("AAA", pd.Timestamp("2024-01-03"))] == 5          # 01-04,05,08,09,10
+    assert out[("AAA", pd.Timestamp("2024-01-10"))] == 29          # today's report excluded: next is 02-21
+    assert out[("AAA", pd.Timestamp("2024-02-13"))] == 5           # 14,15,16,20,21 (19th is a holiday)
+    assert np.isnan(out[("AAA", pd.Timestamp("2024-02-21"))])      # no later report: unknown
+    assert np.isnan(out[("BBB", pd.Timestamp("2024-01-08"))])      # BBB has none after 01-05
