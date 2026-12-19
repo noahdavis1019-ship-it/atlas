@@ -336,3 +336,21 @@ Source: `reports/qc/2026-12-19-odte_v2_rsg.json` (run 50541004289). Pre-registra
   - QC keeps 100 KB of log per backtest and per day, so verdicts go in runtime statistics.
   - ObjectStore rows written by one run_qc project are not visible to the next.
   - CBOE daily data arrives on weekends, so derive the prior trading day from equity bars.
+
+## 2026-12-19: SPX 0DTE settle, H1 / H2: validation fail. The SPX settle line is closed.
+
+The single pre-registered validation pass, dispatched once through CI by the head of desk:
+run 50544329544, backtest a8a4af6b…, window 2025-07-01..2025-12-31. Source:
+`reports/qc/2026-12-19-ev_spx_settle_val.json`. Code `qc/ev_spx_settle_val.py` (f008dfa).
+
+| Cell | n | Mean | t_wk | Halves | Worst week | Max DD (1-lot) |
+|---|---|---|---|---|---|---|
+| H1 at f = 0.10 (IFLY 14:00 held to settle) | 99 days / 27 weeks | +1.8% | 0.99 | +0.1% / +3.6% | −$3,282 | $6,229 |
+| H2 at f = 0.10 (range ratio ≤ 2.983) | 21 | +0.2% | 0.04 | | | $5,766 |
+
+- **H1 at other fills:** mid t 1.01; f = 0.25 +1.8%, t 0.95.
+- **H2 vs H1:** mean difference −1.6%, Welch t −0.32. H2 does not beat H1.
+- **Event days, reported apart:** n=15, +13.1%, t 1.39.
+- **Quoted spreads at 14:00:** ATM median $0.10 (p90 $0.20). Wings median $0.00 (p90 $0.05), which looks like locked or stale QC wing quotes, so the fill sensitivity understates wing costs.
+- **Skips:** early_close 3, strikes 11.
+- **Verdict:** both fail the t ≥ 2 bar. This matches the 2023 non-replication (+0.8%, t 0.70): the discovery settle effect (+9.1%, t 3.93) was noise. The SPX settle line is closed. No reruns, no variants.
