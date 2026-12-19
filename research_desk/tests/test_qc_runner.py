@@ -224,3 +224,30 @@ def test_stop_looks_in_the_newest_renamed_project():
 
     f = Fake()
     assert R.stop(Path("x.py"), f) == "b9" and ("backtests/delete", 9) in f.calls
+
+
+def test_run_uploads_a_shared_module_the_algorithm_imports(tmp_path):
+    # QC builds only the project's files: research_desk/market_levels.py must travel with main.py
+    algo = tmp_path / "a.py"
+    algo.write_text("from AlgorithmImports import *\nfrom market_levels import net_gex\n")
+    s = S()
+    created = []
+    orig = s.post
+
+    def post(url, json=None, **kw):
+        if url.split("/api/v2/")[1] == "files/create":
+            created.append((json["name"], json["content"]))
+            return Resp({"success": True})
+        return orig(url, json=json, **kw)
+    s.post = post
+    run_qc.run(algo, run_qc.QC("1", "t", session=s), sleep=lambda _: None)
+    src = (Path(run_qc.__file__).parent.parent / "market_levels.py").read_text()
+    assert created == [("market_levels.py", src)]
+
+
+def test_run_uploads_nothing_extra_for_a_plain_algorithm(tmp_path):
+    algo = tmp_path / "a.py"
+    algo.write_text("# no shared imports; mentions market_levels only in a comment\n")
+    s = S()
+    run_qc.run(algo, run_qc.QC("1", "t", session=s), sleep=lambda _: None)
+    assert not any(p == "files/create" for p, _, _ in s.calls)

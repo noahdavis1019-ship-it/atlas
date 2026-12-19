@@ -140,10 +140,23 @@ def stop(algo: Path, qc: QC):
     return bt["backtestId"]
 
 
+# Shared pure modules a QC algorithm may import. QC builds only the project's own files, so each
+# one an algorithm imports is uploaded beside main.py (market_levels: both desks, 2026-12-19).
+SHARED = {"market_levels": Path(__file__).resolve().parent.parent / "market_levels.py"}
+
+
+def shared_imports(src: str) -> list:
+    """Shared modules imported by an algorithm's source (import statements only, not comments)."""
+    return [m for m in SHARED if re.search(rf"^\s*(from\s+{m}\s+import|import\s+{m}\b)", src, re.M)]
+
+
 def run(algo: Path, qc: QC, sleep=time.sleep, project_name: str = None) -> dict:
     name = project_name or f"atlas-desk/{algo.stem}"
     pid = qc.post("projects/create", name=name, language="Py")["projects"][0]["projectId"]
-    qc.post("files/update", projectId=pid, name="main.py", content=algo.read_text())
+    src = algo.read_text()
+    qc.post("files/update", projectId=pid, name="main.py", content=src)
+    for m in shared_imports(src):
+        qc.post("files/create", projectId=pid, name=f"{m}.py", content=SHARED[m].read_text())
     cid = qc.post("compile/create", projectId=pid)["compileId"]
     waited = 0
     while True:
