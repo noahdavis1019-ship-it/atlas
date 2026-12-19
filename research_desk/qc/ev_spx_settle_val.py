@@ -212,22 +212,24 @@ class EvSpxSettleVal(QCAlgorithm):
         rows = sorted(self.rows, key=lambda p: p["d"])
         base = [p for p in rows if p["label"] == "none"]
         h2 = [p for p in base if p["rr"] is not None and p["rr"] <= RANGE_CUT]
-        lines = []
+        # Every verdict number goes to runtime statistics (kept in the backtest JSON). QC caps logs
+        # at 100 KB per backtest and per day across the account, so the log is a best-effort copy.
+        stat = {}
         for fi, f in enumerate(FILLS):
             a, b = stats(self._xs(base, fi)), stats(self._xs(h2, fi))
-            lines.append(f"H1,f={f:.2f},{fmt(a)}")
-            lines.append(f"H2,f={f:.2f},{fmt(b)},mean_minus_H1={(b.get('mean', float('nan')) - a.get('mean', float('nan')))*100:+.1f}%,welch_t_vs_H1={welch_t(b, a):.2f}")
-            if fi == BAR_FILL:
-                self.set_runtime_statistic("H1.f0.10", fmt(a)[:199])
-                self.set_runtime_statistic("H2.f0.10", fmt(b)[:199])
+            stat[f"H1.f{f:.2f}"] = fmt(a)
+            stat[f"H2.f{f:.2f}"] = fmt(b)
+            stat[f"H2_vs_H1.f{f:.2f}"] = (f"mean_diff={(b.get('mean', float('nan')) - a.get('mean', float('nan')))*100:+.1f}% "
+                                         f"welch_t={welch_t(b, a):.2f}")
         ev = [p for p in rows if p["label"] != "none"]
-        lines.append(f"EVENT_DAYS,f=0.10,{fmt(stats(self._xs(ev, BAR_FILL)))}")
+        stat["EVENT_DAYS.f0.10"] = fmt(stats(self._xs(ev, BAR_FILL)))
         for leg, v in self.spreads.items():
-            if v:
-                lines.append(f"SPREAD,1400,{leg},median=${statistics.median(v):.2f},p90=${sorted(v)[int(0.9*(len(v)-1))]:.2f},n={len(v)}")
-        lines.append("SKIPS," + ",".join(f"{k}={v}" for k, v in sorted(self.skips.items())))
-        for ln in lines:
-            self.log(ln)
+            stat[f"SPREAD.1400.{leg}"] = (f"median=${statistics.median(v):.2f} p90=${sorted(v)[int(0.9*(len(v)-1))]:.2f} n={len(v)}"
+                                          if v else "n=0")
+        stat["skips"] = ",".join(f"{k}={v}" for k, v in sorted(self.skips.items())) or "none"
+        for k, val in stat.items():
+            self.set_runtime_statistic(k, val[:199])
+            self.log(f"{k},{val}")
         for p in rows:  # about 125 days: the whole record fits in the log
             self.log("ROW," + ",".join([p["d"].strftime("%y%m%d"), p["label"], "" if p["rr"] is None else f"{p['rr']:.3f}"]
                                        + [f"{x:.2f}" for x in p["crs"]] + [f"{x:.2f}" for x in p["risks"]]

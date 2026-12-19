@@ -17,7 +17,9 @@ COUNTS = '''    def on_end_of_algorithm(self):  # DRY RUN: counts only, no retur
             if v:
                 self.log(f"DRY,SPREAD,1400,{leg},median=${statistics.median(v):.2f},p90=${sorted(v)[int(0.9*(len(v)-1))]:.2f},n={len(v)}")
         self.set_runtime_statistic("days_traded", str(len(self.rows)))
-        self.set_runtime_statistic("skips", ",".join(f"{k}={v}" for k, v in sorted(self.skips.items()))[:199])
+        self.set_runtime_statistic("skips", ",".join(f"{k}={v}" for k, v in sorted(self.skips.items()))[:199] or "none")
+        for leg, v in self.spreads.items():  # runtime statistics: outside QC's 100 KB/day log cap
+            self.set_runtime_statistic(f"SPREAD.1400.{leg}", f"median=${statistics.median(v):.2f} p90=${sorted(v)[int(0.9*(len(v)-1))]:.2f} n={len(v)}" if v else "n=0")
 '''
 
 
