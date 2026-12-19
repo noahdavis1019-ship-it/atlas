@@ -69,10 +69,14 @@ def leg_ok(bid, ask):
     return bid > 0 and ask > 0 and (ask - bid) <= max(SPREAD_ABS, SPREAD_REL * mid)
 
 
-def full_session(close, today):
-    """A full session closes today at 16:00 or later (QC's SPX index session runs past 16:00);
-    a half day closes at 13:00 and has no 16:00 settle to measure."""
-    return close.date() == today and (close.hour, close.minute) >= (16, 0)
+# NYSE 13:00 early closes: no 16:00 settle to measure. Listed because QC's exchange-hours lookup
+# for the SPX index refused every January 2024 day in two dry runs (50533930664, 50534196553).
+HALF_DAYS = {date(2024, 7, 3), date(2024, 11, 29), date(2024, 12, 24),
+             date(2025, 7, 3), date(2025, 11, 28), date(2025, 12, 24)}
+
+
+def full_session(today):
+    return today not in HALF_DAYS
 
 
 def intrinsic(right, k, s):
@@ -165,8 +169,7 @@ class EvSpxSettleVal(QCAlgorithm):
 
     def enter(self):
         today = self.time.date()
-        close = self.securities[self.spx].exchange.hours.get_next_market_close(self.time, False)
-        if not full_session(close, today):
+        if not full_session(today):
             return self._skip("early_close")
         spot = self.securities[self.spx].price
         cs = [c for c in self.chain if c.expiry.date() == today] if self.chain is not None else []
