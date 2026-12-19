@@ -13,7 +13,10 @@ Bar: n >= 30 trigger events; mean excess per event > 0; t_day >= 1.5 (t of the m
 by calendar week of the trigger); both halves (2024-01..09 and 2024-10..2025-06) positive.
 Also listed, as asked by the head of desk: the bellwethers per SIC and how many events each supplies.
 A fail is reported and the idea dropped; no tuning of +5%, 60 sessions or d5.
-Run: PYTHONPATH=. .venv/bin/python research_desk/reports/2026-12-19-peer_readthrough_precheck.py"""
+Run: PYTHONPATH=. .venv/bin/python research_desk/reports/2026-12-19-peer_readthrough_precheck.py
+RESULT (first run, 2026-12-19, after b886c40 committed this header): FAIL. 17 trigger events (32 peer
+legs), mean excess +0.793% per event, t_day 0.66, hit 59%, halves +0.248%/+1.791%. n < 30 and t far
+below 1.5; 13 bellwethers, none with more than 2 events. Dropped; +5% and 60 sessions not tuned."""
 import numpy as np, pandas as pd
 
 from research_desk import build
