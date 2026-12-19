@@ -1,0 +1,93 @@
+{
+ "algorithm": "gex_smoke2.py",
+ "backtest": {
+  "analysis": [
+   {
+    "issue": "The distribution of the strategy's daily returns in excess of the benchmark's daily returns has a p-value above 0.05. Therefore, we fail to reject the null hypothesis that the mean of this distribution is above zero.",
+    "name": "StatisticalSignificanceOfDailyReturnsAnalysis",
+    "sample": {
+     "pValue": 0.5
+    },
+    "solutions": [
+     "Try adjusting the trading rules and/or the universe to get a strategy that outperforms the benchmark."
+    ]
+   }
+  ],
+  "backtestEnd": "2024-01-03 23:59:59",
+  "backtestId": "46bd1cf7aec6fdc81d0503ae933f2f3b",
+  "backtestStart": "2024-01-02 00:00:00",
+  "completed": true,
+  "created": "2026-12-19 20:10:55",
+  "error": null,
+  "hasInitializeError": false,
+  "name": "gex_smoke2 2026-12-19 20:10",
+  "nodeName": "B2-8 node b41679b7",
+  "note": null,
+  "optimizationId": null,
+  "organizationId": "08b93ebf5572037ba73032bd9ac73412",
+  "outOfSampleDays": null,
+  "outOfSampleMaxEndDate": null,
+  "parameterSet": [],
+  "progress": 1,
+  "projectId": 41289729,
+  "researchGuide": {
+   "backtestCount": 1,
+   "minutes": 1,
+   "parameters": 85
+  },
+  "serverStatistics": {
+   "CPU Usage": "0.0%",
+   "Hostname": "BACKTESTING-com-46bd1cf7aec6fdc81d0503ae933f2f3b",
+   "LEAN Version": "v2.5.0.0.18351",
+   "Total RAM (MB)": "8192",
+   "Up Time": "0d 00:00:04",
+   "Used RAM (MB)": "249"
+  },
+  "snapshotId": 41289734,
+  "stacktrace": null,
+  "status": "Completed.",
+  "tradeableDates": 2
+ },
+ "backtest_id": "46bd1cf7aec6fdc81d0503ae933f2f3b",
+ "project_id": 41289729,
+ "runtime_statistics": {
+  "Equity": "$1,000,000.00",
+  "Fees": "-$0.00",
+  "Holdings": "$0.00",
+  "Net Profit": "$0.00",
+  "Probabilistic Sharpe Ratio": "0%",
+  "Return": "0.00 %",
+  "Unrealized": "$0.00",
+  "Volume": "$0.00",
+  "lines": "24"
+ },
+ "statistics": {
+  "Alpha": "0",
+  "Annual Standard Deviation": "0",
+  "Annual Variance": "0",
+  "Average Loss": "0%",
+  "Average Win": "0%",
+  "Beta": "0",
+  "Compounding Annual Return": "0%",
+  "Drawdown": "0%",
+  "Drawdown Recovery": "0",
+  "End Equity": "1000000",
+  "Estimated Strategy Capacity": "$0",
+  "Expectancy": "0",
+  "Information Ratio": "0",
+  "Loss Rate": "0%",
+  "Lowest Capacity Asset": "",
+  "Net Profit": "0%",
+  "Portfolio Turnover": "0%",
+  "Probabilistic Sharpe Ratio": "0%",
+  "Profit-Loss Ratio": "0",
+  "Sharpe Ratio": "0",
+  "Sortino Ratio": "0",
+  "Start Equity": "1000000",
+  "Total Fees": "$0.00",
+  "Total Orders": "0",
+  "Tracking Error": "0",
+  "Treynor Ratio": "0",
+  "Win Rate": "0%"
+ }
+}
