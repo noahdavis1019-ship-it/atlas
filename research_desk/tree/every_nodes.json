@@ -923,6 +923,338 @@
     },
     "rules": "2026-12-11 xret+t_day+ex_crash"
    }
+  },
+  {
+   "id": "E-dclose-d10.CB",
+   "parent": "E-dclose-d10",
+   "filter": "(pre_tight == 1) and (pre_atr_q120 <= 0.2) and (d0_hi20 == 1)",
+   "side": "long",
+   "decision": "dclose",
+   "hold": "d10",
+   "rationale": "M1 compression breakout (pre-registered 2026-12-19, approved): Atlas's own setup measured cross-sectionally. ATR in the bottom fifth of the name's prior 120 sessions (quiet) and today's close a new 20-session closing high; long from the close for 10 sessions, calls as vehicle. Mechanism: volatility clusters; a break out of compression marks new information with under-positioned holders. pre_atr_q120 needs 120 prior sessions, so discovery effectively starts mid-2024. H52 (failed validation) was a gap-fade filter, not breakout continuation.",
+   "origin": "loop",
+   "created": "2026-12-19T19:22:12+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "0b54f42c18cd",
+    "discovery": {
+     "node": {
+      "n": 4697,
+      "mean_bps": 6.8,
+      "median_bps": -17.3,
+      "hit": 0.481,
+      "t": 0.81,
+      "days": 13,
+      "t_day": 0.2
+     },
+     "node_raw": {
+      "n": 4697,
+      "mean_bps": 51.9,
+      "median_bps": 31.4,
+      "hit": 0.53,
+      "t": 5.78,
+      "days": 13,
+      "t_day": 1.33
+     },
+     "control": {
+      "n": 185942,
+      "mean_bps": -12.3,
+      "median_bps": -22.1,
+      "hit": 0.479,
+      "t": -9.4,
+      "days": 18,
+      "t_day": -0.67
+     },
+     "parent": {
+      "n": 185942,
+      "mean_bps": -12.3,
+      "median_bps": -22.1,
+      "hit": 0.479,
+      "t": -9.4,
+      "days": 18,
+      "t_day": -0.67
+     },
+     "half1": {
+      "n": 1692,
+      "mean_bps": 77.6,
+      "median_bps": 42.3,
+      "hit": 0.545,
+      "t": 6.4,
+      "days": 4,
+      "t_day": 1.0
+     },
+     "half2": {
+      "n": 3005,
+      "mean_bps": -33.1,
+      "median_bps": -56.3,
+      "hit": 0.445,
+      "t": -3.01,
+      "days": 10,
+      "t_day": -1.64
+     },
+     "ex_crash": {
+      "n": 4600,
+      "mean_bps": 12.3,
+      "median_bps": -15.3,
+      "hit": 0.484,
+      "t": 1.47,
+      "days": 11,
+      "t_day": 0.37
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-19"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "E-dclose-d10.HI20",
+   "parent": "E-dclose-d10",
+   "filter": "(pre_tight == 1) and (d0_hi20 == 1)",
+   "side": "long",
+   "decision": "dclose",
+   "hold": "d10",
+   "rationale": "M1 CONTEXT (pre-registered, reported not gated): any new 20-session closing high, no compression condition, so E-dclose-d10.CB minus this isolates what compression adds.",
+   "origin": "loop",
+   "created": "2026-12-19T19:22:15+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "113f6cf1fcf2",
+    "discovery": {
+     "node": {
+      "n": 25694,
+      "mean_bps": -21.0,
+      "median_bps": -25.8,
+      "hit": 0.474,
+      "t": -6.15,
+      "days": 18,
+      "t_day": -1.0
+     },
+     "node_raw": {
+      "n": 25694,
+      "mean_bps": 28.5,
+      "median_bps": 23.7,
+      "hit": 0.521,
+      "t": 7.61,
+      "days": 18,
+      "t_day": 0.97
+     },
+     "control": {
+      "n": 185942,
+      "mean_bps": -12.3,
+      "median_bps": -22.1,
+      "hit": 0.479,
+      "t": -9.4,
+      "days": 18,
+      "t_day": -0.67
+     },
+     "parent": {
+      "n": 185942,
+      "mean_bps": -12.3,
+      "median_bps": -22.1,
+      "hit": 0.479,
+      "t": -9.4,
+      "days": 18,
+      "t_day": -0.67
+     },
+     "half1": {
+      "n": 13454,
+      "mean_bps": 13.0,
+      "median_bps": 2.7,
+      "hit": 0.503,
+      "t": 2.94,
+      "days": 9,
+      "t_day": 0.38
+     },
+     "half2": {
+      "n": 12240,
+      "mean_bps": -58.4,
+      "median_bps": -63.4,
+      "hit": 0.441,
+      "t": -11.1,
+      "days": 10,
+      "t_day": -4.4
+     },
+     "ex_crash": {
+      "n": 24334,
+      "mean_bps": -15.6,
+      "median_bps": -21.6,
+      "hit": 0.478,
+      "t": -4.49,
+      "days": 16,
+      "t_day": -0.72
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-19"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "E-dclose-d10.RES",
+   "parent": "E-dclose-d10",
+   "filter": "(pre_tight == 1) and (d0_spy_ret <= -0.015) and (d0_ret > 0)",
+   "side": "long",
+   "decision": "dclose",
+   "hold": "d10",
+   "rationale": "M3 sell-off resilience (pre-registered 2026-12-19, approved): on a session SPY closes <= -1.5%, names that close up; long from that close 10 sessions, calls. Mechanism: a name bid on a forced-selling day has a persistent buyer and leads the rebound. Stock-level and conditioned on market stress; differs from laggard catch-up (dead) and sector momentum (PB, dead). 23 such SPY sessions in discovery.",
+   "origin": "loop",
+   "created": "2026-12-19T19:22:16+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "0e88388b9552",
+    "discovery": {
+     "node": {
+      "n": 2016,
+      "mean_bps": -43.6,
+      "median_bps": -46.3,
+      "hit": 0.453,
+      "t": -3.74,
+      "days": 12,
+      "t_day": -1.0
+     },
+     "node_raw": {
+      "n": 2016,
+      "mean_bps": 34.4,
+      "median_bps": 17.3,
+      "hit": 0.513,
+      "t": 2.56,
+      "days": 12,
+      "t_day": 0.47
+     },
+     "control": {
+      "n": 185942,
+      "mean_bps": -12.3,
+      "median_bps": -22.1,
+      "hit": 0.479,
+      "t": -9.4,
+      "days": 18,
+      "t_day": -0.67
+     },
+     "parent": {
+      "n": 185942,
+      "mean_bps": -12.3,
+      "median_bps": -22.1,
+      "hit": 0.479,
+      "t": -9.4,
+      "days": 18,
+      "t_day": -0.67
+     },
+     "half1": {
+      "n": 639,
+      "mean_bps": -9.6,
+      "median_bps": -16.4,
+      "hit": 0.468,
+      "t": -0.47,
+      "days": 5,
+      "t_day": -0.17
+     },
+     "half2": {
+      "n": 1377,
+      "mean_bps": -59.4,
+      "median_bps": -58.1,
+      "hit": 0.447,
+      "t": -4.18,
+      "days": 7,
+      "t_day": -1.05
+     },
+     "ex_crash": {
+      "n": 1153,
+      "mean_bps": 29.7,
+      "median_bps": 25.7,
+      "hit": 0.517,
+      "t": 1.92,
+      "days": 10,
+      "t_day": 0.81
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-19"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
+  },
+  {
+   "id": "E-dclose-d5.FB",
+   "parent": "E-dclose-d5",
+   "filter": "(pre_tight == 1) and (pre_hi20 == 1) and (d0_ret <= -0.02) and (d0_relvol >= 1.5)",
+   "side": "short",
+   "decision": "dclose",
+   "hold": "d5",
+   "rationale": "M5 failed breakout, SHORT (pre-registered 2026-12-19, approved; puts as vehicle): yesterday's close a new 20-session high, today closes >= 2% lower on relative volume >= 1.5; short from the close 5 sessions. Mechanism: a failed breakout traps late buyers and their stops supply the next leg down. Not event-driven, unlike the event desk's filing shorts.",
+   "origin": "loop",
+   "created": "2026-12-19T19:22:19+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "f63eedc46121",
+    "discovery": {
+     "node": {
+      "n": 646,
+      "mean_bps": -7.7,
+      "median_bps": -14.0,
+      "hit": 0.486,
+      "t": -0.35,
+      "days": 69,
+      "t_day": -0.33
+     },
+     "node_raw": {
+      "n": 646,
+      "mean_bps": -51.1,
+      "median_bps": -70.2,
+      "hit": 0.427,
+      "t": -2.14,
+      "days": 69,
+      "t_day": -1.64
+     },
+     "control": {
+      "n": 185942,
+      "mean_bps": -8.4,
+      "median_bps": -5.0,
+      "hit": 0.493,
+      "t": -8.98,
+      "days": 79,
+      "t_day": -0.96
+     },
+     "parent": {
+      "n": 185942,
+      "mean_bps": -11.6,
+      "median_bps": -15.0,
+      "hit": 0.479,
+      "t": -12.4,
+      "days": 79,
+      "t_day": -1.33
+     },
+     "half1": {
+      "n": 299,
+      "mean_bps": -7.5,
+      "median_bps": -2.6,
+      "hit": 0.495,
+      "t": -0.28,
+      "days": 31,
+      "t_day": -0.26
+     },
+     "half2": {
+      "n": 347,
+      "mean_bps": -8.0,
+      "median_bps": -36.8,
+      "hit": 0.478,
+      "t": -0.23,
+      "days": 38,
+      "t_day": -0.22
+     },
+     "ex_crash": {
+      "n": 575,
+      "mean_bps": -10.0,
+      "median_bps": -10.2,
+      "hit": 0.492,
+      "t": -0.42,
+      "days": 62,
+      "t_day": -0.39
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-19"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ],
  "scans": 9
