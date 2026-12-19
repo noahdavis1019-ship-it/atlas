@@ -205,6 +205,19 @@ FUTURES_COST_BPS = {"SPY": 0.5, "QQQ": 0.2, "IWM": 0.7, "DIA": 0.4, "GLD": 0.5, 
 MICRO_SPECS = {"SPY": (0.25, 6000, 5.0, 1.24), "QQQ": (0.25, 21000, 2.0, 1.24),
                "IWM": (0.1, 2300, 5.0, 1.24), "DIA": (1.0, 44000, 0.5, 1.24)}
 MICRO_COST_BPS = {"SPY": 0.9, "QQQ": 0.5, "IWM": 1.6, "DIA": 0.8}
+# FUTURES_EVENT_COST_BPS: round trip in bps of notional for the non-equity event screen (2026-12-19,
+# intraday desk; head of desk: "real micro / full contract tick + fees", same form as MICRO_COST_BPS).
+# FUTURES_EVENT_SPECS = (tick in price points, typical 2024-26 price, contract multiplier, $ round-trip
+# fees): ZN 1/64 x $1000 at 110 = $110k; CL 0.01 x 1000 bbl at $72; MCL 100 bbl; GC 0.1 x 100 oz at
+# $2600; MGC 10 oz; 6E 0.00005 x EUR125k at 1.08; M6E 0.0001 x EUR12.5k; NG 0.001 x 10,000 mmBtu at
+# $3. Full-size fees ~$2.50, micro ~$1.24 per round trip. One tick of spread crossed per round trip;
+# slippage beyond one tick not included. Use the micro where the vehicle is the micro.
+FUTURES_EVENT_SPECS = {"ZN": (0.015625, 110, 1000, 2.5), "CL": (0.01, 72, 1000, 2.5),
+                       "MCL": (0.01, 72, 100, 1.24), "GC": (0.1, 2600, 100, 2.5),
+                       "MGC": (0.1, 2600, 10, 1.24), "6E": (0.00005, 1.08, 125000, 2.5),
+                       "M6E": (0.0001, 1.08, 12500, 1.24), "NG": (0.001, 3.0, 10000, 2.5)}
+FUTURES_EVENT_COST_BPS = {"ZN": 1.7, "CL": 1.8, "MCL": 3.2, "GC": 0.5, "MGC": 0.9, "6E": 0.7,
+                          "M6E": 1.9, "NG": 4.2}
 PROXY_TREE_FILE = PKG_DIR / "tree" / "proxy_nodes.json"
 # ---- Penny-stock stage (penny.py), Noah 2026-12-17
 # $1 floor: under it many names are near delisting (Nasdaq's $1 bid rule) and sub-penny

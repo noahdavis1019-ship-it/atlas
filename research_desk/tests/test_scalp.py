@@ -197,3 +197,14 @@ def test_micro_cost_follows_its_fee_math_and_exceeds_full_size():
         assert config.MICRO_COST_BPS[sym] == math.ceil(bps * 10) / 10, sym
         assert config.MICRO_COST_BPS[sym] > config.FUTURES_COST_BPS[sym], sym
     assert set(config.MICRO_COST_BPS) == {"SPY", "QQQ", "IWM", "DIA"}
+
+
+def test_event_futures_costs_follow_their_fee_math_and_micros_cost_more():
+    """FUTURES_EVENT_COST_BPS = one tick / price + round-trip fees / notional, rounded up to 0.1 bp."""
+    import math
+    from research_desk import config
+    for sym, (tick_pts, price, mult, fees) in config.FUTURES_EVENT_SPECS.items():
+        bps = (tick_pts / price + fees / (mult * price)) * 1e4
+        assert config.FUTURES_EVENT_COST_BPS[sym] == math.ceil(bps * 10 - 1e-9) / 10, sym
+    c = config.FUTURES_EVENT_COST_BPS
+    assert c["MCL"] > c["CL"] and c["MGC"] > c["GC"] and c["M6E"] > c["6E"]
