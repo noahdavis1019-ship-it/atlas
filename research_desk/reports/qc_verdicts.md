@@ -314,3 +314,25 @@ Source: `reports/qc/2026-12-19-odte_v2_rsg.json` (run 50541004289). Pre-registra
 - **2023 pre-check:** RS-G +2.6%, t 1.26 (n=79); control +0.9%, t 0.69. Three 2023 sessions were flagged.
 - **Skips:** early_close 5, no_quote 42, strikes 4, wide 29.
 - **GEX data check** (gex_smoke3, January 2024): QC's snapshot matches market_levels gamma within ~1% on every session once t uses the real prior trading day. The "post-holiday mismatch" in gex_smoke2 was a convention error.
+
+### Intraday desk: options/positioning bias scalps closed, 24 rules run, none passes (2026-12-19)
+
+- **Setup.** Bias from options and positioning, then a trade in that direction on MES/MNQ proxies
+  at micro cost, discovery 2024-01..2025-06. Three QC measurement algorithms, each analysing in QC
+  (the log cap is 100 KB). Tables are in `reports/scalp_options_bias_results_2026-12-19.md`.
+- **Dead families:**
+  - 0DTE minute-bar aggression
+  - intraday and prior-day put/call
+  - 0DTE volume share
+  - QQQ-SPY put/call
+  - dealer GEX regime, flip, pin and charm drift
+  - implied vs realized
+  - skew shifts
+  - VIX9D/VIX
+  - value-area levels with or without the P/C bias (Noah's method)
+  - auction acceptance / rejection
+- **Leans only:** prior-day P/C contrarian, +10 bps a day at t 1.30.
+- **Infrastructure learned:**
+  - QC keeps 100 KB of log per backtest and per day, so verdicts go in runtime statistics.
+  - ObjectStore rows written by one run_qc project are not visible to the next.
+  - CBOE daily data arrives on weekends, so derive the prior trading day from equity bars.

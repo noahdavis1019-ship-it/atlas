@@ -76,3 +76,46 @@ QC run 50538944086 (`qc/scalp_chain.py`), with verdicts computed in QC by
   from the 2025 crash.
 - **Count.** 18 of the 25 pre-registered rules are now spent (7 flow + 11 chain). C10/C11 (6 rules)
   run next.
+
+## Profile / auction algorithm: C10, C11
+
+QC run 50541394732 (`qc/scalp_profile.py`), with verdicts computed in QC by
+`research_desk/scalp_profile_stats.py`.
+
+- **Data:** 718 day rows over 359 sessions (the first 15 sessions warm up the ATR) and 1,415
+  simulated level setups.
+- **Rules:** shared `market_levels.value_area` levels. A touch enters at the next bar's open, with
+  the POC as target and a stop 0.25 ATR beyond the level. A bar that reaches both counts as the
+  stop, and a gap through the stop fills at the bar's open.
+- **Costs:** micro.
+- **Bias:** the prior-day put/call ratio, contrarian terciles, computed in the algorithm as
+  `scalp_flow` does. The smoke run showed the flow run's ObjectStore rows were not visible to a new
+  QC project. Bias alone here is +9.9 bps a day, against C9c's +10.0 in the flow screen, so the two
+  P/C computations agree.
+
+| Rule | n | net bps | t_day | halves | ex-crash (t) | must beat | verdict |
+|---|---|---|---|---|---|---|---|
+| C10a prior-session value levels only (touch -> POC) | 601 | +1.7 | 0.26 | -3.2 / +5.9 | +0.5 (-1.12) | 10:00-close same side -10.8 | fail (t) |
+| C10b prior-session levels + P/C bias (PRIMARY) | 211 | +1.6 | 0.68 | -3.5 / +6.0 | -0.4 (-0.62) | levels +1.7, bias +9.9 | fail |
+| C10c 5-session levels + P/C bias | 111 | +1.7 | 0.69 | +3.6 / +0.2 | +1.9 (0.43) | levels -1.7, bias +9.9 | fail |
+| C10d swing-anchored levels + P/C bias | 142 | +2.2 | 0.99 | +2.2 / +2.1 | +0.2 (0.25) | levels -0.9, bias +9.9 | fail |
+| C11a open outside value, rejected by 10:30 -> toward far edge, close | 64 | +11.1 | 0.75 | -29.2 / +42.4 | -11.1 (-0.41) | +8.1 | fail |
+| C11b open outside value, accepted by 10:30 -> follow, close | 342 | -8.3 | -1.34 | -2.4 / -13.2 | -2.9 (-0.58) | -9.5 | fail |
+
+### Reading
+
+- **Levels.** Value-area levels carry no edge in this form: about +2 bps a trade, under any anchor.
+  Adding the put/call bias does not help either; the combination (+1.6) is worse than the bias
+  alone (+9.9 a day). Noah's method, tested as he described it, fails here.
+- **Auction.** Neither rejection nor acceptance of prior value pays.
+
+## Batch summary
+
+- **Result:** 25 pre-registered rules. 24 were run, all powered, and none passes. C12 was dropped
+  as underpowered before any run.
+- **Leans** (none at t >= 2 with stable halves and ex-crash):
+  - C9c prior-day P/C contrarian, +10 bps a day, t 1.30. Fixed as a bias input only.
+  - C6a implied/realized, crash-driven.
+- **The only |t| > 2 was a loser:** C2a, fading on positive-GEX days (t -2.18). Under the head of
+  desk's rule it is not reversed; with 159 scans one is expected by chance.
+- **Scans:** 135 -> 159.

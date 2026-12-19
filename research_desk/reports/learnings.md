@@ -283,3 +283,113 @@ Rerun (run 50280801833, backtest a217e880…), discovery:
 STR.cheap halved once the off-cycle events left: +36.7% before, +11.1% now. The earlier number was partly the lookahead. The 2023 pre-check now has n=0, because no 2023 event has 8 prior scheduled moves in a list that starts in 2022.
 
 Verdicts unchanged: IC, CAL and STR fail. Test 1 stays closed.
+
+## 2026-12-19: SPY 0DTE short premium (pre-registered, 0c07cf1): fails
+
+Source: `reports/qc/2026-12-19-odte_spy.json` and `.log.txt.gz`, runs 50528884619 and 50529415395 (identical cells). 2023 is a pre-check. Discovery is 2024-01-02..2025-06-30, with macro event days excluded. Fills at f = mid ± f × spread on every leg.
+
+**Primary cell: IFLY, 14:00 entry, held to 15:55.** n=276 days over 79 weeks.
+
+| Fill | Mean | t_wk |
+|---|---|---|
+| mid | +3.1% | 1.71 |
+| 0.10 | +2.4% | 1.35 |
+| 0.25 | +1.4% | 0.79 |
+
+- At f = 0.10: hit rate 66%, both halves positive, ex-crash positive.
+- Max drawdown $785 per 1-lot, which is 2.2× the median risk.
+- It fails the bar at t ≥ 2, including at mid.
+- 2023 pre-check: +0.9%, t 0.81.
+
+**Secondary cells (23).** None reaches t ≥ 3.
+- The best are IFLY 14:00 with the target/stop exit (+1.9%, t 1.17) and IC1 14:00 held to 15:55 (+1.0%, t 0.76).
+- The target/stop exit is worse than holding in every structure.
+- The BWB was rarely tradeable: no credit on 1,242 attempts, too wide on 490.
+
+**Conditioning (IFLY, held to 15:55, f = 0.10).** The 14:00 low range ratio cell (range ≤ 2.98 × IM) shows +6.1%, t 3.10, n=119. It fails the pre-registered rule: it beats its unconditional cell by only t 1.42, below the required 2. All 11 other conditioning cells have |t| < 1.5.
+
+**Costs.** Noah is right about the quotes. The median quoted spread is $0.01 on ATM and wing legs at every entry time; ATM p90 is $0.06 at 10:00 and $0.02 later. Costs are not what sinks it: the primary is only t 1.71 at mid.
+
+**Expiry sensitivity, not a test.** The same primary trade held to the settle instead of closed at 15:55: +9.1%, t 3.93 in discovery, but only +0.8%, t 0.70 in 2023.
+- The 327 discovery rows reproduce it. The settle payoff beats the 15:55 cost to close by a mean $0.20 per share, while SPY moved a median $0.38 in those five minutes.
+- It is not measurable as an SPY rule. SPY options are American and physically settled, and exercise uses the after-hours price, so a short leg near the money is not settled at the 16:00 print.
+- It would need its own pre-registration on SPX (cash-settled, European), and the 2023 non-replication is a warning.
+
+**Verdict:** the pre-registered SPY 0DTE line fails. SPX is not tried under this pre-registration.
+
+### M6 pre-earnings IV-ramp straddle (swing desk, pre-registered 2026-12-19): discovery pass, fill-sensitive, validation pending
+
+`qc/ev_iv_ramp.py` (eb4167c), QC run 50538890180, numbers read from
+`reports/qc/2026-12-19-ev_iv_ramp.json`. Long ATM straddle at the first monthly after the report, bought 10
+sessions before the first public session and sold the session before (never held through the release);
+240 top-ADV tight names; discovery 2024-01..2025-06. Control: same name, 25 sessions earlier, similar DTE.
+
+| Cell | n | mean | median | t_wk | halves | ex-crash |
+|---|---|---|---|---|---|---|
+| Event, 10% fills | 1321 | +3.37% | -2.78% | 2.40 | +5.19 / +1.24 | +3.87% |
+| Event, 25% fills | 1321 | +0.90% | -4.88% | 0.67 | +2.91 / -1.44 | +1.47% |
+| Control, 10% fills | 971 | -1.28% | -11.37% | -0.73 | -1.60 / -0.52 | -1.33% |
+| Control, 25% fills | 971 | -3.35% | -13.22% | -1.96 | | |
+
+- **Bar: PASS** at 10% fills (n, mean, t_wk 2.40, both halves, Welch vs control 3.82; 3.57 at 25%).
+- **Fill-sensitive.** Linear in the fill fraction between 10% and 25%: breakeven at about 30% of the
+  spread (0.10 + 3.37 / (2.47 / 0.15) = 0.305). That slope implies entry + exit spread of about 16.5% of
+  the debit, i.e. a straddle spread near 8% of mid per side. This is DERIVED, not measured: the discovery
+  run did not record spreads. The validation run reports the median entry spread.
+- **Mean from the up-move tail.** Underlying up over the hold: n=817, +6.30% (median +0.10%); down:
+  n=504, -1.39%. 62% of windows rose (the PREK drift). Equal-weighting up and down gives +2.46%.
+- **The decomposition does NOT show the ramp paying for theta.** Events: dIV +9.17 vol points, vega
+  +24.14%, theta -26.39%, residual (delta/gamma path) +2.43% of the entry mid, so vega + theta = -2.25%.
+  It covers only 972 of 1321 events: 349 lacked an exit IV under the 20%-spread rule, mostly large moves,
+  so it leans toward small moves. Read: IV does rise into the report, but theta takes it back; the edge
+  over the control comes from the price path (the up-drift and gamma), not from vol alone. Controls: dIV
+  +0.47 vp, vega +2.46%, theta -17.99%, residual +10.12%.
+- **Same date-known assumption as PREK**: 5 of 10 report dates confirmed public at entry, 0 failed, 5
+  unverified (`reports/2026-12-19-earnings_date_confirmation.md`).
+- **Validation (pending).** `qc/ev_iv_ramp_val.py` uses the same rule and bar, with dates hard-coded to
+  2025-05..12. Its windows come from `research_desk/ivramp_windows.py`, which reproduces the discovery
+  windows exactly (`tests/test_ivramp_windows.py`), with names frozen from discovery. The head of desk
+  generates the windows; the committed val window files are empty placeholders that make the run refuse
+  to start. Added context only: median entry spread, delta-hedged-at-entry mid return, decomposition
+  without the spread rule at exit.
+
+## 2026-12-19: 0DTE v2 primary RS-G (SPY IFLY 14:00 on positive-GEX days): fails
+
+Source: `reports/qc/2026-12-19-odte_v2_rsg.json` (run 50541004289). Pre-registration v2 / v2.1 / item 6.
+
+**Days:** discovery 319, of which 270 non-event and unflagged; GEX > 0 on 158, GEX < 0 on 112; 0 flagged.
+
+| Cell (f = 0.10) | n | Mean | t_wk | Notes |
+|---|---|---|---|---|
+| **RS-G** (GEX > 0) | 158 | +2.4% | 1.63 | hit 71%, h1 +2.8%, h2 +1.9%, ex-crash +2.7%, maxDD $571 (1.3× risk) |
+| Control (IFLY, all days) | 270 | +1.8% | 1.05 | maxDD $905 (2.2× risk) |
+| GEX < 0 (contrast) | 112 | +0.9% | 0.26 | |
+
+- **RS-G vs control:** mean difference +0.6%, Welch t 0.31. The bar was t ≥ 2.
+- **RS-G at other fills:** mid +2.8%, t 1.90; f = 0.25 +1.9%, t 1.25.
+- **Verdict:** fails at t ≥ 2 and fails to beat its control. Positive GEX shows a smaller drawdown (1.3× risk vs 2.2×), not a measurable edge. This matches the intraday desk's C2a (t −2.18): no dampening on dealer-long-gamma days.
+- **2023 pre-check:** RS-G +2.6%, t 1.26 (n=79); control +0.9%, t 0.69. Three 2023 sessions were flagged.
+- **Skips:** early_close 5, no_quote 42, strikes 4, wide 29.
+- **GEX data check** (gex_smoke3, January 2024): QC's snapshot matches market_levels gamma within ~1% on every session once t uses the real prior trading day. The "post-holiday mismatch" in gex_smoke2 was a convention error.
+
+### Intraday desk: options/positioning bias scalps closed, 24 rules run, none passes (2026-12-19)
+
+- **Setup.** Bias from options and positioning, then a trade in that direction on MES/MNQ proxies
+  at micro cost, discovery 2024-01..2025-06. Three QC measurement algorithms, each analysing in QC
+  (the log cap is 100 KB). Tables are in `reports/scalp_options_bias_results_2026-12-19.md`.
+- **Dead families:**
+  - 0DTE minute-bar aggression
+  - intraday and prior-day put/call
+  - 0DTE volume share
+  - QQQ-SPY put/call
+  - dealer GEX regime, flip, pin and charm drift
+  - implied vs realized
+  - skew shifts
+  - VIX9D/VIX
+  - value-area levels with or without the P/C bias (Noah's method)
+  - auction acceptance / rejection
+- **Leans only:** prior-day P/C contrarian, +10 bps a day at t 1.30.
+- **Infrastructure learned:**
+  - QC keeps 100 KB of log per backtest and per day, so verdicts go in runtime statistics.
+  - ObjectStore rows written by one run_qc project are not visible to the next.
+  - CBOE daily data arrives on weekends, so derive the prior trading day from equity bars.
