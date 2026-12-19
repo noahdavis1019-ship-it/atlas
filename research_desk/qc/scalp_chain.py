@@ -25,7 +25,7 @@ import math
 import pandas as pd
 from scalp_chain_stats import analyze
 from datetime import timedelta
-from market_levels import (implied_vol, bs_delta, bs_gamma, net_gex, gex_universe, gamma_flip, max_oi_strike,
+from market_levels import (implied_vol, bs_delta, gamma_quality, GAMMA_FLAG, net_gex, gex_universe, gamma_flip, max_oi_strike,
                            walls)
 
 START, END = (2024, 1, 2), (2025, 6, 30)
@@ -37,7 +37,6 @@ DECS = (30, 60, 90, 270, 330)            # 10:00 10:30 11:00 14:00 15:00
 PRICE_KS = sorted({0, 29, 59, 60, 90, 120, 149, 150, 209, 210, 270, 299, 329, 330} |
                   {k - 1 for k in DECS} | {k - 31 for k in DECS if k >= 31} | set(DECS) |
                   {k + 30 for k in DECS} | {k + 60 for k in DECS if k + 60 < N})
-GAMMA_TOL = 0.02  # agreed data-quality bar: median gamma mismatch vs QC above 2% flags the session
 SKEW_KS = (15, 60, 210)                  # 09:45, 10:30, 13:00 (slice time = end of bar k-1)
 
 
@@ -146,15 +145,16 @@ class ScalpChain(QCAlgorithm):
             chain.append({"right": "C" if c.right == OptionRight.CALL else "P", "strike": float(c.strike),
                           "t": (c.expiry.date() - self.prev_day).days / 365.0, "iv": float(iv),
                           "oi": float(oi or 0), "days": days})
-        # data-quality check: our gamma vs QC's published gamma on 20 near-ATM, <= 7-day contracts
-        near = sorted((c for c in rows if 0 <= (c.expiry.date() - today).days <= 7
-                       and getattr(c, "implied_volatility", 0) and getattr(c, "greeks", None) is not None
-                       and float(c.greeks.gamma or 0) > 0), key=lambda c: abs(float(c.strike) - spot))[:20]
-        errs = sorted(abs(bs_gamma(spot, float(c.strike), (c.expiry.date() - self.prev_day).days / 365.0,
-                                   float(c.implied_volatility)) / float(c.greeks.gamma) - 1) for c in near)
+        # data-quality check (shared market_levels.gamma_quality): our gamma vs QC's published gamma
+        # on the 20 near-ATM contracts within 7 days
+        qrows = [{"strike": float(c.strike), "t": (c.expiry.date() - self.prev_day).days / 365.0,
+                  "iv": float(getattr(c, "implied_volatility", 0) or 0),
+                  "qc_gamma": float(c.greeks.gamma or 0) if getattr(c, "greeks", None) is not None else 0.0}
+                 for c in rows if 0 <= (c.expiry.date() - today).days <= 7]
+        gq = gamma_quality(qrows, spot)
         R0 = self.r[t]
-        R0["gerr"] = errs[len(errs) // 2] if errs else NAN
-        R0["gflag"] = 1 if not errs or R0["gerr"] > GAMMA_TOL else 0
+        R0["gerr"] = gq if gq is not None else NAN
+        R0["gflag"] = 1 if gq is None or gq > GAMMA_FLAG else 0
         if R0["gflag"]:
             self._c("gex_flagged")
         uni = gex_universe(chain, spot)
