@@ -226,3 +226,36 @@ Rerun (run 50280801833, backtest a217e880…), discovery:
 STR.cheap halved once the off-cycle events left: +36.7% before, +11.1% now. The earlier number was partly the lookahead. The 2023 pre-check now has n=0, because no 2023 event has 8 prior scheduled moves in a list that starts in 2022.
 
 Verdicts unchanged: IC, CAL and STR fail. Test 1 stays closed.
+
+## 2026-12-19: SPY 0DTE short premium (pre-registered, 0c07cf1): fails
+
+Source: `reports/qc/2026-12-19-odte_spy.json` and `.log.txt.gz`, runs 50528884619 and 50529415395 (identical cells). 2023 is a pre-check. Discovery is 2024-01-02..2025-06-30, with macro event days excluded. Fills at f = mid ± f × spread on every leg.
+
+**Primary cell: IFLY, 14:00 entry, held to 15:55.** n=276 days over 79 weeks.
+
+| Fill | Mean | t_wk |
+|---|---|---|
+| mid | +3.1% | 1.71 |
+| 0.10 | +2.4% | 1.35 |
+| 0.25 | +1.4% | 0.79 |
+
+- At f = 0.10: hit rate 66%, both halves positive, ex-crash positive.
+- Max drawdown $785 per 1-lot, which is 2.2× the median risk.
+- It fails the bar at t ≥ 2, including at mid.
+- 2023 pre-check: +0.9%, t 0.81.
+
+**Secondary cells (23).** None reaches t ≥ 3.
+- The best are IFLY 14:00 with the target/stop exit (+1.9%, t 1.17) and IC1 14:00 held to 15:55 (+1.0%, t 0.76).
+- The target/stop exit is worse than holding in every structure.
+- The BWB was rarely tradeable: no credit on 1,242 attempts, too wide on 490.
+
+**Conditioning (IFLY, held to 15:55, f = 0.10).** The 14:00 low range ratio cell (range ≤ 2.98 × IM) shows +6.1%, t 3.10, n=119. It fails the pre-registered rule: it beats its unconditional cell by only t 1.42, below the required 2. All 11 other conditioning cells have |t| < 1.5.
+
+**Costs.** Noah is right about the quotes. The median quoted spread is $0.01 on ATM and wing legs at every entry time; ATM p90 is $0.06 at 10:00 and $0.02 later. Costs are not what sinks it: the primary is only t 1.71 at mid.
+
+**Expiry sensitivity, not a test.** The same primary trade held to the settle instead of closed at 15:55: +9.1%, t 3.93 in discovery, but only +0.8%, t 0.70 in 2023.
+- The 327 discovery rows reproduce it. The settle payoff beats the 15:55 cost to close by a mean $0.20 per share, while SPY moved a median $0.38 in those five minutes.
+- It is not measurable as an SPY rule. SPY options are American and physically settled, and exercise uses the after-hours price, so a short leg near the money is not settled at the 16:00 print.
+- It would need its own pre-registration on SPX (cash-settled, European), and the 2023 non-replication is a warning.
+
+**Verdict:** the pre-registered SPY 0DTE line fails. SPX is not tried under this pre-registration.
