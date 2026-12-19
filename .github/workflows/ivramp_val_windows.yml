@@ -1,0 +1,86 @@
+name: IV-ramp validation windows
+
+# Swing desk M6 (qc/ev_iv_ramp_val.py): build the 2025-07..12 window lists from the full every table,
+# which exists only in the research-desk data cache. Runs research_desk/ivramp_windows.py (the rule the
+# discovery windows came from; tests/test_ivramp_windows.py reproduces them exactly) and commits the two
+# plain-text window modules. Prints counts and skip reasons only: no returns, no prices. Reads market
+# data only; never places an order. Dispatched by the head of desk.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: research-desk   # shares the cache with the nightly; never run beside it
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RD_HOME: /home/runner/rd-home
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install
+        run: |
+          python3 -m venv venv
+          source venv/bin/activate
+          pip install -e .
+
+      - name: Restore data cache (read only; not saved back)
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/rd-home
+          key: rd-home-${{ github.run_id }}
+          restore-keys: rd-home-
+
+      - name: Generate validation windows (counts and skip reasons only)
+        run: |
+          set -o pipefail
+          source venv/bin/activate
+          test -f "$RD_HOME/every_all.csv.gz" || { echo "every_all.csv.gz missing from the cache"; exit 1; }
+          python -m research_desk.ivramp_windows \
+            --table "$RD_HOME/every_all.csv.gz" \
+            --start 2025-07-01 --end 2025-12-31 \
+            --prefix research_desk/qc/ev_iv_ramp_val_win \
+            --label "validation 2025-07..12"
+          python - <<'EOF'
+          ns_a, ns_b = {}, {}
+          exec(open("research_desk/qc/ev_iv_ramp_val_win_a.py").read(), ns_a)
+          exec(open("research_desk/qc/ev_iv_ramp_val_win_b.py").read(), ns_b)
+          ev, ct = ns_a["EVENTS"], ns_b["CONTROLS"]
+          reps = sorted(t.split(":")[3] for t in ev)
+          print(f"events {len(ev)}  controls {len(ct)}  names {len({t.split(':')[0] for t in ev})}  "
+                f"reports {reps[0] if reps else '-'}..{reps[-1] if reps else '-'}")
+          for f in ("a", "b"):
+              n = len(open(f"research_desk/qc/ev_iv_ramp_val_win_{f}.py").read())
+              print(f"val_win_{f}.py chars {n}" + ("  OVER QC LIMIT" if n > 64000 else ""))
+              assert n <= 64000
+          assert ev and ct, "empty window list"
+          EOF
+
+      - name: Commit the two window files
+        run: |
+          git config user.name "Research Desk Bot"
+          git config user.email "noreply@atlas.local"
+          cp research_desk/qc/ev_iv_ramp_val_win_a.py /tmp/val_a.py
+          cp research_desk/qc/ev_iv_ramp_val_win_b.py /tmp/val_b.py
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            cp /tmp/val_a.py research_desk/qc/ev_iv_ramp_val_win_a.py
+            cp /tmp/val_b.py research_desk/qc/ev_iv_ramp_val_win_b.py
+            git add research_desk/qc/ev_iv_ramp_val_win_a.py research_desk/qc/ev_iv_ramp_val_win_b.py
+            git diff --cached --quiet && { echo "no change to commit"; exit 0; }
+            git commit -q -m "research desk: M6 IV-ramp validation windows 2025-07..12 (run ${{ github.run_id }})"
+            git push -q origin HEAD:main && exit 0
+            sleep $((i * 5))
+          done
+          echo "push failed after 5 tries"; exit 1
