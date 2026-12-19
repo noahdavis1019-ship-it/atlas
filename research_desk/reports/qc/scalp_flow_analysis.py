@@ -5,7 +5,7 @@ Step 1 prints every rule's trade count and drops rules under MIN_N as "underpowe
 return is computed. Step 2 scores the rest: net of MICRO_COST_BPS per leg, date-clustered t,
 halves (split 2024-09-15), ex-crash (2025-03-01..04-30 removed), and the no-bias control.
 
-    python research_desk/reports/qc/scalp_flow_analysis.py research_desk/reports/qc/<run>.json [...]
+    python research_desk/reports/qc/scalp_flow_analysis.py research_desk/reports/qc/<run>.log.txt.gz (or .json) [...]
 """
 import json, sys
 import numpy as np, pandas as pd
@@ -22,7 +22,12 @@ DECS = (30, 60, 90, 270, 330)
 def parse(paths):
     rows = []
     for p in paths:
-        for line in json.load(open(p)).get("logs", []):
+        if p.endswith(".gz"):
+            import gzip
+            lines = gzip.open(p, "rt").read().splitlines()
+        else:
+            lines = json.load(open(p)).get("logs", [])
+        for line in lines:
             s = line if isinstance(line, str) else str(line)
             i = s.find("R|")
             if i < 0:
