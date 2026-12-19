@@ -9,7 +9,10 @@ Benchmark: equal-weight all 11 sectors over the same 10 sessions (not charged). 
 Bar (n = non-overlapping periods, about 36): mean excess > 0; t >= 1.5 (periods are non-overlapping, plain
 t); both halves (by period order) positive; still positive with the best period removed.
 A fail is reported and the idea dropped: no tuning of the 20-session formation, N=2 or the 10-session hold.
-Run: PYTHONPATH=. .venv/bin/python research_desk/reports/2026-12-19-sector_leadership_precheck.py"""
+Run: PYTHONPATH=. .venv/bin/python research_desk/reports/2026-12-19-sector_leadership_precheck.py
+RESULT (first run, 2026-12-19, after 2aa1c6f committed this header): FAIL. 35 periods, mean excess
+-0.066% per 10 sessions, t -0.18, hit 51%, halves -0.285%/+0.141%, ex-best -0.172%. The top-2 by 20-session
+return earn the basket's return minus cost: no short-horizon sector momentum in 2024-01..2025-06. Dropped."""
 import numpy as np, pandas as pd
 
 FORM, HOLD, TOP, COST = 20, 10, 2, 0.0010
