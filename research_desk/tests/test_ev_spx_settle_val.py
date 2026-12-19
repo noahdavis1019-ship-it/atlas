@@ -47,3 +47,13 @@ def test_stats_reports_worst_week_and_drawdown_per_1_lot():
     assert c["worst_week"] == pytest.approx(-200.0)  # week of Jul 1: +200 - 400
     assert c["dd"] == pytest.approx(400.0)
     assert c["h2"] == pytest.approx(0.1) and c["n"] == 4
+
+
+def test_dry_run_is_the_validation_code_with_only_window_header_and_output_changed():
+    from pathlib import Path
+    from research_desk.qc import make_spx_dryrun as mk
+    qc = Path(v.__file__).parent
+    assert (qc / "spx_settle_dryrun.py").read_text() == mk.build((qc / "ev_spx_settle_val.py").read_text())
+    dry = (qc / "spx_settle_dryrun.py").read_text()
+    out = dry[dry.index("def on_end_of_algorithm"):]
+    assert "crs" not in out and "pay" not in out  # the dry run logs no returns
