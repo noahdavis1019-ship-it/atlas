@@ -7,6 +7,9 @@ Sources (public pages, generic User-Agent, fetched once and parsed):
   cpi, nfp  BLS archived news releases (bls.gov/bls/news-release/{cpi,empsit}.htm): the archive
             file names carry the release date (archives/cpi_MMDDYYYY.htm). 08:30 ET.
   pce       BEA "Personal Income and Outlays" release pages ("EMBARGOED UNTIL RELEASE AT 8:30").
+            2023 (added 2026-12-19): BEA's 2023 news-release schedule, published Dec 2022
+            (apps.bea.gov/scb/issues/2022/12-december/1222-news-releases-2023.htm); spot-checked
+            against the July and December 2023 release pages.
   fomc      federalreserve.gov/monetarypolicy/fomccalendars.htm: the second day of each scheduled
             meeting (statement at 14:00 ET); sep = 1 for meetings with projections (marked *).
   opex      quarterly options expiration: third Friday of Mar/Jun/Sep/Dec (Thursday when that
