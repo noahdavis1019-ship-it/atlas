@@ -574,3 +574,29 @@ true customer-signed option flow, or news-event timestamps at the second.
 - CBOE data arrives on weekend days.
 - QC's ZN minute bars are labelled 60 minutes early.
 - The micro-futures cost is `MICRO_COST_BPS` / `FUTURES_EVENT_COST_BPS`.
+### R2, O1, O2, O3 (swing desk new line, 2026-12-20): none passes
+
+Numbers read from `reports/qc/2026-12-20-{vix_term_relief,vol_managed_index,vix_basis,rsi2_bear_fade}.json`.
+
+- **R2, VIX/VIX3M backwardation-to-contango flip, long SPY 10 sessions** (`qc/vix_term_relief.py`, run
+  50594834690): **FAIL.** 19 flips; 13 traded, 6 fell inside a hold. +0.583% per trade, t_wk 0.51,
+  halves +2.821 / -0.089. Edge vs drift -0.004%. VIX3M data present (1024 points).
+- **O1, Moreira-Muir volatility-managed exposure, as published** (`qc/vol_managed_index.py`, run
+  50595026009): **FAIL.**
+  - Full window: CAGR 11.74%, DD 12.21%, beats the 0.90x constant benchmark at matched DD (11.74% vs 11.17%).
+  - It loses both halves at matched DD: h1 19.08% vs 24.38%; h2 4.89% vs 7.72%.
+  - Monthly difference -0.285%, t -1.30. Weights averaged 0.895x and hit the 1.5x cap in 109 days.
+  - The binary tweak fails everywhere (monthly difference -0.367%, t -1.30).
+  - In 2022-12..2026-11, cutting exposure in high vol cost more than it saved.
+- **O2, Simon-Campasano VIX futures basis, as published, unhedged** (`qc/vix_basis.py`, run 50595352640):
+  **FAIL.**
+  - Weekly -0.054 points, t -0.56, total -11.4 points per VX. Worst week -5.90, max DD -21.73.
+  - 85 trades: 67 shorts +0.128 each, 18 longs -1.103 each. The backwardation longs are what lose.
+  - Tweak (short only when VIX < VIX3M and below its 20-day average; cover on backwardation or a 1.2x spike):
+    +0.138 points a week, t 1.60, 57 trades at +0.506. It fails the t >= 3 rule for a tweak of a failed
+    published version.
+  - Tweak tail: worst week -5.40 points, max DD -15.10 points (-$15,100 per VX, -$1,510 per VXM).
+- **O3, RSI(2) mirror short below SMA200** (`qc/rsi2_bear_fade.py`, run 50595482918): **UNDERPOWERED**, n=17
+  (IWM 10, SPY 3, QQQ 3, DIA 1), pooled -0.598%. No verdict, as pre-registered.
+- Closed, no variants. Of the new line, only R1 (sector-ETF RSI(2), equity baskets) passed; its V2
+  vehicle (`qc/edge_rsi2_sectors_v2.py`) is queued.
