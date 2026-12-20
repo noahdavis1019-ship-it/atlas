@@ -6,7 +6,9 @@
 #   O2a/O2b after a top-quintile US session: Europe (03:00 -> 09:25) follows / reverses Asia (18:00 -> 03:00)
 #   O3      after a top-decile US session: fade it 16:00 -> 16:59
 #   O5      long MES 18:00 -> next 09:25 (control: the next US session, 09:30 -> 16:00)
-#   P1      Zarattini-Aziz-Barbon noise-boundary breakout, head-of-desk brief spec (not verified vs paper)
+#   P1      Zarattini-Aziz-Barbon noise-boundary breakout. Spec source: coordinator recollection of the
+#           paper + Concretum summary; NOT verified against the methods section. Bands gap-adjusted:
+#           upper = max(open, prior close) x (1 + sigma_k), lower = min(open, prior close) x (1 - sigma_k)
 #   P2      Heston-Korajczyk-Sadka same-half-hour sign over the prior 40 sessions, MES + MNQ
 #   P3a/P3b Boyarchenko-Larsen-Whelan: long 02:00 -> 04:00 ET; P3b only after a bottom-tercile US session
 #   P4a/P4b Baltussen et al.: sign(prior 16:00 -> 15:30) -> 15:30 -> 16:00; P4b on SPY net GEX < 0 only
@@ -159,7 +161,7 @@ class FutOvernight(QCAlgorithm):
             # P1 noise-boundary breakout (needs P1_LOOK prior sessions)
             if i >= P1_LOOK:
                 prior = [A[x] for x in sessions[i - P1_LOOK:i]]
-                g, n = self.p1_day(a, prior)
+                g, n = self.p1_day(a, prior, A[sessions[i - 1]]["c"][N - 1])
                 if n:
                     add("P1", d, g, COST["MES"] * n, False)
                 if a["o"][30] == a["o"][30]:
@@ -222,11 +224,14 @@ class FutOvernight(QCAlgorithm):
         return [x for x in rows if WIN[0] <= x["date"] <= WIN[1]]
 
     @staticmethod
-    def p1_day(a, prior):
-        """One session of the noise-boundary breakout. Returns (sum of trade bps, number of trades)."""
+    def p1_day(a, prior, prior_close=None):
+        """One session of the noise-boundary breakout. Returns (sum of trade bps, number of trades).
+        Bands: upper anchored at max(open, prior close), lower at min(open, prior close) (gap adjusted)."""
         o0 = a["o"][0]
         if o0 != o0:
             return 0.0, 0
+        pc = prior_close if prior_close is not None and prior_close == prior_close else o0
+        up_anchor, lo_anchor = max(o0, pc), min(o0, pc)
         sig = []
         for k in range(N):
             m = [abs(p["c"][k] / p["o"][0] - 1) for p in prior if p["o"][0] == p["o"][0] and p["c"][k] == p["c"][k]]
@@ -238,7 +243,7 @@ class FutOvernight(QCAlgorithm):
                 p, s = a["c"][k - 1], sig[k - 1]
                 vwap = pv / cv if cv else float("nan")
                 if p == p and s == s:
-                    ub, lb = o0 * (1 + s), o0 * (1 - s)
+                    ub, lb = up_anchor * (1 + s), lo_anchor * (1 - s)
                     if pos == 1 and p < max(ub, vwap if vwap == vwap else ub):
                         total += bps(entry, a["o"][k]); n += 1; pos = 0
                     elif pos == -1 and p > min(lb, vwap if vwap == vwap else lb):

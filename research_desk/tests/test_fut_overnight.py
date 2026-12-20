@@ -111,3 +111,19 @@ def test_costs_match_config_and_shared_modules_are_declared():
     assert eval(re.search(r"^COST = (\{.*?\})", src, re.M).group(1)) == {
         "MES": config.MICRO_COST_BPS["SPY"], "MNQ": config.MICRO_COST_BPS["QQQ"]}
     assert sorted(run_qc.shared_imports(src)) == ["futures_event_stats", "market_levels"]
+
+
+def test_noise_bands_are_gap_adjusted_upper_from_max_open_prior_close():
+    # Gap down: prior close 101, open 100, then a rise to ~100.4 by 10:00 that stays below 101 x (1 + s).
+    # Open-anchored bands would call this a breakout; anchors max(open, prior close) / min(...) do not.
+    a, ns = _algo()
+    flat = []
+    for i in range(14):
+        p = {x: [100.0 * (1 + (0.0002 if k % 2 else -0.0002)) for k in range(390)] for x in "chl"}
+        p["o"] = [100.0] * 390
+        p["v"] = [1.0] * 390
+        flat.append(p)
+    day = {x: [100.0 + min(k, 30) * 0.013 for k in range(390)] for x in "ochl"}
+    day["v"] = [1.0] * 390
+    assert ns["FutOvernight"].p1_day(day, flat, prior_close=101.0)[1] == 0
+    assert ns["FutOvernight"].p1_day(day, flat, prior_close=100.0)[1] == 1  # no gap: the same path breaks out

@@ -80,3 +80,13 @@ or pre-market moves. The only overnight result is the event desk's options strad
 **Overlaps.**
 - O5 (long 18:00 -> 09:25) contains P3a's window.
 - O2a/b are kept beside P3 as the head of desk asked, because they are conditioned on Asia's sign.
+
+**P1 spec update (head of desk, 2026-12-20, before any run).**
+- **Change:** the bands are gap-adjusted. Upper = max(open, prior close) x (1 + sigma_k); lower =
+  min(open, prior close) x (1 - sigma_k). Unit size.
+- **Spec source:** "coordinator recollection of the paper + Concretum summary; not verified against
+  the methods section".
+- **If the paper turns out different:** the difference is filed next to the verdict, with no re-run
+  unless it changes the entry or exit rule.
+- **First dispatch:** 50594889272 was cancelled while still pending, before any QC backtest started,
+  so no P1 result was ever produced on the old bands.
