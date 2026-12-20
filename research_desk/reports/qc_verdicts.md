@@ -473,3 +473,11 @@ Thursdays, AAPL / MSFT / NVDA / TSLA / AMZN / META, into Friday expiry.
 - single names underpowered.
 
 The one consistent effect across all of it is the ordinary short-dated variance premium on SPY afternoons (the IFLY 14:00 control, t ≈ 1–1.4 at 10% fills). It is too thin to clear the bar, and no tested reason sharpened it.
+
+### Note on the Treasury supply screen (T1/T2, run 50544666102): ZN bar clock (2026-12-20)
+
+QC labels ZN minute bars one hour early: the 08:30 ET release volume peak is labelled 07:30, in both
+January and July 2024 (`qc/fut_overnight_smoke2.py`, `qc/fut_clock_smoke3.py`). T1/T2's "15:00"
+close was therefore 16:00 ET. The windows were daily close to close, both ends shifted alike, and
+each still contained the 13:00 ET auction, so the verdict (fail) stands. GC, CL and NG clocks
+checked out at ET.
