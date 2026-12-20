@@ -629,3 +629,16 @@ Numbers read from `reports/qc/2026-12-20-{vix_term_relief,vol_managed_index,vix_
     ex-SMH trades. It agrees with the upper bound of about 1.4 estimated from R1's per-ETF cells.
   - Same pattern in `qc/edge_rsi2_options.py`: harmless there (Signals 166 = the futures run), because
     a retry needs all four vehicles to fail.
+
+### PREK-P (E-dclose-d5.PREKP): pruned; one conditional validation pass, decided 2026-12-20 (do not re-litigate)
+
+- **Discovery** (915e02f): n=2648, +29.0 bps SPY-adjusted, t_day 1.90 (ex-crash 1.65). Pruned by the
+  tree gate (T_MIN = 2.0); the head of desk keeps the gate and T_MIN unchanged.
+- **Predicted date** = a past SCHEDULED report (earnings_202.csv) + 364 days, as the first public session;
+  every past report projected on its own, no actual later report used (head of desk: "the right call").
+- **Head of desk decision (2026-12-20 07:49 UTC):**
+  - PREK (E-dclose-d5.PREK, actual date) validates through the nightly as already approved.
+  - ONLY IF PREK passes validation: one CI validation pass of PREK-P on 2025-07..12, through a hard-coded
+    validation script (as ev_iv_ramp_val), bar t >= 2, both halves > 0, beats the control.
+  - IF PREK FAILS validation, PREK-P closes with it. No other route.
+- Recorded here, not in the node: evaluated nodes are never edited.
