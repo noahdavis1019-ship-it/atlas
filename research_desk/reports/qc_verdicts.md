@@ -481,3 +481,40 @@ January and July 2024 (`qc/fut_overnight_smoke2.py`, `qc/fut_clock_smoke3.py`). 
 close was therefore 16:00 ET. The windows were daily close to close, both ends shifted alike, and
 each still contained the 13:00 ET auction, so the verdict (fail) stands. GC, CL and NG clocks
 checked out at ET.
+
+### R1: RSI(2) replication on sector / asset ETFs: BAR PASS, concentrated in SMH, does not carry to bonds (2026-12-20)
+
+`qc/edge_rsi2_sectors.py` (ebd3fb3), QC run 50594058551, numbers read from
+`reports/qc/2026-12-20-edge_rsi2_sectors.json`. Futures v2 signal unchanged, on the ETF itself, 10 bps.
+
+| Cell | n | mean | t_wk | halves | P2 |
+|---|---|---|---|---|---|
+| Pooled | 190 | +0.439% | 2.51 | +0.442 / +0.436 | +0.588% |
+| Timing edge vs drift | 190 | +0.374% | 2.11 | +0.376 / +0.372 | +0.529% |
+| SMH | 33 | +1.526% | 2.86 | +1.188 / +1.931 | |
+| XLK | 37 | +0.572% | 1.77 | | |
+| XLV | 35 | +0.241% | 1.08 | | |
+| XLF | 34 | +0.223% | 0.80 | | |
+| XLE | 35 | +0.073% | 0.18 | | |
+| TLT | 16 | -0.415% | -1.16 | | |
+
+- **Bar: PASS** as pre-registered (n 190, t_wk 2.51, both halves positive).
+- **Concentration (head of desk flag).** SMH supplies 50.4 of the 83.4 summed percent. Ex-SMH: 157
+  trades, mean +0.21% (exact, from the cells). The ex-SMH t is NOT in the runtime statistics. Combining
+  the per-ETF standard errors as if independent gives t of about 1.4, an upper bound since the ETFs move
+  together in the same weeks. The V2 run (next) prints the exact ex-SMH t on the same signals.
+- **Does not carry to bonds.** TLT -0.42% (n=16). The claim is "equity baskets", not "general".
+
+### R3: variance premium after VIX spikes: FAIL (2026-12-20)
+
+`qc/vrp_after_spikes.py` (c94ace5), QC run 50594259438, numbers read from
+`reports/qc/2026-12-20-vrp_after_spikes.json`. SPY ~30-delta put credit spread, 14-30 DTE, 10 sessions.
+
+| Cell, 10% fills | n | RoR mean | median | t_wk | halves | P2 | worst | maxDD |
+|---|---|---|---|---|---|---|---|---|
+| Spike entries (VIX >= 1.2 x 20d avg, next session) | 71 | +4.43% | +17.55% | 0.96 | +7.79 / +2.24 | -3.15% | -100.3% | -2.95u |
+| Control: every session | 993 | +3.61% | +13.75% | 2.34 | +4.05 / +3.17 | +6.05% | -100.8% | -16.63u |
+
+- **FAIL:** t 0.96, Welch vs control 0.22 (0.19 at 25% fills). Spikes add nothing over an ordinary day.
+- **Context, not a finding.** The every-day spread's +3.61% (t 2.34) comes with a -16.6-unit drawdown
+  and -100% worst trades. Over 2022-12..2026-11 that is mostly short-put bull-market beta, not an edge.
