@@ -1,0 +1,104 @@
+{
+ "algorithm": "vol_managed_index.py",
+ "backtest": {
+  "analysis": [
+   {
+    "issue": "The distribution of the strategy's daily returns in excess of the benchmark's daily returns has a p-value above 0.05. Therefore, we fail to reject the null hypothesis that the mean of this distribution is above zero.",
+    "name": "StatisticalSignificanceOfDailyReturnsAnalysis",
+    "sample": {
+     "pValue": 0.5
+    },
+    "solutions": [
+     "Try adjusting the trading rules and/or the universe to get a strategy that outperforms the benchmark."
+    ]
+   }
+  ],
+  "backtestEnd": "2026-11-30 23:59:59",
+  "backtestId": "ada207d5a071bb4a182db8e870691526",
+  "backtestStart": "2026-11-30 00:00:00",
+  "completed": true,
+  "created": "2026-12-20 07:11:38",
+  "error": null,
+  "hasInitializeError": false,
+  "name": "vol_managed_index 2026-12-20 07:11",
+  "nodeName": "B2-8 node b41679b7",
+  "note": null,
+  "optimizationId": null,
+  "organizationId": "08b93ebf5572037ba73032bd9ac73412",
+  "outOfSampleDays": null,
+  "outOfSampleMaxEndDate": null,
+  "parameterSet": [],
+  "progress": 1,
+  "projectId": 41312541,
+  "researchGuide": {
+   "backtestCount": 1,
+   "minutes": 1,
+   "parameters": 0
+  },
+  "serverStatistics": {
+   "CPU Usage": "0.0%",
+   "Hostname": "BACKTESTING-com-ada207d5a071bb4a182db8e870691526",
+   "LEAN Version": "v2.5.0.0.18351",
+   "Total RAM (MB)": "8192",
+   "Up Time": "0d 00:00:04",
+   "Used RAM (MB)": "209"
+  },
+  "snapshotId": 41312543,
+  "stacktrace": null,
+  "status": "Completed.",
+  "tradeableDates": 1
+ },
+ "backtest_id": "ada207d5a071bb4a182db8e870691526",
+ "project_id": 41312541,
+ "runtime_statistics": {
+  "BAR.PUB": "FAIL",
+  "BAR.TWEAK": "FAIL",
+  "Equity": "$100,000.00",
+  "Fees": "-$0.00",
+  "Holdings": "$0.00",
+  "Net Profit": "$0.00",
+  "PUB.full": "CAGR=+11.74% DD=12.21% ratio=0.961 | bench(0.90x) CAGR=+15.50% DD=16.93% ratio=0.916 | bench@DD CAGR=+11.17% -> beats",
+  "PUB.h1": "CAGR=+19.08% DD=10.40% ratio=1.834 | bench(0.90x) CAGR=+20.82% DD=8.96% ratio=2.323 | bench@DD CAGR=+24.38% -> no",
+  "PUB.h2": "CAGR=+4.89% DD=12.21% ratio=0.400 | bench(0.90x) CAGR=+10.48% DD=16.93% ratio=0.619 | bench@DD CAGR=+7.72% -> no",
+  "PUB.monthly_diff": "n=48 mean=-0.285% t=-1.30",
+  "PUB.weights": "avg=0.895 max=1.500 capped=109",
+  "Probabilistic Sharpe Ratio": "0%",
+  "Return": "0.00 %",
+  "TWEAK.full": "CAGR=+5.65% DD=9.97% ratio=0.566 | bench(0.60x) CAGR=+10.45% DD=11.69% ratio=0.894 | bench@DD CAGR=+8.91% -> no",
+  "TWEAK.h1": "CAGR=+9.29% DD=9.97% ratio=0.932 | bench(0.60x) CAGR=+13.80% DD=6.11% ratio=2.256 | bench@DD CAGR=+23.07% -> no",
+  "TWEAK.h2": "CAGR=+2.14% DD=6.71% ratio=0.319 | bench(0.60x) CAGR=+7.25% DD=11.69% ratio=0.620 | bench@DD CAGR=+4.24% -> no",
+  "TWEAK.monthly_diff": "n=48 mean=-0.367% t=-1.30",
+  "TWEAK.weights": "avg=0.605 max=1.000 capped=0",
+  "Unrealized": "$0.00",
+  "Volume": "$0.00"
+ },
+ "statistics": {
+  "Alpha": "0",
+  "Annual Standard Deviation": "0",
+  "Annual Variance": "0",
+  "Average Loss": "0%",
+  "Average Win": "0%",
+  "Beta": "0",
+  "Compounding Annual Return": "0%",
+  "Drawdown": "0%",
+  "Drawdown Recovery": "0",
+  "End Equity": "100000",
+  "Estimated Strategy Capacity": "$0",
+  "Expectancy": "0",
+  "Information Ratio": "0",
+  "Loss Rate": "0%",
+  "Lowest Capacity Asset": "",
+  "Net Profit": "0%",
+  "Portfolio Turnover": "0%",
+  "Probabilistic Sharpe Ratio": "0%",
+  "Profit-Loss Ratio": "0",
+  "Sharpe Ratio": "0",
+  "Sortino Ratio": "0",
+  "Start Equity": "100000",
+  "Total Fees": "$0.00",
+  "Total Orders": "0",
+  "Tracking Error": "0",
+  "Treynor Ratio": "0",
+  "Win Rate": "0%"
+ }
+}
