@@ -55,3 +55,28 @@ or pre-market moves. The only overnight result is the event desk's options strad
 | O2b | ... or reverses it | The mirror (reversal) | The same |
 | O3 | Liquidity providers step back after the close, so big days overshoot and give some back | After a top-decile US session: fade that session's direction, 16:00 open -> 16:59 open | The same fade after other sessions |
 | O5 (own) | The overnight premium: index returns accrue outside cash hours | Long MES 18:00 open -> next 09:25 open, every session | Long MES 09:30 -> 16:00 on the same sessions (the overnight leg must beat the day leg) |
+
+## Addendum (head of desk, 2026-12-20): published methods, as published, first
+
+**Sources.** Abstract or spec pages only, read 2026-12-20; full papers not read.
+- SSRN, Wiley, NBER and ScienceDirect returned HTTP 403.
+- The Firecrawl account was out of credits.
+- What each rule takes from its source is marked below.
+
+| # | Paper | Spec source read | What the source states | Rule (MES unless stated, micro cost) | Control |
+|---|---|---|---|---|---|
+| P1 | Zarattini, Aziz & Barbon (2024), "Beat the Market" | concretumgroup.com summary page (the authors' firm). SSRN 4824172 was 403. | Trend-following entries on "abnormal demand and supply imbalances", "dynamic trailing stops"; 2007-2024 Sharpe 1.33. **No parameters on the page.** | **Spec from the head-of-desk brief, NOT verified against the paper:** bands = today's open x (1 +- sigma_k), sigma_k = mean over the prior 14 sessions of \|close at minute k / open - 1\|. Checked at each :00 / :30 from 10:00 to 15:30. Long above the upper band, short below the lower. Trailing stop = the farther of the band and session VWAP, checked at the same times. Flat at the last bar before 16:00. One unit, no volatility sizing (returns per unit notional) | Long 10:00 -> 16:00 every session |
+| P2 | Heston, Korajczyk & Sadka (2010), JF 65(4) | ideas.repec.org abstract | Half-hour return continuation at exact multiples of a trading day, lasting at least 40 trading days; cross-section of **individual stocks** | Index adaptation, MES and MNQ pooled: for each of the 13 RTH half-hours, side = sign of that half-hour's mean return over the prior 40 sessions; trade it open -> close | Long every half-hour |
+| P3a | Boyarchenko, Larsen & Whelan, "The Overnight Drift" (NY Fed SR 917) | newyorkfed.org abstract | US equity returns are large and positive "during the opening hours of European markets"; no clock times on the page | Long MES 02:00 -> 04:00 ET (the European open is 02:00-03:00 ET with DST) every session | Long 00:00 -> 02:00 ET, the two hours before |
+| P3b | same | same | "market selloffs generate robust positive overnight reversals, while reversals following market rallies are much more modest" | As P3a, only after a US session (09:30-16:00) in its bottom return tercile | P3a after the other sessions |
+| P4a | Baltussen, Da, Lammers & Martens (2021), JFE 142(1) | ideas.repec.org abstract | "The return during the last 30 minutes before the market close is positively predicted by the return during the rest of the day (from previous market close to the last 30 minutes)"; tied to gamma hedging | Side = sign of MES from the prior 16:00 to 15:30; trade 15:30 -> 16:00 | Long 15:30 -> 16:00 every session |
+| P4b | same | same | The abstract links the effect to short-gamma hedging; "stronger when negative" is **not on the page** (head-of-desk hypothesis) | P4a only on sessions with SPY net GEX < 0 (market_levels, QC daily universe at the prior close, gamma_quality-flagged sessions excluded) | P4a on GEX >= 0 sessions |
+
+**Tally and chance.**
+- 7 O-rules plus 6 published rules = **13 rules**.
+- About 13 x 0.023 = **0.30** chance passes expected at t >= 2.
+- No tweaks are pre-registered yet. After the published runs, at most 2 per family, stated before the run; a tweak to a failed published version must clear t >= 3.
+
+**Overlaps.**
+- O5 (long 18:00 -> 09:25) contains P3a's window.
+- O2a/b are kept beside P3 as the head of desk asked, because they are conditioned on Asia's sign.
