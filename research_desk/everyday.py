@@ -224,6 +224,41 @@ def add_known_earnings(tab: pd.DataFrame, earn: pd.DataFrame, sessions) -> pd.Da
     return tab.assign(pre_earn_conf_k=k)
 
 
+# pre_earn_pred_k (PREK-P, head of desk 2026-12-20): sessions from the row's date to the PREDICTED first
+# public session of the next report, P = (a past SCHEDULED report, catalysts/earnings_202.csv) + 364 days,
+# moved to the next session if not a session, then +1 session for an after-close ('A') report (B and D:
+# that session). Every past scheduled report is projected a year ahead on its own: no actual later report
+# is used (catalysts/earnings_announce.csv keys predictions to actual reports, which is mild look-ahead for
+# trading). Only projections from reports strictly before the row's date count; NaN when none lies ahead.
+PRED_DAYS = 364
+
+
+def add_predicted_earnings(tab: pd.DataFrame, rep: pd.DataFrame, sessions) -> pd.DataFrame:
+    """rep: symbol, date, when (B/A/D), scheduled (earnings_202.csv)."""
+    sess = np.sort(pd.DatetimeIndex(sessions).to_numpy(dtype="datetime64[ns]"))
+    r = rep[rep["scheduled"] == 1]
+    by = {}
+    for s, g in r.groupby("symbol"):
+        src = g["date"].to_numpy(dtype="datetime64[ns]")
+        p = src + np.timedelta64(PRED_DAYS, "D")
+        j = np.searchsorted(sess, p, side="left") + (g["when"].to_numpy() == "A").astype(int)
+        ok = j < len(sess)
+        order = np.argsort(p[ok])
+        by[s] = (src[ok][order], sess[j[ok]][order])
+    k = np.full(len(tab), np.nan)
+    for i, (s, t) in enumerate(zip(tab["symbol"].to_numpy(), tab["date"].to_numpy(dtype="datetime64[ns]"))):
+        v = by.get(s)
+        if v is None:
+            continue
+        src, ps = v
+        m = (src < t) & (ps > t)
+        if not m.any():
+            continue
+        nxt = ps[m].min()
+        k[i] = np.searchsorted(sess, nxt, side="right") - np.searchsorted(sess, t, side="right")
+    return tab.assign(pre_earn_pred_k=k)
+
+
 def seeds():
     out = []
     for dec in ("dopen", "dclose"):

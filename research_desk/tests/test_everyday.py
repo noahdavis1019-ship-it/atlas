@@ -300,3 +300,41 @@ def test_known_next_report_counts_sessions_to_the_actual_next_report_strictly_af
     assert out[("AAA", pd.Timestamp("2024-02-13"))] == 5           # 14,15,16,20,21 (19th is a holiday)
     assert np.isnan(out[("AAA", pd.Timestamp("2024-02-21"))])      # no later report: unknown
     assert np.isnan(out[("BBB", pd.Timestamp("2024-01-08"))])      # BBB has none after 01-05
+
+
+def _pred_setup():
+    sess = pd.bdate_range("2023-01-02", "2024-12-31")
+    sess = sess[sess != pd.Timestamp("2024-07-04")]  # holiday
+    rep = pd.DataFrame({"symbol": ["AAA", "AAA", "BBB"],
+                        "date": pd.to_datetime(["2023-02-07", "2023-07-06", "2023-03-01"]),
+                        "when": ["B", "A", "B"], "scheduled": [1, 1, 0]})
+    tab = pd.DataFrame({"symbol": ["AAA"] * len(sess) + ["BBB"] * len(sess), "date": list(sess) * 2})
+    return sess, rep, tab
+
+
+def _pk(out, sym, day):
+    return out[(out.symbol == sym) & (out.date == pd.Timestamp(day))]["pre_earn_pred_k"].iloc[0]
+
+
+def test_predicted_report_is_last_years_scheduled_report_plus_364_days_as_first_public_session():
+    # One reason to fail: pre_earn_pred_k at t is not the sessions in (t, P], P = first public session of
+    # (a past scheduled report + 364 days): same day for B, the next session for A, the next session if a holiday.
+    sess, rep, tab = _pred_setup()
+    out = everyday.add_predicted_earnings(tab, rep, sess)
+    # 2023-02-07 (B) + 364 = 2024-02-06 -> P = 2024-02-06; 6 sessions before is 2024-01-29
+    assert _pk(out, "AAA", "2024-01-29") == 6
+    # 2023-07-06 (A) + 364 = 2024-07-04 (holiday) -> 2024-07-05, then A -> next session 2024-07-08
+    assert _pk(out, "AAA", "2024-06-27") == 6   # 06-28, 07-01, 02, 03, 05, 08 (07-04 not a session)
+    assert np.isnan(_pk(out, "BBB", "2024-02-20"))   # BBB's only report is unscheduled: not projected
+
+
+def test_predicted_report_ignores_the_future_and_actual_reports():
+    # One reason to fail: a report dated on/after t changes the prediction (look-ahead), or the prediction
+    # depends on whether an actual report follows.
+    sess, rep, tab = _pred_setup()
+    base = everyday.add_predicted_earnings(tab, rep, sess)
+    more = pd.concat([rep, pd.DataFrame({"symbol": ["AAA"], "date": [pd.Timestamp("2024-01-30")],
+                                         "when": ["B"], "scheduled": [1]})])
+    after = everyday.add_predicted_earnings(tab, more, sess)
+    assert _pk(after, "AAA", "2024-01-29") == _pk(base, "AAA", "2024-01-29") == 6
+    assert np.isnan(_pk(base, "AAA", "2023-01-03"))   # no report a year before -> no prediction
