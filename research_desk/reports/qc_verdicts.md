@@ -532,3 +532,45 @@ price ≥ $10, ADV20 ≥ $20M and options listed, at decision time. Window: disc
 | E3 quad-witching week | 6 | dropped |
 | E4 PDUFA (own) | ≤ 51 on 29 names | underpowered, not run |
 | E5 ex-dividend (own) | 2,343, powered | **no-go** (coordinator): a stock trade on a ~0.5% dividend that Noah cannot express through options or futures at an edge that survives |
+
+### Intraday desk: the whole intraday program closed, 180 scans, 0 passes (2026-12-20)
+
+Discovery 2024-01..2025-06 throughout; validation was spent once (E1v); holdout untouched.
+Detail is in the dated reports under `reports/`.
+
+| Batch (report) | Rules | Passes | Closest |
+|---|---|---|---|
+| Scalp tree nodes on 35-47 liquid names and ETFs (`scalp_tree.md`) | 33 nodes | 0 | In-play 10:00 + ORB breakout +31.6 (t 1.69) |
+| Timing families: flush buys, lead-lag, sweeps, gap runs, first hour, cross-asset, intraday momentum (FH1), sector, lunch (`scalp_screen_2026-12-18.md`) | 44 scans | 0 | Effects of 1-5 bps gross, the size of the 3 bps cost |
+| Event-conditioned: 8-K / Form 4 overnight, high days-to-cover gap-ups, event-day first 30 min (same report) | 14 | 0 | Event-day momentum to the next open +16.9 (t 1.27, n 266) |
+| Futures re-cost (57 rules at micro cost) and futures-native scalps (`scalp_futures_2026-12-19.md`) | 57 + 15 + 3 controls + 2 post hoc | 0 flips | Post-hoc O6 mirror, pruned (S-t1000-eod.3) |
+| Options / positioning bias: flow, chain state, profile / auction (`scalp_options_bias_results_2026-12-19.md`) | 24 (+1 underpowered) | 0 | **C9c prior-day P/C contrarian +10 bps a day, t 1.30** |
+| Non-equity futures events: Treasury supply, EIA, LBMA gold, GSCI roll (`futures_events_results_2026-12-19.md`) | 7 + E1v | 0 | E1 EIA crude continuation, t 1.98 in discovery; **E1v validation FAIL** (-9.7, t -1.04) |
+| Overnight / pre-market and published methods (`futures_overnight_results_2026-12-20.md`) | 13 | 0 | **O5 overnight premium +3.5 gross, ex-crash t 1.92** |
+
+**Published methods, tested as published.** All failed on MES/MNQ in 2024-25:
+- Zarattini-Aziz-Barbon noise breakout: t 0.97.
+- Heston-Korajczyk-Sadka periodicity: reverses, t -3.73.
+- Boyarchenko-Larsen-Whelan European-open drift: about 0.
+- Baltussen et al. last-30-minute momentum: reverses, t -2.49; more so on negative GEX, t -2.20.
+- Gao-Han-Li-Zhou (FH1): absent.
+
+**Losers clearing |t| > 2 were never flipped:**
+- C2a, positive-GEX fades: t -2.18.
+- R1, GSCI roll: t -2.07.
+- P2, P4a, P4b, as above.
+
+**Verdict.** At micro or 3 bps cost and 5-minute to overnight holds, neither single names nor index,
+rates, energy or metals futures showed a timing edge in 2024-25 that survives its own pre-registered
+gate. Flow, positioning, levels, scheduled events and the published methods all failed. Do not
+re-open these families without a new data source the program has not had: tick-level order flow,
+true customer-signed option flow, or news-event timestamps at the second.
+
+**Leans recorded, not leads:** C9c, O5 ex-crash, E1 (closed by E1v).
+
+**Infrastructure learned:**
+- QC keeps 100 KB of log per backtest and per day: put verdicts in runtime statistics.
+- ObjectStore rows are not visible across run_qc projects.
+- CBOE data arrives on weekend days.
+- QC's ZN minute bars are labelled 60 minutes early.
+- The micro-futures cost is `MICRO_COST_BPS` / `FUTURES_EVENT_COST_BPS`.
