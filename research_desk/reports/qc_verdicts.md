@@ -600,3 +600,32 @@ Numbers read from `reports/qc/2026-12-20-{vix_term_relief,vol_managed_index,vix_
   (IWM 10, SPY 3, QQQ 3, DIA 1), pooled -0.598%. No verdict, as pre-registered.
 - Closed, no variants. Of the new line, only R1 (sector-ETF RSI(2), equity baskets) passed; its V2
   vehicle (`qc/edge_rsi2_sectors_v2.py`) is queued.
+
+### R1 vehicle (V2 put credit on the sector-ETF RSI(2) signals): FAIL; R1's pass is SMH (2026-12-20)
+
+`qc/edge_rsi2_sectors_v2.py` (5ace025), QC run 50595626177, numbers read from
+`reports/qc/2026-12-20-edge_rsi2_sectors_v2.json`.
+
+| Cell, 10% fills | n | mean | t_wk | halves |
+|---|---|---|---|---|
+| V2 return on risk, pooled | 153 | +2.27% | 1.28 | +3.60 / +0.41 |
+| V2, 25% fills | 153 | +1.07% | | |
+| V2 ex-SMH | 120 | +0.79% | 0.41 | +2.15 / -1.17 |
+| V2 SMH alone (post hoc, 1 of 6 cells) | 33 | +7.64% | 2.35 | |
+| ETF return on the same entries | 153 | +0.48% | 2.38 | +0.49 / +0.46 |
+| ETF return ex-SMH, same entries | 120 | +0.19% | 1.04 | +0.31 / +0.00 |
+
+- **Verdict: R1's PASS is SMH-concentrated. Ex-SMH t is 1.04, so the replication FAILS as a general claim.
+  The vehicle fails.** No variants. SMH alone is post hoc and is not promoted.
+- **Why Signals = 237 here vs 190 in R1 (head of desk query).** Same signal code, different bookkeeping.
+  - edge_rsi2_options.py counts a signal BEFORE trying to enter.
+  - When every vehicle's entry is skipped (here: V2 EntrySpread 71, NoStrikes 13), no position opens, and
+    the next session can signal again on the same dip: counted again, and sometimes entered a day or more
+    later.
+  - 153 entries + 71 + 13 skipped = 237 exactly.
+  - R1 (`qc/edge_rsi2_sectors.py`) always enters, so its 190 is the correct count of trades under the rule.
+  - Consequence: the V2 run's 153 entries are a partly DELAYED subset of R1's trades (XLK 21 vs 37, XLV 16
+    vs 35; SMH 33 = 33, none skipped). So the ex-SMH t of 1.04 is on that subset, not exactly R1's 157
+    ex-SMH trades. It agrees with the upper bound of about 1.4 estimated from R1's per-ETF cells.
+  - Same pattern in `qc/edge_rsi2_options.py`: harmless there (Signals 166 = the futures run), because
+    a retry needs all four vehicles to fail.
