@@ -518,3 +518,17 @@ checked out at ET.
 - **FAIL:** t 0.96, Welch vs control 0.22 (0.19 at 25% fills). Spikes add nothing over an ordinary day.
 - **Context, not a finding.** The every-day spread's +3.61% (t 2.34) comes with a -16.6-unit drawdown
   and -100% worst trades. Over 2022-12..2026-11 that is mostly short-put bull-market beta, not an edge.
+
+## 2026-12-20: scheduled corporate events (E1–E5): power check only, no returns computed
+
+Pre-registration and power numbers: `reports/strategy_drafts/EV-scheduled-events-preregistration.md`
+(a2def5a). Runs 50593758807 (events_power) and 50594516498 (pdufa_power), counts only. "Liquid" =
+price ≥ $10, ADV20 ≥ $20M and options listed, at decision time. Window: discovery.
+
+| Idea | Qualifying events | Verdict |
+|---|---|---|
+| E1 IPO lockup expiry | 22 of 236 IPOs with a lockup in discovery | underpowered, not run |
+| E2 S&P 500 add / delete | ~24 changes; S&P 400/600 sources return 403 | underpowered, not run |
+| E3 quad-witching week | 6 | dropped |
+| E4 PDUFA (own) | ≤ 51 on 29 names | underpowered, not run |
+| E5 ex-dividend (own) | 2,343, powered | **no-go** (coordinator): a stock trade on a ~0.5% dividend that Noah cannot express through options or futures at an edge that survives |
