@@ -1509,6 +1509,89 @@
     "on": "2026-12-19T19:42:03+00:00",
     "note": "Head of desk: discovery peeked via M2 diagnostic, so VALIDATION is the real test. Tradeability unproven: date confirmation 5/10 verified, 0 failed; needs point-in-time calendar before any deployment. Vehicle if it validates: calls on tight-weekly names, paired with M6 IV ramp."
    }
+  },
+  {
+   "id": "E-dclose-d5.PREKP",
+   "parent": "E-dclose-d5",
+   "filter": "(pre_tight == 1) and (pre_earn_pred_k == 6)",
+   "side": "long",
+   "decision": "dclose",
+   "hold": "d5",
+   "rationale": "PREK-P (head of desk 2026-12-20): PREK's rule (E-dclose-d5.PREK: long from the close 6 sessions before the report, out the session before) with the PREDICTED report date: a past scheduled report (earnings_202) + 364 days, as first public session; tradeable in advance, no announcement needed. Rows where the actual report falls inside the hold are kept (the real risk of trading it). Discovery is a robustness check only (PREK's discovery was peeked via the M2 diagnostic); approve to validation only if discovery is positive with t_day >= 1.5.",
+   "origin": "loop",
+   "created": "2026-12-20T07:46:24+00:00",
+   "status": "pruned",
+   "results": {
+    "spec_hash": "5c4776981f44",
+    "discovery": {
+     "node": {
+      "n": 2648,
+      "mean_bps": 29.0,
+      "median_bps": 22.1,
+      "hit": 0.537,
+      "t": 3.84,
+      "days": 75,
+      "t_day": 1.9
+     },
+     "node_raw": {
+      "n": 2648,
+      "mean_bps": 68.9,
+      "median_bps": 53.8,
+      "hit": 0.567,
+      "t": 8.01,
+      "days": 75,
+      "t_day": 2.37
+     },
+     "control": {
+      "n": 185942,
+      "mean_bps": -11.6,
+      "median_bps": -15.0,
+      "hit": 0.479,
+      "t": -12.4,
+      "days": 79,
+      "t_day": -1.33
+     },
+     "parent": {
+      "n": 185942,
+      "mean_bps": -11.6,
+      "median_bps": -15.0,
+      "hit": 0.479,
+      "t": -12.4,
+      "days": 79,
+      "t_day": -1.33
+     },
+     "half1": {
+      "n": 1291,
+      "mean_bps": 46.7,
+      "median_bps": 34.5,
+      "hit": 0.552,
+      "t": 4.34,
+      "days": 38,
+      "t_day": 2.01
+     },
+     "half2": {
+      "n": 1357,
+      "mean_bps": 12.2,
+      "median_bps": 14.2,
+      "hit": 0.522,
+      "t": 1.15,
+      "days": 37,
+      "t_day": 0.7
+     },
+     "ex_crash": {
+      "n": 2238,
+      "mean_bps": 28.3,
+      "median_bps": 24.0,
+      "hit": 0.538,
+      "t": 3.36,
+      "days": 67,
+      "t_day": 1.65
+     },
+     "window": "discovery",
+     "evaluated": "2026-12-20"
+    },
+    "rules": "2026-12-11 xret+t_day+ex_crash"
+   }
   }
  ],
  "scans": 9
