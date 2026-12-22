@@ -34,6 +34,7 @@ Net mean bps per trade / t (daily-clustered) / trades. Discovery 2024-01 to 2025
 | entry | PB-gap50.1 | with_gap pb_gap50 eods | `or15_pb_ema9_5m_dist >= 0.0083` | +43.7 / 2.53 / 259 | -74.7 / -3.41 / 17 | - |
 | bias | B-dclose-d2.F.1 | against_gap dclose d2 | `gap_dir > 0` | +34.9 / 2.44 / 16504 | +27.5 / 0.66 / 6029 | - |
 | bias | B-dclose-d5.1.2 | with_gap dclose d5 | `(gap_dir < 0) and (pre_ret5 < -0.0503)` | +91.6 / 2.40 / 5729 | +251.9 / 2.63 / 1283 | -61.6 / -0.62 / 4779 |
+| every | E-dclose-d5.PREK | long dclose d5 | `(pre_tight == 1) and (pre_earn_conf_k == 6)` | +32.4 / 2.37 / 2893 | -84.3 / -2.67 / 980 | - |
 | entry | PB-pm_ext.1.1 | with_gap pb_pm_ext eod | `pre_dist_hi252 >= -0.07` | +69.5 / 2.34 / 197 | -34.5 / 0.00 / 41 | - |
 | entry | PB-pm_ext.1.4 | with_gap pb_pm_ext eod | `pre_pm_vol_ratio >= 0.0277` | +46.5 / 2.34 / 1526 | -6.8 / -0.26 / 107 | - |
 | entry | F3 | against_gap or15 d1 | `gap_dir > 0` | +47.5 / 2.32 / 5726 | +10.9 / 0.50 / 698 | - |
@@ -44,14 +45,14 @@ Net mean bps per trade / t (daily-clustered) / trades. Discovery 2024-01 to 2025
 
 | stage | node | trade | condition | discovery | validation | holdout |
 |---|---|---|---|---|---|---|
-| penny | N-dopen-eod | with_gap dopen eod | `True` | -367.3 / -7.57 / 1680 | - | - |
+| penny | N-dopen-eod | with_gap dopen eod | `True` | -368.0 / -7.59 / 1678 | - | - |
 | events | E-8k_502-eod-L | long evopen eod | `family == '8k_502'` | -31.0 / -5.88 / 5787 | - | - |
 | events | E-8k_801-d10-L | long evopen d10 | `family == '8k_801'` | -104.0 / -5.70 / 7057 | - | - |
 | scalp | S-t1400-m15 | with_gap t1400 m15 | `True` | -2.6 / -5.16 / 17270 | - | - |
 | every | E-dclose-d1 | long dclose d1 | `True` | -10.4 / -5.06 / 185942 | - | - |
 | events | E-8k_502-d10-L | long evopen d10 | `family == '8k_502'` | -87.2 / -5.03 / 5787 | - | - |
+| penny | N-dclose-d1 | with_gap dclose d1 | `True` | -195.0 / -4.71 / 1678 | - | - |
 | events | E-8k_502-d1-L | long evopen d1 | `family == '8k_502'` | -38.6 / -4.70 / 5787 | - | - |
-| penny | N-dclose-d1 | with_gap dclose d1 | `True` | -193.8 / -4.70 / 1680 | - | - |
 | events | E-8k_101-d10-L | long evopen d10 | `family == '8k_101'` | -140.2 / -4.59 / 3503 | - | - |
 | events | E-8k_502-d5-L | long evopen d5 | `family == '8k_502'` | -61.2 / -4.56 / 5787 | - | - |
 
@@ -631,3 +632,71 @@ true customer-signed option flow, or news-event timestamps at the second.
 - CBOE data arrives on weekend days.
 - QC's ZN minute bars are labelled 60 minutes early.
 - The micro-futures cost is `MICRO_COST_BPS` / `FUTURES_EVENT_COST_BPS`.
+### R2, O1, O2, O3 (swing desk new line, 2026-12-20): none passes
+
+Numbers read from `reports/qc/2026-12-20-{vix_term_relief,vol_managed_index,vix_basis,rsi2_bear_fade}.json`.
+
+- **R2, VIX/VIX3M backwardation-to-contango flip, long SPY 10 sessions** (`qc/vix_term_relief.py`, run
+  50594834690): **FAIL.** 19 flips; 13 traded, 6 fell inside a hold. +0.583% per trade, t_wk 0.51,
+  halves +2.821 / -0.089. Edge vs drift -0.004%. VIX3M data present (1024 points).
+- **O1, Moreira-Muir volatility-managed exposure, as published** (`qc/vol_managed_index.py`, run
+  50595026009): **FAIL.**
+  - Full window: CAGR 11.74%, DD 12.21%, beats the 0.90x constant benchmark at matched DD (11.74% vs 11.17%).
+  - It loses both halves at matched DD: h1 19.08% vs 24.38%; h2 4.89% vs 7.72%.
+  - Monthly difference -0.285%, t -1.30. Weights averaged 0.895x and hit the 1.5x cap in 109 days.
+  - The binary tweak fails everywhere (monthly difference -0.367%, t -1.30).
+  - In 2022-12..2026-11, cutting exposure in high vol cost more than it saved.
+- **O2, Simon-Campasano VIX futures basis, as published, unhedged** (`qc/vix_basis.py`, run 50595352640):
+  **FAIL.**
+  - Weekly -0.054 points, t -0.56, total -11.4 points per VX. Worst week -5.90, max DD -21.73.
+  - 85 trades: 67 shorts +0.128 each, 18 longs -1.103 each. The backwardation longs are what lose.
+  - Tweak (short only when VIX < VIX3M and below its 20-day average; cover on backwardation or a 1.2x spike):
+    +0.138 points a week, t 1.60, 57 trades at +0.506. It fails the t >= 3 rule for a tweak of a failed
+    published version.
+  - Tweak tail: worst week -5.40 points, max DD -15.10 points (-$15,100 per VX, -$1,510 per VXM).
+- **O3, RSI(2) mirror short below SMA200** (`qc/rsi2_bear_fade.py`, run 50595482918): **UNDERPOWERED**, n=17
+  (IWM 10, SPY 3, QQQ 3, DIA 1), pooled -0.598%. No verdict, as pre-registered.
+- Closed, no variants. Of the new line, only R1 (sector-ETF RSI(2), equity baskets) passed; its V2
+  vehicle (`qc/edge_rsi2_sectors_v2.py`) is queued.
+
+### R1 vehicle (V2 put credit on the sector-ETF RSI(2) signals): FAIL; R1's pass is SMH (2026-12-20)
+
+`qc/edge_rsi2_sectors_v2.py` (5ace025), QC run 50595626177, numbers read from
+`reports/qc/2026-12-20-edge_rsi2_sectors_v2.json`.
+
+| Cell, 10% fills | n | mean | t_wk | halves |
+|---|---|---|---|---|
+| V2 return on risk, pooled | 153 | +2.27% | 1.28 | +3.60 / +0.41 |
+| V2, 25% fills | 153 | +1.07% | | |
+| V2 ex-SMH | 120 | +0.79% | 0.41 | +2.15 / -1.17 |
+| V2 SMH alone (post hoc, 1 of 6 cells) | 33 | +7.64% | 2.35 | |
+| ETF return on the same entries | 153 | +0.48% | 2.38 | +0.49 / +0.46 |
+| ETF return ex-SMH, same entries | 120 | +0.19% | 1.04 | +0.31 / +0.00 |
+
+- **Verdict: R1's PASS is SMH-concentrated. Ex-SMH t is 1.04, so the replication FAILS as a general claim.
+  The vehicle fails.** No variants. SMH alone is post hoc and is not promoted.
+- **Why Signals = 237 here vs 190 in R1 (head of desk query).** Same signal code, different bookkeeping.
+  - edge_rsi2_options.py counts a signal BEFORE trying to enter.
+  - When every vehicle's entry is skipped (here: V2 EntrySpread 71, NoStrikes 13), no position opens, and
+    the next session can signal again on the same dip: counted again, and sometimes entered a day or more
+    later.
+  - 153 entries + 71 + 13 skipped = 237 exactly.
+  - R1 (`qc/edge_rsi2_sectors.py`) always enters, so its 190 is the correct count of trades under the rule.
+  - Consequence: the V2 run's 153 entries are a partly DELAYED subset of R1's trades (XLK 21 vs 37, XLV 16
+    vs 35; SMH 33 = 33, none skipped). So the ex-SMH t of 1.04 is on that subset, not exactly R1's 157
+    ex-SMH trades. It agrees with the upper bound of about 1.4 estimated from R1's per-ETF cells.
+  - Same pattern in `qc/edge_rsi2_options.py`: harmless there (Signals 166 = the futures run), because
+    a retry needs all four vehicles to fail.
+
+### PREK-P (E-dclose-d5.PREKP): pruned; one conditional validation pass, decided 2026-12-20 (do not re-litigate)
+
+- **Discovery** (915e02f): n=2648, +29.0 bps SPY-adjusted, t_day 1.90 (ex-crash 1.65). Pruned by the
+  tree gate (T_MIN = 2.0); the head of desk keeps the gate and T_MIN unchanged.
+- **Predicted date** = a past SCHEDULED report (earnings_202.csv) + 364 days, as the first public session;
+  every past report projected on its own, no actual later report used (head of desk: "the right call").
+- **Head of desk decision (2026-12-20 07:49 UTC):**
+  - PREK (E-dclose-d5.PREK, actual date) validates through the nightly as already approved.
+  - ONLY IF PREK passes validation: one CI validation pass of PREK-P on 2025-07..12, through a hard-coded
+    validation script (as ev_iv_ramp_val), bar t >= 2, both halves > 0, beats the control.
+  - IF PREK FAILS validation, PREK-P closes with it. No other route.
+- Recorded here, not in the node: evaluated nodes are never edited.
