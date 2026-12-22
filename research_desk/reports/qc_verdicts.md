@@ -729,3 +729,22 @@ head of desk. Code `qc/fut_auction_results.py` (07de1b5), run 50997458213.
 - The control's −6.1 bp (t −2.00) runs against the published post-auction recovery. It is a control,
   not a tested rule, and is not promoted or flipped.
 - Line closed.
+
+### INS-OPP, opportunistic insider purchases, long 20 sessions (swing desk, 2026-12-22): FAIL; T1, T2 FAIL; line closed
+
+`qc/insider_opp.py` (07dc28c, committed before the run), QC run 51000015668 (one run, queued by the swing
+desk at the head of desk's direction). Numbers read from `reports/qc/2026-12-22-insider_opp.json`; BAR as printed:
+`OPP=FAIL T1=FAIL T2=FAIL`. Entries from `insiders.py` (SEC Form 4 data sets; CMP 2012 routine/opportunistic),
+tight set, one per name per 20 sessions, open -> close 19 sessions later, 10 bps, excess vs the same
+name's every-session control on QC bars. Missing entries 0. Control: 99 names, mean of name means +0.72%.
+
+| Rule | n | mean excess | t_wk | halves | raw mean | drop-one min | max name share |
+|---|---|---|---|---|---|---|---|
+| INS-OPP (primary) | 85 | +0.86% | 0.86 | +1.33 / +0.51 | +1.95% | +0.47% | 47% (EL) |
+| T1 cluster, separate filings | 82 | +0.82% | 0.74 | -0.32 / +1.85 | +1.67% | +0.41% | 51% |
+| T2 CEO/CFO >= $100k | 60 | +0.15% | 0.15 | +0.83 / -0.41 | +0.06% | -0.15% | 198% |
+
+- **FAIL.** INS-OPP fails on t (0.86 < 2) and on concentration: EL's two entries (+17.1% each) give 47% of
+  the summed excess. T1 and T2 are far from the t >= 3 a tweak needs.
+- **Overlap:** 31 of 85 INS-OPP entries were in the event desk's pruned E-form4_buy-d5-L.1 cluster node.
+- Closed, no variants. `insiders.py` and `catalysts/insider_buys.csv` stay as reusable data.
