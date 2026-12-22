@@ -748,3 +748,23 @@ name's every-session control on QC bars. Missing entries 0. Control: 99 names, m
   the summed excess. T1 and T2 are far from the t >= 3 a tweak needs.
 - **Overlap:** 31 of 85 INS-OPP entries were in the event desk's pruned E-form4_buy-d5-L.1 cluster node.
 - Closed, no variants. `insiders.py` and `catalysts/insider_buys.csv` stay as reusable data.
+
+## 2026-12-22: Wikipedia retail attention (A1 / T1 / T2), long 10 sessions: all fail
+
+Pre-registered: `reports/strategy_drafts/EV-wiki-attention-preregistration.md`, e991a41, approved by the
+head of desk before any return was read. Da, Engelberg & Gao (2011) with Wikipedia pageviews standing in
+for Google search volume. Run locally by `python -m research_desk.wiki_screen` on the every table
+(discovery only). 37 non-overlapping decision sessions, tight set, top decile of abnormal attention,
+open → +10 sessions SPY-adjusted, 10 bps.
+
+| id | n | mean | t_wk | period t (37) | period hit | vs EW universe | control Welch t |
+|---|---|---|---|---|---|---|---|
+| A1 top decile | 1,736 | −0.31% | −1.15 | −1.16 | 38% | −0.04% (t −0.24) | −0.73 |
+| T1 + bottom-half mcap | 811 | −0.22% | −0.61 | −0.63 | 43% | +0.03% (t +0.11) | −0.01 |
+| T2 + quiet pre_ret5 | 777 | −0.31% | −0.97 | −1.10 | 35% | −0.07% (t −0.35) | −0.11 |
+
+- **FAIL.** No pass on any leg. In liquid large caps, high Wikipedia attention does not predict the next
+  10 sessions. The prior was t ≈ 1; the measured sign is negative and not significant.
+- Not flipped (pre-registered direction only). Line closed.
+- Reusable: `wiki_attention.py` (tested loader), `catalysts/wiki_map.csv` (491/491),
+  `catalysts/wiki_pageviews.csv.gz` (2023-01..2025-06).

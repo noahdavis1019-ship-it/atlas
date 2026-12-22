@@ -1,4 +1,4 @@
-# Event desk: retail attention from Wikipedia pageviews. Plan, data check, power (2026-12-22). DRAFT, no returns computed.
+# Event desk: retail attention from Wikipedia pageviews. Plan, data check, power (2026-12-22). Approved by the head of desk 2026-12-22; run, results at the end.
 
 Head of desk, 2026-12-22: retail attention from Wikipedia pageviews (free, daily, per article,
 generic client name). Published anchor: Da, Engelberg & Gao (2011, JF), "In Search of Attention".
@@ -46,7 +46,17 @@ pageviews as a free stand-in for Google search volume.
 
 ## Power (counts only)
 
-POWER_TBD
+Measured 2026-12-22 by `python -m research_desk.wiki_screen` on the full map (all 491 names have
+pageviews; 437,115 article-days in `catalysts/wiki_pageviews.csv.gz`, fetched one request at a time,
+honoring Wikimedia's 429 / Retry-After):
+
+- 374 discovery sessions. **37 decision sessions** (2024-01-02 .. 2025-06-10), 19 in the first half
+  and 18 in the second; 33 ex-crash.
+- 458–485 tight names have a usable score per decision (median 476).
+- Top decile: median 47 per period, **1,736 stock-periods**.
+- Effective sample: 37 periods, which clears the head of desk's ≥ 30-period condition.
+- EQR: the Wikidata title Vivmark_Residential 404s on the API; the map was corrected to
+  Equity_Residential (full 2023–2025 history) before any return was read.
 
 ## Proposed pre-registration (for approval before any return is read)
 
@@ -86,3 +96,18 @@ realistic fills. Validation is the head of desk's dispatch.
 - The tight set is liquid large caps, where retail attention moves prices least.
 - Moat et al.'s result is on the Dow 30 index level, not on single-stock drift.
 - So I expect t ≈ 1 for A1. T1 has the best chance.
+
+## Results (discovery, run 2026-12-22, `python -m research_desk.wiki_screen`)
+
+Net of 10 bps, `xout_dopen_d10`. t_wk is clustered by ISO week, which is one period each here. The
+period t and hit rate are over the 37 period means. Control: the same names on their non-top decision
+sessions, sampled 1:1 (seed 20261222).
+
+| id | n | periods | mean | t_wk | period t | period hit | h1 / h2 | ex-crash | vs EW universe (t) | control mean | Welch t |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| A1 | 1,736 | 37 | −0.31% | −1.15 | −1.16 | 38% | −0.38 / −0.24 | −0.45% | −0.04% (−0.24) | −0.15% | −0.73 |
+| T1 small | 811 | 37 | −0.22% | −0.61 | −0.63 | 43% | −0.33 / −0.14 | −0.40% | +0.03% (+0.11) | −0.22% | −0.01 |
+| T2 quiet | 777 | 37 | −0.31% | −0.97 | −1.10 | 35% | −0.38 / −0.30 | −0.38% | −0.07% (−0.35) | −0.28% | −0.11 |
+
+**Verdict: all fail.** A1's mean is negative and the excess over the universe is nil. T1 and T2 are far
+from t ≥ 3. No vehicle. Line closed; the loader and the pageview table stay as reusable data.
