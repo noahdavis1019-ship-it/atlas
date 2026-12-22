@@ -1,0 +1,111 @@
+{
+ "algorithm": "insider_opp.py",
+ "backtest": {
+  "analysis": [
+   {
+    "issue": "The distribution of the strategy's daily returns in excess of the benchmark's daily returns has a p-value above 0.05. Therefore, we fail to reject the null hypothesis that the mean of this distribution is above zero.",
+    "name": "StatisticalSignificanceOfDailyReturnsAnalysis",
+    "sample": {
+     "pValue": 0.5
+    },
+    "solutions": [
+     "Try adjusting the trading rules and/or the universe to get a strategy that outperforms the benchmark."
+    ]
+   }
+  ],
+  "backtestEnd": "2025-08-15 23:59:59",
+  "backtestId": "4fece8db56191af8d34ca2cd928714ee",
+  "backtestStart": "2025-08-15 00:00:00",
+  "completed": true,
+  "created": "2026-12-22 07:26:11",
+  "error": null,
+  "hasInitializeError": false,
+  "name": "insider_opp 2026-12-22 07:26",
+  "nodeName": "B2-8 node b41679b7",
+  "note": null,
+  "optimizationId": null,
+  "organizationId": "08b93ebf5572037ba73032bd9ac73412",
+  "outOfSampleDays": null,
+  "outOfSampleMaxEndDate": null,
+  "parameterSet": [],
+  "progress": 1,
+  "projectId": 41425472,
+  "researchGuide": {
+   "backtestCount": 1,
+   "minutes": 1,
+   "parameters": 0
+  },
+  "serverStatistics": {
+   "CPU Usage": "159.7%",
+   "Hostname": "BACKTESTING-com-4fece8db56191af8d34ca2cd928714ee",
+   "LEAN Version": "v2.5.0.0.18357",
+   "Total RAM (MB)": "8192",
+   "Up Time": "0d 00:00:06",
+   "Used RAM (MB)": "341"
+  },
+  "snapshotId": 41425474,
+  "stacktrace": null,
+  "status": "Completed.",
+  "tradeableDates": 1
+ },
+ "backtest_id": "4fece8db56191af8d34ca2cd928714ee",
+ "project_id": 41425472,
+ "runtime_statistics": {
+  "Annual Standard Deviation": "0",
+  "BAR": "OPP=FAIL T1=FAIL T2=FAIL (T1/T2 count only if OPP fails, then need t >= 3)",
+  "Benchmark Correlation": "0",
+  "Compounding Annual Return": "0%",
+  "Drawdown": "0%",
+  "Equity": "$100,000.00",
+  "Fees": "-$0.00",
+  "Holdings": "$0.00",
+  "Net Profit": "$0.00",
+  "OPP.concentration": "drop-one min mean=+0.47% max name share=47% names=50",
+  "OPP.excess": "n=85 mean=+0.86% t_wk=0.86/48w h1=+1.33% h2=+0.51% raw=+1.95%",
+  "OPP.top_names": "EL:n2:+17.1% HOOD:n1:+27.4% TSLA:n1:+23.5% TPL:n4:-5.2% GS:n1:+18.7%",
+  "Probabilistic Sharpe Ratio": "0%",
+  "Return": "0.00 %",
+  "Sharpe Ratio": "0",
+  "Sortino Ratio": "0",
+  "T1.concentration": "drop-one min mean=+0.41% max name share=51% names=56",
+  "T1.excess": "n=82 mean=+0.82% t_wk=0.74/45w h1=-0.32% h2=+1.85% raw=+1.67%",
+  "T1.top_names": "EL:n2:+17.1% TPL:n4:-5.6% DAL:n1:+21.0% HII:n1:+16.7% SPG:n6:-2.4%",
+  "T2.concentration": "drop-one min mean=-0.15% max name share=198% names=44",
+  "T2.excess": "n=60 mean=+0.15% t_wk=0.15/37w h1=+0.83% h2=-0.41% raw=+0.06%",
+  "T2.top_names": "DVN:n1:+18.0% TFC:n2:-8.3% BBY:n1:-15.6% MGM:n2:-7.7% ALLE:n3:-5.1%",
+  "Unrealized": "$0.00",
+  "Volume": "$0.00",
+  "control": "names=99 mean of name means=+0.72%",
+  "missing_entries": "0"
+ },
+ "statistics": {
+  "Alpha": "0",
+  "Annual Standard Deviation": "0",
+  "Annual Variance": "0",
+  "Average Loss": "0%",
+  "Average Win": "0%",
+  "Benchmark Correlation": "0",
+  "Beta": "0",
+  "Compounding Annual Return": "0%",
+  "Drawdown": "0%",
+  "Drawdown Recovery": "0",
+  "End Equity": "100000",
+  "Estimated Strategy Capacity": "$0",
+  "Expectancy": "0",
+  "Information Ratio": "0",
+  "Loss Rate": "0%",
+  "Lowest Capacity Asset": "",
+  "Net Profit": "0%",
+  "Portfolio Turnover": "0%",
+  "Probabilistic Sharpe Ratio": "0%",
+  "Profit-Loss Ratio": "0",
+  "Sharpe Ratio": "0",
+  "Sortino Ratio": "0",
+  "Start Equity": "100000",
+  "Total Fees": "$0.00",
+  "Total Orders": "0",
+  "Tracking Error": "0",
+  "Treynor Ratio": "0",
+  "Win Rate": "0%"
+ }
+}
