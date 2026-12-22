@@ -694,3 +694,38 @@ open -> close 5 sessions later on ETF stand-ins, micro costs. Discovery 2024-01.
 - **T1 by market:** CL n=26 +79.6 bps (100% of the sum), NQ n=14 +102.5, GC n=5 +69.3, ES n=16 -38.1,
   RTY n=25 -42.6, ZN n=24 -4.4.
 - Closed. No variants; T2 ("with the speculators") was not approved, because it is the sign flip of a failure.
+
+## 2026-12-22: Treasury auction RESULTS (R1 / R2 / R3) as next-session ZN direction: all fail
+
+Pre-registered: `reports/strategy_drafts/EV-treasury-results-preregistration.md`, b7e0da3; GO from the
+head of desk. Code `qc/fut_auction_results.py` (07de1b5), run 50997458213.
+
+**Setup.**
+- 125 of 126 discovery auctions matched a ZN close. One lacks the next session's close.
+- Trade: from the 15:00 ET settle on the auction day (QC label 14:00) to the next 15:00 ET settle.
+- Cost 1.7 bps. t is clustered by week: 54 weeks.
+
+| Rule | n | Mean | t_wk | Weeks positive | H1 / H2 | Ex-crash | Welch vs baseline |
+|---|---|---|---|---|---|---|---|
+| R1 bid-to-cover vs trailing 6 (primary) | 125 | −1.5 bp | −0.44 | 50% | +1.0 / −4.0 | −3.2 | 1.04 |
+| R2 dealer share (high = weak → short) | 125 | −2.7 bp | −0.93 | 47% | −5.4 / −0.0 | −3.7 | 0.76 |
+| R3 indirect share (high = strong → long) | 125 | +0.1 bp | 0.04 | 49% | −0.3 / +0.5 | +1.8 | 1.39 |
+| Baseline: long after every auction (control) | 125 | −6.1 bp | −2.00 | 42% | −8.9 / −3.3 | −6.0 | |
+
+**Per tenor, n / mean bp.** No tenor carries any rule.
+
+| Tenor | R1 | R2 | R3 |
+|---|---|---|---|
+| 2y | 18 / −2.4 | 18 / −5.7 | 18 / −2.4 |
+| 3y | 18 / +3.0 | 18 / −1.2 | 18 / +3.2 |
+| 5y | 16 / +1.9 | 16 / +10.0 | 16 / −5.5 |
+| 7y | 19 / −6.4 | 19 / −9.3 | 19 / −5.4 |
+| 10y | 18 / +0.0 | 18 / +9.4 | 18 / +9.7 |
+| 20y | 18 / +4.1 | 18 / −1.4 | 18 / +0.8 |
+| 30y | 18 / −9.9 | 18 / −19.2 | 18 / +0.1 |
+
+**Verdict.**
+- R1 fails its t ≥ 2 bar. R2 and R3 fail the t ≥ 3 that applies once R1 fails.
+- The control's −6.1 bp (t −2.00) runs against the published post-auction recovery. It is a control,
+  not a tested rule, and is not promoted or flipped.
+- Line closed.
