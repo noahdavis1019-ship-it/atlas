@@ -162,3 +162,26 @@ def test_scheduled_202_drops_the_earlier_filing_of_a_same_name_pair_under_50_day
     f = pd.DataFrame({"symbol": ["AAA", "AAA", "AAA", "BBB"],
                       "date": pd.to_datetime(["2024-01-10", "2024-01-30", "2024-04-30", "2024-01-10"])})
     assert ee.scheduled_202(f).tolist() == [False, True, True, True]
+
+
+# FINRA's published schedule (finra.org short-interest reporting dates, read 2026-12-22): settlement ->
+# publication date. Publication = settlement + 7 business days; reports are due 6:00 p.m. ET two business
+# days after settlement. Pairs chosen across New Year, Juneteenth and Christmas.
+FINRA_PUBLISHED = [("2026-11-13", "2026-11-24"), ("2026-12-15", "2026-12-24"), ("2026-12-31", "2027-01-12"),
+                   ("2027-06-15", "2027-06-25"), ("2027-12-15", "2027-12-27")]
+
+
+def test_shortint_is_never_usable_before_finra_publishes_it():
+    from pandas.tseries.holiday import USFederalHolidayCalendar
+    from pandas.tseries.offsets import CustomBusinessDay
+    bd = CustomBusinessDay(calendar=USFederalHolidayCalendar())
+    si = pd.DataFrame({"symbol": [f"S{i}" for i in range(len(FINRA_PUBLISHED))],
+                       "settlementDate": [s for s, _ in FINRA_PUBLISHED],
+                       "currentShortPositionQuantity": 1.0, "averageDailyVolumeQuantity": 1.0, "changePercent": 0.0})
+    out = ee.shortint_flags(si).set_index("ev_settlement")
+    for sett, pub in FINRA_PUBLISHED:
+        stamp = pd.Timestamp(out.loc[sett, "accepted_utc"]).tz_convert("America/New_York")
+        pub_evening = pd.Timestamp(pub + " 18:00", tz="America/New_York")
+        assert stamp >= pub_evening, (sett, stamp, pub)                      # never before FINRA publishes
+        nxt = pd.Timestamp(pub) + bd                                            # the business day after
+        assert stamp <= pd.Timestamp(f"{nxt:%Y-%m-%d} 23:00", tz="America/New_York"), (sett, stamp, pub)  # at most one day late
