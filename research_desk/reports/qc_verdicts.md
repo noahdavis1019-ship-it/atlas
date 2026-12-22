@@ -647,3 +647,30 @@ Numbers read from `reports/qc/2026-12-20-{vix_term_relief,vol_managed_index,vix_
 - Nightly run 50972585330 (success, cache saved). PREK VALIDATION FAIL: n=980, -84.3 bps excess, t_day -2.67; both halves negative (-61.0 / -107.3); control -14.2.
 - Discovery was +32.4 bps, t_day 2.37 (already peeked by the M2 diagnostic) — the run-up did not hold out of sample; it reversed.
 - Per the pre-registered conditional (906cada): PREK fails, so PREK-P closes with no validation pass. Pre-earnings run-up line closed.
+
+## 2026-12-22: FINRA short interest, cross-sectional (P1 / T1 / T2): all fail at stock level. No vehicle priced.
+
+Pre-registered at 0fed0bb (`reports/strategy_drafts/EV-shortint-preregistration.md`); GO from the
+head of desk on 2026-12-22. Code: `research_desk/shortint_screen.py`, 3 tests, each seen red under
+mutation.
+
+**Setup.**
+- Universe: the tight set on the entry session, with a FINRA row. 16,475 rows in 36 periods
+  (entries 2024-01-02..2025-06-12).
+- Entry: the close of the session after the loader's stamp (FINRA publishes at settlement + 7
+  business days; the loader uses + 8 at 23:00 ET, tested).
+- Return: `xout_dclose_d10` minus the period's equal-weight universe mean, signed, minus 10 bps.
+- t is clustered by period: 36 portfolio returns.
+
+| Rule | n | Periods | Mean | t | Periods > 0 | H1 / H2 | Ex-crash |
+|---|---|---|---|---|---|---|---|
+| P1 short, top-decile days-to-cover (primary) | 1,667 | 36 | −0.19% | −1.21 | 39% | −0.43% / +0.07% | −0.30% (t −1.86) |
+| T1 short, top-decile SI change % | 1,667 | 36 | −0.17% | −1.25 | 39% | −0.09% / −0.25% | −0.19% (t −1.34) |
+| T2 long, top-decile days-to-cover with pre_ret20 > 0 | 941 | 36 | +0.01% | 0.03 | 56% | +0.38% / −0.41% | +0.14% (t 0.53) |
+
+**Verdict.**
+- P1 fails its t ≥ 2 bar. Its sign is the wrong way: high-days-to-cover liquid names slightly
+  outperformed.
+- T1 and T2 fail the t ≥ 3 bar that applies once P1 fails.
+- The published short-interest anomaly is not present in liquid optionable names over 2024-01..2025-06.
+- Not taken to QC. Line closed.
