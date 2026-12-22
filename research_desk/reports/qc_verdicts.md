@@ -642,3 +642,8 @@ Numbers read from `reports/qc/2026-12-20-{vix_term_relief,vol_managed_index,vix_
     validation script (as ev_iv_ramp_val), bar t >= 2, both halves > 0, beats the control.
   - IF PREK FAILS validation, PREK-P closes with it. No other route.
 - Recorded here, not in the node: evaluated nodes are never edited.
+
+## 2026-12-22 — E-dclose-d5.PREK validation (head of desk)
+- Nightly run 50972585330 (success, cache saved). PREK VALIDATION FAIL: n=980, -84.3 bps excess, t_day -2.67; both halves negative (-61.0 / -107.3); control -14.2.
+- Discovery was +32.4 bps, t_day 2.37 (already peeked by the M2 diagnostic) — the run-up did not hold out of sample; it reversed.
+- Per the pre-registered conditional (906cada): PREK fails, so PREK-P closes with no validation pass. Pre-earnings run-up line closed.
