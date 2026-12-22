@@ -58,6 +58,8 @@ def usable_date(report: pd.Timestamp, sessions) -> pd.Timestamp:
         if release.weekday() < 5 and release not in hol:
             delay -= 1
     sess = pd.DatetimeIndex(sessions)
+    if len(sess) == 0 or release < sess[0]:   # the calendar cannot say which session comes next
+        return pd.NaT
     after = sess[sess > release]
     return after[0] if len(after) else pd.NaT
 

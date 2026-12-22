@@ -45,3 +45,10 @@ def test_join_uses_only_reports_usable_by_the_row_date():
     assert out["pre_cot_idx"].iloc[2] == 95.0            # the 11-25 report is not usable yet on 11-22
     assert out["pre_cot_idx"].iloc[3] == 50.0            # GLD's own report, not SPY's
     assert np.isnan(out["pre_cot_idx"].iloc[4])          # QQQ has no report
+
+
+def test_release_before_the_calendar_is_unknown_not_the_first_session():
+    # One reason to fail: a release dated before the session calendar starts maps onto its first session.
+    sess = pd.bdate_range("2024-12-02", "2024-12-31")
+    assert pd.isna(cot.usable_date(pd.Timestamp("2024-11-12"), sess))
+    assert cot.usable_date(pd.Timestamp("2024-12-03"), sess) == pd.Timestamp("2024-12-09")
