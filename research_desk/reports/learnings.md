@@ -700,3 +700,109 @@ Numbers read from `reports/qc/2026-12-20-{vix_term_relief,vol_managed_index,vix_
     validation script (as ev_iv_ramp_val), bar t >= 2, both halves > 0, beats the control.
   - IF PREK FAILS validation, PREK-P closes with it. No other route.
 - Recorded here, not in the node: evaluated nodes are never edited.
+
+## 2026-12-22 — E-dclose-d5.PREK validation (head of desk)
+- Nightly run 50972585330 (success, cache saved). PREK VALIDATION FAIL: n=980, -84.3 bps excess, t_day -2.67; both halves negative (-61.0 / -107.3); control -14.2.
+- Discovery was +32.4 bps, t_day 2.37 (already peeked by the M2 diagnostic) — the run-up did not hold out of sample; it reversed.
+- Per the pre-registered conditional (906cada): PREK fails, so PREK-P closes with no validation pass. Pre-earnings run-up line closed.
+
+## 2026-12-22: FINRA short interest, cross-sectional (P1 / T1 / T2): all fail at stock level. No vehicle priced.
+
+Pre-registered at 0fed0bb (`reports/strategy_drafts/EV-shortint-preregistration.md`); GO from the
+head of desk on 2026-12-22. Code: `research_desk/shortint_screen.py`, 3 tests, each seen red under
+mutation.
+
+**Setup.**
+- Universe: the tight set on the entry session, with a FINRA row. 16,475 rows in 36 periods
+  (entries 2024-01-02..2025-06-12).
+- Entry: the close of the session after the loader's stamp (FINRA publishes at settlement + 7
+  business days; the loader uses + 8 at 23:00 ET, tested).
+- Return: `xout_dclose_d10` minus the period's equal-weight universe mean, signed, minus 10 bps.
+- t is clustered by period: 36 portfolio returns.
+
+| Rule | n | Periods | Mean | t | Periods > 0 | H1 / H2 | Ex-crash |
+|---|---|---|---|---|---|---|---|
+| P1 short, top-decile days-to-cover (primary) | 1,667 | 36 | −0.19% | −1.21 | 39% | −0.43% / +0.07% | −0.30% (t −1.86) |
+| T1 short, top-decile SI change % | 1,667 | 36 | −0.17% | −1.25 | 39% | −0.09% / −0.25% | −0.19% (t −1.34) |
+| T2 long, top-decile days-to-cover with pre_ret20 > 0 | 941 | 36 | +0.01% | 0.03 | 56% | +0.38% / −0.41% | +0.14% (t 0.53) |
+
+**Verdict.**
+- P1 fails its t ≥ 2 bar. Its sign is the wrong way: high-days-to-cover liquid names slightly
+  outperformed.
+- T1 and T2 fail the t ≥ 3 bar that applies once P1 fails.
+- The published short-interest anomaly is not present in liquid optionable names over 2024-01..2025-06.
+- Not taken to QC. Line closed.
+
+### COT-P, CFTC positioning extremes, contrarian (swing desk, 2026-12-22): FAIL; T1 FAIL; line closed
+
+`reports/2026-12-22-cot_precheck.py` (header and bar committed at 2c08cfa before the run). Data from
+`catalysts/cot.csv` via `cot.py` (0dc9fcc): TFF leveraged funds, disaggregated managed money; usable from
+the first session after the Friday release. Williams 156-week min-max COT Index; > 90 short, < 10 long;
+open -> close 5 sessions later on ETF stand-ins, micro costs. Discovery 2024-01..2025-06. 6E dropped (no proxy).
+
+| Rule | n | mean net | t_wk | halves | drop-one | 50% cap | verdict |
+|---|---|---|---|---|---|---|---|
+| COT-P (published) | 82 | -36.4 bps | -1.43 | -26.0 / -60.1 | fails | fails | FAIL |
+| T1, weekly change in positioning, deciles | 110 | +18.9 bps | 0.52 | +20.5 / +17.0 | ok | fails | FAIL (needs t >= 3) |
+
+- **COT-P by market:**
+  - GC: n=37, -62.1 bps. Fading managed money at its 3-year long extreme lost as gold kept rising; 77% of the loss.
+  - ZN: n=26, -29.0 bps, measured through TLT (duration mismatch; no pass to re-price).
+  - RTY: n=8, -50.7. NQ: n=6, -3.6. CL: n=5, +98.6. ES: 0 extreme weeks.
+- **T1 by market:** CL n=26 +79.6 bps (100% of the sum), NQ n=14 +102.5, GC n=5 +69.3, ES n=16 -38.1,
+  RTY n=25 -42.6, ZN n=24 -4.4.
+- Closed. No variants; T2 ("with the speculators") was not approved, because it is the sign flip of a failure.
+
+## 2026-12-22: Treasury auction RESULTS (R1 / R2 / R3) as next-session ZN direction: all fail
+
+Pre-registered: `reports/strategy_drafts/EV-treasury-results-preregistration.md`, b7e0da3; GO from the
+head of desk. Code `qc/fut_auction_results.py` (07de1b5), run 50997458213.
+
+**Setup.**
+- 125 of 126 discovery auctions matched a ZN close. One lacks the next session's close.
+- Trade: from the 15:00 ET settle on the auction day (QC label 14:00) to the next 15:00 ET settle.
+- Cost 1.7 bps. t is clustered by week: 54 weeks.
+
+| Rule | n | Mean | t_wk | Weeks positive | H1 / H2 | Ex-crash | Welch vs baseline |
+|---|---|---|---|---|---|---|---|
+| R1 bid-to-cover vs trailing 6 (primary) | 125 | −1.5 bp | −0.44 | 50% | +1.0 / −4.0 | −3.2 | 1.04 |
+| R2 dealer share (high = weak → short) | 125 | −2.7 bp | −0.93 | 47% | −5.4 / −0.0 | −3.7 | 0.76 |
+| R3 indirect share (high = strong → long) | 125 | +0.1 bp | 0.04 | 49% | −0.3 / +0.5 | +1.8 | 1.39 |
+| Baseline: long after every auction (control) | 125 | −6.1 bp | −2.00 | 42% | −8.9 / −3.3 | −6.0 | |
+
+**Per tenor, n / mean bp.** No tenor carries any rule.
+
+| Tenor | R1 | R2 | R3 |
+|---|---|---|---|
+| 2y | 18 / −2.4 | 18 / −5.7 | 18 / −2.4 |
+| 3y | 18 / +3.0 | 18 / −1.2 | 18 / +3.2 |
+| 5y | 16 / +1.9 | 16 / +10.0 | 16 / −5.5 |
+| 7y | 19 / −6.4 | 19 / −9.3 | 19 / −5.4 |
+| 10y | 18 / +0.0 | 18 / +9.4 | 18 / +9.7 |
+| 20y | 18 / +4.1 | 18 / −1.4 | 18 / +0.8 |
+| 30y | 18 / −9.9 | 18 / −19.2 | 18 / +0.1 |
+
+**Verdict.**
+- R1 fails its t ≥ 2 bar. R2 and R3 fail the t ≥ 3 that applies once R1 fails.
+- The control's −6.1 bp (t −2.00) runs against the published post-auction recovery. It is a control,
+  not a tested rule, and is not promoted or flipped.
+- Line closed.
+
+### INS-OPP, opportunistic insider purchases, long 20 sessions (swing desk, 2026-12-22): FAIL; T1, T2 FAIL; line closed
+
+`qc/insider_opp.py` (07dc28c, committed before the run), QC run 51000015668 (one run, queued by the swing
+desk at the head of desk's direction). Numbers read from `reports/qc/2026-12-22-insider_opp.json`; BAR as printed:
+`OPP=FAIL T1=FAIL T2=FAIL`. Entries from `insiders.py` (SEC Form 4 data sets; CMP 2012 routine/opportunistic),
+tight set, one per name per 20 sessions, open -> close 19 sessions later, 10 bps, excess vs the same
+name's every-session control on QC bars. Missing entries 0. Control: 99 names, mean of name means +0.72%.
+
+| Rule | n | mean excess | t_wk | halves | raw mean | drop-one min | max name share |
+|---|---|---|---|---|---|---|---|
+| INS-OPP (primary) | 85 | +0.86% | 0.86 | +1.33 / +0.51 | +1.95% | +0.47% | 47% (EL) |
+| T1 cluster, separate filings | 82 | +0.82% | 0.74 | -0.32 / +1.85 | +1.67% | +0.41% | 51% |
+| T2 CEO/CFO >= $100k | 60 | +0.15% | 0.15 | +0.83 / -0.41 | +0.06% | -0.15% | 198% |
+
+- **FAIL.** INS-OPP fails on t (0.86 < 2) and on concentration: EL's two entries (+17.1% each) give 47% of
+  the summed excess. T1 and T2 are far from the t >= 3 a tweak needs.
+- **Overlap:** 31 of 85 INS-OPP entries were in the event desk's pruned E-form4_buy-d5-L.1 cluster node.
+- Closed, no variants. `insiders.py` and `catalysts/insider_buys.csv` stay as reusable data.
