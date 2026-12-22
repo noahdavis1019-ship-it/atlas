@@ -674,3 +674,23 @@ mutation.
 - T1 and T2 fail the t ≥ 3 bar that applies once P1 fails.
 - The published short-interest anomaly is not present in liquid optionable names over 2024-01..2025-06.
 - Not taken to QC. Line closed.
+
+### COT-P, CFTC positioning extremes, contrarian (swing desk, 2026-12-22): FAIL; T1 FAIL; line closed
+
+`reports/2026-12-22-cot_precheck.py` (header and bar committed at 2c08cfa before the run). Data from
+`catalysts/cot.csv` via `cot.py` (0dc9fcc): TFF leveraged funds, disaggregated managed money; usable from
+the first session after the Friday release. Williams 156-week min-max COT Index; > 90 short, < 10 long;
+open -> close 5 sessions later on ETF stand-ins, micro costs. Discovery 2024-01..2025-06. 6E dropped (no proxy).
+
+| Rule | n | mean net | t_wk | halves | drop-one | 50% cap | verdict |
+|---|---|---|---|---|---|---|---|
+| COT-P (published) | 82 | -36.4 bps | -1.43 | -26.0 / -60.1 | fails | fails | FAIL |
+| T1, weekly change in positioning, deciles | 110 | +18.9 bps | 0.52 | +20.5 / +17.0 | ok | fails | FAIL (needs t >= 3) |
+
+- **COT-P by market:**
+  - GC: n=37, -62.1 bps. Fading managed money at its 3-year long extreme lost as gold kept rising; 77% of the loss.
+  - ZN: n=26, -29.0 bps, measured through TLT (duration mismatch; no pass to re-price).
+  - RTY: n=8, -50.7. NQ: n=6, -3.6. CL: n=5, +98.6. ES: 0 extreme weeks.
+- **T1 by market:** CL n=26 +79.6 bps (100% of the sum), NQ n=14 +102.5, GC n=5 +69.3, ES n=16 -38.1,
+  RTY n=25 -42.6, ZN n=24 -4.4.
+- Closed. No variants; T2 ("with the speculators") was not approved, because it is the sign flip of a failure.

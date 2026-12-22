@@ -22,7 +22,10 @@ BAR (pre-registered, per rule): pooled n >= 30; mean net > 0; t >= 2 clustered b
   NOT one-market-concentrated: dropping any single market leaves the pooled mean > 0, AND no market supplies
   more than 50% of the summed net P&L (judged only when the sum is positive). Per-market n and mean reported
   either way.
-Run: PYTHONPATH=. .venv/bin/python research_desk/reports/2026-12-22-cot_precheck.py"""
+Run: PYTHONPATH=. .venv/bin/python research_desk/reports/2026-12-22-cot_precheck.py
+RESULT (first run, 2026-12-22, after 2c08cfa committed this header): COT-P FAIL: n=82, -36.4 bps, t_wk -1.43,
+halves -26.0/-60.1; longs -22.9 (41), shorts -49.9 (41); GC -62.1 x 37 (77% of the loss), ZN -29.0 x 26 (via TLT).
+T1 FAIL: n=110, +18.9 bps, t_wk 0.52 (needs 3); CL alone 100% of the sum, RTY -42.6, ES -38.1. Closed, no variants."""
 import numpy as np, pandas as pd
 
 from research_desk import config, cot
